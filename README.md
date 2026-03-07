@@ -63,7 +63,7 @@ At runtime, provider choice is automatic:
 - else -> macOS `say`
 
 TTS timeout control:
-- `VOCAL_REVIEW_TTS_TIMEOUT_MS` default is `4000`
+- `VOCAL_REVIEW_TTS_TIMEOUT_MS` default is `12000`
 - set to a larger value (e.g. `12000`) for slower voices/networks
 - set to `0` or negative to disable TTS timeout
 

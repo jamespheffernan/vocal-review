@@ -47,7 +47,7 @@ export class WeeklyReviewSession {
     this.addTurn("assistant", message);
 
     const spoken = message.split("\n")[0] ?? message;
-    const configuredTtsTimeout = Number(process.env.VOCAL_REVIEW_TTS_TIMEOUT_MS ?? 4000);
+    const configuredTtsTimeout = Number(process.env.VOCAL_REVIEW_TTS_TIMEOUT_MS ?? 12000);
     const hasTtsTimeout = Number.isFinite(configuredTtsTimeout) && configuredTtsTimeout > 0;
     try {
       if (hasTtsTimeout) {
