@@ -9,6 +9,7 @@
     "dev": "bun --watch run src/index.ts",
     "test": "bun test",
     "typecheck": "bunx tsc --noEmit",
+    "tauri": "cd desktop && ./node_modules/.bin/tauri",
     "desktop:install": "bun --cwd desktop install",
     "desktop:dev": "bun --cwd desktop run tauri dev",
     "desktop:build": "bun --cwd desktop run tauri build"
