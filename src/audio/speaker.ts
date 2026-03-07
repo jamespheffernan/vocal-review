@@ -127,6 +127,10 @@ export async function chooseSpeaker(options: {
     return new SilentSpeaker();
   }
 
+  if (process.env.VOCAL_REVIEW_FORCE_LOCAL_TTS === "1") {
+    return new MacSaySpeaker();
+  }
+
   if (options.cartesiaApiKey) {
     const ffplayCheck = await runCommand("sh", ["-lc", "command -v ffplay"], { timeoutMs: 5_000 });
     if (ffplayCheck.code === 0) {

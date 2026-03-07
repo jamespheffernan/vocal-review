@@ -131,6 +131,9 @@ export class WhisperFileInputChannel extends BaseVoiceInputChannel {
 }
 
 export class DeepgramStreamingInputChannel extends BaseVoiceInputChannel {
+  private deepgramDisabled = false;
+  private deepgramDisableReason: string | null = null;
+
   constructor(
     terminal: Terminal,
     private readonly deepgramApiKey: string,
@@ -138,6 +141,20 @@ export class DeepgramStreamingInputChannel extends BaseVoiceInputChannel {
     maxSeconds = 18,
   ) {
     super(terminal, maxSeconds);
+  }
+
+  private async fallbackCapture(): Promise<string> {
+    if (this.openAiFallbackApiKey) {
+      this.terminal.print("Using Whisper fallback for input.");
+      const whisperFallback = new WhisperFileInputChannel(
+        this.terminal,
+        this.openAiFallbackApiKey,
+        this.maxSeconds,
+      );
+      return whisperFallback.captureResponse();
+    }
+
+    return this.terminal.ask("Your response");
   }
 
   private async withTimeout<T>(promise: Promise<T>, timeoutMs: number, label: string): Promise<T> {
@@ -260,6 +277,13 @@ export class DeepgramStreamingInputChannel extends BaseVoiceInputChannel {
       return this.terminal.ask("Your response");
     }
 
+    if (this.deepgramDisabled) {
+      this.terminal.print(
+        `Deepgram disabled for this session (${this.deepgramDisableReason ?? "previous error"}).`,
+      );
+      return this.fallbackCapture();
+    }
+
     const preface = await this.prefaceCapturePrompt();
     if (preface) return preface;
 
@@ -280,19 +304,11 @@ export class DeepgramStreamingInputChannel extends BaseVoiceInputChannel {
       const accepted = await this.terminal.confirm("Use this transcript?", true);
       return accepted ? transcript : this.terminal.ask("Please type your response");
     } catch (error) {
-      this.terminal.print(`Deepgram streaming failed (${String(error)}). Falling back to text.`);
-
-      if (this.openAiFallbackApiKey) {
-        this.terminal.print("Trying Whisper fallback...");
-        const whisperFallback = new WhisperFileInputChannel(
-          this.terminal,
-          this.openAiFallbackApiKey,
-          this.maxSeconds,
-        );
-        return whisperFallback.captureResponse();
-      }
-
-      return this.terminal.ask("Your response");
+      this.deepgramDisabled = true;
+      this.deepgramDisableReason = String(error);
+      this.terminal.print(`Deepgram streaming failed (${this.deepgramDisableReason}).`);
+      this.terminal.print("Deepgram is disabled for the rest of this session.");
+      return this.fallbackCapture();
     }
   }
 }

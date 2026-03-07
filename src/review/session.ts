@@ -13,6 +13,7 @@ export class WeeklyReviewSession {
   private readonly turns: SessionTurn[] = [];
   private readonly stager = new ActionStager();
   private readonly localFallbackSpeaker = new MacSaySpeaker();
+  private primaryTtsDisabled = false;
 
   constructor(
     private readonly service: OmniFocusService,
@@ -48,6 +49,16 @@ export class WeeklyReviewSession {
     this.addTurn("assistant", message);
 
     const spoken = message.split("\n")[0] ?? message;
+
+    if (this.primaryTtsDisabled) {
+      try {
+        await this.withTimeout(this.localFallbackSpeaker.speak(spoken), 3500, "Local TTS fallback");
+      } catch {
+        // Local fallback is best-effort.
+      }
+      return;
+    }
+
     const configuredTtsTimeout = Number(process.env.VOCAL_REVIEW_TTS_TIMEOUT_MS ?? 12000);
     const hasTtsTimeout = Number.isFinite(configuredTtsTimeout) && configuredTtsTimeout > 0;
     try {
@@ -59,6 +70,8 @@ export class WeeklyReviewSession {
     } catch (error) {
       this.terminal.print(`[audio] Primary TTS failed (${String(error)}). Trying local voice fallback...`);
       this.addTurn("system", `Primary TTS failed: ${String(error)}`);
+      this.primaryTtsDisabled = true;
+      this.terminal.print("[audio] Primary network TTS disabled for the rest of this session.");
 
       try {
         await this.withTimeout(this.localFallbackSpeaker.speak(spoken), 3500, "Local TTS fallback");

@@ -67,6 +67,8 @@ TTS timeout control:
 - set to a larger value (e.g. `12000`) for slower voices/networks
 - set to `0` or negative to disable TTS timeout
 - if network TTS fails/times out, the app automatically attempts local macOS `say` fallback
+- if network TTS fails once, it is disabled for the rest of that session to avoid repeated stalls
+- set `VOCAL_REVIEW_FORCE_LOCAL_TTS=1` to bypass network TTS entirely
 
 ## LLM Intent Fallback
 When deterministic parser output is ambiguous or unknown, the app can call OpenAI for structured intent extraction.
