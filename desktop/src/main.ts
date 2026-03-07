@@ -32,6 +32,7 @@ const ui = {
   excludeFolders: document.querySelector<HTMLInputElement>("#exclude-folders")!,
   dryRun: document.querySelector<HTMLInputElement>("#dry-run")!,
   textOnly: document.querySelector<HTMLInputElement>("#text-only")!,
+  autoRecord: document.querySelector<HTMLInputElement>("#auto-record")!,
   startButton: document.querySelector<HTMLButtonElement>("#start-session")!,
   stopButton: document.querySelector<HTMLButtonElement>("#stop-session")!,
   refreshLogsButton: document.querySelector<HTMLButtonElement>("#refresh-logs")!,
@@ -44,6 +45,7 @@ const ui = {
 };
 
 let activeSessionId: number | null = null;
+let autoRecordCooldownUntil = 0;
 
 function setIdleState(message = "Idle"): void {
   activeSessionId = null;
@@ -116,6 +118,9 @@ async function startSession(): Promise<void> {
   appendStream("[system] launching session...");
   if (!ui.textOnly.checked) {
     appendStream("[system] voice mode enabled: when prompted, press Send with an empty field to start recording.");
+    if (ui.autoRecord.checked) {
+      appendStream("[system] auto-start recording is enabled.");
+    }
   }
 
   const limitValue = ui.limit.value.trim();
@@ -164,6 +169,21 @@ window.addEventListener("DOMContentLoaded", async () => {
     if (activeSessionId === null || event.payload.session_id !== activeSessionId) return;
     const prefix = event.payload.stream === "stderr" ? "[stderr] " : "";
     appendStream(`${prefix}${event.payload.line}`);
+
+    const shouldAutoRecord =
+      !ui.textOnly.checked &&
+      ui.autoRecord.checked &&
+      event.payload.line.includes("Press Enter to record now");
+
+    if (shouldAutoRecord) {
+      const now = Date.now();
+      if (now > autoRecordCooldownUntil) {
+        autoRecordCooldownUntil = now + 2000;
+        void sendResponse("")
+          .then(() => appendStream("[system] auto-enter sent to start recording."))
+          .catch((error) => appendStream(`[error] auto-record failed: ${String(error)}`));
+      }
+    }
   });
 
   await listen<ExitPayload>("review-exit", async (event) => {

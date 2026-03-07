@@ -134,13 +134,28 @@ export class DeepgramStreamingInputChannel extends BaseVoiceInputChannel {
   constructor(
     terminal: Terminal,
     private readonly deepgramApiKey: string,
+    private readonly openAiFallbackApiKey?: string,
     maxSeconds = 18,
   ) {
     super(terminal, maxSeconds);
   }
 
+  private async withTimeout<T>(promise: Promise<T>, timeoutMs: number, label: string): Promise<T> {
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const timeoutPromise = new Promise<T>((_, reject) => {
+        timeoutId = setTimeout(() => reject(new Error(`${label} timed out after ${timeoutMs}ms`)), timeoutMs);
+      });
+
+      return await Promise.race([promise, timeoutPromise]);
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId);
+    }
+  }
+
   private async streamTranscription(): Promise<string> {
     const deepgram = new DeepgramClient({ apiKey: this.deepgramApiKey });
+    this.terminal.print("[voice] connecting to Deepgram...");
 
     const socket = await deepgram.listen.v1.connect({
       model: "nova-3",
@@ -156,6 +171,7 @@ export class DeepgramStreamingInputChannel extends BaseVoiceInputChannel {
 
     const finalParts: string[] = [];
     let interim = "";
+    let socketError: string | undefined;
 
     socket.on("message", (message) => {
       if (message.type !== "Results") return;
@@ -170,12 +186,18 @@ export class DeepgramStreamingInputChannel extends BaseVoiceInputChannel {
       }
     });
 
+    socket.on("error", (error) => {
+      socketError = String(error);
+    });
+
     socket.connect();
-    await socket.waitForOpen();
+    await this.withTimeout(socket.waitForOpen(), 10_000, "Deepgram connection");
+    this.terminal.print("[voice] recording...");
 
     const ffmpeg = spawn(
       "ffmpeg",
       [
+        "-nostdin",
         "-f",
         "avfoundation",
         "-i",
@@ -210,14 +232,25 @@ export class DeepgramStreamingInputChannel extends BaseVoiceInputChannel {
         socket.sendMedia(chunk as Buffer);
       }
 
-      await once(ffmpeg, "close");
+      const [exitCode] = (await once(ffmpeg, "close")) as [number | null, NodeJS.Signals | null];
+      if (exitCode !== 0) {
+        throw new Error(`ffmpeg exited with code ${exitCode ?? -1}`);
+      }
+
+      this.terminal.print("[voice] finalizing transcript...");
       socket.sendFinalize({ type: "Finalize" });
       socket.sendCloseStream({ type: "CloseStream" });
+      await new Promise((resolve) => setTimeout(resolve, 1200));
     } finally {
       socket.close();
     }
 
-    return [...finalParts, interim].join(" ").trim();
+    const transcript = [...finalParts, interim].join(" ").trim();
+    if (!transcript && socketError) {
+      throw new Error(`Deepgram websocket error: ${socketError}`);
+    }
+
+    return transcript;
   }
 
   async captureResponse(): Promise<string> {
@@ -233,7 +266,11 @@ export class DeepgramStreamingInputChannel extends BaseVoiceInputChannel {
     this.terminal.print("Listening with Deepgram... Speak naturally.");
 
     try {
-      const transcript = await this.streamTranscription();
+      const transcript = await this.withTimeout(
+        this.streamTranscription(),
+        (this.maxSeconds + 15) * 1000,
+        "Deepgram transcription",
+      );
       this.terminal.print(`Heard: ${transcript || "(empty)"}`);
 
       if (!transcript) {
@@ -244,6 +281,17 @@ export class DeepgramStreamingInputChannel extends BaseVoiceInputChannel {
       return accepted ? transcript : this.terminal.ask("Please type your response");
     } catch (error) {
       this.terminal.print(`Deepgram streaming failed (${String(error)}). Falling back to text.`);
+
+      if (this.openAiFallbackApiKey) {
+        this.terminal.print("Trying Whisper fallback...");
+        const whisperFallback = new WhisperFileInputChannel(
+          this.terminal,
+          this.openAiFallbackApiKey,
+          this.maxSeconds,
+        );
+        return whisperFallback.captureResponse();
+      }
+
       return this.terminal.ask("Your response");
     }
   }
@@ -260,7 +308,11 @@ export function buildInputChannel(options: {
   }
 
   if (options.deepgramApiKey) {
-    return new DeepgramStreamingInputChannel(options.terminal, options.deepgramApiKey);
+    return new DeepgramStreamingInputChannel(
+      options.terminal,
+      options.deepgramApiKey,
+      options.openAiApiKey,
+    );
   }
 
   if (options.openAiApiKey) {
