@@ -31,6 +31,7 @@ const ui = {
   includeFolders: document.querySelector<HTMLInputElement>("#include-folders")!,
   excludeFolders: document.querySelector<HTMLInputElement>("#exclude-folders")!,
   dryRun: document.querySelector<HTMLInputElement>("#dry-run")!,
+  textOnly: document.querySelector<HTMLInputElement>("#text-only")!,
   startButton: document.querySelector<HTMLButtonElement>("#start-session")!,
   stopButton: document.querySelector<HTMLButtonElement>("#stop-session")!,
   refreshLogsButton: document.querySelector<HTMLButtonElement>("#refresh-logs")!,
@@ -121,6 +122,7 @@ async function startSession(): Promise<void> {
     request: {
       repoRoot: ui.repoRoot.value,
       dryRun: ui.dryRun.checked,
+      textOnly: ui.textOnly.checked,
       limit: Number.isFinite(limit) ? limit : undefined,
       includeFolders: parseCsv(ui.includeFolders.value),
       excludeFolders: parseCsv(ui.excludeFolders.value),

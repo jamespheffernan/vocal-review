@@ -33,6 +33,7 @@ impl Default for AppState {
 struct StartReviewRequest {
     repo_root: Option<String>,
     dry_run: Option<bool>,
+    text_only: Option<bool>,
     limit: Option<u32>,
     include_folders: Option<Vec<String>>,
     exclude_folders: Option<Vec<String>>,
@@ -214,8 +215,11 @@ fn start_review(
         "run".to_string(),
         "start".to_string(),
         "--".to_string(),
-        "--text-only".to_string(),
     ];
+
+    if request.text_only.unwrap_or(false) {
+        args.push("--text-only".to_string());
+    }
 
     if request.dry_run.unwrap_or(true) {
         args.push("--dry-run".to_string());
