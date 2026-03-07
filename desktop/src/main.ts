@@ -162,6 +162,8 @@ async function stopSession(): Promise<void> {
 
 window.addEventListener("DOMContentLoaded", async () => {
   setIdleState();
+  appendStream("[system] desktop ready. Click Start Session.");
+  appendStream("[system] for voice mode, keep Force Text Mode unchecked.");
   await loadDefaults();
   await refreshLogs();
 
