@@ -47,9 +47,14 @@ export class WeeklyReviewSession {
     this.addTurn("assistant", message);
 
     const spoken = message.split("\n")[0] ?? message;
-    const ttsTimeoutMs = Number(process.env.VOCAL_REVIEW_TTS_TIMEOUT_MS ?? 4000);
+    const configuredTtsTimeout = Number(process.env.VOCAL_REVIEW_TTS_TIMEOUT_MS ?? 4000);
+    const hasTtsTimeout = Number.isFinite(configuredTtsTimeout) && configuredTtsTimeout > 0;
     try {
-      await this.withTimeout(this.speaker.speak(spoken), ttsTimeoutMs, "TTS");
+      if (hasTtsTimeout) {
+        await this.withTimeout(this.speaker.speak(spoken), configuredTtsTimeout, "TTS");
+      } else {
+        await this.speaker.speak(spoken);
+      }
     } catch (error) {
       this.terminal.print(`[audio] TTS skipped (${String(error)}); continuing in text.`);
       this.addTurn("system", `TTS skipped: ${String(error)}`);

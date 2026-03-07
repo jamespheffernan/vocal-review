@@ -62,6 +62,11 @@ At runtime, provider choice is automatic:
 - `CARTESIA_API_KEY` + `ffplay` present -> Cartesia websocket streaming playback
 - else -> macOS `say`
 
+TTS timeout control:
+- `VOCAL_REVIEW_TTS_TIMEOUT_MS` default is `4000`
+- set to a larger value (e.g. `12000`) for slower voices/networks
+- set to `0` or negative to disable TTS timeout
+
 ## LLM Intent Fallback
 When deterministic parser output is ambiguous or unknown, the app can call OpenAI for structured intent extraction.
 
