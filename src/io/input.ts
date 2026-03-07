@@ -40,6 +40,12 @@ abstract class BaseVoiceInputChannel implements InputChannel {
     return preface.trim();
   }
 
+  protected printMicrophoneHint(): void {
+    this.terminal.print(
+      "[voice] Check macOS microphone permissions for the app and ffmpeg, and verify input device index.",
+    );
+  }
+
   abstract captureResponse(): Promise<string>;
 }
 
@@ -48,6 +54,7 @@ export class WhisperFileInputChannel extends BaseVoiceInputChannel {
     terminal: Terminal,
     private readonly openAiApiKey: string,
     maxSeconds = 18,
+    private readonly audioDeviceIndex = process.env.VOCAL_REVIEW_AUDIO_DEVICE_INDEX ?? "0",
   ) {
     super(terminal, maxSeconds);
   }
@@ -96,7 +103,7 @@ export class WhisperFileInputChannel extends BaseVoiceInputChannel {
         "-f",
         "avfoundation",
         "-i",
-        ":0",
+        `:${this.audioDeviceIndex}`,
         "-t",
         String(this.maxSeconds),
         "-ac",
@@ -110,7 +117,9 @@ export class WhisperFileInputChannel extends BaseVoiceInputChannel {
     );
 
     if (record.code !== 0) {
-      this.terminal.print("Recording failed. Falling back to text.");
+      const stderrSnippet = record.stderr.split("\n").slice(-8).join(" ").trim();
+      this.terminal.print(`Recording failed. ${stderrSnippet || ""}`.trim());
+      this.printMicrophoneHint();
       return this.terminal.ask("Your response");
     }
 
@@ -119,6 +128,8 @@ export class WhisperFileInputChannel extends BaseVoiceInputChannel {
       this.terminal.print(`Heard: ${transcript || "(empty)"}`);
 
       if (!transcript) {
+        this.terminal.print("[voice] No speech detected from microphone capture.");
+        this.printMicrophoneHint();
         return this.terminal.ask("I didn't catch that. Type your response");
       }
 
@@ -139,6 +150,7 @@ export class DeepgramStreamingInputChannel extends BaseVoiceInputChannel {
     private readonly deepgramApiKey: string,
     private readonly openAiFallbackApiKey?: string,
     maxSeconds = 18,
+    private readonly audioDeviceIndex = process.env.VOCAL_REVIEW_AUDIO_DEVICE_INDEX ?? "0",
   ) {
     super(terminal, maxSeconds);
   }
@@ -218,7 +230,7 @@ export class DeepgramStreamingInputChannel extends BaseVoiceInputChannel {
         "-f",
         "avfoundation",
         "-i",
-        ":0",
+        `:${this.audioDeviceIndex}`,
         "-t",
         String(this.maxSeconds),
         "-ac",
@@ -236,8 +248,13 @@ export class DeepgramStreamingInputChannel extends BaseVoiceInputChannel {
       },
     );
 
-    ffmpeg.stderr.on("data", () => {
-      // Consume stderr to avoid backpressure; output is mostly ffmpeg progress noise.
+    let ffmpegStderr = "";
+    ffmpeg.stderr.on("data", (chunk) => {
+      // Consume stderr to avoid backpressure; keep a short tail for diagnostics.
+      ffmpegStderr += String(chunk);
+      if (ffmpegStderr.length > 4000) {
+        ffmpegStderr = ffmpegStderr.slice(ffmpegStderr.length - 4000);
+      }
     });
 
     try {
@@ -251,7 +268,8 @@ export class DeepgramStreamingInputChannel extends BaseVoiceInputChannel {
 
       const [exitCode] = (await once(ffmpeg, "close")) as [number | null, NodeJS.Signals | null];
       if (exitCode !== 0) {
-        throw new Error(`ffmpeg exited with code ${exitCode ?? -1}`);
+        const stderrSnippet = ffmpegStderr.split("\n").slice(-10).join(" ").trim();
+        throw new Error(`ffmpeg exited with code ${exitCode ?? -1}. ${stderrSnippet}`.trim());
       }
 
       this.terminal.print("[voice] finalizing transcript...");
@@ -265,6 +283,10 @@ export class DeepgramStreamingInputChannel extends BaseVoiceInputChannel {
     const transcript = [...finalParts, interim].join(" ").trim();
     if (!transcript && socketError) {
       throw new Error(`Deepgram websocket error: ${socketError}`);
+    }
+
+    if (!transcript) {
+      throw new Error("No speech detected from microphone capture.");
     }
 
     return transcript;
@@ -297,10 +319,6 @@ export class DeepgramStreamingInputChannel extends BaseVoiceInputChannel {
       );
       this.terminal.print(`Heard: ${transcript || "(empty)"}`);
 
-      if (!transcript) {
-        return this.terminal.ask("I didn't catch that. Type your response");
-      }
-
       const accepted = await this.terminal.confirm("Use this transcript?", true);
       return accepted ? transcript : this.terminal.ask("Please type your response");
     } catch (error) {
@@ -308,6 +326,7 @@ export class DeepgramStreamingInputChannel extends BaseVoiceInputChannel {
       this.deepgramDisableReason = String(error);
       this.terminal.print(`Deepgram streaming failed (${this.deepgramDisableReason}).`);
       this.terminal.print("Deepgram is disabled for the rest of this session.");
+      this.printMicrophoneHint();
       return this.fallbackCapture();
     }
   }

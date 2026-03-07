@@ -70,6 +70,10 @@ TTS timeout control:
 - if network TTS fails once, it is disabled for the rest of that session to avoid repeated stalls
 - set `VOCAL_REVIEW_FORCE_LOCAL_TTS=1` to bypass network TTS entirely
 
+Voice input controls:
+- `VOCAL_REVIEW_AUDIO_DEVICE_INDEX` defaults to `0` for `ffmpeg` avfoundation capture
+- if voice capture fails, check macOS Microphone permissions and try another device index
+
 ## LLM Intent Fallback
 When deterministic parser output is ambiguous or unknown, the app can call OpenAI for structured intent extraction.
 
