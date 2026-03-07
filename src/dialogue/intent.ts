@@ -20,6 +20,11 @@ export function parseIntent(raw: string): ParsedIntent {
 
   if (!input) return { kind: "unknown" };
 
+  const normalized = lowered
+    .replace(/[.!]+$/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
   const directTask = extractAfterPrefix(input, ["next action", "task", "add task", "next"]);
   if (directTask) {
     return { kind: "next_action", taskTitle: directTask };
@@ -35,24 +40,57 @@ export function parseIntent(raw: string): ParsedIntent {
     return { kind: "note", note };
   }
 
-  if (lowered === "skip" || lowered.includes("skip this")) {
+  if (
+    normalized === "skip" ||
+    normalized.includes("skip this") ||
+    normalized === "no change" ||
+    normalized.includes("leave it as is")
+  ) {
     return { kind: "skip" };
   }
 
-  if (lowered === "defer" || lowered.includes("defer")) {
+  if (
+    normalized === "defer" ||
+    normalized.includes("defer") ||
+    normalized.includes("later") ||
+    normalized.includes("not this week") ||
+    normalized.includes("next week") ||
+    normalized.includes("not now")
+  ) {
     return { kind: "defer" };
   }
 
-  if (lowered.includes("on hold") || lowered === "hold") {
+  if (
+    normalized.includes("on hold") ||
+    normalized === "hold" ||
+    normalized.includes("put this on hold") ||
+    normalized.includes("park this")
+  ) {
     return { kind: "on_hold" };
   }
 
-  if (lowered === "complete" || lowered.includes("mark complete") || lowered.includes("done")) {
+  if (
+    normalized === "complete" ||
+    normalized.includes("mark complete") ||
+    normalized.includes("this is done") ||
+    normalized.includes("already done") ||
+    normalized === "done"
+  ) {
     return { kind: "complete" };
   }
 
+  if (normalized.startsWith("capture ")) {
+    const value = input.slice(input.toLowerCase().indexOf("capture ") + "capture ".length).trim();
+    return value ? { kind: "brain_dump", note: value } : { kind: "brain_dump" };
+  }
+
+  if (normalized.startsWith("note that ")) {
+    const value = input.slice(input.toLowerCase().indexOf("note that ") + "note that ".length).trim();
+    return value ? { kind: "note", note: value } : { kind: "note" };
+  }
+
   // Treat a short imperative sentence as a likely next action to reduce friction.
-  if (input.length <= 140 && !/[.?]$/.test(input)) {
+  if (input.length <= 180 && !/[?]$/.test(input)) {
     return { kind: "next_action", taskTitle: input };
   }
 

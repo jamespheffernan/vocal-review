@@ -1,11 +1,20 @@
 import { MacSaySpeaker, Speaker } from "../audio/speaker.js";
-import { buildIntentHelp, buildPrimaryQuestion, buildProjectIntro } from "../dialogue/prompting.js";
+import {
+  buildCheckpointPrompt,
+  buildClarificationPrompt,
+  buildIntentConfirmationPrompt,
+  buildPausePrompt,
+  buildProjectTurnPrompt,
+  buildSessionKickoff,
+  describeIntentForProject,
+  type DialogueMode,
+} from "../dialogue/prompting.js";
 import { IntentResolver } from "../dialogue/intentResolver.js";
 import { InputChannel } from "../io/input.js";
 import { Terminal } from "../io/terminal.js";
 import { OmniFocusService } from "../omni/service.js";
 import { persistTranscript } from "../storage/transcript.js";
-import { OmniProject, ParsedIntent, SessionOptions, SessionTurn } from "../types.js";
+import { OmniProject, OmniTask, ParsedIntent, SessionOptions, SessionTurn } from "../types.js";
 import { ReviewStateMachine } from "./stateMachine.js";
 import { ActionStager } from "./staging.js";
 
@@ -14,6 +23,9 @@ export class WeeklyReviewSession {
   private readonly stager = new ActionStager();
   private readonly localFallbackSpeaker = new MacSaySpeaker();
   private primaryTtsDisabled = false;
+  private readonly dialogueMode: DialogueMode =
+    process.env.VOCAL_REVIEW_DIALOGUE_MODE?.toLowerCase() === "coach" ? "coach" : "rapid";
+  private readonly checkpointEvery = 5;
 
   constructor(
     private readonly service: OmniFocusService,
@@ -86,6 +98,163 @@ export class WeeklyReviewSession {
     const response = await this.input.captureResponse();
     this.addTurn("user", response);
     return response;
+  }
+
+  private logLlmResolution(kind: ParsedIntent["kind"], confidence: number): void {
+    this.addTurn("system", `Intent via LLM fallback (confidence ${confidence.toFixed(2)}): ${kind}`);
+  }
+
+  private parseYesNo(value: string): boolean | null {
+    const normalized = value.toLowerCase().trim();
+    if (!normalized) return null;
+
+    const yesSignals = [
+      "y",
+      "yes",
+      "yep",
+      "yeah",
+      "correct",
+      "right",
+      "do it",
+      "sounds good",
+      "confirm",
+      "go ahead",
+    ];
+    if (yesSignals.some((signal) => normalized === signal || normalized.startsWith(`${signal} `))) {
+      return true;
+    }
+
+    const noSignals = [
+      "n",
+      "no",
+      "nope",
+      "nah",
+      "incorrect",
+      "change",
+      "not right",
+      "not quite",
+      "cancel",
+    ];
+    if (noSignals.some((signal) => normalized === signal || normalized.startsWith(`${signal} `))) {
+      return false;
+    }
+
+    return null;
+  }
+
+  private parseCheckpointChoice(value: string): "continue" | "pause" | "wrap" {
+    const normalized = value.toLowerCase().trim();
+    if (!normalized) return "continue";
+
+    if (
+      normalized.includes("wrap") ||
+      normalized.includes("stop") ||
+      normalized.includes("end session") ||
+      normalized === "end"
+    ) {
+      return "wrap";
+    }
+
+    if (normalized.includes("pause") || normalized.includes("break")) {
+      return "pause";
+    }
+
+    return "continue";
+  }
+
+  private shouldConfirmIntent(intent: ParsedIntent, source: "rule" | "llm"): boolean {
+    if (this.dialogueMode === "coach") return true;
+    if (source === "llm") return true;
+
+    return intent.kind === "complete" || intent.kind === "on_hold" || intent.kind === "defer";
+  }
+
+  private async resolveIntent(project: OmniProject, tasks: OmniTask[], response: string) {
+    const resolution = await this.intentResolver.resolve({
+      userInput: response,
+      projectName: project.name,
+      projectFolder: project.folder,
+      tasks,
+    });
+
+    if (resolution.source === "llm") {
+      this.logLlmResolution(resolution.intent.kind, resolution.confidence);
+    }
+
+    return resolution;
+  }
+
+  private async resolveIntentForProject(
+    project: OmniProject,
+    tasks: OmniTask[],
+  ): Promise<ParsedIntent> {
+    let response = await this.captureUserResponse();
+
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      const resolution = await this.resolveIntent(project, tasks, response);
+      const intent = resolution.intent;
+
+      if (intent.kind === "unknown") {
+        await this.assistant(buildClarificationPrompt(project.name));
+        response = await this.captureUserResponse();
+        continue;
+      }
+
+      if (!this.shouldConfirmIntent(intent, resolution.source)) {
+        return intent;
+      }
+
+      const summary = describeIntentForProject(intent, project.name);
+      await this.assistant(buildIntentConfirmationPrompt(summary));
+      const confirmation = await this.captureUserResponse();
+      const yesNo = this.parseYesNo(confirmation);
+      if (yesNo === true) return intent;
+
+      if (yesNo === false) {
+        await this.assistant(`Okay, what should I change for ${project.name}?`);
+        response = await this.captureUserResponse();
+        continue;
+      }
+
+      // If the user responded with content rather than "yes/no", treat it as a correction.
+      response = confirmation;
+    }
+
+    return { kind: "unknown", note: response };
+  }
+
+  private async runCheckpoint(reviewedCount: number, total: number): Promise<"continue" | "wrap"> {
+    await this.assistant(buildCheckpointPrompt(reviewedCount, total));
+    let response = await this.captureUserResponse();
+    let choice = this.parseCheckpointChoice(response);
+
+    if (choice === "continue") return "continue";
+    if (choice === "wrap") return "wrap";
+
+    await this.assistant(buildPausePrompt());
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      response = await this.captureUserResponse();
+      choice = this.parseCheckpointChoice(response);
+      if (choice === "continue") return "continue";
+      if (choice === "wrap") return "wrap";
+      await this.assistant("Still paused. Say continue when ready, or wrap to end.");
+    }
+
+    return "continue";
+  }
+
+  private async askYesNoVoice(prompt: string, defaultValue: boolean): Promise<boolean> {
+    await this.assistant(`${prompt} Say yes or no.`);
+    let response = await this.captureUserResponse();
+    let parsed = this.parseYesNo(response);
+    if (parsed !== null) return parsed;
+
+    await this.assistant("I did not catch yes or no. Please answer yes or no.");
+    response = await this.captureUserResponse();
+    parsed = this.parseYesNo(response);
+    if (parsed !== null) return parsed;
+
+    return defaultValue;
   }
 
   private ensureProjectReviewed(projectId: string): void {
@@ -213,6 +382,7 @@ export class WeeklyReviewSession {
     });
 
     const machine = new ReviewStateMachine(projects);
+    await this.assistant(buildSessionKickoff(projects.length, this.dialogueMode));
 
     let project = machine.current();
     while (project) {
@@ -233,37 +403,8 @@ export class WeeklyReviewSession {
         total: machine.total,
       };
 
-      await this.assistant(buildProjectIntro(context));
-      await this.assistant(buildPrimaryQuestion(project, machine.index));
-      await this.assistant(buildIntentHelp());
-
-      let response = await this.captureUserResponse();
-      let resolution = await this.intentResolver.resolve({
-        userInput: response,
-        projectName: project.name,
-        projectFolder: project.folder,
-        tasks,
-      });
-      let intent = resolution.intent;
-
-      if (intent.kind === "unknown") {
-        await this.assistant("I did not parse that clearly. Please restate in one short line.");
-        response = await this.captureUserResponse();
-        resolution = await this.intentResolver.resolve({
-          userInput: response,
-          projectName: project.name,
-          projectFolder: project.folder,
-          tasks,
-        });
-        intent = resolution.intent;
-      }
-
-      if (resolution.source === "llm") {
-        this.addTurn(
-          "system",
-          `Intent via LLM fallback (confidence ${resolution.confidence.toFixed(2)}): ${intent.kind}`,
-        );
-      }
+      await this.assistant(buildProjectTurnPrompt(context, this.dialogueMode));
+      const intent = await this.resolveIntentForProject(project, tasks);
 
       await this.handleIntent(project.id, intent);
       if (intent.kind === "skip") {
@@ -271,13 +412,24 @@ export class WeeklyReviewSession {
       }
       machine.markReviewed(project.id);
 
+      if (machine.reviewedCount % this.checkpointEvery === 0 && machine.reviewedCount < machine.total) {
+        const checkpoint = await this.runCheckpoint(machine.reviewedCount, machine.total);
+        if (checkpoint === "wrap") {
+          await this.assistant("Wrapping here. I will save progress and prepare your staged summary.");
+          break;
+        }
+      }
+
       project = machine.next();
     }
 
-    const wantsBrainDump = await this.terminal.confirm("Any loose ideas to capture to OmniFocus inbox now?", false);
+    const wantsBrainDump = await this.askYesNoVoice(
+      "Any loose ideas to capture to OmniFocus inbox now?",
+      false,
+    );
     if (wantsBrainDump) {
-      const dump = await this.terminal.ask("Say or type one item (or comma-separated list)");
-      this.addTurn("user", dump);
+      await this.assistant("Say one item, or say a comma-separated list.");
+      const dump = await this.captureUserResponse();
       dump
         .split(",")
         .map((item) => item.trim())
@@ -294,7 +446,7 @@ export class WeeklyReviewSession {
 
     const shouldCommit = this.stager.isEmpty()
       ? false
-      : await this.terminal.confirm(
+      : await this.askYesNoVoice(
           this.options.dryRun
             ? "Apply staged actions in dry-run mode?"
             : "Commit staged changes to OmniFocus?",

@@ -75,6 +75,7 @@ Voice input controls:
 - `bun run start -- --list-audio-devices` shows available AVFoundation mic indexes
 - `VOCAL_REVIEW_AUDIO_DEVICE_INDEX` selects an index from that list
 - `VOCAL_REVIEW_AUDIO_INPUT` overrides with a full ffmpeg avfoundation input spec (example: `none:1`)
+- `VOCAL_REVIEW_DIALOGUE_MODE=rapid|coach` tunes conversation style (`rapid` default, `coach` always confirms intent)
 - if voice capture fails, check macOS Microphone permissions and try another device index
 
 ## LLM Intent Fallback

@@ -37,6 +37,7 @@ Environment:
   VOCAL_REVIEW_AUDIO_INPUT     Full ffmpeg avfoundation input spec (e.g. none:1)
   VOCAL_REVIEW_AUDIO_DEVICE_INDEX
                                Audio device index for avfoundation (e.g. 0, 1, 2)
+  VOCAL_REVIEW_DIALOGUE_MODE   "rapid" (default) or "coach" (always confirm intents)
 `);
 }
 

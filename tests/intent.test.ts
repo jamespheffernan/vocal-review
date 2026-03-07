@@ -24,4 +24,15 @@ describe("parseIntent", () => {
     expect(parsed.kind).toBe("next_action");
     expect(parsed.taskTitle).toBe("Email landlord about renewal");
   });
+
+  test("parses natural defer phrasing", () => {
+    const parsed = parseIntent("Not this week, let's handle this later");
+    expect(parsed.kind).toBe("defer");
+  });
+
+  test("parses capture as inbox item", () => {
+    const parsed = parseIntent("Capture call IRS about EIN letter");
+    expect(parsed.kind).toBe("brain_dump");
+    expect(parsed.note).toBe("call IRS about EIN letter");
+  });
 });
