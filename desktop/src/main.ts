@@ -82,7 +82,7 @@ async function loadDefaults(): Promise<void> {
 
 async function refreshLogs(): Promise<void> {
   const logs = await invoke<SessionLogMeta[]>("list_session_logs", {
-    session_dir: ui.sessionDir.value,
+    sessionDir: ui.sessionDir.value,
   });
 
   ui.logsList.innerHTML = "";
@@ -119,11 +119,11 @@ async function startSession(): Promise<void> {
 
   const sessionId = await invoke<number>("start_review", {
     request: {
-      repo_root: ui.repoRoot.value,
-      dry_run: ui.dryRun.checked,
+      repoRoot: ui.repoRoot.value,
+      dryRun: ui.dryRun.checked,
       limit: Number.isFinite(limit) ? limit : undefined,
-      include_folders: parseCsv(ui.includeFolders.value),
-      exclude_folders: parseCsv(ui.excludeFolders.value),
+      includeFolders: parseCsv(ui.includeFolders.value),
+      excludeFolders: parseCsv(ui.excludeFolders.value),
     },
   });
 
@@ -134,7 +134,7 @@ async function sendResponse(value: string): Promise<void> {
   if (activeSessionId === null) return;
 
   await invoke("send_input", {
-    session_id: activeSessionId,
+    sessionId: activeSessionId,
     input: value,
   });
 }
@@ -143,7 +143,7 @@ async function stopSession(): Promise<void> {
   if (activeSessionId === null) return;
 
   await invoke("stop_review", {
-    session_id: activeSessionId,
+    sessionId: activeSessionId,
   });
 
   appendStream("[system] stop requested.");
