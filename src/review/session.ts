@@ -30,15 +30,29 @@ export class WeeklyReviewSession {
     });
   }
 
+  private async withTimeout<T>(promise: Promise<T>, timeoutMs: number, label: string): Promise<T> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const timeout = new Promise<T>((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`${label} timed out after ${timeoutMs}ms`)), timeoutMs);
+      });
+      return await Promise.race([promise, timeout]);
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
   private async assistant(message: string): Promise<void> {
     this.terminal.print(`\nAssistant:\n${message}\n`);
     this.addTurn("assistant", message);
 
     const spoken = message.split("\n")[0] ?? message;
+    const ttsTimeoutMs = Number(process.env.VOCAL_REVIEW_TTS_TIMEOUT_MS ?? 4000);
     try {
-      await this.speaker.speak(spoken);
-    } catch {
-      this.terminal.print("[audio] TTS unavailable for this turn; continuing in text.");
+      await this.withTimeout(this.speaker.speak(spoken), ttsTimeoutMs, "TTS");
+    } catch (error) {
+      this.terminal.print(`[audio] TTS skipped (${String(error)}); continuing in text.`);
+      this.addTurn("system", `TTS skipped: ${String(error)}`);
     }
   }
 
@@ -129,12 +143,21 @@ export class WeeklyReviewSession {
     const startedAt = new Date().toISOString();
 
     await this.assistant("Starting weekly review. Loading active projects from OmniFocus.");
+    this.terminal.print("[system] Fetching active projects from OmniFocus...");
 
-    const projects = await this.service.listActiveProjects({
-      includeFolders: this.options.includeFolders,
-      excludeFolders: this.options.excludeFolders,
-      limit: this.options.limit,
-    });
+    const projectLoadTimeoutMs = Number(process.env.VOCAL_REVIEW_PROJECT_LOAD_TIMEOUT_MS ?? 60_000);
+
+    const projects = await this.withTimeout(
+      this.service.listActiveProjects({
+        includeFolders: this.options.includeFolders,
+        excludeFolders: this.options.excludeFolders,
+        limit: this.options.limit,
+      }),
+      projectLoadTimeoutMs,
+      "OmniFocus project load",
+    );
+
+    this.terminal.print(`[system] Loaded ${projects.length} active project(s).`);
 
     if (!projects.length) {
       await this.assistant("No active projects matched your filters. Ending session.");
@@ -167,7 +190,16 @@ export class WeeklyReviewSession {
 
     let project = machine.current();
     while (project) {
-      const tasks = await this.service.listProjectTasks(project.name).catch(() => []);
+      const taskLoadTimeoutMs = Number(process.env.VOCAL_REVIEW_TASK_LOAD_TIMEOUT_MS ?? 15_000);
+      const tasks = await this.withTimeout(
+        this.service.listProjectTasks(project.name),
+        taskLoadTimeoutMs,
+        `Task load for '${project.name}'`,
+      ).catch((error) => {
+        this.terminal.print(`[warn] Task load failed for '${project?.name}': ${String(error)}`);
+        this.addTurn("system", `Task load failed for '${project?.name}': ${String(error)}`);
+        return [];
+      });
       const context = {
         project,
         tasks,
