@@ -1,4 +1,4 @@
-import { Speaker } from "../audio/speaker.js";
+import { MacSaySpeaker, Speaker } from "../audio/speaker.js";
 import { buildIntentHelp, buildPrimaryQuestion, buildProjectIntro } from "../dialogue/prompting.js";
 import { IntentResolver } from "../dialogue/intentResolver.js";
 import { InputChannel } from "../io/input.js";
@@ -12,6 +12,7 @@ import { ActionStager } from "./staging.js";
 export class WeeklyReviewSession {
   private readonly turns: SessionTurn[] = [];
   private readonly stager = new ActionStager();
+  private readonly localFallbackSpeaker = new MacSaySpeaker();
 
   constructor(
     private readonly service: OmniFocusService,
@@ -56,8 +57,15 @@ export class WeeklyReviewSession {
         await this.speaker.speak(spoken);
       }
     } catch (error) {
-      this.terminal.print(`[audio] TTS skipped (${String(error)}); continuing in text.`);
-      this.addTurn("system", `TTS skipped: ${String(error)}`);
+      this.terminal.print(`[audio] Primary TTS failed (${String(error)}). Trying local voice fallback...`);
+      this.addTurn("system", `Primary TTS failed: ${String(error)}`);
+
+      try {
+        await this.withTimeout(this.localFallbackSpeaker.speak(spoken), 3500, "Local TTS fallback");
+      } catch (fallbackError) {
+        this.terminal.print(`[audio] TTS skipped (${String(fallbackError)}); continuing in text.`);
+        this.addTurn("system", `TTS skipped: ${String(fallbackError)}`);
+      }
     }
   }
 
