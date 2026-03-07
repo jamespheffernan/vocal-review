@@ -1,0 +1,21 @@
+{
+  "name": "vocal-review",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Voice-first GTD weekly review assistant for OmniFocus",
+  "type": "module",
+  "scripts": {
+    "start": "bun run src/index.ts",
+    "dev": "bun --watch run src/index.ts",
+    "test": "bun test",
+    "typecheck": "bunx tsc --noEmit"
+  },
+  "engines": {
+    "bun": ">=1.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.3",
+    "bun-types": "^1.3.9",
+    "typescript": "^5.8.3"
+  }
+}

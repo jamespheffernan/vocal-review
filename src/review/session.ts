@@ -1,0 +1,256 @@
+import { Speaker } from "../audio/speaker.js";
+import { buildIntentHelp, buildPrimaryQuestion, buildProjectIntro } from "../dialogue/prompting.js";
+import { parseIntent } from "../dialogue/intent.js";
+import { InputChannel } from "../io/input.js";
+import { Terminal } from "../io/terminal.js";
+import { OmniFocusService } from "../omni/service.js";
+import { persistTranscript } from "../storage/transcript.js";
+import { OmniProject, ParsedIntent, SessionOptions, SessionTurn } from "../types.js";
+import { ReviewStateMachine } from "./stateMachine.js";
+import { ActionStager } from "./staging.js";
+
+export class WeeklyReviewSession {
+  private readonly turns: SessionTurn[] = [];
+  private readonly stager = new ActionStager();
+
+  constructor(
+    private readonly service: OmniFocusService,
+    private readonly terminal: Terminal,
+    private readonly speaker: Speaker,
+    private readonly input: InputChannel,
+    private readonly options: SessionOptions,
+  ) {}
+
+  private addTurn(role: SessionTurn["role"], content: string): void {
+    this.turns.push({
+      at: new Date().toISOString(),
+      role,
+      content,
+    });
+  }
+
+  private async assistant(message: string): Promise<void> {
+    this.terminal.print(`\nAssistant:\n${message}\n`);
+    this.addTurn("assistant", message);
+
+    const spoken = message.split("\n")[0] ?? message;
+    try {
+      await this.speaker.speak(spoken);
+    } catch {
+      this.terminal.print("[audio] TTS unavailable for this turn; continuing in text.");
+    }
+  }
+
+  private async captureUserResponse(): Promise<string> {
+    const response = await this.input.captureResponse();
+    this.addTurn("user", response);
+    return response;
+  }
+
+  private ensureProjectReviewed(projectId: string): void {
+    const alreadyStaged = this.stager
+      .all()
+      .some((action) => action.type === "mark_project_reviewed" && action.payload.projectId === projectId);
+
+    if (!alreadyStaged) {
+      const project = this.currentProjectMap.get(projectId);
+      if (project) this.stager.stageProjectReviewed(project);
+    }
+  }
+
+  private readonly currentProjectMap = new Map<string, OmniProject>();
+
+  private async handleIntent(projectId: string, intent: ParsedIntent): Promise<void> {
+    const project = this.currentProjectMap.get(projectId);
+    if (!project) return;
+
+    switch (intent.kind) {
+      case "next_action": {
+        if (!intent.taskTitle) {
+          await this.assistant("I need the task title. Say: next action: call supplier.");
+          return;
+        }
+
+        this.stager.stageCreateTask(project, intent.taskTitle);
+        this.ensureProjectReviewed(project.id);
+        await this.assistant(`Staged: add task '${intent.taskTitle}' to ${project.name}.`);
+        break;
+      }
+      case "brain_dump": {
+        if (intent.note) {
+          this.stager.stageInboxItem(intent.note);
+          await this.assistant(`Captured to inbox: ${intent.note}`);
+        }
+        this.ensureProjectReviewed(project.id);
+        break;
+      }
+      case "skip": {
+        this.ensureProjectReviewed(project.id);
+        await this.assistant(`Okay, skipping action changes for ${project.name} and marking it reviewed.`);
+        break;
+      }
+      case "defer": {
+        this.stager.stageNote(`Deferred discussion for ${project.name}`, intent.note ?? "User deferred this project.");
+        this.ensureProjectReviewed(project.id);
+        await this.assistant(`Logged as deferred for now and marked ${project.name} reviewed.`);
+        break;
+      }
+      case "on_hold": {
+        this.stager.stageProjectStatus(project, "on hold");
+        this.ensureProjectReviewed(project.id);
+        await this.assistant(`Staged: set ${project.name} to on hold.`);
+        break;
+      }
+      case "complete": {
+        this.stager.stageProjectComplete(project);
+        this.ensureProjectReviewed(project.id);
+        await this.assistant(`Staged: mark ${project.name} complete.`);
+        break;
+      }
+      case "note": {
+        this.stager.stageNote(`Project note for ${project.name}`, intent.note ?? "");
+        this.ensureProjectReviewed(project.id);
+        await this.assistant("Noted.");
+        break;
+      }
+      case "unknown": {
+        this.stager.stageNote(`Unparsed response for ${project.name}`, intent.note ?? "Unparsed response");
+        this.ensureProjectReviewed(project.id);
+        await this.assistant("I logged that as a note and marked the project reviewed.");
+        break;
+      }
+      default:
+        break;
+    }
+  }
+
+  async run(): Promise<{ transcriptPath: string }> {
+    const startedAt = new Date().toISOString();
+
+    await this.assistant("Starting weekly review. Loading active projects from OmniFocus.");
+
+    const projects = await this.service.listActiveProjects({
+      includeFolders: this.options.includeFolders,
+      excludeFolders: this.options.excludeFolders,
+      limit: this.options.limit,
+    });
+
+    if (!projects.length) {
+      await this.assistant("No active projects matched your filters. Ending session.");
+
+      const emptySummary = {
+        startedAt,
+        endedAt: new Date().toISOString(),
+        reviewedCount: 0,
+        skippedCount: 0,
+        stagedCount: 0,
+        committed: false,
+        appliedResults: [],
+      };
+
+      const transcriptPath = await persistTranscript({
+        sessionDir: this.options.sessionDir,
+        turns: this.turns,
+        summary: emptySummary,
+        stagedActions: [],
+      });
+
+      return { transcriptPath };
+    }
+
+    projects.forEach((project) => {
+      this.currentProjectMap.set(project.id, project);
+    });
+
+    const machine = new ReviewStateMachine(projects);
+
+    let project = machine.current();
+    while (project) {
+      const tasks = await this.service.listProjectTasks(project.name).catch(() => []);
+      const context = {
+        project,
+        tasks,
+        index: machine.index + 1,
+        total: machine.total,
+      };
+
+      await this.assistant(buildProjectIntro(context));
+      await this.assistant(buildPrimaryQuestion(project, machine.index));
+      await this.assistant(buildIntentHelp());
+
+      let response = await this.captureUserResponse();
+      let intent = parseIntent(response);
+
+      if (intent.kind === "unknown") {
+        await this.assistant("I did not parse that clearly. Please restate in one short line.");
+        response = await this.captureUserResponse();
+        intent = parseIntent(response);
+      }
+
+      await this.handleIntent(project.id, intent);
+      if (intent.kind === "skip") {
+        machine.markSkipped(project.id);
+      }
+      machine.markReviewed(project.id);
+
+      project = machine.next();
+    }
+
+    const wantsBrainDump = await this.terminal.confirm("Any loose ideas to capture to OmniFocus inbox now?", false);
+    if (wantsBrainDump) {
+      const dump = await this.terminal.ask("Say or type one item (or comma-separated list)");
+      this.addTurn("user", dump);
+      dump
+        .split(",")
+        .map((item) => item.trim())
+        .filter(Boolean)
+        .forEach((item) => this.stager.stageInboxItem(item));
+    }
+
+    if (this.stager.isEmpty()) {
+      await this.assistant("No changes were staged this session.");
+    } else {
+      await this.assistant(`Staged ${this.stager.count()} change(s). Review:`);
+      this.stager.summarize().forEach((line) => this.terminal.print(line));
+    }
+
+    const shouldCommit = this.stager.isEmpty()
+      ? false
+      : await this.terminal.confirm(
+          this.options.dryRun
+            ? "Apply staged actions in dry-run mode?"
+            : "Commit staged changes to OmniFocus?",
+          false,
+        );
+
+    const appliedResults = shouldCommit
+      ? await this.stager.applyAll(this.service, this.options.dryRun)
+      : [];
+
+    const endedAt = new Date().toISOString();
+    const summary = {
+      startedAt,
+      endedAt,
+      reviewedCount: machine.reviewedCount,
+      skippedCount: machine.skippedCount,
+      stagedCount: this.stager.count(),
+      committed: shouldCommit,
+      appliedResults,
+    };
+
+    const transcriptPath = await persistTranscript({
+      sessionDir: this.options.sessionDir,
+      turns: this.turns,
+      summary,
+      stagedActions: this.stager.all(),
+    });
+
+    const finalMessage = shouldCommit
+      ? "Weekly review complete. Changes applied and session transcript saved."
+      : "Weekly review complete. No OmniFocus writes were committed. Transcript saved.";
+
+    await this.assistant(finalMessage);
+
+    return { transcriptPath };
+  }
+}
