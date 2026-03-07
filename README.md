@@ -1,37 +1,41 @@
 # Vocal Review
 
-Voice-first GTD weekly review assistant for OmniFocus.
+Voice-first GTD weekly review assistant for OmniFocus, with a deterministic review engine, staged commits, streaming voice providers, and a desktop control shell.
 
-This app runs your weekly review as a conversation while keeping a deterministic workflow and safe write model.
+## Highlights
+- Deterministic weekly-review traversal across active OmniFocus projects
+- Intent-safe action staging with explicit final commit gate
+- OmniFocus read/write integration (`of` CLI + JXA for review completion)
+- Streaming voice stack:
+  - STT: Deepgram (`nova-3`) live transcription (fallback: Whisper file transcription)
+  - TTS: Cartesia streaming websocket playback (fallback: macOS `say`)
+- LLM intent fallback (OpenAI) when rule parsing is ambiguous or uncertain
+- Markdown transcript saved for every session
+- Tauri desktop app (`desktop/`) for live session control + transcript browsing
 
-## What It Does
-- Loads active projects from OmniFocus
-- Walks through projects one by one with guided prompts
-- Captures decisions (next actions, hold/complete intent, inbox capture)
-- Stages all actions before writing
-- Requires explicit end-of-session commit
-- Writes a markdown transcript of the full session
-
-## Why This Architecture
-- **State machine controls progression** so no projects are lost or skipped accidentally.
-- **Intent parser controls actions** so natural input maps to explicit operations.
-- **Staging + final commit** prevents accidental writes.
-- **Transcript-first logging** provides accountability and review history.
+## Monorepo Layout
+- `src/` core review engine and CLI
+- `tests/` unit tests for parser, resolver, staging, and state machine
+- `desktop/` Tauri v2 desktop shell
+- `docs/SPEC.md` technical specification
 
 ## Requirements
 - macOS (OmniFocus + JXA scripting)
 - Bun 1.2+
 - OmniFocus CLI installed (`~/.bun/bin/of`)
-- Optional for voice input transcription:
+- Optional voice + LLM providers:
+  - `DEEPGRAM_API_KEY`
+  - `CARTESIA_API_KEY`
   - `OPENAI_API_KEY`
-  - `ffmpeg` in PATH
+- `ffmpeg` (voice capture) and `ffplay` (Cartesia playback)
 
 ## Install
 ```bash
 bun install
+bun run desktop:install
 ```
 
-## Run
+## CLI Usage
 ```bash
 bun run start -- --dry-run
 ```
@@ -47,47 +51,70 @@ Useful flags:
 --session-dir ~/Documents/Vocal\ Review/sessions
 ```
 
-## Command Modes
-- Default: TTS enabled (`say`), text input unless voice transcription is configured.
-- Voice input mode: enabled automatically when `OPENAI_API_KEY` is set and `ffmpeg` is available.
-- `--text-only`: disables speech output and uses text prompts only.
+## Voice Provider Selection
+At runtime, provider choice is automatic:
+1. Input (`STT`):
+- `DEEPGRAM_API_KEY` set -> streaming Deepgram mic capture
+- else `OPENAI_API_KEY` set -> Whisper file transcription
+- else -> text input
 
-## Safety Model
-1. Actions are staged during conversation.
-2. The app prints a full write preview.
-3. Nothing is written until final confirmation.
-4. `--dry-run` simulates apply and writes transcript only.
+2. Output (`TTS`):
+- `CARTESIA_API_KEY` + `ffplay` present -> Cartesia websocket streaming playback
+- else -> macOS `say`
+
+## LLM Intent Fallback
+When deterministic parser output is ambiguous or unknown, the app can call OpenAI for structured intent extraction.
+
+Environment:
+- `OPENAI_API_KEY`
+- optional `OPENAI_INTENT_MODEL` (default `gpt-4.1-mini`)
+
+Safety behavior:
+- low-confidence LLM extraction is treated as unknown and triggers clarification
+- no writes occur until final commit confirmation
+
+## Desktop Shell (Tauri)
+Run desktop app:
+```bash
+bun run desktop:dev
+```
+
+Build desktop app:
+```bash
+bun run desktop:build
+```
+
+Desktop features:
+- Start/stop review sessions against the core CLI engine
+- Stream live session output in-app
+- Send user responses line-by-line
+- Browse and open saved transcript files
 
 ## Write Operations
 - Create task in project (`of task create`)
 - Update project status (`of project update`)
 - Add inbox item (`of inbox add`)
-- Mark project reviewed (JXA sets `lastReviewDate` and recalculates `nextReviewDate`)
+- Mark project reviewed (JXA: update `lastReviewDate` + `nextReviewDate`)
 - Mark project complete (JXA `markComplete`)
 
 ## Session Output
-Session markdown is saved to:
+Saved to:
 - `~/Documents/Vocal Review/sessions/<timestamp>.md`
 
-Each file contains:
-- Session metadata
-- Staged actions
-- Apply results
-- Full transcript (assistant/user/system turns)
+Includes:
+- metadata
+- staged action list
+- apply results
+- full transcript
 
-## Development
-Run tests:
+## Quality Gates
 ```bash
+bun run typecheck
 bun test
 ```
 
-Run typecheck:
+Desktop compile checks:
 ```bash
-bun run typecheck
+bun --cwd desktop run build
+cargo check --manifest-path desktop/src-tauri/Cargo.toml
 ```
-
-## Next Enhancements
-- Streaming STT/TTS providers (Deepgram/Cartesia)
-- LLM intent extraction fallback for complex utterances
-- Desktop UI shell (Tauri)
-- Adaptive review pacing and interruption support

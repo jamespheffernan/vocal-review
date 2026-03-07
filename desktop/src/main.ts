@@ -1,0 +1,206 @@
+import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
+import "./styles.css";
+
+type Defaults = {
+  repo_root: string;
+  session_dir: string;
+};
+
+type OutputPayload = {
+  session_id: number;
+  stream: "stdout" | "stderr";
+  line: string;
+};
+
+type ExitPayload = {
+  session_id: number;
+  code: number;
+};
+
+type SessionLogMeta = {
+  file_name: string;
+  path: string;
+  modified_unix_ms: number;
+};
+
+const ui = {
+  repoRoot: document.querySelector<HTMLInputElement>("#repo-root")!,
+  sessionDir: document.querySelector<HTMLInputElement>("#session-dir")!,
+  limit: document.querySelector<HTMLInputElement>("#limit")!,
+  includeFolders: document.querySelector<HTMLInputElement>("#include-folders")!,
+  excludeFolders: document.querySelector<HTMLInputElement>("#exclude-folders")!,
+  dryRun: document.querySelector<HTMLInputElement>("#dry-run")!,
+  startButton: document.querySelector<HTMLButtonElement>("#start-session")!,
+  stopButton: document.querySelector<HTMLButtonElement>("#stop-session")!,
+  refreshLogsButton: document.querySelector<HTMLButtonElement>("#refresh-logs")!,
+  stream: document.querySelector<HTMLElement>("#output-stream")!,
+  inputForm: document.querySelector<HTMLFormElement>("#input-form")!,
+  responseInput: document.querySelector<HTMLInputElement>("#response-input")!,
+  stateBadge: document.querySelector<HTMLElement>("#session-state")!,
+  logsList: document.querySelector<HTMLUListElement>("#logs-list")!,
+  logContent: document.querySelector<HTMLElement>("#log-content")!,
+};
+
+let activeSessionId: number | null = null;
+
+function setIdleState(message = "Idle"): void {
+  activeSessionId = null;
+  ui.startButton.disabled = false;
+  ui.stopButton.disabled = true;
+  ui.responseInput.disabled = true;
+  ui.stateBadge.textContent = message;
+}
+
+function setRunningState(sessionId: number): void {
+  activeSessionId = sessionId;
+  ui.startButton.disabled = true;
+  ui.stopButton.disabled = false;
+  ui.responseInput.disabled = false;
+  ui.stateBadge.textContent = `Running session #${sessionId}`;
+}
+
+function appendStream(line: string): void {
+  ui.stream.textContent += `${line}\n`;
+  ui.stream.scrollTop = ui.stream.scrollHeight;
+}
+
+function parseCsv(value: string): string[] | undefined {
+  const list = value
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+
+  return list.length ? list : undefined;
+}
+
+async function loadDefaults(): Promise<void> {
+  const defaults = await invoke<Defaults>("get_defaults");
+  ui.repoRoot.value = defaults.repo_root;
+  ui.sessionDir.value = defaults.session_dir;
+}
+
+async function refreshLogs(): Promise<void> {
+  const logs = await invoke<SessionLogMeta[]>("list_session_logs", {
+    session_dir: ui.sessionDir.value,
+  });
+
+  ui.logsList.innerHTML = "";
+
+  if (!logs.length) {
+    const empty = document.createElement("li");
+    empty.textContent = "No session logs found yet.";
+    ui.logsList.appendChild(empty);
+    return;
+  }
+
+  logs.forEach((log) => {
+    const item = document.createElement("li");
+    const button = document.createElement("button");
+    const timestamp = new Date(log.modified_unix_ms).toLocaleString();
+    button.textContent = `${timestamp} · ${log.file_name}`;
+
+    button.addEventListener("click", async () => {
+      const content = await invoke<string>("read_session_log", { path: log.path });
+      ui.logContent.textContent = content;
+    });
+
+    item.appendChild(button);
+    ui.logsList.appendChild(item);
+  });
+}
+
+async function startSession(): Promise<void> {
+  ui.stream.textContent = "";
+  appendStream("[system] launching session...");
+
+  const limitValue = ui.limit.value.trim();
+  const limit = limitValue ? Number(limitValue) : undefined;
+
+  const sessionId = await invoke<number>("start_review", {
+    request: {
+      repo_root: ui.repoRoot.value,
+      dry_run: ui.dryRun.checked,
+      limit: Number.isFinite(limit) ? limit : undefined,
+      include_folders: parseCsv(ui.includeFolders.value),
+      exclude_folders: parseCsv(ui.excludeFolders.value),
+    },
+  });
+
+  setRunningState(sessionId);
+}
+
+async function sendResponse(value: string): Promise<void> {
+  if (activeSessionId === null) return;
+
+  await invoke("send_input", {
+    session_id: activeSessionId,
+    input: value,
+  });
+}
+
+async function stopSession(): Promise<void> {
+  if (activeSessionId === null) return;
+
+  await invoke("stop_review", {
+    session_id: activeSessionId,
+  });
+
+  appendStream("[system] stop requested.");
+  setIdleState("Stopping...");
+}
+
+window.addEventListener("DOMContentLoaded", async () => {
+  setIdleState();
+  await loadDefaults();
+  await refreshLogs();
+
+  await listen<OutputPayload>("review-output", (event) => {
+    if (activeSessionId === null || event.payload.session_id !== activeSessionId) return;
+    const prefix = event.payload.stream === "stderr" ? "[stderr] " : "";
+    appendStream(`${prefix}${event.payload.line}`);
+  });
+
+  await listen<ExitPayload>("review-exit", async (event) => {
+    if (activeSessionId === null || event.payload.session_id !== activeSessionId) return;
+    appendStream(`[system] session exited with code ${event.payload.code}.`);
+    setIdleState(`Last exit code: ${event.payload.code}`);
+    await refreshLogs();
+  });
+
+  ui.startButton.addEventListener("click", async () => {
+    try {
+      await startSession();
+    } catch (error) {
+      appendStream(`[error] ${String(error)}`);
+      setIdleState("Start failed");
+    }
+  });
+
+  ui.stopButton.addEventListener("click", async () => {
+    try {
+      await stopSession();
+    } catch (error) {
+      appendStream(`[error] ${String(error)}`);
+    }
+  });
+
+  ui.refreshLogsButton.addEventListener("click", async () => {
+    await refreshLogs();
+  });
+
+  ui.inputForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const value = ui.responseInput.value.trim();
+    if (!value) return;
+
+    ui.responseInput.value = "";
+    appendStream(`> ${value}`);
+
+    try {
+      await sendResponse(value);
+    } catch (error) {
+      appendStream(`[error] failed to send input: ${String(error)}`);
+    }
+  });
+});

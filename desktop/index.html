@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vocal Review Control Room</title>
+    <script type="module" src="/src/main.ts" defer></script>
+  </head>
+  <body>
+    <div class="noise"></div>
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Weekly Review Console</p>
+          <h1>Vocal Review Control Room</h1>
+          <p class="subtitle">Run your OmniFocus review with live session streaming and transcript history.</p>
+        </div>
+        <div class="session-state" id="session-state">Idle</div>
+      </header>
+
+      <section class="control-panel">
+        <label>
+          Repo Root
+          <input id="repo-root" type="text" placeholder="/path/to/repo" />
+        </label>
+        <label>
+          Session Directory
+          <input id="session-dir" type="text" placeholder="/path/to/sessions" />
+        </label>
+        <label>
+          Project Limit
+          <input id="limit" type="number" min="1" step="1" placeholder="25" />
+        </label>
+        <label>
+          Include Folders (comma)
+          <input id="include-folders" type="text" placeholder="Business Ventures & Career" />
+        </label>
+        <label>
+          Exclude Folders (comma)
+          <input id="exclude-folders" type="text" placeholder="Someday" />
+        </label>
+        <label class="toggle">
+          <input id="dry-run" type="checkbox" checked />
+          Dry Run
+        </label>
+        <div class="actions">
+          <button id="start-session" class="btn-primary">Start Session</button>
+          <button id="stop-session" class="btn-secondary" disabled>Stop Session</button>
+          <button id="refresh-logs" class="btn-ghost">Refresh Logs</button>
+        </div>
+      </section>
+
+      <section class="workspace">
+        <article class="stream-panel">
+          <h2>Live Session Stream</h2>
+          <pre id="output-stream" class="stream"></pre>
+          <form id="input-form" class="input-row">
+            <input id="response-input" type="text" placeholder="Type response and press Enter" />
+            <button id="send-response" type="submit">Send</button>
+          </form>
+        </article>
+
+        <aside class="log-panel">
+          <h2>Session Logs</h2>
+          <ul id="logs-list" class="logs-list"></ul>
+          <pre id="log-content" class="log-content">Select a log to view transcript details.</pre>
+        </aside>
+      </section>
+    </main>
+  </body>
+</html>

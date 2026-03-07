@@ -1,6 +1,6 @@
 import { Speaker } from "../audio/speaker.js";
 import { buildIntentHelp, buildPrimaryQuestion, buildProjectIntro } from "../dialogue/prompting.js";
-import { parseIntent } from "../dialogue/intent.js";
+import { IntentResolver } from "../dialogue/intentResolver.js";
 import { InputChannel } from "../io/input.js";
 import { Terminal } from "../io/terminal.js";
 import { OmniFocusService } from "../omni/service.js";
@@ -18,6 +18,7 @@ export class WeeklyReviewSession {
     private readonly terminal: Terminal,
     private readonly speaker: Speaker,
     private readonly input: InputChannel,
+    private readonly intentResolver: IntentResolver,
     private readonly options: SessionOptions,
   ) {}
 
@@ -179,12 +180,31 @@ export class WeeklyReviewSession {
       await this.assistant(buildIntentHelp());
 
       let response = await this.captureUserResponse();
-      let intent = parseIntent(response);
+      let resolution = await this.intentResolver.resolve({
+        userInput: response,
+        projectName: project.name,
+        projectFolder: project.folder,
+        tasks,
+      });
+      let intent = resolution.intent;
 
       if (intent.kind === "unknown") {
         await this.assistant("I did not parse that clearly. Please restate in one short line.");
         response = await this.captureUserResponse();
-        intent = parseIntent(response);
+        resolution = await this.intentResolver.resolve({
+          userInput: response,
+          projectName: project.name,
+          projectFolder: project.folder,
+          tasks,
+        });
+        intent = resolution.intent;
+      }
+
+      if (resolution.source === "llm") {
+        this.addTurn(
+          "system",
+          `Intent via LLM fallback (confidence ${resolution.confidence.toFixed(2)}): ${intent.kind}`,
+        );
       }
 
       await this.handleIntent(project.id, intent);

@@ -92,3 +92,9 @@ export interface ParsedIntent {
   taskTitle?: string;
   note?: string;
 }
+
+export interface IntentResolution {
+  intent: ParsedIntent;
+  source: "rule" | "llm";
+  confidence: number;
+}

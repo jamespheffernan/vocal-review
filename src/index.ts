@@ -1,6 +1,8 @@
 #!/usr/bin/env bun
-import { MacSaySpeaker, SilentSpeaker } from "./audio/speaker.js";
+import { chooseSpeaker } from "./audio/speaker.js";
 import { parseArgs, toSessionOptions } from "./config.js";
+import { IntentResolver } from "./dialogue/intentResolver.js";
+import { OpenAiIntentExtractor } from "./dialogue/llmIntent.js";
 import { buildInputChannel } from "./io/input.js";
 import { Terminal } from "./io/terminal.js";
 import { OfCliClient } from "./omni/ofCliClient.js";
@@ -23,7 +25,11 @@ Options:
   --help                       Show this help
 
 Environment:
-  OPENAI_API_KEY               Enables voice input transcription mode
+  OPENAI_API_KEY               Enables Whisper voice fallback + LLM intent fallback
+  OPENAI_INTENT_MODEL          Override intent fallback model (default gpt-4.1-mini)
+  DEEPGRAM_API_KEY             Enables streaming STT (preferred voice input mode)
+  CARTESIA_API_KEY             Enables Cartesia streaming TTS
+  CARTESIA_VOICE_ID            Optional Cartesia voice id override
   OF_CLI_PATH                  Default OmniFocus CLI path override
   VOCAL_REVIEW_SESSION_DIR     Default session output directory
 `);
@@ -45,14 +51,31 @@ async function main(): Promise<void> {
       terminal,
       textOnly: options.textOnly,
       openAiApiKey: process.env.OPENAI_API_KEY,
+      deepgramApiKey: process.env.DEEPGRAM_API_KEY,
     });
 
-    const speaker = options.textOnly ? new SilentSpeaker() : new MacSaySpeaker();
+    const speaker = await chooseSpeaker({
+      textOnly: options.textOnly,
+      cartesiaApiKey: process.env.CARTESIA_API_KEY,
+      cartesiaVoiceId: process.env.CARTESIA_VOICE_ID,
+    });
 
     const ofClient = new OfCliClient(options.ofPath);
     const service = new OmniFocusService(ofClient);
 
-    const session = new WeeklyReviewSession(service, terminal, speaker, input, options);
+    const llmExtractor = process.env.OPENAI_API_KEY
+      ? new OpenAiIntentExtractor(process.env.OPENAI_API_KEY)
+      : undefined;
+    const intentResolver = new IntentResolver(llmExtractor);
+
+    const session = new WeeklyReviewSession(
+      service,
+      terminal,
+      speaker,
+      input,
+      intentResolver,
+      options,
+    );
     const result = await session.run();
 
     terminal.print(`Session file: ${result.transcriptPath}`);
