@@ -114,6 +114,9 @@ async function refreshLogs(): Promise<void> {
 async function startSession(): Promise<void> {
   ui.stream.textContent = "";
   appendStream("[system] launching session...");
+  if (!ui.textOnly.checked) {
+    appendStream("[system] voice mode enabled: when prompted, press Send with an empty field to start recording.");
+  }
 
   const limitValue = ui.limit.value.trim();
   const limit = limitValue ? Number(limitValue) : undefined;
@@ -194,10 +197,9 @@ window.addEventListener("DOMContentLoaded", async () => {
   ui.inputForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const value = ui.responseInput.value.trim();
-    if (!value) return;
 
     ui.responseInput.value = "";
-    appendStream(`> ${value}`);
+    appendStream(value ? `> ${value}` : "> [ENTER]");
 
     try {
       await sendResponse(value);
