@@ -88,6 +88,46 @@ fn default_session_dir() -> PathBuf {
     PathBuf::from(".").join("sessions")
 }
 
+fn resolve_bun_executable() -> Result<PathBuf, String> {
+    if let Ok(custom) = env::var("BUN_PATH") {
+        let custom_path = PathBuf::from(custom);
+        if custom_path.exists() {
+            return Ok(custom_path);
+        }
+    }
+
+    if let Ok(output) = Command::new("which").arg("bun").output() {
+        if output.status.success() {
+            let discovered = String::from_utf8_lossy(&output.stdout).trim().to_string();
+            if !discovered.is_empty() {
+                let discovered_path = PathBuf::from(discovered);
+                if discovered_path.exists() {
+                    return Ok(discovered_path);
+                }
+            }
+        }
+    }
+
+    if let Ok(home) = env::var("HOME") {
+        let user_bun = PathBuf::from(home).join(".bun").join("bin").join("bun");
+        if user_bun.exists() {
+            return Ok(user_bun);
+        }
+    }
+
+    for candidate in ["/opt/homebrew/bin/bun", "/usr/local/bin/bun"] {
+        let candidate_path = PathBuf::from(candidate);
+        if candidate_path.exists() {
+            return Ok(candidate_path);
+        }
+    }
+
+    Err(
+        "Could not find Bun executable. Set BUN_PATH, or ensure bun is installed at /opt/homebrew/bin/bun."
+            .to_string(),
+    )
+}
+
 fn spawn_output_reader(
     app: AppHandle,
     session_id: u32,
@@ -154,6 +194,22 @@ fn start_review(
         .map(PathBuf::from)
         .unwrap_or_else(default_repo_root);
 
+    if !repo_root.exists() {
+        return Err(format!(
+            "Repo root does not exist: {}",
+            repo_root.to_string_lossy()
+        ));
+    }
+
+    if !repo_root.join("package.json").exists() {
+        return Err(format!(
+            "Repo root missing package.json: {}",
+            repo_root.to_string_lossy()
+        ));
+    }
+
+    let bun_executable = resolve_bun_executable()?;
+
     let mut args: Vec<String> = vec![
         "run".to_string(),
         "start".to_string(),
@@ -184,14 +240,20 @@ fn start_review(
         }
     }
 
-    let mut child = Command::new("bun")
+    let mut child = Command::new(&bun_executable)
         .args(&args)
-        .current_dir(repo_root)
+        .current_dir(&repo_root)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
-        .map_err(|error| format!("Failed to spawn review process: {error}"))?;
+        .map_err(|error| {
+            format!(
+                "Failed to spawn review process: {error}. bun='{}' cwd='{}'",
+                bun_executable.to_string_lossy(),
+                repo_root.to_string_lossy()
+            )
+        })?;
 
     let stdin = child
         .stdin
