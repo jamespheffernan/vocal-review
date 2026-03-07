@@ -118,6 +118,7 @@ async function startSession(): Promise<void> {
   appendStream("[system] launching session...");
   if (!ui.textOnly.checked) {
     appendStream("[system] voice mode enabled: when prompted, press Send with an empty field to start recording.");
+    appendStream("[system] tip: run 'bun run start -- --list-audio-devices' to verify your mic index.");
     if (ui.autoRecord.checked) {
       appendStream("[system] auto-start recording is enabled.");
     }

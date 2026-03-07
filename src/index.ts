@@ -4,6 +4,7 @@ import { parseArgs, toSessionOptions } from "./config.js";
 import { IntentResolver } from "./dialogue/intentResolver.js";
 import { OpenAiIntentExtractor } from "./dialogue/llmIntent.js";
 import { buildInputChannel } from "./io/input.js";
+import { formatAudioDeviceList, listAvfoundationAudioDevices } from "./io/audioDevices.js";
 import { Terminal } from "./io/terminal.js";
 import { OfCliClient } from "./omni/ofCliClient.js";
 import { OmniFocusService } from "./omni/service.js";
@@ -22,6 +23,7 @@ Options:
   --exclude-folders <csv>      Skip these folders
   --of-path <path>             Path to OmniFocus CLI binary
   --session-dir <path>         Directory for markdown session logs
+  --list-audio-devices         List AVFoundation audio devices and exit
   --help                       Show this help
 
 Environment:
@@ -32,12 +34,30 @@ Environment:
   CARTESIA_VOICE_ID            Optional Cartesia voice id override
   OF_CLI_PATH                  Default OmniFocus CLI path override
   VOCAL_REVIEW_SESSION_DIR     Default session output directory
+  VOCAL_REVIEW_AUDIO_INPUT     Full ffmpeg avfoundation input spec (e.g. none:1)
+  VOCAL_REVIEW_AUDIO_DEVICE_INDEX
+                               Audio device index for avfoundation (e.g. 0, 1, 2)
 `);
 }
 
 async function main(): Promise<void> {
   if (process.argv.includes("--help")) {
     printHelp();
+    return;
+  }
+
+  if (process.argv.includes("--list-audio-devices")) {
+    const devices = await listAvfoundationAudioDevices();
+    if (!devices.length) {
+      console.log("No AVFoundation audio input devices detected.");
+      return;
+    }
+
+    console.log("AVFoundation audio input devices:");
+    for (const device of devices) {
+      console.log(`- [${device.index}] ${device.name}`);
+    }
+    console.log(`Summary: ${formatAudioDeviceList(devices)}`);
     return;
   }
 

@@ -5,6 +5,7 @@ import { randomUUID } from "node:crypto";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { DeepgramClient } from "@deepgram/sdk";
+import { type AudioInputDevice, formatAudioDeviceList, listAvfoundationAudioDevices } from "./audioDevices.js";
 import { Terminal } from "./terminal.js";
 import { runCommand } from "../util/command.js";
 
@@ -23,8 +24,37 @@ export class TextInputChannel implements InputChannel {
   }
 }
 
+function formatError(error: unknown): string {
+  if (error instanceof Error) return error.message;
+  if (typeof error === "string") return error;
+
+  if (error && typeof error === "object") {
+    const maybeCode = "code" in error ? String((error as { code?: unknown }).code) : undefined;
+    const maybeReason = "reason" in error ? String((error as { reason?: unknown }).reason) : undefined;
+    const maybeMessage = "message" in error ? String((error as { message?: unknown }).message) : undefined;
+
+    const parts = [maybeCode, maybeReason, maybeMessage].filter(Boolean);
+    if (parts.length) return parts.join(" ");
+
+    try {
+      return JSON.stringify(error);
+    } catch {
+      return String(error);
+    }
+  }
+
+  return String(error);
+}
+
+function normalizeDeviceIndex(rawValue: string): string {
+  return rawValue.replace(/^:+/, "").trim();
+}
+
 abstract class BaseVoiceInputChannel implements InputChannel {
   readonly label = "voice" as const;
+  private audioDevices: AudioInputDevice[] | null = null;
+  private resolvedAudioInput: { specifier: string; label: string } | null = null;
+  private printedAudioInput = false;
 
   constructor(protected readonly terminal: Terminal, protected readonly maxSeconds = 18) {}
 
@@ -40,22 +70,86 @@ abstract class BaseVoiceInputChannel implements InputChannel {
     return preface.trim();
   }
 
-  protected printMicrophoneHint(): void {
+  private async loadAudioDevices(): Promise<AudioInputDevice[]> {
+    if (this.audioDevices !== null) return this.audioDevices;
+    try {
+      this.audioDevices = await listAvfoundationAudioDevices();
+    } catch {
+      this.audioDevices = [];
+    }
+    return this.audioDevices;
+  }
+
+  private async resolveAudioInput(): Promise<{ specifier: string; label: string }> {
+    if (this.resolvedAudioInput) return this.resolvedAudioInput;
+
+    const explicitInput = process.env.VOCAL_REVIEW_AUDIO_INPUT?.trim();
+    if (explicitInput) {
+      this.resolvedAudioInput = {
+        specifier: explicitInput,
+        label: `'${explicitInput}' from VOCAL_REVIEW_AUDIO_INPUT`,
+      };
+      return this.resolvedAudioInput;
+    }
+
+    const devices = await this.loadAudioDevices();
+    const explicitIndexRaw = process.env.VOCAL_REVIEW_AUDIO_DEVICE_INDEX?.trim();
+    if (explicitIndexRaw) {
+      const explicitIndex = normalizeDeviceIndex(explicitIndexRaw);
+      const matched = devices.find((device) => device.index === explicitIndex);
+      this.resolvedAudioInput = {
+        specifier: `:${explicitIndex}`,
+        label: matched
+          ? `'${matched.name}' [${matched.index}] from VOCAL_REVIEW_AUDIO_DEVICE_INDEX`
+          : `index ${explicitIndex} from VOCAL_REVIEW_AUDIO_DEVICE_INDEX`,
+      };
+      return this.resolvedAudioInput;
+    }
+
+    if (devices.length) {
+      const first = devices[0];
+      this.resolvedAudioInput = {
+        specifier: `:${first.index}`,
+        label: `auto-selected '${first.name}' [${first.index}]`,
+      };
+      return this.resolvedAudioInput;
+    }
+
+    this.resolvedAudioInput = {
+      specifier: ":0",
+      label: "fallback index 0 (no device list available)",
+    };
+    return this.resolvedAudioInput;
+  }
+
+  protected async getAudioInputSpecifier(): Promise<string> {
+    const resolved = await this.resolveAudioInput();
+    if (!this.printedAudioInput) {
+      this.printedAudioInput = true;
+      this.terminal.print(`[voice] using audio input ${resolved.label}.`);
+    }
+    return resolved.specifier;
+  }
+
+  protected async printMicrophoneHint(): Promise<void> {
     this.terminal.print(
       "[voice] Check macOS microphone permissions for the app and ffmpeg, and verify input device index.",
     );
+
+    const devices = await this.loadAudioDevices();
+    if (devices.length) {
+      this.terminal.print(`[voice] available audio devices: ${formatAudioDeviceList(devices)}`);
+      this.terminal.print("[voice] Set VOCAL_REVIEW_AUDIO_DEVICE_INDEX to one of these indexes.");
+    } else {
+      this.terminal.print("[voice] Could not list AVFoundation audio devices from ffmpeg.");
+    }
   }
 
   abstract captureResponse(): Promise<string>;
 }
 
 export class WhisperFileInputChannel extends BaseVoiceInputChannel {
-  constructor(
-    terminal: Terminal,
-    private readonly openAiApiKey: string,
-    maxSeconds = 18,
-    private readonly audioDeviceIndex = process.env.VOCAL_REVIEW_AUDIO_DEVICE_INDEX ?? "0",
-  ) {
+  constructor(terminal: Terminal, private readonly openAiApiKey: string, maxSeconds = 18) {
     super(terminal, maxSeconds);
   }
 
@@ -94,6 +188,7 @@ export class WhisperFileInputChannel extends BaseVoiceInputChannel {
 
     const fileName = `vocal-review-${randomUUID()}.m4a`;
     const audioPath = path.join(os.tmpdir(), fileName);
+    const audioInput = await this.getAudioInputSpecifier();
 
     this.terminal.print("Recording... Speak naturally.");
 
@@ -103,7 +198,7 @@ export class WhisperFileInputChannel extends BaseVoiceInputChannel {
         "-f",
         "avfoundation",
         "-i",
-        `:${this.audioDeviceIndex}`,
+        audioInput,
         "-t",
         String(this.maxSeconds),
         "-ac",
@@ -119,7 +214,7 @@ export class WhisperFileInputChannel extends BaseVoiceInputChannel {
     if (record.code !== 0) {
       const stderrSnippet = record.stderr.split("\n").slice(-8).join(" ").trim();
       this.terminal.print(`Recording failed. ${stderrSnippet || ""}`.trim());
-      this.printMicrophoneHint();
+      await this.printMicrophoneHint();
       return this.terminal.ask("Your response");
     }
 
@@ -129,7 +224,7 @@ export class WhisperFileInputChannel extends BaseVoiceInputChannel {
 
       if (!transcript) {
         this.terminal.print("[voice] No speech detected from microphone capture.");
-        this.printMicrophoneHint();
+        await this.printMicrophoneHint();
         return this.terminal.ask("I didn't catch that. Type your response");
       }
 
@@ -150,7 +245,6 @@ export class DeepgramStreamingInputChannel extends BaseVoiceInputChannel {
     private readonly deepgramApiKey: string,
     private readonly openAiFallbackApiKey?: string,
     maxSeconds = 18,
-    private readonly audioDeviceIndex = process.env.VOCAL_REVIEW_AUDIO_DEVICE_INDEX ?? "0",
   ) {
     super(terminal, maxSeconds);
   }
@@ -182,7 +276,7 @@ export class DeepgramStreamingInputChannel extends BaseVoiceInputChannel {
     }
   }
 
-  private async streamTranscription(): Promise<string> {
+  private async streamTranscription(audioInput: string): Promise<string> {
     const deepgram = new DeepgramClient({ apiKey: this.deepgramApiKey });
     this.terminal.print("[voice] connecting to Deepgram...");
 
@@ -230,7 +324,7 @@ export class DeepgramStreamingInputChannel extends BaseVoiceInputChannel {
         "-f",
         "avfoundation",
         "-i",
-        `:${this.audioDeviceIndex}`,
+        audioInput,
         "-t",
         String(this.maxSeconds),
         "-ac",
@@ -257,12 +351,15 @@ export class DeepgramStreamingInputChannel extends BaseVoiceInputChannel {
       }
     });
 
+    let bytesSent = 0;
+
     try {
       if (!ffmpeg.stdout) {
         throw new Error("ffmpeg stdout unavailable");
       }
 
       for await (const chunk of ffmpeg.stdout) {
+        bytesSent += chunk.length;
         socket.sendMedia(chunk as Buffer);
       }
 
@@ -270,6 +367,10 @@ export class DeepgramStreamingInputChannel extends BaseVoiceInputChannel {
       if (exitCode !== 0) {
         const stderrSnippet = ffmpegStderr.split("\n").slice(-10).join(" ").trim();
         throw new Error(`ffmpeg exited with code ${exitCode ?? -1}. ${stderrSnippet}`.trim());
+      }
+
+      if (bytesSent === 0) {
+        throw new Error("No audio bytes were captured from ffmpeg.");
       }
 
       this.terminal.print("[voice] finalizing transcript...");
@@ -309,11 +410,12 @@ export class DeepgramStreamingInputChannel extends BaseVoiceInputChannel {
     const preface = await this.prefaceCapturePrompt();
     if (preface) return preface;
 
+    const audioInput = await this.getAudioInputSpecifier();
     this.terminal.print("Listening with Deepgram... Speak naturally.");
 
     try {
       const transcript = await this.withTimeout(
-        this.streamTranscription(),
+        this.streamTranscription(audioInput),
         (this.maxSeconds + 15) * 1000,
         "Deepgram transcription",
       );
@@ -323,10 +425,10 @@ export class DeepgramStreamingInputChannel extends BaseVoiceInputChannel {
       return accepted ? transcript : this.terminal.ask("Please type your response");
     } catch (error) {
       this.deepgramDisabled = true;
-      this.deepgramDisableReason = String(error);
+      this.deepgramDisableReason = formatError(error);
       this.terminal.print(`Deepgram streaming failed (${this.deepgramDisableReason}).`);
       this.terminal.print("Deepgram is disabled for the rest of this session.");
-      this.printMicrophoneHint();
+      await this.printMicrophoneHint();
       return this.fallbackCapture();
     }
   }

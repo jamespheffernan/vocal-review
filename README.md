@@ -49,6 +49,7 @@ Useful flags:
 --exclude-folders "Someday"
 --of-path ~/.bun/bin/of
 --session-dir ~/Documents/Vocal\ Review/sessions
+--list-audio-devices
 ```
 
 ## Voice Provider Selection
@@ -71,7 +72,9 @@ TTS timeout control:
 - set `VOCAL_REVIEW_FORCE_LOCAL_TTS=1` to bypass network TTS entirely
 
 Voice input controls:
-- `VOCAL_REVIEW_AUDIO_DEVICE_INDEX` defaults to `0` for `ffmpeg` avfoundation capture
+- `bun run start -- --list-audio-devices` shows available AVFoundation mic indexes
+- `VOCAL_REVIEW_AUDIO_DEVICE_INDEX` selects an index from that list
+- `VOCAL_REVIEW_AUDIO_INPUT` overrides with a full ffmpeg avfoundation input spec (example: `none:1`)
 - if voice capture fails, check macOS Microphone permissions and try another device index
 
 ## LLM Intent Fallback
