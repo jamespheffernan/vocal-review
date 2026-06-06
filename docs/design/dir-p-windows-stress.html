@@ -1,0 +1,185 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Vocal Review — Windows (stress test)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Hanken+Grotesk:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --ink:#211e19; --ink2:#615c53; --faint:#a39c8f; --hair:#ece8df; --line:#f2efe8;
+  --accent:#e0901f; --accent-deep:#bf7510; --accent-soft:#fbeccc; --ok:#6f9a5a; --slate:#5b7186; --red:#c0573f;
+  --serif:'Instrument Serif',serif; --sans:'Hanken Grotesk',sans-serif; --mono:'DM Mono',monospace;
+  --bar:#f6f2ea;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;background:#cfccc3;}
+.stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#c9c6bd;}
+.canvas{width:1360px;height:860px;flex:none;position:relative;transform-origin:center;overflow:hidden;border-radius:18px;
+  color:var(--ink);font-family:var(--sans);
+  background:radial-gradient(120% 90% at 80% 6%,#f3efe6,transparent 55%),radial-gradient(100% 80% at 6% 100%,#e9e4d9,transparent 55%),linear-gradient(160deg,#edeae1,#e6e2d8);}
+.dots{position:absolute;inset:0;pointer-events:none;opacity:.5;background-image:radial-gradient(#0000000d 1px,transparent 1.4px);background-size:26px 26px;}
+
+.win{position:absolute;background:#fffdf9;border:1px solid var(--hair);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;
+  box-shadow:0 1px 2px rgba(50,44,34,.05),0 28px 54px -30px rgba(50,44,34,.4);}
+.wbar{height:34px;flex:none;background:var(--bar);border-bottom:1px solid var(--hair);display:flex;align-items:center;gap:8px;padding:0 12px;}
+.wbar .dots2{display:flex;gap:6px;}
+.wbar .dots2 i{width:9px;height:9px;border-radius:50%;background:#ddd6c8;}
+.wbar .wt{font-family:var(--mono);font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;color:var(--ink2);}
+.wbar .live{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);animation:bl 1.5s infinite;}
+@keyframes bl{50%{opacity:.4;}}
+.wbar .ct{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--faint);}
+.wbody{flex:1;overflow:hidden;position:relative;padding:18px 20px;}
+.fade{position:absolute;left:0;right:0;bottom:0;height:46px;background:linear-gradient(transparent,#fffdf9);pointer-events:none;}
+.sb{position:absolute;right:5px;top:14px;bottom:14px;width:4px;border-radius:2px;background:#0000000a;}
+.sb i{position:absolute;left:0;width:4px;border-radius:2px;background:#cfc6b5;}
+.rgrip{position:absolute;right:4px;bottom:4px;width:11px;height:11px;border-right:2px solid #d7cfbf;border-bottom:2px solid #d7cfbf;}
+
+/* CURRENT PROJECT — bounded small, LONG title */
+.proj{left:44px;top:44px;width:436px;height:308px;}
+.proj .ttl{font-family:var(--serif);font-size:38px;line-height:.98;}
+.proj .meta{display:flex;gap:7px;margin-top:14px;flex-wrap:wrap;}
+.proj .pill{font-family:var(--mono);font-size:10.5px;color:var(--ink2);background:#f6f2ea;border:1px solid var(--hair);padding:5px 10px;border-radius:7px;}
+.proj .pill.warn{color:var(--accent-deep);background:var(--accent-soft);border-color:#f1dcab;}
+.proj h4{font-family:var(--mono);font-size:9.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--faint);margin:18px 0 4px;}
+.proj .act{display:flex;align-items:center;gap:11px;padding:9px 0;font-size:15.5px;border-bottom:1px solid var(--line);}
+.proj .act:last-child{border-bottom:none;}
+.proj .ck{width:16px;height:16px;border-radius:5px;border:1.6px solid #d2ccbf;flex:none;}
+.proj .act.flag .ck{border-color:var(--accent);background:var(--accent-soft);}
+.proj .act.flag em{margin-left:auto;font-style:normal;font-family:var(--mono);font-size:9.5px;color:var(--accent-deep);}
+
+/* STAGED — grows, 6 items */
+.staged{left:44px;top:368px;width:436px;height:448px;}
+.staged .wbody{padding:0;display:flex;flex-direction:column;}
+.staged .list{flex:1;overflow:hidden;padding:6px 0;}
+.sitem{display:flex;gap:12px;align-items:flex-start;padding:12px 20px;border-bottom:1px solid var(--line);}
+.sitem .tag{font-family:var(--mono);font-size:9px;letter-spacing:.6px;text-transform:uppercase;padding:3px 7px;border-radius:5px;flex:none;margin-top:1px;}
+.t-na{background:var(--accent-soft);color:var(--accent-deep);}
+.t-hold{background:#e7edf2;color:var(--slate);}
+.t-inbox{background:#eef1ea;color:var(--ok);}
+.t-done{background:#eaf0e6;color:var(--ok);}
+.t-note{background:#f1ede6;color:var(--ink2);}
+.sitem .sv{font-size:14px;line-height:1.3;}
+.sitem .sv small{color:var(--faint);font-size:12px;}
+.sitem .x{margin-left:auto;color:var(--faint);font-size:15px;flex:none;}
+.staged .commit{flex:none;border-top:1px solid var(--hair);padding:12px 20px;display:flex;align-items:center;gap:12px;background:var(--bar);}
+.staged .commit .b{background:var(--ink);color:#fff;font-weight:600;font-size:13.5px;padding:9px 16px;border-radius:9px;}
+.staged .commit .n{font-family:var(--mono);font-size:11px;color:var(--ink2);}
+
+/* REVIEW QUEUE — long, smart display */
+.queue{left:500px;top:44px;width:332px;height:520px;}
+.queue .prog{display:flex;align-items:baseline;justify-content:space-between;}
+.queue .prog .big{font-family:var(--serif);font-size:30px;}
+.queue .prog .pc{font-family:var(--mono);font-size:11px;color:var(--ink2);}
+.queue .pbar{display:flex;gap:3px;margin:12px 0 18px;}
+.queue .pbar i{flex:1;height:4px;border-radius:2px;background:var(--hair);}
+.queue .pbar i.on{background:var(--accent);}
+.queue h4{font-family:var(--mono);font-size:9.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--faint);margin:14px 0 7px;}
+.qrow{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:14px;white-space:nowrap;overflow:hidden;}
+.qrow .d{width:7px;height:7px;border-radius:50%;background:#d8d2c6;flex:none;}
+.qrow .nm{overflow:hidden;text-overflow:ellipsis;}
+.qrow.now{font-weight:600;background:var(--accent-soft);margin:0 -12px;padding:9px 12px;border-radius:8px;}
+.qrow.now .d{background:var(--accent);box-shadow:0 0 7px var(--accent);}
+.qrow.up .nm{color:var(--ink2);}
+.qrow.rev{color:var(--faint);}.qrow.rev .d{background:var(--ok);}
+.qrow.rev .nm{text-overflow:ellipsis;overflow:hidden;}
+.queue .foot{position:absolute;left:0;right:0;bottom:0;background:var(--bar);border-top:1px solid var(--hair);padding:10px 20px;font-family:var(--mono);font-size:11px;color:var(--ink2);display:flex;justify-content:space-between;}
+
+/* VOICE hub — fixed small */
+.voice{left:500px;top:588px;width:332px;height:228px;align-items:stretch;}
+.voice .wbody{display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.orb{width:96px;height:96px;border-radius:50%;position:relative;background:radial-gradient(circle at 38% 30%,#fff0d4,#f3c878 30%,#d89a3e 64%,#9a6a25 100%);box-shadow:0 0 40px 5px rgba(224,144,31,.4),inset -7px -9px 22px rgba(60,38,8,.45),inset 6px 7px 18px rgba(255,243,214,.55);animation:breathe 4s ease-in-out infinite;}
+@keyframes breathe{0%,100%{transform:scale(.95);}50%{transform:scale(1.04);}}
+.voice .st{margin-top:18px;display:flex;align-items:center;gap:8px;font-size:12.5px;letter-spacing:1px;text-transform:uppercase;color:var(--accent-deep);}
+.voice .wv{display:flex;gap:3px;align-items:center;height:12px;}
+.voice .wv i{width:2.5px;background:var(--accent);border-radius:2px;animation:eq 1s ease-in-out infinite;}
+.voice .wv i:nth-child(2){height:12px;animation-delay:.15s;}.voice .wv i:nth-child(1){height:6px;}.voice .wv i:nth-child(3){height:9px;animation-delay:.3s;}.voice .wv i:nth-child(4){height:11px;animation-delay:.1s;}.voice .wv i:nth-child(5){height:6px;}
+@keyframes eq{0%,100%{transform:scaleY(.5);}50%{transform:scaleY(1);}}
+
+/* OBSIDIAN — variable, long history, scrollable */
+.obs{left:852px;top:44px;width:464px;height:772px;background:#fffdf6;border-color:#f0e8d3;}
+.obs .wbar{background:#f8f1df;}
+.obs .wbody{padding:20px 24px;font-size:14px;line-height:1.55;color:var(--ink2);}
+.obs .pgt{font-family:var(--serif);font-size:26px;color:var(--ink);line-height:1;}
+.obs .pid{font-family:var(--mono);font-size:11px;color:var(--faint);margin-top:6px;}
+.obs h3{font-family:var(--mono);font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--accent-deep);margin:22px 0 8px;}
+.obs ul{margin:6px 0 6px 4px;list-style:none;}
+.obs li{padding:3px 0 3px 18px;position:relative;}
+.obs li::before{content:"–";position:absolute;left:0;color:var(--faint);}
+.obs b{color:var(--ink);font-weight:600;}
+.obs p{margin:4px 0;}
+</style></head>
+<body><div class="stage"><div class="canvas" id="c">
+  <div class="dots"></div>
+
+  <!-- CURRENT PROJECT (long title) -->
+  <div class="win proj">
+    <div class="wbar"><span class="dots2"><i></i><i></i></span><span class="live"></span><span class="wt">Current Project</span></div>
+    <div class="wbody">
+      <div class="ttl">Renovate upstairs bathroom &amp; replace the vanity</div>
+      <div class="meta"><span class="pill">Active</span><span class="pill">2 remaining</span><span class="pill warn">Stalled · 3 wks</span></div>
+      <h4>Remaining actions</h4>
+      <div class="act"><span class="ck"></span>Get a quote from the tiling contractor</div>
+      <div class="act flag"><span class="ck"></span>Decide vanity finish — oak or walnut<em>flag</em></div>
+    </div>
+  </div>
+
+  <!-- STAGED (6 items) -->
+  <div class="win staged">
+    <div class="wbar"><span class="dots2"><i></i><i></i></span><span class="wt">Staged Changes</span><span class="ct">6 staged</span></div>
+    <div class="wbody">
+      <div class="list">
+        <div class="sitem"><span class="tag t-na">Next action</span><div class="sv">Get a quote from the tiling contractor <small>→ Renovate bathroom</small></div><span class="x">×</span></div>
+        <div class="sitem"><span class="tag t-hold">On hold</span><div class="sv">Set <b>Website redesign</b> on hold</div><span class="x">×</span></div>
+        <div class="sitem"><span class="tag t-inbox">Inbox</span><div class="sv">Ask Dad about the boiler service</div><span class="x">×</span></div>
+        <div class="sitem"><span class="tag t-done">Done</span><div class="sv">Mark <b>Measure cabinet run</b> complete</div><span class="x">×</span></div>
+        <div class="sitem"><span class="tag t-na">Next action</span><div class="sv">Email Sarah re: venue deposit <small>→ Portugal trip</small></div><span class="x">×</span></div>
+        <div class="sitem"><span class="tag t-note">Note</span><div class="sv">Q3 hiring — waiting on two candidate replies</div><span class="x">×</span></div>
+      </div>
+      <div class="commit"><span class="b">Commit Stage</span><span class="n">6 changes · Get Current</span></div>
+    </div>
+  </div>
+
+  <!-- REVIEW QUEUE (23, smart) -->
+  <div class="win queue">
+    <div class="wbar"><span class="dots2"><i></i><i></i></span><span class="wt">Review Queue</span><span class="ct">Get Current</span></div>
+    <div class="wbody">
+      <div class="prog"><span class="big">7 of 23</span><span class="pc">reviewed</span></div>
+      <div class="pbar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
+      <h4>Now</h4>
+      <div class="qrow now"><span class="d"></span><span class="nm">Renovate upstairs bathroom &amp; replace the vanity</span></div>
+      <h4>Up next</h4>
+      <div class="qrow up"><span class="d"></span><span class="nm">Q3 engineering hiring — two senior backfills</span></div>
+      <div class="qrow up"><span class="d"></span><span class="nm">Migrate billing off Stripe to in-house</span></div>
+      <div class="qrow up"><span class="d"></span><span class="nm">Plan &amp; book the Portugal trip (September)</span></div>
+      <div class="qrow up"><span class="d"></span><span class="nm">Refinance the mortgage before the fixed rate ends</span></div>
+      <div class="qrow up"><span class="d"></span><span class="nm">Annual insurance review — home, car, life</span></div>
+      <div class="fade"></div><div class="sb"><i style="top:0;height:40%"></i></div>
+    </div>
+    <div class="foot"><span>✓ 7 reviewed</span><span>16 remaining ↓</span></div>
+  </div>
+
+  <!-- VOICE hub -->
+  <div class="win voice">
+    <div class="wbar"><span class="dots2"><i></i><i></i></span><span class="live"></span><span class="wt">Voice</span><span class="ct">−6 dB</span></div>
+    <div class="wbody"><div class="orb"></div><div class="st"><span class="wv"><i></i><i></i><i></i><i></i><i></i></span>Listening</div></div>
+  </div>
+
+  <!-- OBSIDIAN (long history, scroll) -->
+  <div class="win obs">
+    <div class="wbar"><span class="dots2"><i></i><i></i></span><span class="wt">Obsidian · Project Page</span><span class="ct">⤢</span></div>
+    <div class="wbody">
+      <div class="pgt">Renovate upstairs bathroom</div>
+      <div class="pid">omnifocus-project-id: jTQiRpwzPJp · 4 pulse checks</div>
+      <h3>## Pulse Check — 2026-06-04</h3>
+      <ul><li><b>Still stalled.</b> Needs a concrete next move before the weekend.</li><li><b>Next action:</b> get the tiling quote, then decide the vanity finish.</li></ul>
+      <h3>## Pulse Check — 2026-05-21</h3>
+      <ul><li><b>Shelf type:</b> custom — leftover worktop offcut from the kitchen, not a standard product.</li><li><b>Screws:</b> has concrete screws (self-tapping into masonry) — no wall plugs needed.</li><li><b>Concern:</b> original estimate was 10–12 screws; concrete screws are bigger, may be too many holes.</li><li><b>Recommendation:</b> 4–6 screws on a cleat mount should be plenty. Measure to confirm.</li></ul>
+      <h3>## Pulse Check — 2026-05-09</h3>
+      <ul><li>Found the OnBuy order confirmation — sealant + brackets arrived.</li><li>Blocked on deciding the mounting method for the heavy offcut.</li></ul>
+      <h3>## Notes</h3>
+      <p>Vanity options narrowed to oak vs. walnut. Walnut is +£180 but matches the floor. Waiting on the contractor before committing.</p>
+      <div class="fade"></div><div class="sb"><i style="top:0;height:30%"></i></div><div class="rgrip"></div>
+    </div>
+  </div>
+</div></div>
+<script>function fit(){var c=document.getElementById('c');var k=Math.min(innerWidth/1360,innerHeight/860);c.style.transform='scale('+k+')';}addEventListener('resize',fit);addEventListener('load',fit);fit();</script>
+</body></html>

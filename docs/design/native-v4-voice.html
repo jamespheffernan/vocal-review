@@ -1,0 +1,175 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Vocal Review — Native v4 (voice-forward)</title>
+<style>
+:root{
+  --content:#ffffff; --bar:#f7f7f9; --side:#f1f1f4; --inspector:#f3f3f6; --inset:#f4f4f7; --elevated:#ffffff;
+  --ink:#1b1c1e; --ink2:#595f67; --faint:#9aa0a8; --hair:#e6e6ea;
+  --accent:#1f7d5c; --accent-text:#176049; --accent-soft:#d8efe4; --accent-tint:#f0f9f4;
+  --success:#2aa747; --rec:#ff3b30; --on-accent:#ffffff;
+  --shadow:0 1px 2px rgba(20,30,45,.05),0 18px 40px -28px rgba(20,30,45,.22);
+}
+.dark{
+  --content:#1e1e21; --bar:#252529; --side:#161618; --inspector:#161618; --inset:#27272c; --elevated:#2b2b30;
+  --ink:#f1f1f4; --ink2:#b6b6bd; --faint:#7f7f88; --hair:#3a3a41;
+  --accent:#46c596; --accent-text:#46c596; --accent-soft:rgba(70,197,150,.16); --accent-tint:rgba(238,180,94,.085);
+  --success:#49c869; --rec:#ff5a52; --on-accent:#1e1e21;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 20px 44px -28px rgba(0,0,0,.6);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;background:#c9ccd1;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;-webkit-font-smoothing:antialiased;}
+.stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;}
+.win{width:1360px;height:838px;flex:none;position:relative;transform-origin:center;background:var(--content);color:var(--ink);
+  border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 44px 100px -26px rgba(0,0,0,.5),0 0 0 .5px rgba(0,0,0,.12);}
+.rounded{font-family:ui-rounded,-apple-system,system-ui,sans-serif;}
+
+.tb{height:56px;flex:none;display:flex;align-items:center;gap:14px;padding:0 18px;background:var(--bar);border-bottom:.5px solid var(--hair);}
+.lights{display:flex;gap:8px;}.lights i{width:12px;height:12px;border-radius:50%;}
+.lights .r{background:#ff5f57;}.lights .y{background:#febc2e;}.lights .g{background:#28c840;}
+.htext{display:flex;flex-direction:column;gap:1px;margin-left:6px;}
+.htitle{font-size:15px;font-weight:600;}.hsub{font-size:12px;color:var(--ink2);}
+.sp{flex:1;}
+.iconbtn{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--ink2);font-size:15px;}
+.commit{font-size:13px;font-weight:600;color:var(--on-accent);background:var(--accent);padding:7px 15px;border-radius:8px;}
+
+.main{flex:1;display:flex;min-height:0;}
+
+/* sidebar */
+.side{width:224px;flex:none;background:var(--side);border-right:.5px solid var(--hair);padding:14px 12px;display:flex;flex-direction:column;gap:2px;overflow:hidden;}
+.side .sec{font-size:11px;font-weight:600;color:var(--faint);padding:12px 10px 6px;}
+.side .sec.q{display:flex;justify-content:space-between;}
+.srow{display:flex;align-items:center;gap:10px;height:32px;padding:0 10px;border-radius:8px;font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;}
+.srow .ic{width:16px;text-align:center;font-size:13px;color:var(--ink2);flex:none;}
+.srow .nm{overflow:hidden;text-overflow:ellipsis;}
+.srow .ct{margin-left:auto;font-size:12px;color:var(--faint);flex:none;padding-left:6px;}
+.srow.sel{background:var(--accent-soft);color:var(--accent-text);font-weight:600;}
+.srow.sel .ic,.srow.sel .ct{color:var(--accent-text);}
+.srow.dim{color:var(--ink2);}
+.pdot{width:8px;height:8px;border-radius:50%;background:var(--faint);flex:none;}
+.srow.sel .pdot{background:var(--accent);}.srow.dim .pdot{background:var(--hair);}
+.sbar{display:flex;gap:3px;padding:6px 10px 2px;}
+.sbar i{flex:1;height:3px;border-radius:2px;background:var(--hair);}.sbar i.on{background:var(--accent);}
+
+/* FOCUS — voice forward */
+.focus{flex:1;display:flex;flex-direction:column;padding:24px 30px 20px;min-width:0;}
+.ctxrow{display:flex;align-items:center;gap:12px;}
+.ctxrow .l{font-size:11px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--accent-text);}
+.ctxrow .sp{flex:1;}
+.ctxrow .r{font-size:12px;color:var(--faint);}
+.title{font-size:27px;font-weight:600;letter-spacing:-.3px;margin-top:9px;}
+.pills{display:flex;gap:7px;margin-top:12px;}
+.pill{font-size:12px;color:var(--ink2);background:var(--inset);border:.5px solid var(--hair);padding:4px 10px;border-radius:99px;}
+.pill.warn{color:var(--accent-text);background:var(--accent-soft);border-color:transparent;font-weight:500;}
+.pill.act{display:flex;align-items:center;gap:7px;}
+.pill.act .ck{width:13px;height:13px;border-radius:4px;border:1.4px solid var(--faint);}
+.pill.act.flag .ck{border-color:var(--accent);background:var(--accent-soft);}
+
+/* THE VOICE HERO — emotional center */
+.voice{flex:1;min-height:0;margin-top:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(120% 80% at 50% 42%,var(--accent-tint),transparent 70%);border-radius:18px;padding:26px 26px;text-align:center;position:relative;}
+.coachlbl{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--accent-text);}
+.coachlbl .pd{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);}
+.coachq{font-size:27px;line-height:1.28;font-weight:500;letter-spacing:-.3px;margin-top:14px;max-width:30ch;}
+.wave{display:flex;align-items:center;justify-content:center;gap:3px;height:84px;margin-top:26px;filter:drop-shadow(0 0 14px color-mix(in srgb,var(--accent) 45%,transparent));}
+.wave i{width:4px;border-radius:3px;background:linear-gradient(180deg,var(--accent),color-mix(in srgb,var(--accent) 55%,transparent));animation:eq 1s ease-in-out infinite;}
+@keyframes eq{0%,100%{transform:scaleY(.18);}50%{transform:scaleY(1);}}
+.vstate{display:flex;align-items:center;gap:10px;margin-top:24px;font-size:14px;color:var(--ink2);}
+.vstate .lr{display:flex;align-items:center;gap:7px;color:var(--accent-text);font-weight:600;}
+.vstate .lr .d{width:8px;height:8px;border-radius:50%;background:var(--rec);box-shadow:0 0 8px var(--rec);animation:bl 1.3s infinite;}
+@keyframes bl{50%{opacity:.35;}}
+.vstate .partial{font-style:italic;color:var(--faint);}
+.chips{display:flex;gap:9px;margin-top:22px;justify-content:center;flex-wrap:wrap;}
+.chip{font-size:13.5px;font-weight:500;padding:8px 15px;border-radius:9px;border:1px solid var(--hair);background:var(--elevated);color:var(--ink);}
+.chip.primary{background:var(--accent);color:var(--on-accent);border-color:transparent;}
+.note{margin-top:16px;padding-left:16px;border-left:2.5px solid var(--accent);}
+.note .nh{font-size:11px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--accent-text);}
+.note .nq{font-size:14px;color:var(--ink2);margin-top:5px;}
+
+/* inspector */
+.insp{width:300px;flex:none;background:var(--inspector);border-left:.5px solid var(--hair);display:flex;flex-direction:column;}
+.insec{padding:20px 18px;}
+.insec.grow{flex:1;min-height:0;border-top:.5px solid var(--hair);}
+.ih{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.ih .t{font-size:11px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--faint);}
+.ih .c{font-size:12px;color:var(--faint);}
+.scard{background:var(--elevated);border:.5px solid var(--hair);border-radius:11px;padding:14px;box-shadow:var(--shadow);}
+.scard .row{display:flex;}.scard .k{font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--accent-text);}
+.scard .x{margin-left:auto;color:var(--faint);font-size:12px;}
+.scard .v{font-size:14.5px;font-weight:600;margin-top:7px;}.scard .v small{display:block;font-weight:400;color:var(--ink2);font-size:13px;margin-top:3px;}
+.turn{margin-top:14px;}.turn:first-of-type{margin-top:0;}
+.turn .w{font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--faint);}
+.turn.c .w{color:var(--accent-text);}
+.turn .x{font-size:13px;line-height:1.5;margin-top:3px;color:var(--ink2);}.turn.c .x{color:var(--ink);}
+
+/* dock — voice primary */
+.dock{height:66px;flex:none;display:flex;align-items:center;gap:12px;padding:0 18px;background:var(--bar);border-top:.5px solid var(--hair);}
+.bigmic{width:44px;height:44px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 0 0 6px var(--accent-soft);flex:none;}
+.field{flex:1;height:40px;background:var(--elevated);border:.5px solid var(--hair);border-radius:10px;display:flex;align-items:center;padding:0 14px;color:var(--faint);font-size:14px;}
+.sw{width:36px;height:22px;border-radius:99px;background:var(--accent);position:relative;}
+.sw::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:2px;right:2px;}
+.swl{font-size:12px;color:var(--faint);}
+.dbtn{height:40px;padding:0 17px;border-radius:10px;font-size:14px;font-weight:600;display:flex;align-items:center;background:var(--accent);color:var(--on-accent);}
+</style></head>
+<body><div class="stage"><div class="win" id="c">
+  <div class="tb">
+    <div class="lights"><i class="r"></i><i class="y"></i><i class="g"></i></div>
+    <div class="htext"><div class="htitle">Vocal Review</div><div class="hsub">Get Current · Project 1 of 4</div></div>
+    <div class="sp"></div>
+    <div class="iconbtn">◐</div>
+    <div class="commit">Commit Stage</div>
+  </div>
+  <div class="main">
+    <div class="side">
+      <div class="sec">Review</div>
+      <div class="srow dim"><span class="ic">◔</span><span class="nm">Get Clear</span><span class="ct">4</span></div>
+      <div class="srow sel"><span class="ic">◑</span><span class="nm">Get Current</span><span class="ct">1/4</span></div>
+      <div class="srow dim"><span class="ic">◕</span><span class="nm">Get Creative</span></div>
+      <div class="sec q"><span>Queue</span><span>1 of 4</span></div>
+      <div class="sbar"><i class="on"></i><i></i><i></i><i></i></div>
+      <div class="srow sel"><span class="pdot"></span><span class="nm">Kitchen remodel</span></div>
+      <div class="srow dim"><span class="pdot"></span><span class="nm">Website redesign</span></div>
+      <div class="srow dim"><span class="pdot"></span><span class="nm">Q3 engineering hiring</span></div>
+      <div class="srow dim"><span class="pdot"></span><span class="nm">Garden &amp; landscaping</span></div>
+    </div>
+    <div class="focus">
+      <div class="ctxrow"><span class="l">Get Current</span><span class="sp"></span><span class="r">Awaiting decision</span></div>
+      <div class="title rounded">Kitchen remodel</div>
+      <div class="pills">
+        <span class="pill">Active</span><span class="pill warn">Stalled · 3 wks</span>
+        <span class="pill act"><span class="ck"></span>Get a quote from the tiling contractor</span>
+        <span class="pill act flag"><span class="ck"></span>Decide vanity finish</span>
+      </div>
+      <div class="voice">
+        <div class="coachlbl"><span class="pd"></span>Coach</div>
+        <div class="coachq rounded">This one's stalled. What's the very next physical step — or should it go on hold?</div>
+        <div class="wave" id="wave"></div>
+        <div class="vstate"><span class="lr"><span class="d"></span>Listening</span><span class="partial">“call the contractor monday…”</span></div>
+        <div class="chips"><span class="chip primary">Add next action</span><span class="chip">Put on hold</span><span class="chip">Move on</span></div>
+      </div>
+      <div class="note"><div class="nh">Obsidian · Pulse Check 2026-06-04</div><div class="nq">Needs a concrete next move before the weekend.</div></div>
+    </div>
+    <div class="insp">
+      <div class="insec">
+        <div class="ih"><span class="t">Staged Changes</span><span class="c">1</span></div>
+        <div class="scard"><div class="row"><span class="k">Next Action</span><span class="x">✕</span></div><div class="v">Call the contractor Monday<small>→ Kitchen remodel</small></div></div>
+      </div>
+      <div class="insec grow">
+        <div class="ih"><span class="t">Conversation</span><span class="c">Listening</span></div>
+        <div class="turn c"><div class="w">Coach</div><div class="x">This one's stalled — what's the very next physical step?</div></div>
+        <div class="turn"><div class="w">You</div><div class="x">Call the contractor Monday.</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="dock">
+    <div class="bigmic">●</div>
+    <div class="field">Listening… or type a turn</div>
+    <div class="sw"></div><span class="swl">Auto</span>
+    <div class="dbtn">Submit</div>
+  </div>
+</div></div>
+<script>
+var w=document.getElementById('wave');for(var i=0;i<44;i++){var b=document.createElement('i');b.style.animationDelay=(-(i*0.06)).toFixed(2)+'s';b.style.animationDuration=(0.7+((i*53)%11)/10).toFixed(2)+'s';var h=18+((i*37)%70);b.style.height=h+'px';w.appendChild(b);}
+function fit(){var c=document.getElementById('c');var k=Math.min(innerWidth/1360,innerHeight/838);c.style.transform='scale('+k+')';}addEventListener('resize',fit);addEventListener('load',fit);fit();</script>
+<button onclick="document.body.classList.toggle('dark')" style="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:99;font:600 12px/1 -apple-system,system-ui,sans-serif;padding:8px 15px;border-radius:99px;border:1px solid rgba(128,128,128,.3);background:rgba(150,150,150,.2);color:#999;cursor:pointer;backdrop-filter:blur(10px);">Toggle light / dark</button>
+</body></html>

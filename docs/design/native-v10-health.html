@@ -1,0 +1,221 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Vocal Review — Native v10 (health + live changes)</title>
+<style>
+:root{
+  --content:#ffffff; --bar:#f7f7f9; --inset:#f4f4f7; --elevated:#ffffff;
+  --ink:#1b1c1e; --ink2:#5a616a; --faint:#9aa0a8; --hair:#e6e6ea; --hair2:#eeeef1;
+  --accent:#1f7d5c; --accent-text:#176049; --accent-soft:#d8efe4; --accent-tint:#f0f9f4;
+  --success:#2aa747; --success-soft:#e3f3e6; --success-text:#1f8a38; --rec:#ff3b30; --on-accent:#ffffff;
+  --shadow:0 1px 2px rgba(20,30,45,.05),0 18px 40px -28px rgba(20,30,45,.22);
+  --hud:#ffffff; --hudshadow:0 2px 6px rgba(20,30,45,.08),0 34px 70px -26px rgba(20,30,45,.42);
+}
+.dark{
+  --content:#1d1d20; --bar:#252529; --inset:#27272c; --elevated:#2b2b30;
+  --ink:#f1f1f4; --ink2:#b2b2ba; --faint:#7f7f88; --hair:#34343a; --hair2:#2a2a2f;
+  --accent:#46c596; --accent-text:#46c596; --accent-soft:rgba(70,197,150,.16); --accent-tint:rgba(238,180,94,.07);
+  --success:#49c869; --success-soft:rgba(73,200,105,.15); --success-text:#5fd07e; --rec:#ff5a52; --on-accent:#1e1e21;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 20px 44px -28px rgba(0,0,0,.6);
+  --hud:#2c2c31; --hudshadow:0 2px 8px rgba(0,0,0,.5),0 40px 80px -22px rgba(0,0,0,.8);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;background:#c9ccd1;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;-webkit-font-smoothing:antialiased;}
+.stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;}
+.win{width:1360px;height:838px;flex:none;position:relative;transform-origin:center;background:var(--content);color:var(--ink);
+  border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 44px 100px -26px rgba(0,0,0,.5),0 0 0 .5px rgba(0,0,0,.12);}
+.rounded{font-family:ui-rounded,-apple-system,system-ui,sans-serif;}
+.mono{font-variant-numeric:tabular-nums;font-feature-settings:"tnum";}
+
+.tb{height:50px;flex:none;display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--bar);border-bottom:.5px solid var(--hair);position:relative;z-index:5;}
+.lights{display:flex;gap:8px;}.lights i{width:12px;height:12px;border-radius:50%;}
+.lights .r{background:#ff5f57;}.lights .y{background:#febc2e;}.lights .g{background:#28c840;}
+.htext{display:flex;align-items:baseline;gap:9px;margin-left:6px;}
+.htitle{font-size:14px;font-weight:600;}.hsub{font-size:11.5px;color:var(--ink2);}
+.pbar{display:flex;gap:3px;margin-left:6px;}.pbar i{width:16px;height:3px;border-radius:2px;background:var(--hair);}.pbar i.on{background:var(--accent);}
+.sp{flex:1;}
+.tbtn{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink2);border:.5px solid var(--hair);background:var(--inset);padding:6px 11px;border-radius:8px;}
+.tbtn .d{width:7px;height:7px;border-radius:50%;background:var(--success);}
+.tbtn.changes{position:relative;}
+.iconbtn{width:27px;height:27px;border-radius:7px;display:flex;align-items:center;justify-content:center;color:var(--ink2);font-size:14px;border:.5px solid var(--hair);background:var(--inset);}
+
+/* change-log popover */
+.log{position:absolute;top:46px;right:48px;width:300px;background:var(--hud);border:.5px solid var(--hair);border-radius:13px;box-shadow:var(--hudshadow);padding:13px 14px;z-index:9;display:none;}
+.showlog .log{display:block;}
+.log .lh{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;}
+.log .lh .t{font-size:10.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--faint);}
+.log .lh .a{font-size:11.5px;color:var(--accent-text);font-weight:600;}
+.lrow{display:flex;align-items:flex-start;gap:9px;padding:8px 0;border-bottom:.5px solid var(--hair2);font-size:12.5px;}
+.lrow:last-of-type{border-bottom:none;}
+.lrow .i{width:16px;height:16px;border-radius:5px;background:var(--success-soft);color:var(--success-text);display:flex;align-items:center;justify-content:center;font-size:9px;flex:none;margin-top:1px;}
+.lrow .i.h{background:var(--accent-soft);color:var(--accent-text);}
+.lrow .tx{flex:1;line-height:1.4;}.lrow .tx b{font-weight:600;}.lrow .tx small{color:var(--faint);display:block;margin-top:1px;}
+.lrow .u{font-size:11px;color:var(--ink2);}
+.log .note{margin-top:10px;font-size:11px;color:var(--faint);line-height:1.45;}
+
+.body{flex:1;min-height:0;position:relative;overflow:hidden;}
+.doc{padding:24px 44px 80px;}
+
+/* health header — the verification */
+.titlerow{display:flex;align-items:baseline;gap:13px;}
+.dtitle{font-size:25px;font-weight:600;letter-spacing:-.45px;}
+.tmeta{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--faint);}
+.tmeta .sep{color:var(--hair);}
+.reason{margin-top:8px;font-size:13.5px;color:var(--ink2);line-height:1.45;max-width:720px;}
+.reason b{color:var(--accent-text);font-weight:600;}
+.health{margin-top:15px;display:flex;gap:9px;flex-wrap:wrap;}
+.hc{display:flex;align-items:center;gap:9px;padding:9px 13px;border-radius:10px;background:var(--inset);border:.5px solid var(--hair);font-size:13px;}
+.hc .i{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;flex:none;}
+.hc.ok{background:var(--success-soft);border-color:transparent;}
+.hc.ok .i{background:var(--success);color:#fff;}
+.hc.ok .k{color:var(--success-text);font-weight:600;}
+.hc.warn{background:var(--accent-tint);border-color:transparent;}
+.hc.warn .i{background:var(--accent);color:var(--on-accent);}
+.hc.warn .k{color:var(--accent-text);font-weight:600;}
+.hc .k{margin-right:2px;}.hc .v{color:var(--ink2);}
+.hc.ok .v{color:var(--success-text);}
+
+.cols{display:flex;gap:34px;margin-top:24px;}
+.cols .c1{flex:1.25;min-width:0;}
+.cols .c2{flex:1;min-width:0;}
+.shead{display:flex;align-items:baseline;gap:10px;padding-bottom:6px;border-bottom:.5px solid var(--hair2);}
+.shead .t{font-size:10.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--ink2);}
+.shead .c{font-size:11px;color:var(--faint);}
+.shead .src{margin-left:auto;font-size:9.5px;font-weight:600;letter-spacing:.3px;text-transform:uppercase;color:var(--faint);}
+.shead2{margin-top:24px;}
+
+.alist{margin-top:3px;}
+.arow{display:flex;align-items:center;gap:11px;height:34px;border-bottom:.5px solid var(--hair2);font-size:14px;}
+.arow .ck{width:16px;height:16px;border-radius:5px;border:1.5px solid var(--faint);flex:none;}
+.arow.flag .ck{border-color:var(--accent);background:var(--accent-soft);}
+.arow .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.arow .r{margin-left:auto;font-size:11px;color:var(--faint);display:flex;align-items:center;gap:9px;flex:none;}
+.arow .r .due{color:var(--ink2);}.arow .r .due.soon{color:var(--accent-text);font-weight:600;}
+.arow .r .fl{color:var(--accent);}.arow .r .wait{font-style:italic;}
+.arow.added{background:var(--success-soft);margin:0 -8px;padding:0 8px;border-radius:7px;border-bottom:none;}
+.arow.added .ck{border:none;background:var(--success);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;}
+.arow.added .new{font-size:9px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--success-text);}
+.arow.added .undo{font-size:11px;color:var(--ink2);border-left:.5px solid var(--hair);padding-left:9px;}
+.arow.done{height:30px;color:var(--faint);}
+.arow.done .ck{border:none;background:var(--success);color:#fff;display:flex;align-items:center;justify-content:center;font-size:9px;border-radius:50%;width:14px;height:14px;}
+.arow.done .lbl{text-decoration:line-through;}
+.arow:last-child{border-bottom:none;}
+
+.brief{margin-top:8px;font-size:13px;line-height:1.55;color:var(--ink2);}
+.brief b{color:var(--ink);font-weight:600;}.brief p{margin-top:6px;}
+.plist{margin-top:5px;}
+.pe{padding:8px 0;border-bottom:.5px solid var(--hair2);font-size:12.5px;line-height:1.5;color:var(--ink2);}
+.pe:last-child{border-bottom:none;}
+.pe .d{font-weight:700;color:var(--ink);margin-right:4px;}
+.pe.now .d{color:var(--accent-text);}
+.pe .ago{font-size:10px;color:var(--faint);margin-left:4px;}
+.dfade{position:absolute;left:0;right:0;bottom:0;height:64px;background:linear-gradient(180deg,transparent,var(--content));pointer-events:none;}
+
+/* voice */
+.voicebar{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;height:48px;padding:0 16px 0 6px;background:var(--hud);border:.5px solid var(--hair);border-radius:99px;box-shadow:var(--hudshadow);}
+.voicebar .mic{width:37px;height:37px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;font-size:14px;flex:none;}
+.voicebar .vq{font-size:13px;color:var(--ink2);max-width:520px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.voicebar .vq b{color:var(--accent-text);font-weight:600;}
+.voicebar .kbd{font-size:10.5px;font-weight:600;color:var(--faint);border:.5px solid var(--hair);border-radius:6px;padding:3px 8px;flex:none;}
+.scrim{position:absolute;left:0;right:0;bottom:0;height:220px;pointer-events:none;display:none;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--content) 55%,transparent));}
+.hud{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:660px;display:none;background:var(--hud);border:.5px solid var(--hair);border-radius:18px;box-shadow:var(--hudshadow);padding:16px 20px 14px;flex-direction:column;gap:12px;}
+.talking .voicebar{display:none;}.talking .hud{display:flex;}.talking .scrim{display:block;}
+.hud .ask{display:flex;align-items:flex-start;gap:11px;}
+.hud .ask .badge{font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--accent-text);background:var(--accent-soft);padding:5px 8px;border-radius:6px;flex:none;margin-top:2px;}
+.hud .ask .q{font-size:18px;line-height:1.32;font-weight:500;letter-spacing:-.2px;}
+.hud .listen{display:flex;align-items:center;gap:13px;padding:10px 13px;background:var(--accent-tint);border-radius:12px;}
+.hud .wave{display:flex;align-items:center;gap:3px;height:32px;flex:none;filter:drop-shadow(0 0 9px color-mix(in srgb,var(--accent) 45%,transparent));}
+.hud .wave i{width:3px;border-radius:3px;background:var(--accent);animation:eq 1s ease-in-out infinite;}
+@keyframes eq{0%,100%{transform:scaleY(.18);}50%{transform:scaleY(1);}}
+.hud .partial{font-size:14.5px;font-style:italic;color:var(--ink2);flex:1;}
+.hud .rec{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:600;color:var(--accent-text);flex:none;}
+.hud .rec .d{width:8px;height:8px;border-radius:50%;background:var(--rec);box-shadow:0 0 8px var(--rec);animation:bl 1.3s infinite;}
+@keyframes bl{50%{opacity:.35;}}
+.hud .foot{display:flex;align-items:center;gap:9px;}
+.hud .chips{display:flex;gap:7px;flex:1;}
+.chip{font-size:12px;font-weight:500;padding:6px 11px;border-radius:8px;border:.5px solid var(--hair);background:var(--elevated);color:var(--ink);}
+.chip.primary{background:var(--accent);color:var(--on-accent);border-color:transparent;}
+.hud .sw{width:34px;height:21px;border-radius:99px;background:var(--accent);position:relative;flex:none;}
+.hud .sw::after{content:"";position:absolute;width:17px;height:17px;border-radius:50%;background:#fff;top:2px;right:2px;}
+.hud .swl{font-size:11px;color:var(--faint);}
+</style></head>
+<body><div class="stage"><div class="win" id="c">
+  <div class="tb">
+    <div class="lights"><i class="r"></i><i class="y"></i><i class="g"></i></div>
+    <div class="htext"><span class="htitle">Vocal Review</span><span class="hsub">Get Current · 1 of 4</span></div>
+    <div class="pbar"><i class="on"></i><i></i><i></i><i></i></div>
+    <div class="sp"></div>
+    <div class="tbtn">↶ Undo</div>
+    <div class="tbtn changes">✓ 3 changes ▾</div>
+    <div class="iconbtn">◐</div>
+  </div>
+
+  <div class="log">
+    <div class="lh"><span class="t">Changes this review</span><span class="a">Undo all</span></div>
+    <div class="lrow"><span class="i">✓</span><span class="tx"><b>Added next action</b><small>Kitchen remodel · Call the contractor Monday</small></span><span class="u">↶</span></div>
+    <div class="lrow"><span class="i h">⚑</span><span class="tx"><b>Flagged for decision</b><small>Kitchen remodel · vanity finish</small></span><span class="u">↶</span></div>
+    <div class="lrow"><span class="i">✓</span><span class="tx"><b>Completed</b><small>Website redesign · ship hero section</small></span><span class="u">↶</span></div>
+    <div class="note">Changes apply as you talk. They sync to OmniFocus &amp; Obsidian when you finish the review — undo any time before then.</div>
+  </div>
+
+  <div class="body">
+    <div class="doc">
+      <div class="titlerow">
+        <div class="dtitle rounded">Kitchen remodel</div>
+        <div class="tmeta"><span>Home › Renovation</span><span class="sep">·</span><span>Active since Apr</span><span class="sep">·</span><span>Target before August</span></div>
+      </div>
+      <div class="reason"><b>Up for review</b> — surfaced because it had no next action and hasn't moved in 3 weeks.</div>
+
+      <div class="health">
+        <div class="hc ok"><span class="i">✓</span><span><span class="k">Next action</span><span class="v">Call contractor Monday · just added</span></span></div>
+        <div class="hc warn"><span class="i">!</span><span><span class="k">Momentum</span><span class="v">stalled 3 wks</span></span></div>
+        <div class="hc warn"><span class="i">⚑</span><span><span class="k">1 flagged</span><span class="v">vanity finish</span></span></div>
+        <div class="hc ok"><span class="i">✓</span><span><span class="k">Reviewed</span><span class="v">just now</span></span></div>
+      </div>
+
+      <div class="cols">
+        <div class="c1">
+          <div class="shead"><span class="t">Actions</span><span class="c">4 open · 2 done</span><span class="src">OmniFocus</span></div>
+          <div class="alist">
+            <div class="arow added"><span class="ck">✓</span><span class="lbl">Call the contractor Monday</span><span class="r"><span class="new">Added</span><span class="due soon mono">due Mon</span><span class="undo">Undo</span></span></div>
+            <div class="arow"><span class="ck"></span><span class="lbl">Get a quote from the tiling contractor</span><span class="r"><span class="wait">waiting on Reyes</span></span></div>
+            <div class="arow flag"><span class="ck"></span><span class="lbl">Decide vanity finish — oak or walnut</span><span class="r"><span class="fl">⚑</span></span></div>
+            <div class="arow"><span class="ck"></span><span class="lbl">Confirm tile install date</span><span class="r"><span class="due mono">defer Jun 12</span></span></div>
+            <div class="arow done"><span class="ck">✓</span><span class="lbl">Measure the back wall</span><span class="r mono">May 28</span></div>
+            <div class="arow done"><span class="ck">✓</span><span class="lbl">Order cabinets</span><span class="r mono">May 19</span></div>
+          </div>
+          <div class="shead shead2"><span class="t">Brief</span><span class="src">Obsidian</span></div>
+          <div class="brief"><b>Full gut before we host in August.</b> Keeping the footprint; new cabinets, counters, tile, refinished island. Contractor is Reyes &amp; Co; budget $18k (+$2k buffer). Risk is the tile lead time — everything waits on the install date.</div>
+        </div>
+        <div class="c2">
+          <div class="shead"><span class="t">Pulse Check history</span><span class="c">3</span><span class="src">Obsidian</span></div>
+          <div class="plist">
+            <div class="pe now"><span class="d">Jun 4</span><span class="ago">yesterday</span> — Stalled. Tiler never called back. Chase Reyes or line up a second quote this week. Vanity finish still open — leaning walnut but want a sample.</div>
+            <div class="pe"><span class="d">May 21</span><span class="ago">2 wks ago</span> — Cabinets ordered (6-week lead). Back wall measured. Momentum felt good heading into the long weekend.</div>
+            <div class="pe"><span class="d">May 7</span><span class="ago">4 wks ago</span> — Kicked off. Budget approved, contractor booked. Need to finalize tile before anything else can move.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="dfade"></div>
+  </div>
+
+  <div class="voicebar">
+    <div class="mic">●</div>
+    <div class="vq"><b>Coach:</b> Next action's set — anything blocking the tile, or move on?</div>
+    <div class="kbd">⌘R reply</div>
+  </div>
+  <div class="scrim"></div>
+  <div class="hud">
+    <div class="ask"><span class="badge">Coach</span><span class="q rounded">Next action's set. Is the tiler quote actually moving, or should that wait — and are we good to move on?</span></div>
+    <div class="listen"><span class="wave" id="wave"></span><span class="partial">“let's chase reyes, then move on…”</span><span class="rec"><span class="d"></span>Listening</span></div>
+    <div class="foot"><div class="chips"><span class="chip primary">Next project</span><span class="chip">Put on hold</span><span class="chip">Add a note</span></div><div class="sw"></div><span class="swl">Auto</span></div>
+  </div>
+</div></div>
+<script>
+var w=document.getElementById('wave');for(var i=0;i<28;i++){var b=document.createElement('i');b.style.animationDelay=(-(i*0.055)).toFixed(2)+'s';b.style.animationDuration=(0.7+((i*53)%11)/10).toFixed(2)+'s';b.style.height=(9+((i*37)%24))+'px';w.appendChild(b);}
+function fit(){var c=document.getElementById('c');var k=Math.min(innerWidth/1360,innerHeight/838);c.style.transform='scale('+k+')';}addEventListener('resize',fit);addEventListener('load',fit);fit();</script>
+<button onclick="document.body.classList.toggle('dark')" style="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:99;font:600 12px/1 -apple-system,system-ui,sans-serif;padding:8px 15px;border-radius:99px;border:1px solid rgba(128,128,128,.3);background:rgba(150,150,150,.2);color:#999;cursor:pointer;backdrop-filter:blur(10px);">light / dark</button>
+<button onclick="document.body.classList.toggle('talking')" style="position:fixed;top:12px;left:calc(50% + 86px);z-index:99;font:600 12px/1 -apple-system,system-ui,sans-serif;padding:8px 14px;border-radius:99px;border:1px solid rgba(128,128,128,.3);background:rgba(150,150,150,.2);color:#999;cursor:pointer;backdrop-filter:blur(10px);">rest / talk</button>
+<button onclick="document.body.classList.toggle('showlog')" style="position:fixed;top:12px;left:calc(50% + 168px);z-index:99;font:600 12px/1 -apple-system,system-ui,sans-serif;padding:8px 14px;border-radius:99px;border:1px solid rgba(128,128,128,.3);background:rgba(150,150,150,.2);color:#999;cursor:pointer;backdrop-filter:blur(10px);">change log</button>
+</body></html>

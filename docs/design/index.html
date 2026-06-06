@@ -1,0 +1,123 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Vocal Review — Design Directions</title>
+<style>
+:root{
+  --bg:#f4f4f6; --card:#ffffff; --ink:#1b1c1e; --ink2:#595f67; --faint:#9aa0a8; --hair:#e3e3e8;
+  --accent:#cf8512; --accent-text:#a4660a; --accent-soft:#fbeccd; --accent-tint:#fdf7ec;
+  --shadow:0 1px 2px rgba(20,30,45,.05),0 14px 34px -22px rgba(20,30,45,.28);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#161618; --card:#202024; --ink:#f1f1f4; --ink2:#b6b6bd; --faint:#7f7f88; --hair:#34343a;
+  --accent:#eeb45e; --accent-text:#eeb45e; --accent-soft:rgba(238,180,94,.16); --accent-tint:rgba(238,180,94,.08);
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 18px 40px -24px rgba(0,0,0,.7);
+}}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100%;}
+.rounded{font-family:ui-rounded,-apple-system,system-ui,sans-serif;}
+.wrap{max-width:1080px;margin:0 auto;padding:54px 32px 80px;}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;}
+.head h1{font-size:30px;font-weight:600;letter-spacing:-.5px;}
+.head .sub{font-size:14px;color:var(--ink2);margin-top:7px;max-width:520px;line-height:1.5;}
+.head .port{font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums;border:.5px solid var(--hair);background:var(--card);padding:7px 12px;border-radius:99px;}
+.lab{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--faint);margin:38px 0 14px;display:flex;align-items:center;gap:11px;}
+.lab .ln{flex:1;height:.5px;background:var(--hair);}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;}
+a.card{display:block;text-decoration:none;color:inherit;background:var(--card);border:.5px solid var(--hair);border-radius:15px;
+  padding:20px 21px;box-shadow:var(--shadow);transition:transform .14s ease,border-color .14s ease;position:relative;overflow:hidden;}
+a.card:hover{transform:translateY(-3px);border-color:var(--accent);}
+a.card .tag{font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--accent-text);background:var(--accent-soft);padding:4px 9px;border-radius:7px;display:inline-block;}
+a.card h3{font-size:19px;font-weight:600;letter-spacing:-.2px;margin-top:13px;}
+a.card h3 .v{color:var(--accent-text);font-weight:700;margin-right:7px;}
+a.card p{font-size:13.5px;line-height:1.5;color:var(--ink2);margin-top:8px;}
+a.card .go{font-size:12.5px;font-weight:600;color:var(--accent-text);margin-top:14px;display:inline-flex;align-items:center;gap:5px;}
+a.card.feat{grid-column:1/-1;display:flex;gap:24px;align-items:center;padding:24px 26px;}
+a.card.feat .body{flex:1;}
+a.card.feat h3{font-size:23px;margin-top:11px;}
+a.card.feat .badge{flex:none;width:74px;height:74px;border-radius:18px;background:var(--accent-soft);color:var(--accent-text);
+  display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700;}
+.toggles{font-size:12px;color:var(--faint);margin-top:9px;}
+.toggles b{color:var(--accent-text);font-weight:600;}
+.arch a{color:var(--ink2);}
+.arch a.card{padding:15px 17px;}
+.arch a.card h3{font-size:15px;margin-top:9px;}
+.foot{margin-top:46px;font-size:12.5px;color:var(--faint);line-height:1.6;}
+</style></head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div>
+      <h1 class="rounded">Vocal Review — design directions</h1>
+      <div class="sub">Native macOS look-and-feel exploration. Locked palette (single amber accent, light/dark). The open question: where the conversation lives.</div>
+    </div>
+    <div class="port">localhost:4599</div>
+  </div>
+
+  <div class="lab"><span>Current candidate</span><span class="ln"></span></div>
+  <div class="grid">
+    <a class="card feat" href="native-v14-coaching.html">
+      <div class="badge rounded">v14</div>
+      <div class="body">
+        <span class="tag">Latest · coaching range</span>
+        <h3 class="rounded">Coaching moments — storyboard</h3>
+        <p>The coach as a real GTD thinking partner, not a clerk. Tabbed scenarios: <b>Pressure-test</b> (vague action flagged "not a physical action," pushed to a concrete step), <b>Zombie → let go</b> (4× deferred → names the pattern, offers drop / Someday-Maybe), <b>Define outcome</b> (no "done" defined → writes it to Obsidian Purpose, action falls out), and <b>Healthy</b> (restraint — confirm and move on). Voice-led: the coach <b>speaks</b> (waveform + spoken caption) and you <b>reply by voice</b> — the GTD options are things he says, not buttons you tap.</p>
+        <div class="toggles">Tabs top-left · <b>◀ Play ▶</b> bottom-left · <b>light / dark</b> top-center</div>
+        <span class="go">Open →</span>
+      </div>
+    </a>
+    <a class="card" href="native-v13-scenarios.html">
+      <span class="tag">Edit mechanics</span>
+      <h3 class="rounded"><span class="v">v13</span>Drop · Multi-project · Correction</h3>
+      <p>The other storyboard — how edits behave: heavier ops with prominent Undo, one answer fanning out across two projects (cross-project safety banner), and vague→exact correction.</p>
+      <span class="go">Open →</span>
+    </a>
+    <a class="card" href="native-v11-edits.html">
+      <span class="tag">The UI itself</span>
+      <h3 class="rounded"><span class="v">v11</span>Live page + edits ledger</h3>
+      <p>The canonical static screen the storyboards are built on — hero next action with context tag, editable notes, the verification ledger.</p>
+      <span class="go">Open →</span>
+    </a>
+  </div>
+
+  <div class="lab"><span>Three philosophies</span><span class="ln"></span></div>
+  <div class="grid">
+    <a class="card" href="native-v8b-obsidian.html">
+      <span class="tag">v8 developed</span>
+      <h3 class="rounded"><span class="v">8b</span>Obsidian canvas</h3>
+      <p>Quiet full-width canvas with a dedicated Obsidian reading pane + Pulse timeline. Voice pill / HUD. The step before the dossier.</p>
+      <span class="go">Open →</span>
+    </a>
+    <a class="card" href="native-v8-hud.html">
+      <h3 class="rounded"><span class="v">8</span>Quiet Canvas + HUD</h3>
+      <p>No conversation column. Calm review canvas; voice floats as a macOS-dictation-style capsule over the bottom.</p>
+      <span class="go">Open →</span>
+    </a>
+    <a class="card" href="native-v7-spine.html">
+      <h3 class="rounded"><span class="v">7</span>Conversation Spine</h3>
+      <p>The dialogue is the center column; the project moves to the right as reference. Reads like Mail/Messages.</p>
+      <span class="go">Open →</span>
+    </a>
+    <a class="card" href="native-v6-focal.html">
+      <h3 class="rounded"><span class="v">6</span>Focal Coach</h3>
+      <p>The coach's current question is the whole screen; past turns fold into a pill. A guided interview, not a chat log.</p>
+      <span class="go">Open →</span>
+    </a>
+  </div>
+
+  <div class="lab arch"><span>Earlier explorations</span><span class="ln"></span></div>
+  <div class="grid arch">
+    <a class="card" href="native-v12-storyboard.html"><h3 class="rounded"><span class="v">12</span>Storyboard (single scenario)</h3></a>
+    <a class="card" href="native-v10-health.html"><h3 class="rounded"><span class="v">10</span>Health check + live changes</h3></a>
+    <a class="card" href="native-v9c-rail.html"><h3 class="rounded"><span class="v">9c</span>Dossier (facts rail)</h3></a>
+    <a class="card" href="native-v9b-dense.html"><h3 class="rounded"><span class="v">9b</span>Dossier (dense, single column)</h3></a>
+    <a class="card" href="native-v9-dossier.html"><h3 class="rounded"><span class="v">9</span>Dossier (boxed)</h3></a>
+    <a class="card" href="native-v5-conversation.html"><h3 class="rounded"><span class="v">5</span>Bottom conversation band</h3></a>
+    <a class="card" href="native-v4-voice.html"><h3 class="rounded"><span class="v">4</span>Voice-forward</h3></a>
+    <a class="card" href="native-v3-polished.html"><h3 class="rounded"><span class="v">3</span>3-column polished</h3></a>
+    <a class="card" href="look-and-feel-mockups.html"><h3 class="rounded">Original lineup</h3></a>
+  </div>
+
+  <div class="foot">Tip: open any version directly, e.g. <code>localhost:4599/native-v9-dossier.html</code>. Earlier aesthetic studies (console, riso, modernist, etc.) live at <code>dir-*.html</code>.</div>
+</div>
+</body></html>

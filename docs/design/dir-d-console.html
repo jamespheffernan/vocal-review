@@ -1,0 +1,132 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Vocal Review — Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Darker+Grotesque:wght@500;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --chassis:#d9d6cc; --chassis-hi:#ebe8df; --chassis-lo:#bdb9ad; --groove:#a8a497;
+  --screen:#16181c; --screen2:#1d2026; --glow:#9fe8c4; --glow-dim:#4f7f68;
+  --amber:#ffb23e; --org:#ff5a23; --lime:#c4e23f; --key:#e9e6dd; --keytop:#f5f3ec;
+  --ink:#26241e; --mono:'DM Mono',monospace; --disp:'Darker Grotesque',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;background:#34332e;}
+.stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(120% 120% at 50% 0%,#46453e,#2c2b27);}
+.dev{width:1360px;height:860px;border-radius:30px;position:relative;transform-origin:center;color:var(--ink);
+  background:linear-gradient(180deg,var(--chassis-hi),var(--chassis) 12%,var(--chassis) 88%,var(--chassis-lo));
+  box-shadow:0 60px 120px -30px rgba(0,0,0,.7), inset 0 2px 0 rgba(255,255,255,.7), inset 0 -3px 6px rgba(0,0,0,.25);
+  padding:26px 30px;display:flex;flex-direction:column;font-family:var(--mono);}
+.screw{position:absolute;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#c9c5b9,#8f8b7e);box-shadow:inset 0 1px 2px rgba(0,0,0,.4);}
+.screw::after{content:"";position:absolute;inset:4px;border-top:1.5px solid #6f6c61;transform:rotate(35deg);}
+.s1{top:13px;left:13px;}.s2{top:13px;right:13px;}.s3{bottom:13px;left:13px;}.s4{bottom:13px;right:13px;}
+
+.plate{display:flex;align-items:flex-end;justify-content:space-between;padding:0 6px 16px;}
+.brand{font-family:var(--disp);font-weight:900;font-size:34px;letter-spacing:1px;line-height:.8;text-transform:uppercase;color:#2a2822;}
+.brand small{display:block;font-family:var(--mono);font-size:10px;letter-spacing:3px;color:#79766b;margin-top:6px;}
+.spec{font-size:10px;letter-spacing:2px;color:#79766b;text-align:right;line-height:1.8;}
+.rec{display:inline-flex;align-items:center;gap:6px;color:var(--org);}
+.rec .d{width:8px;height:8px;border-radius:50%;background:var(--org);box-shadow:0 0 8px var(--org);animation:blink 1.4s infinite;}
+@keyframes blink{50%{opacity:.3;}}
+
+.deck{flex:1;display:grid;grid-template-columns:1.55fr 0.95fr;gap:22px;min-height:0;}
+
+/* recessed LCD screen */
+.screen{border-radius:16px;background:linear-gradient(180deg,var(--screen2),var(--screen));position:relative;overflow:hidden;
+  box-shadow:inset 0 3px 10px rgba(0,0,0,.8), inset 0 0 0 1px rgba(0,0,0,.6), 0 1px 0 rgba(255,255,255,.6);
+  padding:24px 26px;color:var(--glow);display:flex;flex-direction:column;}
+.screen::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.18) 2px 3px);pointer-events:none;opacity:.5;}
+.screen .scl{font-size:11px;letter-spacing:2px;color:var(--glow-dim);display:flex;justify-content:space-between;}
+.screen .big{font-family:var(--disp);font-weight:800;font-size:60px;line-height:.85;letter-spacing:0;color:#eafff2;text-shadow:0 0 18px rgba(159,232,196,.5);margin-top:14px;text-transform:uppercase;}
+.tags{display:flex;gap:8px;margin-top:16px;}
+.tag{font-size:11px;letter-spacing:1px;border:1px solid var(--glow-dim);color:var(--glow);padding:4px 10px;border-radius:4px;}
+.tag.alert{color:#0e0e0e;background:var(--amber);border-color:var(--amber);box-shadow:0 0 14px rgba(255,178,62,.5);}
+.lcdlist{margin-top:22px;font-size:14px;letter-spacing:.5px;}
+.lcdlist .li{display:flex;gap:12px;padding:8px 0;border-bottom:1px dashed rgba(159,232,196,.18);}
+.lcdlist .li .b{color:var(--glow-dim);}
+.lcdlist .li.flag .b{color:var(--amber);}
+.lcdlist .li.flag span:last-child{margin-left:auto;color:var(--amber);font-size:11px;}
+.lcdlist .li.done{color:var(--glow-dim);}
+.osc{margin-top:auto;display:flex;align-items:center;gap:14px;}
+.osc svg{flex:1;height:46px;}
+.osc .lab{font-size:11px;letter-spacing:2px;color:var(--glow);}
+
+/* control panel (right) */
+.panel{display:flex;flex-direction:column;gap:16px;min-height:0;}
+.module{background:linear-gradient(180deg,#e4e1d8,#d3cfc4);border-radius:13px;padding:14px 15px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8), 0 2px 4px rgba(0,0,0,.16);}
+.module .h{font-size:10px;letter-spacing:2.4px;color:#79766b;text-transform:uppercase;margin-bottom:10px;display:flex;justify-content:space-between;}
+.vu{display:flex;align-items:flex-end;gap:4px;height:54px;}
+.vu i{flex:1;border-radius:2px;background:#b6b2a6;align-self:stretch;transform-origin:bottom;}
+.vu i.on{background:var(--lime);}
+.vu i.hot{background:var(--org);}
+.staged-k{font-size:10px;letter-spacing:1.5px;color:var(--org);}
+.staged-v{font-family:var(--disp);font-weight:700;font-size:21px;line-height:.95;color:#2a2822;margin-top:5px;text-transform:uppercase;}
+.staged-v small{font-family:var(--mono);font-size:11px;letter-spacing:0;text-transform:none;color:#79766b;display:block;margin-top:5px;}
+.knobrow{display:flex;gap:14px;align-items:center;}
+.knob{width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fbfaf6,#c9c5b9);position:relative;box-shadow:0 3px 6px rgba(0,0,0,.25), inset 0 0 0 4px #dedacf;}
+.knob::after{content:"";position:absolute;width:4px;height:18px;border-radius:2px;background:var(--org);left:50%;top:8px;transform:translateX(-50%);}
+.knoblab{font-size:10px;letter-spacing:1.5px;color:#79766b;}
+.dlg{font-size:12.5px;line-height:1.5;color:#3a382f;}
+.dlg .w{color:var(--org);font-weight:500;}
+.dlg .w.you{color:#79766b;}
+
+/* key row */
+.keys{display:flex;align-items:stretch;gap:12px;margin-top:18px;}
+.kfield{flex:1;background:var(--screen);border-radius:11px;display:flex;align-items:center;padding:0 16px;color:var(--glow-dim);font-size:13px;letter-spacing:.5px;box-shadow:inset 0 2px 6px rgba(0,0,0,.7);}
+.key{min-width:78px;border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:12px 16px;font-family:var(--disp);font-weight:800;font-size:20px;letter-spacing:.5px;text-transform:uppercase;color:#2a2822;
+  background:linear-gradient(180deg,var(--keytop),var(--key));box-shadow:0 4px 0 var(--groove),0 5px 8px rgba(0,0,0,.28);}
+.key small{font-family:var(--mono);font-weight:400;font-size:9px;letter-spacing:1.5px;color:#86837a;}
+.key.talk{background:linear-gradient(180deg,#ff7a4a,var(--org));color:#fff;box-shadow:0 4px 0 #c23c12,0 6px 12px rgba(255,90,35,.4);}
+.key.talk small{color:rgba(255,255,255,.8);}
+.key.lime{background:linear-gradient(180deg,#d6f06a,var(--lime));box-shadow:0 4px 0 #93ad26,0 5px 8px rgba(0,0,0,.28);}
+</style></head>
+<body><div class="stage"><div class="dev" id="c">
+<span class="screw s1"></span><span class="screw s2"></span><span class="screw s3"></span><span class="screw s4"></span>
+<div class="plate">
+  <div class="brand">Vocal&nbsp;Review<small>WEEKLY REVIEW INSTRUMENT</small></div>
+  <div class="spec">MODEL GTD&middot;1 / REV.01<br/>STAGE 02 — GET CURRENT &middot; 01/04<br/><span class="rec"><span class="d"></span>LISTENING</span></div>
+</div>
+<div class="deck">
+  <div class="screen">
+    <div class="scl"><span>FOCUS // PROJECT</span><span>AWAITING DECISION</span></div>
+    <div class="big">Kitchen<br/>remodel</div>
+    <div class="tags"><span class="tag">ACTIVE</span><span class="tag">2 REMAINING</span><span class="tag alert">STALLED</span></div>
+    <div class="lcdlist">
+      <div class="li"><span class="b">○</span><span>Get quote from contractor</span></div>
+      <div class="li flag"><span class="b">◉</span><span>Pick tile</span><span>FLAG</span></div>
+      <div class="li done"><span class="b">✓</span><span>Measure cabinet run · Jun 4</span></div>
+    </div>
+    <div class="osc">
+      <svg viewBox="0 0 380 46" preserveAspectRatio="none"><polyline fill="none" stroke="#9fe8c4" stroke-width="1.6" points="0,23 30,23 44,8 58,38 72,16 86,30 100,23 130,23 150,4 166,42 182,20 198,28 214,23 250,23 268,12 284,34 300,18 316,30 332,23 380,23"><animate attributeName="opacity" values="0.6;1;0.6" dur="1.4s" repeatCount="indefinite"/></polyline></svg>
+      <span class="lab">▶ VOICE IN</span>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="module"><div class="h"><span>Input Level</span><span>−6dB</span></div>
+      <div class="vu"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="hot"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="module"><div class="h"><span>Staged</span><span>01</span></div>
+      <div class="staged-k">NEXT ACTION</div>
+      <div class="staged-v">Call contractor Monday<small>→ Kitchen remodel</small></div>
+    </div>
+    <div class="module"><div class="h"><span>Transport</span></div>
+      <div class="knobrow"><div class="knob"></div><div><div class="knoblab">MODE</div><div class="knoblab" style="color:#2a2822;font-size:13px;margin-top:3px">AUTO·LISTEN</div></div></div>
+    </div>
+    <div class="module" style="flex:1;display:flex;flex-direction:column"><div class="h"><span>Dialogue</span></div>
+      <div class="dlg"><span class="w">COACH › </span>Stalled — what's the next physical step?</div>
+      <div class="dlg" style="margin-top:8px"><span class="w you">YOU › </span>Call the contractor Monday.</div>
+    </div>
+  </div>
+</div>
+<div class="keys">
+  <div class="kfield">TYPE A TURN, OR SPEAK ›</div>
+  <div class="key lime">⏎<small>SUBMIT</small></div>
+  <div class="key talk">◉<small>TALK</small></div>
+  <div class="key">◐<small>AUTO</small></div>
+</div>
+</div></div>
+<script>function fit(){var c=document.getElementById('c');var k=Math.min(innerWidth/1360,innerHeight/860);c.style.transform='scale('+k+')';}addEventListener('resize',fit);addEventListener('load',fit);fit();
+var bars=document.querySelectorAll('.vu i');setInterval(function(){bars.forEach(function(b,i){var on=Math.random()*14>i+3;b.className=on?(i>9?'hot':'on'):'';});},260);</script>
+</body></html>

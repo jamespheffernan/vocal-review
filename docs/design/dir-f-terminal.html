@@ -1,0 +1,113 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Vocal Review — Terminal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#070b09; --grn:#52f7a6; --grn2:#2dc07c; --dim:#1c6147; --hair:#11392a;
+  --amber:#ffba5c; --mag:#ff5c9d; --ink:#bfeeda;
+  --mono:'JetBrains Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;}
+.stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#020403;}
+.canvas{width:1360px;height:860px;position:relative;overflow:hidden;transform-origin:center;background:radial-gradient(120% 110% at 50% 40%,#0a110d,#060908 70%,#040605);
+  color:var(--grn);font-family:var(--mono);font-size:14px;line-height:1.5;border-radius:14px;
+  box-shadow:0 50px 120px -30px rgba(0,0,0,.9), inset 0 0 0 1px #0d2b20;}
+.scan{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.28) 2px 4px);opacity:.55;z-index:5;}
+.vig{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 180px rgba(0,0,0,.85);border-radius:14px;z-index:6;}
+.flick{position:absolute;inset:0;background:rgba(82,247,166,.018);pointer-events:none;animation:fl .12s steps(2) infinite;z-index:4;}
+@keyframes fl{50%{opacity:.4;}}
+.glow{text-shadow:0 0 7px rgba(82,247,166,.45);}
+.frame{position:absolute;inset:0;padding:22px 26px;display:flex;flex-direction:column;z-index:3;}
+
+.statusbar{display:flex;gap:0;border:1px solid var(--dim);}
+.statusbar .seg{padding:7px 14px;border-right:1px solid var(--dim);font-size:12.5px;letter-spacing:1px;}
+.statusbar .seg.b{background:var(--grn);color:#04140d;font-weight:700;border-right:none;}
+.statusbar .seg.amber{color:var(--amber);}
+.statusbar .grow{flex:1;}
+.statusbar .rec .d{color:var(--amber);animation:bl 1.1s steps(2) infinite;}
+@keyframes bl{50%{opacity:0;}}
+
+.main{flex:1;display:grid;grid-template-columns:1.5fr 1fr;gap:20px;margin-top:18px;min-height:0;}
+.panel{border:1px solid var(--dim);position:relative;padding:24px 20px 16px;display:flex;flex-direction:column;min-height:0;}
+.panel>.lab{position:absolute;top:-8px;left:14px;background:var(--bg);padding:0 8px;font-size:11px;letter-spacing:2px;color:var(--grn2);}
+.panel>.lab b{color:var(--grn);}
+
+.big{font-size:46px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#aeffdb;line-height:.95;}
+.sline{margin-top:14px;font-size:13px;color:var(--ink);}
+.sline .w{color:var(--amber);font-weight:700;}
+.tlist{margin-top:18px;font-size:14.5px;}
+.tlist div{padding:5px 0;color:var(--ink);}
+.tlist .bx{color:var(--grn2);}
+.tlist .flag .bx{color:var(--amber);}.tlist .flag{color:#dff7ec;}
+.tlist .flag em{color:var(--amber);font-style:normal;float:right;font-size:12px;}
+.tlist .done{color:var(--dim);}
+.tlist .done em{float:right;color:var(--grn2);font-size:12px;}
+.osc{margin-top:auto;display:flex;align-items:center;gap:14px;padding-top:14px;}
+.osc svg{flex:1;height:48px;}
+.osc .l{color:var(--grn);font-size:12px;letter-spacing:2px;}
+
+.rcol{display:flex;flex-direction:column;gap:20px;min-height:0;}
+.kv{font-size:13px;color:var(--ink);}
+.kv .k{color:var(--grn2);}
+.kv .s{color:#dff7ec;}
+.kv .arrow{color:var(--mag);}
+.ob{font-size:13px;color:var(--ink);}
+.ob .c{color:var(--grn2);}
+.dlg div{font-size:13px;margin-top:4px;color:var(--ink);}
+.dlg .p{color:var(--grn);}
+.dlg .pu{color:var(--mag);}
+.cur{display:inline-block;width:8px;height:15px;background:var(--grn);vertical-align:text-bottom;animation:bl 1s steps(2) infinite;box-shadow:0 0 8px var(--grn);}
+
+.cmd{margin-top:16px;border:1px solid var(--dim);padding:12px 16px;display:flex;align-items:center;gap:10px;}
+.cmd .pr{color:var(--mag);font-weight:700;}
+.cmd .t{color:var(--grn2);}
+.hints{display:flex;gap:22px;margin-top:12px;font-size:12px;color:var(--grn2);letter-spacing:1px;}
+.hints b{color:var(--grn);}
+.hints .on{color:var(--amber);}
+</style></head>
+<body><div class="stage"><div class="canvas" id="c">
+<div class="frame">
+  <div class="statusbar">
+    <span class="seg b">VOCAL_REVIEW v1.0</span>
+    <span class="seg">STAGE: GET_CURRENT</span>
+    <span class="seg">PROGRESS [██░░░░░░] 01/04</span>
+    <span class="seg grow"></span>
+    <span class="seg amber rec"><span class="d">●</span> REC · LISTENING</span>
+  </div>
+  <div class="main">
+    <div class="panel">
+      <span class="lab">┤ <b>FOCUS</b> // PROJECT ├</span>
+      <div class="big glow">Kitchen<br/>Remodel</div>
+      <div class="sline">STATUS: ACTIVE · 2 REMAINING · <span class="w">⚠ STALLED</span></div>
+      <div class="tlist">
+        <div><span class="bx">[ ]</span> get quote from contractor</div>
+        <div class="flag"><span class="bx">[!]</span> pick tile <em>‹flag›</em></div>
+        <div class="done"><span class="bx">[x]</span> measure cabinet run <em>jun&nbsp;4</em></div>
+      </div>
+      <div class="osc">
+        <svg viewBox="0 0 420 48" preserveAspectRatio="none"><polyline fill="none" stroke="#52f7a6" stroke-width="1.5" points="0,24 26,24 40,9 54,39 68,15 82,31 96,24 124,24 146,5 162,43 178,20 196,30 212,24 250,24 270,11 286,37 302,18 318,32 334,24 420,24"><animate attributeName="opacity" values="0.5;1;0.5" dur="1.3s" repeatCount="indefinite"/></polyline></svg>
+        <span class="l">►► VOICE_IN</span>
+      </div>
+    </div>
+    <div class="rcol">
+      <div class="panel"><span class="lab">┤ <b>STAGED</b> // 01 ├</span>
+        <div class="kv"><span class="k">next_action:</span><br/><span class="s">"call the contractor monday"</span><br/><span class="arrow">└─►</span> kitchen remodel</div>
+      </div>
+      <div class="panel"><span class="lab">┤ <b>OBSIDIAN</b> ├</span>
+        <div class="ob"><span class="c">## pulse check — 2026-06-04</span><br/>needs a concrete next move<br/>before the weekend.</div>
+      </div>
+      <div class="panel" style="flex:1"><span class="lab">┤ <b>DIALOGUE</b> ├</span>
+        <div class="dlg"><div><span class="p">coach&gt;</span> stalled — what's the next physical step?</div><div><span class="pu">you&gt;</span> call the contractor monday.<span class="cur"></span></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="cmd"><span class="pr">vreview&nbsp;›</span><span class="t">type a turn, or speak…</span><span class="cur"></span></div>
+  <div class="hints"><span><b>^⏎</b> SUBMIT</span><span><b>^L</b> LISTEN</span><span><b>^A</b> AUTO:<span class="on">ON</span></span><span><b>^C</b> COMMIT_STAGE</span><span><b>^N</b> NEXT</span></div>
+</div>
+<div class="flick"></div><div class="scan"></div><div class="vig"></div>
+</div></div>
+<script>function fit(){var c=document.getElementById('c');var k=Math.min(innerWidth/1360,innerHeight/860);c.style.transform='scale('+k+')';}addEventListener('resize',fit);addEventListener('load',fit);fit();</script>
+</body></html>

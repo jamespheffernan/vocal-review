@@ -1,0 +1,243 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Vocal Review — Native v8b (Obsidian canvas)</title>
+<style>
+:root{
+  --content:#ffffff; --bar:#f7f7f9; --side:#f1f1f4; --inspector:#f3f3f6; --inset:#f4f4f7; --elevated:#ffffff;
+  --paper:#fdfcf9; --ink:#1b1c1e; --ink2:#595f67; --faint:#9aa0a8; --hair:#e6e6ea;
+  --accent:#1f7d5c; --accent-text:#176049; --accent-soft:#d8efe4; --accent-tint:#f0f9f4;
+  --success:#2aa747; --rec:#ff3b30; --on-accent:#ffffff;
+  --shadow:0 1px 2px rgba(20,30,45,.05),0 18px 40px -28px rgba(20,30,45,.22);
+  --hud:#ffffff; --hudshadow:0 2px 6px rgba(20,30,45,.08),0 34px 70px -26px rgba(20,30,45,.42);
+}
+.dark{
+  --content:#1e1e21; --bar:#252529; --side:#161618; --inspector:#161618; --inset:#27272c; --elevated:#2b2b30;
+  --paper:#212024; --ink:#f1f1f4; --ink2:#b6b6bd; --faint:#7f7f88; --hair:#3a3a41;
+  --accent:#46c596; --accent-text:#46c596; --accent-soft:rgba(70,197,150,.16); --accent-tint:rgba(238,180,94,.085);
+  --success:#49c869; --rec:#ff5a52; --on-accent:#1e1e21;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 20px 44px -28px rgba(0,0,0,.6);
+  --hud:#2c2c31; --hudshadow:0 2px 8px rgba(0,0,0,.5),0 40px 80px -22px rgba(0,0,0,.8);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;background:#c9ccd1;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;-webkit-font-smoothing:antialiased;}
+.stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;}
+.win{width:1360px;height:838px;flex:none;position:relative;transform-origin:center;background:var(--content);color:var(--ink);
+  border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 44px 100px -26px rgba(0,0,0,.5),0 0 0 .5px rgba(0,0,0,.12);}
+.rounded{font-family:ui-rounded,-apple-system,system-ui,sans-serif;}
+
+.tb{height:54px;flex:none;display:flex;align-items:center;gap:14px;padding:0 18px;background:var(--bar);border-bottom:.5px solid var(--hair);}
+.lights{display:flex;gap:8px;}.lights i{width:12px;height:12px;border-radius:50%;}
+.lights .r{background:#ff5f57;}.lights .y{background:#febc2e;}.lights .g{background:#28c840;}
+.htext{display:flex;flex-direction:column;gap:1px;margin-left:6px;}
+.htitle{font-size:15px;font-weight:600;}.hsub{font-size:12px;color:var(--ink2);}
+.sp{flex:1;}
+.iconbtn{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--ink2);font-size:15px;border:.5px solid var(--hair);background:var(--inset);}
+.commit{font-size:13px;font-weight:600;color:var(--on-accent);background:var(--accent);padding:7px 15px;border-radius:8px;}
+
+.body{flex:1;display:flex;min-height:0;position:relative;}
+.side{width:218px;flex:none;background:var(--side);border-right:.5px solid var(--hair);padding:14px 12px;display:flex;flex-direction:column;gap:2px;overflow:hidden;}
+.side .sec{font-size:11px;font-weight:600;color:var(--faint);padding:12px 10px 6px;}
+.side .sec.q{display:flex;justify-content:space-between;}
+.srow{display:flex;align-items:center;gap:10px;height:32px;padding:0 10px;border-radius:8px;font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;}
+.srow .ic{width:16px;text-align:center;font-size:13px;color:var(--ink2);flex:none;}
+.srow .nm{overflow:hidden;text-overflow:ellipsis;}
+.srow .ct{margin-left:auto;font-size:12px;color:var(--faint);flex:none;padding-left:6px;}
+.srow.sel{background:var(--accent-soft);color:var(--accent-text);font-weight:600;}
+.srow.sel .ic,.srow.sel .ct{color:var(--accent-text);}
+.srow.dim{color:var(--ink2);}
+.pdot{width:8px;height:8px;border-radius:50%;background:var(--faint);flex:none;}
+.srow.sel .pdot{background:var(--accent);}.srow.dim .pdot{background:var(--hair);}
+.sbar{display:flex;gap:3px;padding:6px 10px 2px;}.sbar i{flex:1;height:3px;border-radius:2px;background:var(--hair);}.sbar i.on{background:var(--accent);}
+
+/* canvas */
+.canvas{flex:1;display:flex;flex-direction:column;padding:28px 0 0;min-width:0;overflow:hidden;}
+.chead{padding:0 36px;}
+.eyebrow{display:flex;align-items:center;gap:11px;}
+.eyebrow .l{font-size:11px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--accent-text);}
+.eyebrow .r{font-size:12px;color:var(--faint);}
+.title{font-size:31px;font-weight:600;letter-spacing:-.5px;margin-top:10px;}
+.pills{display:flex;gap:7px;margin-top:13px;}
+.pill{font-size:12px;color:var(--ink2);background:var(--inset);border:.5px solid var(--hair);padding:5px 11px;border-radius:99px;}
+.pill.warn{color:var(--accent-text);background:var(--accent-soft);border-color:transparent;font-weight:500;}
+
+.cgrid{flex:1;display:flex;gap:0;margin-top:22px;min-height:0;}
+.actions{width:340px;flex:none;padding:0 26px 0 36px;overflow:hidden;}
+.lab{font-size:11px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--faint);margin-bottom:10px;}
+.glist{background:var(--inset);border:.5px solid var(--hair);border-radius:12px;overflow:hidden;}
+.li{display:flex;align-items:center;gap:12px;height:46px;padding:0 15px;font-size:14.5px;}
+.li + .li{border-top:.5px solid var(--hair);}
+.li .ck{width:18px;height:18px;border-radius:6px;border:1.6px solid var(--faint);flex:none;}
+.li.flag .ck{border-color:var(--accent);background:var(--accent-soft);}
+.li.flag .fl{margin-left:auto;color:var(--accent);font-size:13px;}
+.li.done .ck{border:none;background:var(--success);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;}
+.li.done span.t{color:var(--faint);text-decoration:line-through;}
+.li.done .dt{margin-left:auto;font-size:11px;color:var(--faint);}
+.lab2{margin-top:22px;}
+
+/* obsidian reading pane */
+.notes{flex:1;min-width:0;background:var(--paper);border-left:.5px solid var(--hair);border-top-left-radius:14px;
+  display:flex;flex-direction:column;overflow:hidden;}
+.nhead{display:flex;align-items:center;gap:9px;padding:16px 30px 12px;border-bottom:.5px solid var(--hair);}
+.nhead .gl{width:20px;height:20px;border-radius:6px;background:var(--accent-soft);color:var(--accent-text);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;}
+.nhead .t{font-size:12px;font-weight:600;letter-spacing:.3px;color:var(--ink2);}
+.nhead .t b{color:var(--ink);}
+.nhead .open{margin-left:auto;font-size:12px;color:var(--accent-text);font-weight:500;}
+.read{flex:1;overflow:hidden;padding:20px 30px 70px;position:relative;}
+.read .lede{font-size:15.5px;line-height:1.62;color:var(--ink);}
+.read p{font-size:14.5px;line-height:1.62;color:var(--ink2);margin-top:11px;}
+.read .pulse{margin-top:24px;padding-left:20px;border-left:2px solid var(--hair);position:relative;}
+.read .pulse + .pulse{margin-top:20px;}
+.read .pulse::before{content:"";position:absolute;left:-5px;top:4px;width:9px;height:9px;border-radius:50%;background:var(--hair);}
+.read .pulse.now::before{background:var(--accent);box-shadow:0 0 0 4px var(--accent-tint);}
+.read .ph{display:flex;align-items:baseline;gap:9px;}
+.read .ph .d{font-size:13px;font-weight:700;color:var(--ink);letter-spacing:-.1px;}
+.read .pulse.now .ph .d{color:var(--accent-text);}
+.read .ph .ago{font-size:11px;color:var(--faint);}
+.read .pulse p{margin-top:6px;}
+.read .fade{position:absolute;left:0;right:0;bottom:0;height:64px;background:linear-gradient(180deg,transparent,var(--paper));pointer-events:none;}
+
+.insp{width:248px;flex:none;background:var(--inspector);border-left:.5px solid var(--hair);padding:22px 18px;}
+.ih{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.ih .t{font-size:11px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--faint);}
+.ih .c{font-size:12px;color:var(--faint);}
+.scard{background:var(--elevated);border:.5px solid var(--hair);border-radius:11px;padding:14px;box-shadow:var(--shadow);}
+.scard .row{display:flex;}.scard .k{font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--accent-text);}
+.scard .x{margin-left:auto;color:var(--faint);font-size:12px;}
+.scard .v{font-size:14.5px;font-weight:600;margin-top:7px;}.scard .v small{display:block;font-weight:400;color:var(--ink2);font-size:13px;margin-top:3px;}
+.hint{margin-top:16px;font-size:12px;line-height:1.5;color:var(--faint);}
+
+/* resting voice pill */
+.voicebar{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);display:flex;align-items:center;gap:13px;
+  height:52px;padding:0 18px 0 7px;background:var(--hud);border:.5px solid var(--hair);border-radius:99px;box-shadow:var(--hudshadow);}
+.voicebar .mic{width:38px;height:38px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;font-size:15px;flex:none;}
+.voicebar .vq{font-size:13.5px;color:var(--ink2);max-width:520px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.voicebar .vq b{color:var(--accent-text);font-weight:600;}
+.voicebar .kbd{font-size:11px;font-weight:600;color:var(--faint);border:.5px solid var(--hair);border-radius:7px;padding:4px 9px;flex:none;}
+
+/* expanded HUD */
+.scrim{position:absolute;left:0;right:0;bottom:0;height:230px;pointer-events:none;display:none;
+  background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--content) 62%,transparent));}
+.hud{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);width:680px;display:none;
+  background:var(--hud);border:.5px solid var(--hair);border-radius:20px;box-shadow:var(--hudshadow);
+  padding:18px 22px 16px;flex-direction:column;gap:13px;}
+.talking .voicebar{display:none;}
+.talking .hud{display:flex;}
+.talking .scrim{display:block;}
+.hud .ask{display:flex;align-items:flex-start;gap:12px;}
+.hud .ask .badge{font-size:9.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--accent-text);background:var(--accent-soft);padding:5px 9px;border-radius:7px;flex:none;margin-top:2px;}
+.hud .ask .q{font-size:19px;line-height:1.34;font-weight:500;letter-spacing:-.2px;}
+.hud .listen{display:flex;align-items:center;gap:14px;padding:11px 14px;background:var(--accent-tint);border-radius:13px;}
+.hud .wave{display:flex;align-items:center;gap:3px;height:34px;flex:none;filter:drop-shadow(0 0 9px color-mix(in srgb,var(--accent) 45%,transparent));}
+.hud .wave i{width:3.2px;border-radius:3px;background:var(--accent);animation:eq 1s ease-in-out infinite;}
+@keyframes eq{0%,100%{transform:scaleY(.18);}50%{transform:scaleY(1);}}
+.hud .partial{font-size:15px;font-style:italic;color:var(--ink2);flex:1;}
+.hud .rec{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:600;color:var(--accent-text);flex:none;}
+.hud .rec .d{width:8px;height:8px;border-radius:50%;background:var(--rec);box-shadow:0 0 8px var(--rec);animation:bl 1.3s infinite;}
+@keyframes bl{50%{opacity:.35;}}
+.hud .foot{display:flex;align-items:center;gap:10px;}
+.hud .chips{display:flex;gap:7px;flex:1;}
+.chip{font-size:12.5px;font-weight:500;padding:7px 12px;border-radius:8px;border:.5px solid var(--hair);background:var(--elevated);color:var(--ink);}
+.chip.primary{background:var(--accent);color:var(--on-accent);border-color:transparent;}
+.hud .sw{width:36px;height:22px;border-radius:99px;background:var(--accent);position:relative;flex:none;}
+.hud .sw::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:2px;right:2px;}
+.hud .swl{font-size:11.5px;color:var(--faint);}
+</style></head>
+<body><div class="stage"><div class="win" id="c">
+  <div class="tb">
+    <div class="lights"><i class="r"></i><i class="y"></i><i class="g"></i></div>
+    <div class="htext"><div class="htitle">Vocal Review</div><div class="hsub">Get Current · Project 1 of 4</div></div>
+    <div class="sp"></div><div class="iconbtn">◐</div><div class="iconbtn">⟲</div><div class="commit">Commit Stage</div>
+  </div>
+
+  <div class="body">
+    <div class="side">
+      <div class="sec">Review</div>
+      <div class="srow dim"><span class="ic">◔</span><span class="nm">Get Clear</span><span class="ct">4</span></div>
+      <div class="srow sel"><span class="ic">◑</span><span class="nm">Get Current</span><span class="ct">1/4</span></div>
+      <div class="srow dim"><span class="ic">◕</span><span class="nm">Get Creative</span></div>
+      <div class="sec q"><span>Queue</span><span>1 of 4</span></div>
+      <div class="sbar"><i class="on"></i><i></i><i></i><i></i></div>
+      <div class="srow sel"><span class="pdot"></span><span class="nm">Kitchen remodel</span></div>
+      <div class="srow dim"><span class="pdot"></span><span class="nm">Website redesign</span></div>
+      <div class="srow dim"><span class="pdot"></span><span class="nm">Q3 engineering hiring</span></div>
+      <div class="srow dim"><span class="pdot"></span><span class="nm">Garden &amp; landscaping</span></div>
+    </div>
+
+    <div class="canvas">
+      <div class="chead">
+        <div class="eyebrow"><span class="l">Get Current</span><span class="r">Project 1 of 4 · awaiting decision</span></div>
+        <div class="title rounded">Kitchen remodel</div>
+        <div class="pills"><span class="pill">Active</span><span class="pill">2 remaining</span><span class="pill warn">Stalled · 3 wks</span></div>
+      </div>
+      <div class="cgrid">
+        <div class="actions">
+          <div class="lab">Remaining actions</div>
+          <div class="glist">
+            <div class="li"><span class="ck"></span><span class="t">Get a quote from the tiling contractor</span></div>
+            <div class="li flag"><span class="ck"></span><span class="t">Decide vanity finish</span><span class="fl">⚑</span></div>
+          </div>
+          <div class="lab lab2">Recently completed</div>
+          <div class="glist">
+            <div class="li done"><span class="ck">✓</span><span class="t">Measure the back wall</span><span class="dt">May 28</span></div>
+            <div class="li done"><span class="ck">✓</span><span class="t">Order cabinets</span><span class="dt">May 19</span></div>
+          </div>
+        </div>
+        <div class="notes">
+          <div class="nhead"><span class="gl">O</span><span class="t">Obsidian · <b>Kitchen remodel</b></span><span class="open">Open in Obsidian ↗</span></div>
+          <div class="read">
+            <div class="lede">Full gut of the kitchen before we host in August. Keeping the footprint; new cabinets, counters, tile, and a refinished island.</div>
+            <p>Contractor is Reyes &amp; Co. Budget approved at $18k with a $2k buffer. Main risk is the tile lead time.</p>
+            <div class="pulse now">
+              <div class="ph"><span class="d">Pulse Check — Jun 4</span><span class="ago">yesterday</span></div>
+              <p>Stalled. Tiler never called back. Either chase Reyes or line up a second quote this week. Vanity finish still open — leaning walnut but want to see a sample.</p>
+            </div>
+            <div class="pulse">
+              <div class="ph"><span class="d">Pulse Check — May 21</span><span class="ago">2 wks ago</span></div>
+              <p>Cabinets ordered (6-week lead). Back wall measured. Momentum felt good heading into the long weekend.</p>
+            </div>
+            <div class="pulse">
+              <div class="ph"><span class="d">Pulse Check — May 7</span><span class="ago">4 wks ago</span></div>
+              <p>Kicked off. Budget approved, contractor booked. Need to finalize the tile selection before anything else can move.</p>
+            </div>
+            <div class="fade"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="insp">
+      <div class="ih"><span class="t">Staged Changes</span><span class="c">1</span></div>
+      <div class="scard"><div class="row"><span class="k">Next Action</span><span class="x">✕</span></div><div class="v">Call the contractor Monday<small>→ Kitchen remodel</small></div></div>
+      <div class="hint">Commit when you're ready to write these back to OmniFocus &amp; Obsidian.</div>
+    </div>
+
+    <!-- resting voice pill -->
+    <div class="voicebar">
+      <div class="mic">●</div>
+      <div class="vq"><b>Coach:</b> This one's stalled — what's the next physical step?</div>
+      <div class="kbd">⌘R reply</div>
+    </div>
+
+    <!-- expanded listening HUD -->
+    <div class="scrim"></div>
+    <div class="hud">
+      <div class="ask"><span class="badge">Coach</span><span class="q rounded">This one's stalled. What's the very next physical step — or should it go on hold?</span></div>
+      <div class="listen">
+        <span class="wave" id="wave"></span>
+        <span class="partial">“call the contractor monday…”</span>
+        <span class="rec"><span class="d"></span>Listening</span>
+      </div>
+      <div class="foot">
+        <div class="chips"><span class="chip primary">Add next action</span><span class="chip">Put on hold</span><span class="chip">Move on</span></div>
+        <div class="sw"></div><span class="swl">Auto</span>
+      </div>
+    </div>
+  </div>
+</div></div>
+<script>
+var w=document.getElementById('wave');for(var i=0;i<30;i++){var b=document.createElement('i');b.style.animationDelay=(-(i*0.055)).toFixed(2)+'s';b.style.animationDuration=(0.7+((i*53)%11)/10).toFixed(2)+'s';b.style.height=(9+((i*37)%26))+'px';w.appendChild(b);}
+function fit(){var c=document.getElementById('c');var k=Math.min(innerWidth/1360,innerHeight/838);c.style.transform='scale('+k+')';}addEventListener('resize',fit);addEventListener('load',fit);fit();</script>
+<button onclick="document.body.classList.toggle('dark')" style="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:99;font:600 12px/1 -apple-system,system-ui,sans-serif;padding:8px 15px;border-radius:99px;border:1px solid rgba(128,128,128,.3);background:rgba(150,150,150,.2);color:#999;cursor:pointer;backdrop-filter:blur(10px);">light / dark</button>
+<button onclick="document.body.classList.toggle('talking')" style="position:fixed;top:12px;left:calc(50% + 90px);z-index:99;font:600 12px/1 -apple-system,system-ui,sans-serif;padding:8px 15px;border-radius:99px;border:1px solid rgba(128,128,128,.3);background:rgba(150,150,150,.2);color:#999;cursor:pointer;backdrop-filter:blur(10px);">rest / talk</button>
+</body></html>

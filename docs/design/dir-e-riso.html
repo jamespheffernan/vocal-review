@@ -1,0 +1,101 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Vocal Review — Riso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Familjen+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --paper:#f1e8d4; --ink:#1b1815; --pink:#fb3e6d; --blue:#2f37d2; --green:#0e9d6e;
+  --disp:'Syne',sans-serif; --body:'Familjen Grotesk',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;background:#cbc3b0;}
+.stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#bdb5a2;}
+.canvas{width:1360px;height:860px;position:relative;overflow:hidden;transform-origin:center;background:var(--paper);
+  color:var(--ink);font-family:var(--body);box-shadow:0 50px 110px -30px rgba(0,0,0,.6);}
+.halftone{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:.5;
+  background-image:radial-gradient(circle, #00000022 28%, transparent 29%);background-size:6px 6px;}
+.grain{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:.4;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+/* big print shapes */
+.blob{position:absolute;border-radius:50%;mix-blend-mode:multiply;}
+.blobA{width:520px;height:520px;right:-120px;top:-150px;background:radial-gradient(circle,var(--pink) 0%,var(--pink) 60%,transparent 61%);background-size:9px 9px;background-image:radial-gradient(var(--pink) 40%,transparent 41%);opacity:.9;}
+.arc{position:absolute;border:38px solid var(--blue);border-radius:50%;mix-blend-mode:multiply;opacity:.85;}
+.frame{position:absolute;inset:0;padding:34px 46px;display:flex;flex-direction:column;}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:13px;letter-spacing:2px;text-transform:uppercase;}
+.top .r{color:var(--blue);}
+.top .l{color:var(--pink);}
+
+.hero{margin-top:6px;position:relative;}
+.title{font-family:var(--disp);font-weight:800;font-size:118px;line-height:.82;letter-spacing:-3px;text-transform:uppercase;color:var(--ink);position:relative;z-index:2;}
+.title .o1{position:absolute;left:3px;top:3px;color:var(--pink);mix-blend-mode:multiply;z-index:1;}
+.title .o2{position:absolute;left:-3px;top:-2px;color:var(--blue);mix-blend-mode:multiply;z-index:1;opacity:.7;}
+.kick{display:inline-block;font-weight:700;font-size:13px;letter-spacing:3px;text-transform:uppercase;background:var(--ink);color:var(--paper);padding:5px 12px;margin-bottom:14px;}
+
+.cols{display:grid;grid-template-columns:1.5fr 1fr;gap:40px;margin-top:30px;flex:1;min-height:0;}
+.tags{display:flex;gap:9px;margin-bottom:20px;}
+.tg{font-weight:700;font-size:13px;letter-spacing:1px;text-transform:uppercase;padding:6px 14px;border:2px solid var(--ink);border-radius:999px;}
+.tg.hot{background:var(--pink);color:var(--paper);border-color:var(--pink);}
+.h4{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:1px;text-transform:uppercase;color:var(--blue);margin-bottom:8px;}
+.it{display:flex;align-items:baseline;gap:14px;padding:11px 0;border-bottom:2px solid var(--ink);font-size:22px;font-weight:500;}
+.it .n{font-family:var(--disp);font-weight:800;color:var(--pink);font-size:18px;}
+.it .f{margin-left:auto;font-weight:700;font-size:11px;letter-spacing:1.5px;color:var(--pink);}
+.it.done{color:#8a8270;}.it.done .n{color:#8a8270;}
+.note{margin-top:20px;background:var(--blue);color:var(--paper);padding:14px 18px;font-weight:600;font-size:17px;transform:rotate(-1deg);box-shadow:5px 5px 0 var(--ink);}
+.note small{display:block;font-weight:700;font-size:10px;letter-spacing:2px;opacity:.8;margin-bottom:5px;}
+
+/* right column */
+.rcol{display:flex;flex-direction:column;align-items:center;}
+.rings{width:230px;height:230px;position:relative;display:flex;align-items:center;justify-content:center;margin-top:6px;}
+.ring{position:absolute;border-radius:50%;mix-blend-mode:multiply;}
+.rr1{width:60px;height:60px;background:var(--pink);}
+.rr2{width:120px;height:120px;border:6px solid var(--blue);animation:rip 2.6s ease-out infinite;}
+.rr3{width:180px;height:180px;border:5px solid var(--pink);animation:rip 2.6s ease-out infinite .8s;}
+.rr4{width:230px;height:230px;border:4px solid var(--blue);animation:rip 2.6s ease-out infinite 1.6s;}
+@keyframes rip{0%{transform:scale(.4);opacity:.9;}100%{transform:scale(1);opacity:0;}}
+.listen{font-family:var(--disp);font-weight:800;font-size:18px;letter-spacing:3px;text-transform:uppercase;color:var(--pink);margin-top:18px;}
+.stamp{margin-top:26px;border:3px dashed var(--blue);padding:14px 16px;transform:rotate(1.5deg);width:100%;}
+.stamp .k{font-weight:700;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--blue);}
+.stamp .v{font-family:var(--disp);font-weight:700;font-size:22px;line-height:.95;margin-top:6px;text-transform:uppercase;}
+.stamp .v small{display:block;font-family:var(--body);font-weight:500;font-size:13px;text-transform:none;margin-top:4px;color:#5a5346;}
+.dlg{margin-top:auto;width:100%;font-size:14px;line-height:1.5;}
+.dlg b{color:var(--pink);}
+.dlg .you b{color:var(--blue);}
+
+.bar{margin-top:22px;display:flex;align-items:stretch;gap:0;border:3px solid var(--ink);}
+.bar .f{flex:1;padding:14px 18px;font-size:15px;font-weight:500;color:#6f6859;}
+.bar .b{padding:0 22px;display:flex;align-items:center;font-family:var(--disp);font-weight:800;font-size:18px;text-transform:uppercase;border-left:3px solid var(--ink);}
+.bar .b.go{background:var(--pink);color:var(--paper);}
+.bar .b.lt{background:var(--blue);color:var(--paper);}
+</style></head>
+<body><div class="stage"><div class="canvas" id="c">
+<div class="blob blobA"></div>
+<div class="arc" style="width:300px;height:300px;left:-90px;bottom:-110px;"></div>
+<div class="halftone"></div><div class="grain"></div>
+<div class="frame">
+  <div class="top"><span class="l">● Vocal Review</span><span class="r">Weekly Review / No.01 — Get Current 01·04</span></div>
+  <div class="hero">
+    <span class="kick">Get Current — Awaiting Decision</span>
+    <div class="title">Kitchen<span class="o1">Kitchen</span><span class="o2">Kitchen</span></div>
+  </div>
+  <div class="cols">
+    <div class="lcol">
+      <div class="tags"><span class="tg">Active</span><span class="tg">2 Remaining</span><span class="tg hot">Stalled</span></div>
+      <div class="h4">Remaining actions</div>
+      <div class="it"><span class="n">01</span><span>Get quote from contractor</span></div>
+      <div class="it"><span class="n">02</span><span>Pick tile</span><span class="f">Flagged</span></div>
+      <div class="it done"><span class="n">✓</span><span>Measure cabinet run · Jun 4</span></div>
+      <div class="note"><small>Obsidian · Pulse Check 2026-06-04</small>Needs a concrete next move before the weekend.</div>
+    </div>
+    <div class="rcol">
+      <div class="rings"><span class="ring rr4"></span><span class="ring rr3"></span><span class="ring rr2"></span><span class="ring rr1"></span></div>
+      <div class="listen">◀ Listening ▶</div>
+      <div class="stamp"><div class="k">Staged · Next action</div><div class="v">Call contractor Monday<small>→ Kitchen remodel</small></div></div>
+      <div class="dlg"><div><b>Coach —</b> Stalled. What's the next physical step?</div><div class="you" style="margin-top:6px"><b>You —</b> Call the contractor Monday.</div></div>
+    </div>
+  </div>
+  <div class="bar"><div class="f">Type a turn, or let voice fill this draft…</div><div class="b lt">● Listen</div><div class="b go">Submit ▶</div></div>
+</div>
+</div></div>
+<script>function fit(){var c=document.getElementById('c');var k=Math.min(innerWidth/1360,innerHeight/860);c.style.transform='scale('+k+')';}addEventListener('resize',fit);addEventListener('load',fit);fit();</script>
+</body></html>
