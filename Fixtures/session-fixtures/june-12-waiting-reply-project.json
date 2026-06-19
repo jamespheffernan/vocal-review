@@ -1,0 +1,52 @@
+{
+  "id": "A8F5B1D4-9F38-4D65-A0A6-C8B6954098EA",
+  "stage": "projectWalk",
+  "subStep": "awaitingDecision",
+  "focusIndex": 0,
+  "focusObjects": [
+    {
+      "kind": "project",
+      "project": {
+        "id": "waiting_reply_project",
+        "name": "Redacted accountant project",
+        "folder": "Finance",
+        "status": "active",
+        "remainingTaskCount": 1,
+        "recentlyCompletedTaskCount": 0,
+        "stalled": false,
+        "tasks": [
+          {
+            "id": "waiting_reply_current_task",
+            "name": "Send accountant the redacted packet",
+            "flagged": false,
+            "completed": false,
+            "tags": []
+          }
+        ],
+        "recentlyCompletedTasks": [],
+        "obsidianExcerpt": "Source-redacted project used to verify waiting-for subtype replay."
+      },
+      "title": "Redacted accountant project",
+      "obsidianExcerpt": "Source-redacted project used to verify waiting-for subtype replay."
+    }
+  ],
+  "availableTags": [
+    {
+      "id": "tag_waiting_on",
+      "name": "Waiting on",
+      "path": "Waiting on"
+    },
+    {
+      "id": "tag_waiting_reply",
+      "name": "Reply",
+      "path": "Waiting on : Reply"
+    }
+  ],
+  "routingDestinations": [],
+  "githubRepositories": [],
+  "stagedOperations": [],
+  "transcript": [],
+  "events": [],
+  "createdAt": "2026-06-18T10:40:00Z",
+  "updatedAt": "2026-06-18T10:40:00Z"
+}

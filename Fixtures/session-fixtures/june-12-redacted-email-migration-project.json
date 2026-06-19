@@ -1,0 +1,43 @@
+{
+  "id": "5588521E-B85C-4080-ACE6-EA98B421E371",
+  "stage": "projectWalk",
+  "subStep": "awaitingDecision",
+  "focusIndex": 0,
+  "focusObjects": [
+    {
+      "kind": "project",
+      "project": {
+        "id": "redacted_email_migration",
+        "name": "Redacted email migration",
+        "folder": "Personal Systems",
+        "status": "active",
+        "remainingTaskCount": 1,
+        "recentlyCompletedTaskCount": 0,
+        "stalled": false,
+        "tasks": [
+          {
+            "id": "redacted_email_agent_brief",
+            "name": "Open redacted email accounts in the browser and give an agent the brief",
+            "flagged": false,
+            "completed": false,
+            "tags": ["Tools : Computer"]
+          }
+        ],
+        "recentlyCompletedTasks": [],
+        "obsidianExcerpt": "Redacted email-migration fixture for completion plus replacement action follow-up."
+      },
+      "title": "Redacted email migration",
+      "obsidianExcerpt": "Redacted email-migration fixture for completion plus replacement action follow-up."
+    }
+  ],
+  "availableTags": [
+    {"id": "tag_computer", "name": "Computer", "path": "Tools : Computer"}
+  ],
+  "routingDestinations": [],
+  "githubRepositories": [],
+  "stagedOperations": [],
+  "transcript": [],
+  "events": [],
+  "createdAt": "2026-06-12T10:05:31Z",
+  "updatedAt": "2026-06-12T10:05:31Z"
+}

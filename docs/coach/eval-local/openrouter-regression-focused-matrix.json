@@ -1,0 +1,12 @@
+{
+  "spokenModel": "google/gemma-4-31b-it",
+  "models": [
+    "google/gemini-2.5-flash",
+    "google/gemma-4-31b-it",
+    "openai/gpt-5.5",
+    "anthropic/claude-sonnet-4.6"
+  ],
+  "policies": [
+    "strict-medium-reasoning"
+  ]
+}

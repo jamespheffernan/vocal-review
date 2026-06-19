@@ -1,0 +1,10 @@
+{
+  "spokenModel": "google/gemma-4-31b-it",
+  "models": [
+    "google/gemini-2.5-flash"
+  ],
+  "policies": [
+    "schema-no-reasoning-param",
+    "strict-medium-reasoning"
+  ]
+}

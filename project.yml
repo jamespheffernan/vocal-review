@@ -1,0 +1,124 @@
+name: VocalReview
+options:
+  bundleIdPrefix: com.jamesheffernan
+  deploymentTarget:
+    macOS: "14.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_USER_SCRIPT_SANDBOXING: "NO"
+targets:
+  VocalReview:
+    type: application
+    platform: macOS
+    sources:
+      - VocalReview
+    dependencies:
+      - target: VocalReviewCore
+      - target: VocalReviewIntegrations
+      - target: VocalReviewBackend
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.jamesheffernan.VocalReview
+        INFOPLIST_FILE: VocalReview/Info.plist
+        CODE_SIGN_ENTITLEMENTS: VocalReview/VocalReview.entitlements
+  VocalReviewCore:
+    type: framework
+    platform: macOS
+    sources:
+      - VocalReviewCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.jamesheffernan.VocalReviewCore
+        INFOPLIST_FILE: VocalReviewCore/Info.plist
+  VocalReviewIntegrations:
+    type: framework
+    platform: macOS
+    sources:
+      - VocalReviewIntegrations
+    dependencies:
+      - target: VocalReviewCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.jamesheffernan.VocalReviewIntegrations
+        INFOPLIST_FILE: VocalReviewIntegrations/Info.plist
+  VocalReviewBackend:
+    type: framework
+    platform: macOS
+    sources:
+      - VocalReviewBackend
+    dependencies:
+      - target: VocalReviewCore
+      - target: VocalReviewIntegrations
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.jamesheffernan.VocalReviewBackend
+        GENERATE_INFOPLIST_FILE: "YES"
+  VocalReviewCoreTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - VocalReviewCoreTests
+    dependencies:
+      - target: VocalReviewCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.jamesheffernan.VocalReviewCoreTests
+        GENERATE_INFOPLIST_FILE: "YES"
+  VocalReviewReplay:
+    type: tool
+    platform: macOS
+    sources:
+      - VocalReviewReplay
+    dependencies:
+      - target: VocalReviewCore
+      - target: VocalReviewIntegrations
+      - target: VocalReviewBackend
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.jamesheffernan.VocalReviewReplay
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path"
+  VocalReviewTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - VocalReviewTests
+    dependencies:
+      - target: VocalReview
+      - target: VocalReviewCore
+      - target: VocalReviewIntegrations
+      - target: VocalReviewBackend
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.jamesheffernan.VocalReviewTests
+        GENERATE_INFOPLIST_FILE: "YES"
+  VocalReviewBackendTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - VocalReviewBackendTests
+    dependencies:
+      - target: VocalReviewBackend
+      - target: VocalReviewCore
+      - target: VocalReviewIntegrations
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.jamesheffernan.VocalReviewBackendTests
+        GENERATE_INFOPLIST_FILE: "YES"
+
+schemes:
+  VocalReview:
+    build:
+      targets:
+        VocalReview: all
+        VocalReviewCore: all
+        VocalReviewIntegrations: all
+        VocalReviewBackend: all
+        VocalReviewReplay: all
+    test:
+      gatherCoverageData: false
+      targets:
+        - VocalReviewCoreTests
+        - VocalReviewTests
+        - VocalReviewBackendTests

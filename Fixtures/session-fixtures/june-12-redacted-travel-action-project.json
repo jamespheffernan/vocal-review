@@ -1,0 +1,43 @@
+{
+  "id": "2B5D4B49-F607-4374-BF23-A3B259DDA43E",
+  "stage": "projectWalk",
+  "subStep": "awaitingDecision",
+  "focusIndex": 0,
+  "focusObjects": [
+    {
+      "kind": "project",
+      "project": {
+        "id": "redacted_august_trip",
+        "name": "Redacted August trip",
+        "folder": "Travel",
+        "status": "active",
+        "remainingTaskCount": 1,
+        "recentlyCompletedTaskCount": 0,
+        "stalled": false,
+        "tasks": [
+          {
+            "id": "redacted_flights_task",
+            "name": "Book flights from Redacted Origin to Redacted Destination for the August trip",
+            "flagged": false,
+            "completed": false,
+            "tags": []
+          }
+        ],
+        "recentlyCompletedTasks": [],
+        "obsidianExcerpt": "Redacted travel fixture for task rename plus due-today staging."
+      },
+      "title": "Redacted August trip",
+      "obsidianExcerpt": "Redacted travel fixture for task rename plus due-today staging."
+    }
+  ],
+  "availableTags": [
+    {"id": "tag_computer", "name": "Computer", "path": "Tools : Computer"}
+  ],
+  "routingDestinations": [],
+  "githubRepositories": [],
+  "stagedOperations": [],
+  "transcript": [],
+  "events": [],
+  "createdAt": "2026-06-12T10:04:02Z",
+  "updatedAt": "2026-06-12T10:04:02Z"
+}

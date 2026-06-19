@@ -1,0 +1,18 @@
+{
+  "name": "Career Development daily sourcer strong packet",
+  "status": "active",
+  "goal": "Find founder-proximate AI transformation and operating roles without losing the thesis",
+  "created": "2026-06-01",
+  "last_activity": "2026-06-14",
+  "deferred_count": 0,
+  "actions": [
+    {"text": "Run James daily sourcer with since-last-successful scan", "tag": "@Computer", "completed": true, "completed_date": "2026-06-14"},
+    {"text": "Publish strong packet to Turf Review", "tag": "@Computer", "completed": true, "completed_date": "2026-06-14"},
+    {"text": "Capture side-door outreach angles for the strongest roles", "tag": "@Computer", "due": null, "defer": null, "flag": false, "completed": false}
+  ],
+  "obsidian": {
+    "purpose": "Keep the search anchored on the saved founder/CEO-proximate AI transformation thesis.",
+    "vision": null,
+    "freeform": "Jun 14 - report digest path, backlog path, strong counts, and Turf Review URL after each run."
+  }
+}

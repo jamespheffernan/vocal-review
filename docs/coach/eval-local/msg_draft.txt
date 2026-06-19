@@ -1,0 +1,6 @@
+Today is Sunday 14 June 2026. Known tags: @Computer, @Phone, @Turf-Review, @iPad, @Career, @Manon, @FM26, @FM-Save, @Obsidian, @Waiting.
+
+Current project (JSON):
+{"name":"Turf Review native queue and Pencil annotations","status":"active","goal":"Make review packets easy to triage on iPad with native pending decisions","last_activity":"2026-06-13","actions":[{"text":"Add pending-tab review targets to the backend queue","tag":"@Computer","completed":true,"completed_date":"2026-06-13"},{"text":"Run simulator queue proof for pending decisions","tag":"@iPad","completed":false},{"text":"Check Pencil annotation replay on a review item","tag":"@iPad","flag":true,"completed":false}],"obsidian":{"purpose":"Use Turf Review as the default review surface for plans, audits, drafts, and per-item decisions.","freeform":"Jun 14 - simulator proof and physical-iPad proof are separate."}}
+
+Open the conversation for this project.

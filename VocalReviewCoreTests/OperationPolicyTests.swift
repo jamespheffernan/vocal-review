@@ -1,0 +1,840 @@
+import XCTest
+@testable import VocalReviewCore
+
+final class OperationPolicyTests: XCTestCase {
+  func testProjectWalkAllowsSpecOperations() {
+    let allowed = OperationPolicy.allowedOperations(for: .projectWalk)
+
+    XCTAssertTrue(allowed.contains(.createNextAction))
+    XCTAssertTrue(allowed.contains(.processInboxItem))
+    XCTAssertTrue(allowed.contains(.markTaskDone))
+    XCTAssertTrue(allowed.contains(.dropTask))
+    XCTAssertTrue(allowed.contains(.updateTaskTitle))
+    XCTAssertTrue(allowed.contains(.updateProjectTitle))
+    XCTAssertTrue(allowed.contains(.applyTags))
+    XCTAssertTrue(allowed.contains(.setProjectStatus))
+    XCTAssertTrue(allowed.contains(.markProjectReviewed))
+    XCTAssertTrue(allowed.contains(.addNote))
+    XCTAssertTrue(allowed.contains(.moveToSomeday))
+  }
+
+  func testDroppedProjectStatusRequiresConfirmation() {
+    let proposal = OperationProposal(op: .setProjectStatus, status: .dropped, confidence: 0.9)
+
+    XCTAssertTrue(OperationPolicy.requiresConfirmation(proposal))
+  }
+
+  func testClearReversibleEditsIgnoreExtraConfirmationRequest() {
+    let dueDate = Date()
+    let updateTitle = OperationProposal(
+      op: .updateTaskTitle,
+      targetRef: "T1",
+      title: "Email Priya",
+      needsConfirmation: true,
+      confidence: 0.9
+    )
+    let setDueDate = OperationProposal(
+      op: .setDueDate,
+      targetRef: "T1",
+      date: dueDate,
+      needsConfirmation: true,
+      confidence: 0.9
+    )
+    let applyTags = OperationProposal(
+      op: .applyTags,
+      targetRef: "T1",
+      tags: ["Computer"],
+      needsConfirmation: true,
+      confidence: 0.9
+    )
+
+    XCTAssertFalse(OperationPolicy.requiresConfirmation(updateTitle))
+    XCTAssertFalse(OperationPolicy.requiresConfirmation(setDueDate))
+    XCTAssertFalse(OperationPolicy.requiresConfirmation(applyTags))
+  }
+
+  func testCreateProjectAllowedForInboxFocusInProjectWalk() {
+    let context = TurnContextEnvelope(
+      stage: .projectWalk,
+      subStep: .awaitingDecision,
+      progress: ReviewProgress(index: 1, total: 1, reviewed: 0),
+      focus: LLMFocusContext(
+        project: nil,
+        tasks: [
+          LLMTaskContext(
+            ref: "T1",
+            id: "inbox_1",
+            name: "Plan client offsite",
+            flagged: false,
+            tags: []
+          )
+        ],
+        obsidianExcerpt: nil
+      ),
+      stagedBuffer: [],
+      recentTurns: [],
+      utterance: "turn that into a project called Plan client offsite",
+      asrConfidence: 1
+    )
+    let proposal = OperationProposal(op: .createProject, targetRef: "T1", title: "Plan client offsite", confidence: 0.9)
+
+    XCTAssertEqual(OperationPolicy.validate(proposal, in: context), .valid(requiresConfirmation: false))
+  }
+
+  func testCreateProjectRequiresAName() {
+    let context = TurnContextEnvelope(
+      stage: .getClear,
+      subStep: .awaitingDecision,
+      progress: ReviewProgress(index: 1, total: 1, reviewed: 0),
+      focus: LLMFocusContext(project: nil, tasks: [], obsidianExcerpt: nil),
+      stagedBuffer: [],
+      recentTurns: [],
+      utterance: "make a project",
+      asrConfidence: 1
+    )
+    let proposal = OperationProposal(op: .createProject, confidence: 0.9)
+
+    XCTAssertEqual(OperationPolicy.validate(proposal, in: context), .clarify("Project needs a name."))
+  }
+
+  func testMarkProjectReviewedAllowedForCurrentProject() {
+    let session = ReviewSession.previewStageA()
+    let context = TurnContextEnvelope(
+      stage: .projectWalk,
+      subStep: .awaitingDecision,
+      progress: ReviewProgress(index: 1, total: 1, reviewed: 0),
+      focus: ReferenceResolver.makeFocusContext(for: session.currentFocus),
+      stagedBuffer: [],
+      recentTurns: [],
+      utterance: "move on",
+      asrConfidence: 1
+    )
+    let proposal = OperationProposal(op: .markProjectReviewed, targetRef: "P1", confidence: 0.9)
+
+    XCTAssertEqual(OperationPolicy.validate(proposal, in: context), .valid(requiresConfirmation: false))
+  }
+
+  func testMarkProjectReviewedRequiresProjectTarget() {
+    let session = ReviewSession.previewStageA()
+    let context = TurnContextEnvelope(
+      stage: .projectWalk,
+      subStep: .awaitingDecision,
+      progress: ReviewProgress(index: 1, total: 1, reviewed: 0),
+      focus: ReferenceResolver.makeFocusContext(for: session.currentFocus),
+      stagedBuffer: [],
+      recentTurns: [],
+      utterance: "move on",
+      asrConfidence: 1
+    )
+    let proposal = OperationProposal(op: .markProjectReviewed, targetRef: "T1", confidence: 0.9)
+
+    XCTAssertEqual(
+      OperationPolicy.validate(proposal, in: context),
+      .clarify("Project review mark needs a project target.")
+    )
+  }
+
+  func testProcessInboxItemRequiresDestinationAndConcreteAction() {
+    let context = inboxContext()
+    let valid = OperationProposal(
+      op: .processInboxItem,
+      targetRef: "T1",
+      destinationRef: "D1",
+      title: "Search Gmail for the hotel receipt",
+      confidence: 0.9
+    )
+    let missingDestination = OperationProposal(
+      op: .processInboxItem,
+      targetRef: "T1",
+      title: "Search Gmail for the hotel receipt",
+      confidence: 0.9
+    )
+    let vagueLookup = OperationProposal(
+      op: .processInboxItem,
+      targetRef: "T1",
+      destinationRef: "D1",
+      title: "Find hotel receipt",
+      confidence: 0.9
+    )
+
+    XCTAssertEqual(OperationPolicy.validate(valid, in: context), .valid(requiresConfirmation: false))
+    XCTAssertEqual(OperationPolicy.validate(missingDestination, in: context), .clarify("Where should this inbox item go?"))
+    XCTAssertEqual(OperationPolicy.validate(vagueLookup, in: context), .clarify("Where will you look first for hotel receipt?"))
+  }
+
+  func testProcessInboxItemAllowsSingleActionListDestinationsButNotReferenceDestinations() {
+    let context = inboxContext(
+      routingDestinations: [
+        LLMRoutingDestinationContext(ref: "D1", id: "single_1", name: "Admin", kind: .singleActionList),
+        LLMRoutingDestinationContext(ref: "D2", id: "ref_1", name: "Reference Inbox", kind: .reference)
+      ]
+    )
+    let singleActionList = OperationProposal(
+      op: .processInboxItem,
+      targetRef: "T1",
+      destinationRef: "D1",
+      title: "Email hotel for a receipt copy",
+      confidence: 0.9
+    )
+    let referenceDestination = OperationProposal(
+      op: .processInboxItem,
+      targetRef: "T1",
+      destinationRef: "D2",
+      title: "Email hotel for a receipt copy",
+      confidence: 0.9
+    )
+
+    XCTAssertEqual(OperationPolicy.validate(singleActionList, in: context), .valid(requiresConfirmation: false))
+    XCTAssertEqual(
+      OperationPolicy.validate(referenceDestination, in: context),
+      .clarify("Inbox task routing needs a project or single-action-list destination.")
+    )
+  }
+
+  func testArchiveReferenceIsTheInboxReferencePath() {
+    let context = inboxContext()
+    let proposal = OperationProposal(
+      op: .archiveReference,
+      targetRef: "T1",
+      title: "Hotel receipt",
+      confidence: 0.9
+    )
+
+    XCTAssertEqual(OperationPolicy.validate(proposal, in: context), .valid(requiresConfirmation: false))
+  }
+
+  func testDropTaskRequiresConfirmation() {
+    let proposal = OperationProposal(op: .dropTask, targetRef: "T1", confidence: 0.9)
+
+    XCTAssertTrue(OperationPolicy.requiresConfirmation(proposal))
+  }
+
+  func testUnknownRefClarifies() {
+    let session = ReviewSession.previewStageA()
+    let context = TurnContextEnvelope(
+      stage: .projectWalk,
+      subStep: .awaitingDecision,
+      progress: ReviewProgress(index: 1, total: 1, reviewed: 0),
+      focus: ReferenceResolver.makeFocusContext(for: session.currentFocus),
+      stagedBuffer: [],
+      recentTurns: [],
+      utterance: "mark the ninth done",
+      asrConfidence: 1
+    )
+    let proposal = OperationProposal(op: .markTaskDone, targetRef: "T9", confidence: 0.9)
+
+    XCTAssertEqual(OperationPolicy.validate(proposal, in: context), .clarify("Unknown reference T9."))
+  }
+
+  func testTaskCompletionRequiresTaskTarget() {
+    let session = ReviewSession.previewStageA()
+    let context = TurnContextEnvelope(
+      stage: .projectWalk,
+      subStep: .awaitingDecision,
+      progress: ReviewProgress(index: 1, total: 1, reviewed: 0),
+      focus: ReferenceResolver.makeFocusContext(for: session.currentFocus),
+      stagedBuffer: [],
+      recentTurns: [],
+      utterance: "that is done",
+      asrConfidence: 1
+    )
+    let proposal = OperationProposal(op: .markTaskDone, targetRef: "P1", confidence: 0.9)
+
+    XCTAssertEqual(
+      OperationPolicy.validate(proposal, in: context),
+      .clarify("Task completion needs a task target.")
+    )
+  }
+
+  func testDropTaskRequiresTaskTarget() {
+    let session = ReviewSession.previewStageA()
+    let context = TurnContextEnvelope(
+      stage: .projectWalk,
+      subStep: .awaitingDecision,
+      progress: ReviewProgress(index: 1, total: 1, reviewed: 0),
+      focus: ReferenceResolver.makeFocusContext(for: session.currentFocus),
+      stagedBuffer: [],
+      recentTurns: [],
+      utterance: "get rid of that",
+      asrConfidence: 1
+    )
+    let proposal = OperationProposal(op: .dropTask, targetRef: "P1", confidence: 0.9)
+
+    XCTAssertEqual(
+      OperationPolicy.validate(proposal, in: context),
+      .clarify("Dropping a task needs a task target.")
+    )
+  }
+
+  func testUpdateTaskTitleRequiresTaskTargetAndTitle() {
+    let session = ReviewSession.previewStageA()
+    let context = TurnContextEnvelope(
+      stage: .projectWalk,
+      subStep: .awaitingDecision,
+      progress: ReviewProgress(index: 1, total: 1, reviewed: 0),
+      focus: ReferenceResolver.makeFocusContext(for: session.currentFocus),
+      stagedBuffer: [],
+      recentTurns: [],
+      utterance: "email Priya instead",
+      asrConfidence: 1
+    )
+    let wrongTarget = OperationProposal(op: .updateTaskTitle, targetRef: "P1", title: "Email Priya", confidence: 0.9)
+    let missingTitle = OperationProposal(op: .updateTaskTitle, targetRef: "T1", confidence: 0.9)
+
+    XCTAssertEqual(
+      OperationPolicy.validate(wrongTarget, in: context),
+      .clarify("Updating an action needs a task target.")
+    )
+    XCTAssertEqual(
+      OperationPolicy.validate(missingTitle, in: context),
+      .clarify("What should the action say now?")
+    )
+  }
+
+  func testUpdateProjectTitleRequiresProjectTargetAndTitle() {
+    let session = ReviewSession.previewStageA()
+    let context = TurnContextEnvelope(
+      stage: .projectWalk,
+      subStep: .awaitingDecision,
+      progress: ReviewProgress(index: 1, total: 1, reviewed: 0),
+      focus: ReferenceResolver.makeFocusContext(for: session.currentFocus),
+      stagedBuffer: [],
+      recentTurns: [],
+      utterance: "rename the project Evaluate Matter as a Read Review Solution",
+      asrConfidence: 1
+    )
+    let valid = OperationProposal(
+      op: .updateProjectTitle,
+      targetRef: "P1",
+      title: "Evaluate Matter as a Read Review Solution",
+      confidence: 0.9
+    )
+    let omittedTarget = OperationProposal(
+      op: .updateProjectTitle,
+      title: "Evaluate Matter as a Read Review Solution",
+      confidence: 0.9
+    )
+    let wrongTarget = OperationProposal(
+      op: .updateProjectTitle,
+      targetRef: "T1",
+      title: "Evaluate Matter as a Read Review Solution",
+      confidence: 0.9
+    )
+    let missingTitle = OperationProposal(op: .updateProjectTitle, targetRef: "P1", confidence: 0.9)
+
+    XCTAssertEqual(OperationPolicy.validate(valid, in: context), .valid(requiresConfirmation: false))
+    XCTAssertEqual(OperationPolicy.validate(omittedTarget, in: context), .valid(requiresConfirmation: false))
+    XCTAssertEqual(
+      OperationPolicy.validate(wrongTarget, in: context),
+      .clarify("Updating a project title needs a project target.")
+    )
+    XCTAssertEqual(
+      OperationPolicy.validate(missingTitle, in: context),
+      .clarify("What should the project be called?")
+    )
+  }
+
+  func testVagueLookupNextActionClarifies() {
+    let session = ReviewSession.previewStageA()
+    let context = TurnContextEnvelope(
+      stage: .projectWalk,
+      subStep: .awaitingDecision,
+      progress: ReviewProgress(index: 1, total: 1, reviewed: 0),
+      focus: ReferenceResolver.makeFocusContext(for: session.currentFocus),
+      stagedBuffer: [],
+      recentTurns: [],
+      utterance: "finding the installed-app proof",
+      asrConfidence: 1
+    )
+    let proposal = OperationProposal(
+      op: .createNextAction,
+      targetRef: "P1",
+      title: "Finding the installed-app proof",
+      confidence: 0.9
+    )
+
+    XCTAssertEqual(
+      OperationPolicy.validate(proposal, in: context),
+      .clarify("Where will you look first for the installed-app proof?")
+    )
+  }
+
+  func testWeakInvestigationNextActionClarifies() {
+    let session = ReviewSession.previewStageA()
+    let context = TurnContextEnvelope(
+      stage: .projectWalk,
+      subStep: .awaitingDecision,
+      progress: ReviewProgress(index: 1, total: 1, reviewed: 0),
+      focus: ReferenceResolver.makeFocusContext(for: session.currentFocus),
+      stagedBuffer: [],
+      recentTurns: [],
+      utterance: "looking into the installed-app startup problem",
+      asrConfidence: 1
+    )
+    let proposal = OperationProposal(
+      op: .createNextAction,
+      targetRef: "P1",
+      title: "Looking into the installed-app startup problem",
+      confidence: 0.9
+    )
+
+    XCTAssertEqual(
+      OperationPolicy.validate(proposal, in: context),
+      .clarify("What is the next concrete action for the installed-app startup problem?")
+    )
+  }
+
+  func testConcreteLookupNextActionIsAllowed() {
+    let session = ReviewSession.previewStageA()
+    let context = TurnContextEnvelope(
+      stage: .projectWalk,
+      subStep: .awaitingDecision,
+      progress: ReviewProgress(index: 1, total: 1, reviewed: 0),
+      focus: ReferenceResolver.makeFocusContext(for: session.currentFocus),
+      stagedBuffer: [],
+      recentTurns: [],
+      utterance: "search contacts for the installed-app proof",
+      asrConfidence: 1
+    )
+    let proposal = OperationProposal(
+      op: .createNextAction,
+      targetRef: "P1",
+      title: "Search Contacts for the installed-app proof",
+      confidence: 0.9
+    )
+
+    XCTAssertEqual(OperationPolicy.validate(proposal, in: context), .valid(requiresConfirmation: false))
+  }
+
+  func testReplacementLanguageDoesNotCreateDuplicateNextAction() {
+    let session = ReviewSession.previewStageA()
+    let context = TurnContextEnvelope(
+      stage: .projectWalk,
+      subStep: .awaitingDecision,
+      progress: ReviewProgress(index: 1, total: 1, reviewed: 0),
+      focus: ReferenceResolver.makeFocusContext(for: session.currentFocus),
+      stagedBuffer: [],
+      recentTurns: [],
+      utterance: "email Priya instead of asking Priya",
+      asrConfidence: 1
+    )
+    let proposal = OperationProposal(
+      op: .createNextAction,
+      targetRef: "P1",
+      title: "Email Priya",
+      confidence: 0.9
+    )
+
+    XCTAssertEqual(
+      OperationPolicy.validate(proposal, in: context),
+      .clarify("Which existing action should I replace?")
+    )
+  }
+
+  func testNormalChangeVerbNextActionIsAllowed() {
+    let session = ReviewSession.previewStageA()
+    let context = TurnContextEnvelope(
+      stage: .projectWalk,
+      subStep: .awaitingDecision,
+      progress: ReviewProgress(index: 1, total: 1, reviewed: 0),
+      focus: ReferenceResolver.makeFocusContext(for: session.currentFocus),
+      stagedBuffer: [],
+      recentTurns: [],
+      utterance: "change the air filter",
+      asrConfidence: 1
+    )
+    let proposal = OperationProposal(
+      op: .createNextAction,
+      targetRef: "P1",
+      title: "Change the air filter",
+      confidence: 0.9
+    )
+
+    XCTAssertEqual(OperationPolicy.validate(proposal, in: context), .valid(requiresConfirmation: false))
+  }
+
+  func testKnownAgendaTagIsAllowed() {
+    let session = ReviewSession.previewStageA()
+    let context = TurnContextEnvelope(
+      stage: .projectWalk,
+      subStep: .awaitingDecision,
+      progress: ReviewProgress(index: 1, total: 1, reviewed: 0),
+      focus: ReferenceResolver.makeFocusContext(for: session.currentFocus),
+      availableTags: session.availableTags,
+      stagedBuffer: [],
+      recentTurns: [],
+      utterance: "ask FM",
+      asrConfidence: 1
+    )
+    let proposal = OperationProposal(
+      op: .createNextAction,
+      targetRef: "P1",
+      title: "Ask Manon to check her purse for the installed-app proof",
+      tags: ["Agendas : Manon"],
+      confidence: 0.9
+    )
+
+    XCTAssertEqual(OperationPolicy.validate(proposal, in: context), .valid(requiresConfirmation: false))
+  }
+
+  func testExistingTaskTitleUpdateCanCarryTags() {
+    let session = ReviewSession.previewStageA()
+    let context = TurnContextEnvelope(
+      stage: .projectWalk,
+      subStep: .awaitingDecision,
+      progress: ReviewProgress(index: 1, total: 1, reviewed: 0),
+      focus: ReferenceResolver.makeFocusContext(for: session.currentFocus),
+      availableTags: session.availableTags,
+      stagedBuffer: [],
+      recentTurns: [],
+      utterance: "make that a computer action",
+      asrConfidence: 1
+    )
+    let proposal = OperationProposal(
+      op: .updateTaskTitle,
+      targetRef: "T1",
+      title: "Read the tactics website and look for ways to cut it down",
+      tags: ["Computer"],
+      confidence: 0.9
+    )
+
+    XCTAssertEqual(OperationPolicy.validate(proposal, in: context), .valid(requiresConfirmation: false))
+    XCTAssertEqual(OperationTagPolicy.appliedTags(for: proposal, in: context), ["Computer"])
+  }
+
+  func testApplyTagsRequiresKnownTagAndTaskOrProjectTarget() {
+    let session = ReviewSession.previewStageA()
+    let context = TurnContextEnvelope(
+      stage: .projectWalk,
+      subStep: .awaitingDecision,
+      progress: ReviewProgress(index: 1, total: 1, reviewed: 0),
+      focus: ReferenceResolver.makeFocusContext(for: session.currentFocus),
+      availableTags: session.availableTags,
+      stagedBuffer: [],
+      recentTurns: [],
+      utterance: "tag that computer",
+      asrConfidence: 1
+    )
+    let valid = OperationProposal(op: .applyTags, targetRef: "T1", tags: ["Computer"], confidence: 0.9)
+    let missingTag = OperationProposal(op: .applyTags, targetRef: "T1", tags: ["Errands"], confidence: 0.9)
+    let missingTarget = OperationProposal(op: .applyTags, tags: ["Computer"], confidence: 0.9)
+
+    XCTAssertEqual(OperationPolicy.validate(valid, in: context), .valid(requiresConfirmation: false))
+    XCTAssertEqual(
+      OperationPolicy.validate(missingTag, in: context),
+      .clarify("Tag Errands is not in the OmniFocus tag list.")
+    )
+    XCTAssertEqual(
+      OperationPolicy.validate(missingTarget, in: context),
+      .clarify("Tagging needs a task or project target.")
+    )
+  }
+
+  func testUniqueLeafTagNormalizesToOmniFocusPath() {
+    let session = ReviewSession.previewStageA()
+    let context = TurnContextEnvelope(
+      stage: .projectWalk,
+      subStep: .awaitingDecision,
+      progress: ReviewProgress(index: 1, total: 1, reviewed: 0),
+      focus: ReferenceResolver.makeFocusContext(for: session.currentFocus),
+      availableTags: session.availableTags,
+      stagedBuffer: [],
+      recentTurns: [],
+      utterance: "ask Manon",
+      asrConfidence: 1
+    )
+    let proposal = OperationProposal(
+      op: .createNextAction,
+      targetRef: "P1",
+      title: "Ask FM about the save check",
+      tags: ["FM"],
+      confidence: 0.9
+    )
+
+    XCTAssertEqual(OperationTagPolicy.appliedTags(for: proposal, in: context), ["Agendas : FM"])
+  }
+
+  func testUnknownOmniFocusTagClarifies() {
+    let session = ReviewSession.previewStageA()
+    let context = TurnContextEnvelope(
+      stage: .projectWalk,
+      subStep: .awaitingDecision,
+      progress: ReviewProgress(index: 1, total: 1, reviewed: 0),
+      focus: ReferenceResolver.makeFocusContext(for: session.currentFocus),
+      availableTags: session.availableTags,
+      stagedBuffer: [],
+      recentTurns: [],
+      utterance: "ask Manon",
+      asrConfidence: 1
+    )
+    let proposal = OperationProposal(
+      op: .createNextAction,
+      targetRef: "P1",
+      title: "Ask Manon to check her purse for the installed-app proof",
+      tags: ["Agendas : Contractor"],
+      confidence: 0.9
+    )
+
+    XCTAssertEqual(
+      OperationPolicy.validate(proposal, in: context),
+      .clarify("Tag Agendas : Contractor is not in the OmniFocus tag list.")
+    )
+  }
+
+  func testAddWaitingForUsesCurrentProjectAndWaitingTag() {
+    let session = ReviewSession.previewStageA()
+    let context = TurnContextEnvelope(
+      stage: .projectWalk,
+      subStep: .awaitingDecision,
+      progress: ReviewProgress(index: 1, total: 1, reviewed: 0),
+      focus: ReferenceResolver.makeFocusContext(for: session.currentFocus),
+      availableTags: session.availableTags,
+      stagedBuffer: [],
+      recentTurns: [],
+      utterance: "waiting for Manon to confirm the installed-app proof",
+      asrConfidence: 1
+    )
+    let proposal = OperationProposal(
+      op: .addWaitingFor,
+      title: "Waiting for Manon to confirm the installed-app proof",
+      confidence: 0.9
+    )
+
+    XCTAssertEqual(OperationPolicy.validate(proposal, in: context), .valid(requiresConfirmation: false))
+    XCTAssertEqual(OperationTagPolicy.appliedTags(for: proposal, in: context), ["Waiting"])
+  }
+
+  func testAddWaitingForUsesLiveWaitingOnTagAlias() {
+    let session = ReviewSession.previewStageA()
+    let context = TurnContextEnvelope(
+      stage: .projectWalk,
+      subStep: .awaitingDecision,
+      progress: ReviewProgress(index: 1, total: 1, reviewed: 0),
+      focus: ReferenceResolver.makeFocusContext(for: session.currentFocus),
+      availableTags: [
+        OmniFocusTagSnapshot(id: "tag_waiting_on", name: "Waiting on", path: "Waiting on"),
+        OmniFocusTagSnapshot(id: "tag_waiting_reply", name: "Reply", path: "Waiting on : Reply")
+      ],
+      stagedBuffer: [],
+      recentTurns: [],
+      utterance: "waiting for Manon",
+      asrConfidence: 1
+    )
+    let proposal = OperationProposal(
+      op: .addWaitingFor,
+      title: "Waiting for Manon",
+      confidence: 0.9
+    )
+
+    XCTAssertEqual(OperationPolicy.validate(proposal, in: context), .valid(requiresConfirmation: false))
+    XCTAssertEqual(OperationTagPolicy.appliedTags(for: proposal, in: context), ["Waiting on"])
+  }
+
+  func testAddWaitingForUsesExistingWaitingSubtypeAndIgnoresOtherTags() {
+    let session = ReviewSession.previewStageA()
+    let context = TurnContextEnvelope(
+      stage: .projectWalk,
+      subStep: .awaitingDecision,
+      progress: ReviewProgress(index: 1, total: 1, reviewed: 0),
+      focus: ReferenceResolver.makeFocusContext(for: session.currentFocus),
+      availableTags: [
+        OmniFocusTagSnapshot(id: "tag_waiting_on", name: "Waiting on", path: "Waiting on"),
+        OmniFocusTagSnapshot(id: "tag_waiting_reply", name: "Reply", path: "Waiting on : Reply"),
+        OmniFocusTagSnapshot(id: "tag_computer", name: "Computer", path: "Computer")
+      ],
+      stagedBuffer: [],
+      recentTurns: [],
+      utterance: "waiting for Manon",
+      asrConfidence: 1
+    )
+    let proposal = OperationProposal(
+      op: .addWaitingFor,
+      title: "Waiting for Manon",
+      tags: ["Computer", "Waiting on : Reply"],
+      confidence: 0.9
+    )
+
+    XCTAssertEqual(OperationPolicy.validate(proposal, in: context), .valid(requiresConfirmation: false))
+    XCTAssertEqual(OperationTagPolicy.appliedTags(for: proposal, in: context), ["Waiting on : Reply"])
+  }
+
+  func testAddWaitingForDefaultsToWaitingRootWhenNoSubtypeIsProvided() {
+    let session = ReviewSession.previewStageA()
+    let context = TurnContextEnvelope(
+      stage: .projectWalk,
+      subStep: .awaitingDecision,
+      progress: ReviewProgress(index: 1, total: 1, reviewed: 0),
+      focus: ReferenceResolver.makeFocusContext(for: session.currentFocus),
+      availableTags: [
+        OmniFocusTagSnapshot(id: "tag_waiting_on", name: "Waiting on", path: "Waiting on"),
+        OmniFocusTagSnapshot(id: "tag_waiting_reply", name: "Reply", path: "Waiting on : Reply"),
+        OmniFocusTagSnapshot(id: "tag_computer", name: "Computer", path: "Computer")
+      ],
+      stagedBuffer: [],
+      recentTurns: [],
+      utterance: "waiting for Manon",
+      asrConfidence: 1
+    )
+    let proposal = OperationProposal(
+      op: .addWaitingFor,
+      title: "Waiting for Manon",
+      tags: ["Computer"],
+      confidence: 0.9
+    )
+
+    XCTAssertEqual(OperationPolicy.validate(proposal, in: context), .valid(requiresConfirmation: false))
+    XCTAssertEqual(OperationTagPolicy.appliedTags(for: proposal, in: context), ["Waiting on"])
+  }
+
+  func testAddWaitingForCanResolveUniqueWaitingSubtypeLeafName() {
+    let session = ReviewSession.previewStageA()
+    let context = TurnContextEnvelope(
+      stage: .projectWalk,
+      subStep: .awaitingDecision,
+      progress: ReviewProgress(index: 1, total: 1, reviewed: 0),
+      focus: ReferenceResolver.makeFocusContext(for: session.currentFocus),
+      availableTags: [
+        OmniFocusTagSnapshot(id: "tag_waiting_on", name: "Waiting on", path: "Waiting on"),
+        OmniFocusTagSnapshot(id: "tag_waiting_delivery", name: "Delivery", path: "Waiting on : Delivery")
+      ],
+      stagedBuffer: [],
+      recentTurns: [],
+      utterance: "waiting for delivery",
+      asrConfidence: 1
+    )
+    let proposal = OperationProposal(
+      op: .addWaitingFor,
+      title: "Waiting for delivery",
+      tags: ["Delivery"],
+      confidence: 0.9
+    )
+
+    XCTAssertEqual(OperationPolicy.validate(proposal, in: context), .valid(requiresConfirmation: false))
+    XCTAssertEqual(OperationTagPolicy.appliedTags(for: proposal, in: context), ["Waiting on : Delivery"])
+  }
+
+  func testWaitingAliasDoesNotResolveToNestedWaitingChild() {
+    let session = ReviewSession.previewStageA()
+    let context = TurnContextEnvelope(
+      stage: .projectWalk,
+      subStep: .awaitingDecision,
+      progress: ReviewProgress(index: 1, total: 1, reviewed: 0),
+      focus: ReferenceResolver.makeFocusContext(for: session.currentFocus),
+      availableTags: [
+        OmniFocusTagSnapshot(id: "tag_waiting", name: "Waiting", path: "Waiting"),
+        OmniFocusTagSnapshot(id: "tag_waiting_on_child", name: "Waiting on", path: "Waiting : Waiting on")
+      ],
+      stagedBuffer: [],
+      recentTurns: [],
+      utterance: "tag that waiting on",
+      asrConfidence: 1
+    )
+    let proposal = OperationProposal(op: .applyTags, targetRef: "T1", tags: ["Waiting on"], confidence: 0.9)
+
+    XCTAssertEqual(
+      OperationPolicy.validate(proposal, in: context),
+      .clarify("Tag Waiting on is not in the OmniFocus tag list.")
+    )
+  }
+
+  func testAddWaitingForRequiresKnownWaitingTag() {
+    let session = ReviewSession.previewStageA()
+    let context = TurnContextEnvelope(
+      stage: .projectWalk,
+      subStep: .awaitingDecision,
+      progress: ReviewProgress(index: 1, total: 1, reviewed: 0),
+      focus: ReferenceResolver.makeFocusContext(for: session.currentFocus),
+      availableTags: [],
+      stagedBuffer: [],
+      recentTurns: [],
+      utterance: "waiting for Manon",
+      asrConfidence: 1
+    )
+    let proposal = OperationProposal(
+      op: .addWaitingFor,
+      title: "Waiting for Manon",
+      confidence: 0.9
+    )
+
+    XCTAssertEqual(
+      OperationPolicy.validate(proposal, in: context),
+      .clarify("Waiting tag is not in the OmniFocus tag list.")
+    )
+  }
+
+  func testNewNextActionWithDateClarifiesBecauseDateTypeIsAmbiguous() {
+    let session = ReviewSession.previewStageA()
+    let context = TurnContextEnvelope(
+      stage: .projectWalk,
+      subStep: .awaitingDecision,
+      progress: ReviewProgress(index: 1, total: 1, reviewed: 0),
+      focus: ReferenceResolver.makeFocusContext(for: session.currentFocus),
+      stagedBuffer: [],
+      recentTurns: [],
+      utterance: "search logs for first coach reply tomorrow",
+      asrConfidence: 1
+    )
+    let proposal = OperationProposal(
+      op: .createNextAction,
+      targetRef: "P1",
+      title: "Search logs for first coach reply",
+      date: Date(timeIntervalSince1970: 1_803_484_800),
+      confidence: 0.9
+    )
+
+    XCTAssertEqual(
+      OperationPolicy.validate(proposal, in: context),
+      .clarify("Should that be a due date or a defer date?")
+    )
+  }
+
+  func testDateOperationsRequireExplicitDate() {
+    let session = ReviewSession.previewStageA()
+    let context = TurnContextEnvelope(
+      stage: .projectWalk,
+      subStep: .awaitingDecision,
+      progress: ReviewProgress(index: 1, total: 1, reviewed: 0),
+      focus: ReferenceResolver.makeFocusContext(for: session.currentFocus),
+      stagedBuffer: [],
+      recentTurns: [],
+      utterance: "defer this",
+      asrConfidence: 1
+    )
+    let proposal = OperationProposal(op: .setDeferDate, targetRef: "P1", confidence: 0.9)
+
+    XCTAssertEqual(
+      OperationPolicy.validate(proposal, in: context),
+      .clarify("Which defer date should I use?")
+    )
+  }
+
+  private func inboxContext(
+    routingDestinations: [LLMRoutingDestinationContext] = [
+      LLMRoutingDestinationContext(ref: "D1", id: "p_hotel", name: "Travel admin", kind: .project)
+    ]
+  ) -> TurnContextEnvelope {
+    TurnContextEnvelope(
+      stage: .projectWalk,
+      subStep: .awaitingDecision,
+      progress: ReviewProgress(index: 1, total: 1, reviewed: 0),
+      focus: LLMFocusContext(
+        project: nil,
+        tasks: [
+          LLMTaskContext(
+            ref: "T1",
+            id: "inbox_1",
+            name: "hotel receipt",
+            flagged: false,
+            tags: []
+          )
+        ],
+        obsidianExcerpt: nil
+      ),
+      routingDestinations: routingDestinations,
+      stagedBuffer: [],
+      recentTurns: [],
+      utterance: "make it search gmail for the hotel receipt under travel admin",
+      asrConfidence: 1
+    )
+  }
+}

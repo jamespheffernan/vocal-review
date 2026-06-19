@@ -1,0 +1,40 @@
+{
+  "id": "E7E7A563-F837-4D05-9310-5E39C97E07D6",
+  "stage": "projectWalk",
+  "subStep": "awaitingDecision",
+  "focusIndex": 0,
+  "focusObjects": [
+    {
+      "kind": "inboxItem",
+      "task": {
+        "id": "redacted_folder_cleanup",
+        "name": "Redacted folder cleanup",
+        "flagged": false,
+        "completed": false,
+        "tags": []
+      },
+      "title": "Redacted folder cleanup"
+    },
+    {
+      "kind": "inboxItem",
+      "task": {
+        "id": "redacted_following_item",
+        "name": "Redacted following inbox item",
+        "flagged": false,
+        "completed": false,
+        "tags": []
+      },
+      "title": "Redacted following inbox item"
+    }
+  ],
+  "availableTags": [
+    {"id": "tag_computer", "name": "Computer", "path": "Tools : Computer"}
+  ],
+  "routingDestinations": [],
+  "githubRepositories": [],
+  "stagedOperations": [],
+  "transcript": [],
+  "events": [],
+  "createdAt": "2026-06-09T09:30:00Z",
+  "updatedAt": "2026-06-09T09:30:00Z"
+}

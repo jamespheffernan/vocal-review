@@ -1,0 +1,30 @@
+{
+  "spokenModel": "google/gemma-4-31b-it",
+  "models": [
+    "anthropic/claude-sonnet-4.6",
+    "anthropic/claude-haiku-4.5",
+    "z-ai/glm-5.1",
+    "google/gemini-3.1-flash-lite",
+    "google/gemini-3.5-flash",
+    "google/gemini-2.5-flash",
+    "google/gemma-4-31b-it",
+    "x-ai/grok-4.3",
+    "x-ai/grok-build-0.1",
+    "qwen/qwen3-235b-a22b-2507",
+    "qwen/qwen3.7-plus",
+    "deepseek/deepseek-v3.2",
+    "deepseek/deepseek-v4-flash",
+    "moonshotai/kimi-k2.7-code",
+    "mistralai/mistral-large-2512",
+    "mistralai/devstral-2512",
+    "mistralai/mistral-small-3.2-24b-instruct",
+    "meta-llama/llama-4-maverick",
+    "meta-llama/llama-3.3-70b-instruct",
+    "minimax/minimax-m2.1",
+    "cohere/command-r-08-2024"
+  ],
+  "policies": [
+    "strict-exclude-reasoning",
+    "schema-no-reasoning-param"
+  ]
+}

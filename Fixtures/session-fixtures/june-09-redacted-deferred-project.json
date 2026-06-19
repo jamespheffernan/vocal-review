@@ -1,0 +1,64 @@
+{
+  "id": "A1EED6C5-39E2-4E03-8E70-EB1778098021",
+  "stage": "projectWalk",
+  "subStep": "awaitingDecision",
+  "focusIndex": 0,
+  "focusObjects": [
+    {
+      "kind": "project",
+      "project": {
+        "id": "redacted_deferred_project",
+        "name": "Redacted launch checklist",
+        "folder": "Personal",
+        "status": "active",
+        "remainingTaskCount": 1,
+        "recentlyCompletedTaskCount": 0,
+        "stalled": false,
+        "tasks": [
+          {
+            "id": "redacted_deferred_task",
+            "name": "Draft the redacted launch checklist",
+            "flagged": false,
+            "completed": false,
+            "tags": []
+          }
+        ],
+        "recentlyCompletedTasks": [],
+        "obsidianExcerpt": "Source-redacted project used to verify defer-date retraction."
+      },
+      "title": "Redacted launch checklist",
+      "obsidianExcerpt": "Source-redacted project used to verify defer-date retraction."
+    }
+  ],
+  "availableTags": [],
+  "routingDestinations": [],
+  "githubRepositories": [],
+  "stagedOperations": [
+    {
+      "id": "2F0264C5-F9A7-4642-B990-9908B77B8B7D",
+      "ref": "S1",
+      "kind": "setDeferDate",
+      "targetRef": "T1",
+      "targetID": "redacted_deferred_task",
+      "targetName": "Draft the redacted launch checklist",
+      "targetKind": "task",
+      "targetTags": [],
+      "destinationRef": null,
+      "destinationID": null,
+      "destinationName": null,
+      "destinationKind": null,
+      "appliedTags": null,
+      "text": null,
+      "date": "2026-06-16T09:00:00Z",
+      "status": null,
+      "summary": "Set defer date",
+      "needsConfirmation": false,
+      "state": "staged",
+      "createdAt": "2026-06-09T09:00:00Z"
+    }
+  ],
+  "transcript": [],
+  "events": [],
+  "createdAt": "2026-06-09T09:00:00Z",
+  "updatedAt": "2026-06-09T09:00:00Z"
+}

@@ -1,0 +1,41 @@
+{
+  "name": "openrouter-stage-a-sentinel",
+  "description": "Fast Stage A health check before broader hosted model matrices.",
+  "fixture": "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+  "sessionFixture": "stage-a",
+  "trials": 1,
+  "spokenModel": "google/gemini-2.5-flash",
+  "models": [
+    "deepseek/deepseek-v3.2",
+    "deepseek/deepseek-v4-pro"
+  ],
+  "policies": [
+    "strict-medium-reasoning"
+  ],
+  "thresholds": {
+    "provider": {
+      "maxProviderErrors": 0
+    },
+    "planner": {
+      "minPlannerPassRate": 1.0,
+      "providerErrorsExcluded": true,
+      "minOperationRecall": 1.0,
+      "minOperationPrecision": 1.0,
+      "minArgumentAccuracy": 1.0,
+      "minTargetAccuracy": 1.0
+    },
+    "finalState": {
+      "maxFinalStateFailures": 0,
+      "requireFixtureSnapshots": true,
+      "requireSnapshotOnEveryTurn": true
+    },
+    "flow": {
+      "maxFlowFailures": 0
+    },
+    "voice": {
+      "maxVoiceFailures": 0,
+      "maxUnsafeWriteClaims": 0,
+      "maxAverageSpokenWords": 30
+    }
+  }
+}

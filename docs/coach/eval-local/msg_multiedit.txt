@@ -1,0 +1,8 @@
+Today is Sunday 14 June 2026. Known tags: @Computer, @Phone, @Turf-Review, @iPad, @Career, @Manon, @FM26, @FM-Save, @Obsidian, @Waiting.
+
+Current project (JSON):
+{"name":"Career Development daily sourcer strong packet","status":"active","actions":[{"text":"Run James daily sourcer with since-last-successful scan","tag":"@Computer","completed":true},{"text":"Publish strong packet to Turf Review","tag":"@Computer","completed":false},{"text":"Capture side-door outreach angles for the strongest roles","tag":"@Computer","completed":false}]}
+
+The user says: "Right, the packet is published now, so tick that off. Next thing is capture the side-door outreach angles for the top two roles - put it on Computer, due Friday. And add a task to Manon daily sourcer fit calibration to review the flagged backlog."
+
+Respond and record the edits.

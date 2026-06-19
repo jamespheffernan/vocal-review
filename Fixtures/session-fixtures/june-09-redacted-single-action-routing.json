@@ -1,0 +1,48 @@
+{
+  "id": "C3B87B7F-0765-4C8D-82B1-5DA36C9D8071",
+  "stage": "projectWalk",
+  "subStep": "awaitingDecision",
+  "focusIndex": 0,
+  "focusObjects": [
+    {
+      "kind": "inboxItem",
+      "task": {
+        "id": "redacted_worn_items",
+        "name": "Replace redacted worn items",
+        "flagged": false,
+        "completed": false,
+        "tags": []
+      },
+      "title": "Replace redacted worn items"
+    },
+    {
+      "kind": "inboxItem",
+      "task": {
+        "id": "redacted_app_update",
+        "name": "Redacted app update",
+        "flagged": false,
+        "completed": false,
+        "tags": []
+      },
+      "title": "Redacted app update"
+    }
+  ],
+  "availableTags": [
+    {"id": "tag_computer", "name": "Computer", "path": "Tools : Computer"}
+  ],
+  "routingDestinations": [
+    {
+      "id": "redacted_single_actions",
+      "name": "--- Single Actions",
+      "kind": "project",
+      "folder": "System hygiene: keep GTD trusted",
+      "tags": []
+    }
+  ],
+  "githubRepositories": [],
+  "stagedOperations": [],
+  "transcript": [],
+  "events": [],
+  "createdAt": "2026-06-09T09:00:00Z",
+  "updatedAt": "2026-06-09T09:00:00Z"
+}

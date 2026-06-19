@@ -1,0 +1,17 @@
+{
+  "spokenModel": "google/gemini-2.5-flash",
+  "models": [
+    "qwen/qwen3.7-plus",
+    "qwen/qwen3.7-max",
+    "moonshotai/kimi-k2.7-code",
+    "z-ai/glm-5.2",
+    "minimax/minimax-m3",
+    "stepfun/step-3.7-flash",
+    "cohere/north-mini-code:free",
+    "nvidia/nemotron-3-ultra-550b-a55b"
+  ],
+  "policies": [
+    "schema-no-reasoning-param",
+    "json-mode-fallback"
+  ]
+}

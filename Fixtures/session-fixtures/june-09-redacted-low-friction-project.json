@@ -1,0 +1,50 @@
+{
+  "id": "2F5C4B17-85D5-4207-912E-E1B033E8B0AC",
+  "stage": "projectWalk",
+  "subStep": "awaitingDecision",
+  "focusIndex": 0,
+  "focusObjects": [
+    {
+      "kind": "project",
+      "project": {
+        "id": "redacted_stalled_project",
+        "name": "Redacted stalled project",
+        "folder": "Home",
+        "status": "active",
+        "remainingTaskCount": 2,
+        "recentlyCompletedTaskCount": 0,
+        "stalled": true,
+        "tasks": [
+          {
+            "id": "redacted_primary_task",
+            "name": "Get the redacted quote",
+            "flagged": false,
+            "completed": false,
+            "tags": []
+          },
+          {
+            "id": "redacted_secondary_task",
+            "name": "Pick the redacted option",
+            "flagged": false,
+            "completed": false,
+            "tags": ["Tools : Computer"]
+          }
+        ],
+        "recentlyCompletedTasks": [],
+        "obsidianExcerpt": "Redacted source fixture for low-friction pushback."
+      },
+      "title": "Redacted stalled project",
+      "obsidianExcerpt": "Redacted source fixture for low-friction pushback."
+    }
+  ],
+  "availableTags": [
+    {"id": "tag_computer", "name": "Computer", "path": "Tools : Computer"}
+  ],
+  "routingDestinations": [],
+  "githubRepositories": [],
+  "stagedOperations": [],
+  "transcript": [],
+  "events": [],
+  "createdAt": "2026-06-09T10:45:00Z",
+  "updatedAt": "2026-06-09T10:45:00Z"
+}

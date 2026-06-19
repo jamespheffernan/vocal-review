@@ -1,0 +1,38 @@
+{
+  "id": "8B7EC7A7-ED76-456A-A07E-22DD05F7A3CD",
+  "stage": "projectWalk",
+  "subStep": "awaitingDecision",
+  "focusIndex": 0,
+  "focusObjects": [
+    {
+      "kind": "inboxItem",
+      "task": {
+        "id": "daily_notes_reorg",
+        "name": "Daily notes and Obsidian reorg",
+        "flagged": false,
+        "completed": false,
+        "tags": []
+      },
+      "title": "Daily notes and Obsidian reorg"
+    },
+    {
+      "kind": "inboxItem",
+      "task": {
+        "id": "github_issue_support",
+        "name": "Add GitHub issue support to Vocal Review",
+        "flagged": false,
+        "completed": false,
+        "tags": []
+      },
+      "title": "Add GitHub issue support to Vocal Review"
+    }
+  ],
+  "availableTags": [],
+  "routingDestinations": [],
+  "githubRepositories": [],
+  "stagedOperations": [],
+  "transcript": [],
+  "events": [],
+  "createdAt": "2026-06-15T08:44:07Z",
+  "updatedAt": "2026-06-15T08:44:07Z"
+}

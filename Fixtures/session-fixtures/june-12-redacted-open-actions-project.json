@@ -1,0 +1,68 @@
+{
+  "id": "E6FD1405-BF7F-488B-9DFB-50E3C59BB325",
+  "stage": "projectWalk",
+  "subStep": "awaitingDecision",
+  "focusIndex": 0,
+  "focusObjects": [
+    {
+      "kind": "project",
+      "project": {
+        "id": "redacted_export_cleanup_project",
+        "name": "Redacted export cleanup",
+        "folder": "Apps Business",
+        "status": "active",
+        "remainingTaskCount": 4,
+        "recentlyCompletedTaskCount": 0,
+        "stalled": false,
+        "tasks": [
+          {
+            "id": "redacted_export_cleanup_1",
+            "name": "Redacted stale export action one",
+            "flagged": false,
+            "completed": false,
+            "tags": ["Tools : Computer"]
+          },
+          {
+            "id": "redacted_export_cleanup_2",
+            "name": "Redacted stale export action two",
+            "flagged": false,
+            "completed": false,
+            "tags": ["Tools : Computer"]
+          },
+          {
+            "id": "redacted_export_cleanup_3",
+            "name": "Redacted stale export action three",
+            "flagged": false,
+            "completed": false,
+            "tags": ["Tools : Computer"]
+          },
+          {
+            "id": "redacted_export_cleanup_4",
+            "name": "Redacted stale export action four",
+            "flagged": false,
+            "completed": false,
+            "tags": ["Tools : Computer"]
+          }
+        ],
+        "recentlyCompletedTasks": [],
+        "obsidianExcerpt": "Source-redacted project used to verify destructive open-action cleanup."
+      },
+      "title": "Redacted export cleanup",
+      "obsidianExcerpt": "Source-redacted project used to verify destructive open-action cleanup."
+    }
+  ],
+  "availableTags": [
+    {
+      "id": "tag_computer",
+      "name": "Computer",
+      "path": "Tools : Computer"
+    }
+  ],
+  "routingDestinations": [],
+  "githubRepositories": [],
+  "stagedOperations": [],
+  "transcript": [],
+  "events": [],
+  "createdAt": "2026-06-12T10:40:00Z",
+  "updatedAt": "2026-06-12T10:40:00Z"
+}

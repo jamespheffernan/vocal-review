@@ -1,0 +1,48 @@
+{
+  "id": "4A05B88E-AB72-44C2-87F8-9B6B4DF42C61",
+  "stage": "projectWalk",
+  "subStep": "awaitingDecision",
+  "focusIndex": 0,
+  "focusObjects": [
+    {
+      "kind": "inboxItem",
+      "task": {
+        "id": "redacted_travel_booking",
+        "name": "Redacted travel booking dates",
+        "flagged": false,
+        "completed": false,
+        "tags": []
+      },
+      "title": "Redacted travel booking dates"
+    },
+    {
+      "kind": "inboxItem",
+      "task": {
+        "id": "redacted_next_inbox",
+        "name": "Redacted next inbox item",
+        "flagged": false,
+        "completed": false,
+        "tags": []
+      },
+      "title": "Redacted next inbox item"
+    }
+  ],
+  "availableTags": [
+    {"id": "tag_computer", "name": "Computer", "path": "Tools : Computer"}
+  ],
+  "routingDestinations": [
+    {
+      "id": "redacted_august_trip",
+      "name": "Redacted August trip",
+      "kind": "project",
+      "folder": "Travel",
+      "tags": []
+    }
+  ],
+  "githubRepositories": [],
+  "stagedOperations": [],
+  "transcript": [],
+  "events": [],
+  "createdAt": "2026-06-09T09:15:00Z",
+  "updatedAt": "2026-06-09T09:15:00Z"
+}
