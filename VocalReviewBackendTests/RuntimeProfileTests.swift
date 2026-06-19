@@ -177,20 +177,22 @@ final class InProcessReviewBackendTests: XCTestCase {
   }
 
   func testFixtureOfflineRunsCommittedGoldenCorpus() async throws {
-    let fixtureFileNames = CommittedGoldenFixture.all.map(\.fileName).sorted()
-    XCTAssertEqual(fixtureFileNames, try fixtureOfflineSmokeFileNamesFromManifest())
+    let manifestFixtures = try manifestFixtures()
+    let fixtures = try fixtureOfflineSmokeManifestFixtures()
+    let hostedOnlyFixtures = manifestFixtures.filter { !$0.runsInFixtureOfflineSmoke }
 
     var totalTurns = 0
     var semanticPassedTurns = 0
 
-    for fixture in CommittedGoldenFixture.all {
-      let cases = try GoldenTurnCase.loadJSONL(from: goldenFixtureURL(fixture.fileName))
-      XCTAssertFalse(cases.isEmpty, "\(fixture.fileName) should contain at least one replay turn")
+    for fixture in fixtures {
+      let cases = try GoldenTurnCase.loadJSONL(from: fixture.fixtureURL)
+      XCTAssertFalse(cases.isEmpty, "\(fixture.path) should contain at least one replay turn")
+      let session = try reviewSession(forManifestFixtureID: fixture.sessionFixtureID)
 
       let report = try await BackendReplayRunner(
         profileID: RuntimeProfile.fixtureOffline.id,
         credentialStore: FailingCredentialStore(),
-        sessionFactory: fixture.sessionFactory
+        sessionFactory: { session }
       ).run(cases)
       totalTurns += report.scorecard.totalTurns
       semanticPassedTurns += report.scorecard.semanticPassedTurns
@@ -202,7 +204,7 @@ final class InProcessReviewBackendTests: XCTestCase {
       XCTAssertEqual(
         report.scorecard.semanticPassedTurns,
         report.scorecard.totalTurns,
-        "\(fixture.fileName) should pass fixture-offline replay"
+        "\(fixture.path) should pass fixture-offline replay"
       )
       XCTAssertEqual(report.scorecard.averageOperationRecall, 1)
       XCTAssertEqual(report.scorecard.averageOperationPrecision, 1)
@@ -211,15 +213,22 @@ final class InProcessReviewBackendTests: XCTestCase {
       XCTAssertTrue(report.scorecard.voiceBudgetPassed)
     }
 
-    XCTAssertGreaterThan(CommittedGoldenFixture.all.count, 1)
-    XCTAssertGreaterThan(totalTurns, 1)
+    let hostedTotalTurns = try manifestFixtures.reduce(0) { total, fixture in
+      total + (try GoldenTurnCase.loadJSONL(from: fixture.fixtureURL)).count
+    }
+
+    XCTAssertEqual(totalTurns, 42)
+    XCTAssertEqual(hostedOnlyFixtures.count, 1)
+    XCTAssertTrue(hostedOnlyFixtures.allSatisfy(\.heldOut))
+    XCTAssertEqual(hostedTotalTurns, 43)
     XCTAssertEqual(semanticPassedTurns, totalTurns)
   }
 
   func testFixtureOfflineFailsSemanticReplayWhenNonStageACorpusArgumentsDrift() async throws {
-    let fixture = try XCTUnwrap(CommittedGoldenFixture.fixture(named: "transcript-ground-truth-regressions.jsonl"))
-    var cases = try GoldenTurnCase.loadJSONL(from: goldenFixtureURL(fixture.fileName))
+    let fixture = try XCTUnwrap(try manifestFixture(pathSuffix: "transcript-ground-truth-regressions.jsonl"))
+    var cases = try GoldenTurnCase.loadJSONL(from: fixture.fixtureURL)
     XCTAssertEqual(cases.count, 1)
+    let session = try reviewSession(forManifestFixtureID: fixture.sessionFixtureID)
 
     cases[0].expectedOperationAssertions[0].title = "Wrong project name"
     cases[0].expectedOperationAssertions[0].target = "currentProject"
@@ -227,7 +236,7 @@ final class InProcessReviewBackendTests: XCTestCase {
     let report = try await BackendReplayRunner(
       profileID: RuntimeProfile.fixtureOffline.id,
       credentialStore: FailingCredentialStore(),
-      sessionFactory: fixture.sessionFactory
+      sessionFactory: { session }
     ).run(cases)
 
     XCTAssertEqual(report.scorecard.totalTurns, 1)
@@ -238,7 +247,7 @@ final class InProcessReviewBackendTests: XCTestCase {
     XCTAssertEqual(report.scorecard.providerErrorCount, 0)
   }
 
-  func testFixtureOfflineSmokeFailsUnwiredHeldOutStyleDueDateCase() async throws {
+  func testFixtureCoachBrainDoesNotKnowOffScriptDueDateCase() async throws {
     let cases = [
       GoldenTurnCase(
         utterance: "Change the due date on this action to next Friday.",
@@ -251,6 +260,7 @@ final class InProcessReviewBackendTests: XCTestCase {
     ]
     let report = try await BackendReplayRunner(
       profileID: RuntimeProfile.fixtureOffline.id,
+      profileOverride: fixtureBrainOnlyProfile(),
       credentialStore: FailingCredentialStore(),
       sessionFactory: {
         ReviewSession(
@@ -281,22 +291,23 @@ final class InProcessReviewBackendTests: XCTestCase {
     XCTAssertLessThan(turn.score.argumentAccuracy, 1)
   }
 
-  func testFixtureOfflineDoesNotPassHeldOutManifestFixtures() async throws {
+  func testFixtureCoachBrainDoesNotKnowHeldOutManifestFixtures() async throws {
     let heldOutFixtures = try manifestFixtures().filter(\.heldOut)
     XCTAssertFalse(heldOutFixtures.isEmpty)
 
     for fixture in heldOutFixtures {
-      let cases = try GoldenTurnCase.loadJSONL(from: repositoryRootURL().appendingPathComponent(fixture.path))
+      let cases = try GoldenTurnCase.loadJSONL(from: fixture.fixtureURL)
       let session = try reviewSession(forManifestFixtureID: fixture.sessionFixtureID)
       let report = try await BackendReplayRunner(
         profileID: RuntimeProfile.fixtureOffline.id,
+        profileOverride: fixtureBrainOnlyProfile(),
         credentialStore: FailingCredentialStore(),
         sessionFactory: { session }
       ).run(cases)
 
-      XCTAssertLessThan(
+      XCTAssertEqual(
         report.scorecard.semanticPassedTurns,
-        report.scorecard.totalTurns,
+        0,
         "\(fixture.id) must not pass fixture-offline; held-out answers must stay unknown to FixtureCoachBrain"
       )
     }
@@ -329,207 +340,6 @@ private struct PreviewBackendTestApplier: OperationApplier {
   }
 }
 
-private struct CommittedGoldenFixture {
-  var fileName: String
-  var sessionFactory: @Sendable () -> ReviewSession
-
-  static let all: [CommittedGoldenFixture] = [
-    CommittedGoldenFixture(fileName: "stage-a-project-walk.jsonl") {
-      ReviewSession.previewStageA()
-    },
-    CommittedGoldenFixture(fileName: "transcript-ground-truth-regressions.jsonl") {
-      ReviewSession(
-        stage: .projectWalk,
-        focusObjects: [
-          .inboxItem(TaskSnapshot(id: "inbox_redacted_gift", name: "Redacted gift plan"))
-        ]
-      )
-    },
-    CommittedGoldenFixture(fileName: "gtd-next-action-quality.jsonl") {
-      ReviewSession.previewStageA()
-    },
-    CommittedGoldenFixture(fileName: "june-12-complete-waiting.jsonl") {
-      ReviewSession.previewStageA()
-    },
-    CommittedGoldenFixture(fileName: "june-12-due-today.jsonl") {
-      ReviewSession.previewStageA()
-    },
-    CommittedGoldenFixture(fileName: "june-12-drop-open-actions.jsonl") {
-      ReviewSession.previewStageA()
-    },
-    CommittedGoldenFixture(fileName: "june-12-someday-route.jsonl") {
-      ReviewSession.previewStageA()
-    },
-    CommittedGoldenFixture(fileName: "june-12-mark-reviewed.jsonl") {
-      ReviewSession.previewStageA()
-    },
-    CommittedGoldenFixture(fileName: "june-12-inbox-project-action.jsonl") {
-      ReviewSession(
-        stage: .projectWalk,
-        focusObjects: [
-          .inboxItem(TaskSnapshot(id: "inbox_redacted_gift", name: "Redacted gift plan"))
-        ]
-      )
-    },
-    CommittedGoldenFixture(fileName: "june-12-inbox-project-first-action-full-session.jsonl") {
-      ReviewSession(
-        stage: .projectWalk,
-        focusObjects: [
-          .inboxItem(TaskSnapshot(id: "inbox_redacted_gift", name: "Redacted gift plan"))
-        ]
-      )
-    },
-    CommittedGoldenFixture(fileName: "june-12-direct-inbox-someday-task-target.jsonl") {
-      ReviewSession(
-        stage: .projectWalk,
-        focusObjects: [
-          .inboxItem(TaskSnapshot(id: "inbox_redacted_gift", name: "Redacted gift plan"))
-        ]
-      )
-    },
-    CommittedGoldenFixture(fileName: "june-09-trailing-speech-project-action.jsonl") {
-      ReviewSession(
-        stage: .projectWalk,
-        focusObjects: [
-          .inboxItem(TaskSnapshot(id: "inbox_redacted_gift", name: "Redacted gift plan"))
-        ]
-      )
-    },
-    CommittedGoldenFixture(fileName: "june-09-someday-drop-correction.jsonl") {
-      ReviewSession(
-        stage: .projectWalk,
-        focusObjects: [
-          .inboxItem(TaskSnapshot(id: "inbox_redacted_gift", name: "Redacted gift plan"))
-        ]
-      )
-    },
-    CommittedGoldenFixture(fileName: "june-09-existing-project-routing.jsonl") {
-      sessionFixture(named: "june-09-redacted-existing-project-routing.json")
-    },
-    CommittedGoldenFixture(fileName: "june-09-single-action-routing.jsonl") {
-      sessionFixture(named: "june-09-redacted-single-action-routing.json")
-    },
-    CommittedGoldenFixture(fileName: "june-09-project-shape-before-action.jsonl") {
-      sessionFixture(named: "june-09-redacted-project-shape-inbox.json")
-    },
-    CommittedGoldenFixture(fileName: "june-09-drop-confirmation-then-advance.jsonl") {
-      sessionFixture(named: "june-09-redacted-pending-drop-inbox.json")
-    },
-    CommittedGoldenFixture(fileName: "june-09-defer-date-retraction.jsonl") {
-      sessionFixture(named: "june-09-redacted-deferred-project.json")
-    },
-    CommittedGoldenFixture(fileName: "june-09-correction-after-wrong-routing.jsonl") {
-      sessionFixture(named: "june-09-redacted-wrong-routing.json")
-    },
-    CommittedGoldenFixture(fileName: "june-12-drop-multiple-open-actions-confirmation.jsonl") {
-      sessionFixture(named: "june-12-redacted-open-actions-project.json")
-    },
-    CommittedGoldenFixture(fileName: "june-12-complete-waiting-subtype.jsonl") {
-      ReviewSession(
-        id: UUID(uuidString: "A8F5B1D4-9F38-4D65-A0A6-C8B6954098EA") ?? UUID(),
-        stage: .projectWalk,
-        focusObjects: [
-          .project(
-            ProjectSnapshot(
-              id: "waiting_reply_project",
-              name: "Redacted accountant project",
-              folder: "Finance",
-              remainingTaskCount: 1,
-              tasks: [
-                TaskSnapshot(
-                  id: "waiting_reply_current_task",
-                  name: "Send accountant the redacted packet"
-                )
-              ],
-              obsidianExcerpt: "Source-redacted project used to verify waiting-for subtype replay."
-            )
-          )
-        ],
-        availableTags: [
-          OmniFocusTagSnapshot(id: "tag_waiting_on", name: "Waiting on", path: "Waiting on"),
-          OmniFocusTagSnapshot(id: "tag_waiting_reply", name: "Reply", path: "Waiting on : Reply")
-        ],
-        createdAt: Date(timeIntervalSince1970: 803019600),
-        updatedAt: Date(timeIntervalSince1970: 803019600)
-      )
-    },
-    CommittedGoldenFixture(fileName: "june-12-complete-then-ongoing-verification.jsonl") {
-      sessionFixture(named: "june-12-redacted-followup-project.json")
-    },
-    CommittedGoldenFixture(fileName: "june-12-complete-then-new-action-followup.jsonl") {
-      sessionFixture(named: "june-12-redacted-email-migration-project.json")
-    },
-    CommittedGoldenFixture(fileName: "june-12-rename-due-name-dictionary.jsonl") {
-      sessionFixture(named: "june-12-redacted-travel-action-project.json")
-    },
-    CommittedGoldenFixture(fileName: "june-09-low-friction-pushback.jsonl") {
-      sessionFixture(named: "june-09-redacted-low-friction-project.json")
-    },
-    CommittedGoldenFixture(fileName: "june-15-inbox-someday-direct.jsonl") {
-      ReviewSession(
-        id: UUID(uuidString: "8B7EC7A7-ED76-456A-A07E-22DD05F7A3CD") ?? UUID(),
-        stage: .projectWalk,
-        focusObjects: [
-          .inboxItem(TaskSnapshot(id: "daily_notes_reorg", name: "Daily notes and Obsidian reorg")),
-          .inboxItem(TaskSnapshot(id: "github_issue_support", name: "Add GitHub issue support to Vocal Review"))
-        ],
-        createdAt: Date(timeIntervalSince1970: 802947847),
-        updatedAt: Date(timeIntervalSince1970: 802947847)
-      )
-    },
-    CommittedGoldenFixture(fileName: "june-18-complete-task-and-project-done.jsonl") {
-      ReviewSession(
-        id: UUID(uuidString: "530F7527-B045-4D34-9804-70913096F393") ?? UUID(),
-        stage: .projectWalk,
-        focusObjects: [
-          .project(
-            ProjectSnapshot(
-              id: "test_hopper",
-              name: "Test Hopper",
-              folder: "Apps Business",
-              remainingTaskCount: 1,
-              recentlyCompletedTaskCount: 2,
-              tasks: [
-                TaskSnapshot(
-                  id: "hopper_apps_list",
-                  name: "Spend 5 mins listing apps to use Hopper to understand better",
-                  tags: ["Tools : Scratch Paper"]
-                )
-              ],
-              obsidianExcerpt: "Purpose: decide whether Hopper is useful for FM26 decoding or should stop taking attention."
-            )
-          ),
-          .project(
-            ProjectSnapshot(
-              id: "turf_email",
-              name: "Set up a real email address for Turf Terrace",
-              folder: "Turf Terrace",
-              remainingTaskCount: 1,
-              tasks: [
-                TaskSnapshot(
-                  id: "browser_agent_next_steps",
-                  name: "Ask Codex for next steps for Browser agent to execute on this",
-                  tags: ["Tools : Computer"]
-                )
-              ]
-            )
-          )
-        ],
-        availableTags: [
-          OmniFocusTagSnapshot(id: "tag_scratch", name: "Scratch Paper", path: "Tools : Scratch Paper"),
-          OmniFocusTagSnapshot(id: "tag_computer", name: "Computer", path: "Tools : Computer")
-        ],
-        createdAt: Date(timeIntervalSince1970: 803019160),
-        updatedAt: Date(timeIntervalSince1970: 803019160)
-      )
-    }
-  ]
-
-  static func fixture(named fileName: String) -> CommittedGoldenFixture? {
-    all.first { $0.fileName == fileName }
-  }
-}
-
 private struct FailingCredentialStore: CredentialStore {
   func credential(named name: String) async throws -> String? {
     throw UnexpectedCredentialAccessError.credentialRead(name)
@@ -538,6 +348,12 @@ private struct FailingCredentialStore: CredentialStore {
 
 private enum UnexpectedCredentialAccessError: Error, Equatable {
   case credentialRead(String)
+}
+
+private func fixtureBrainOnlyProfile() -> RuntimeProfile {
+  var profile = RuntimeProfile.fixtureOffline
+  profile.deterministicPolicyMode = .disabled
+  return profile
 }
 
 private struct CorpusManifest: Decodable {
@@ -563,25 +379,21 @@ private struct CorpusManifestFixture: Decodable {
 private func manifestFixtures() throws -> [CorpusManifestFixture] {
   let manifestURL = goldenFixtureDirectoryURL().appendingPathComponent("corpus-manifest.json")
   let manifest = try JSONDecoder().decode(CorpusManifest.self, from: Data(contentsOf: manifestURL))
+  guard !manifest.fixtures.isEmpty else {
+    throw ManifestFixtureError.emptyManifest
+  }
   return manifest.fixtures
 }
 
-private func fixtureOfflineSmokeFileNamesFromManifest() throws -> [String] {
-  try manifestFixtures().compactMap { fixture in
-    if fixture.fixtureOfflineSmoke == false {
-      return nil
-    }
-    guard fixture.path.hasPrefix("Fixtures/golden-opsets/"),
-          URL(fileURLWithPath: fixture.path).pathExtension == "jsonl" else {
-      return nil
-    }
-    return URL(fileURLWithPath: fixture.path).lastPathComponent
-  }.sorted()
+private func fixtureOfflineSmokeManifestFixtures() throws -> [CorpusManifestFixture] {
+  let fixtures = try manifestFixtures().filter(\.runsInFixtureOfflineSmoke)
+  try fixtures.forEach { try $0.validateGoldenFixturePath() }
+  return fixtures
 }
 
-private func goldenFixtureURL(_ fileName: String) -> URL {
-  goldenFixtureDirectoryURL()
-    .appendingPathComponent(fileName)
+private func manifestFixture(pathSuffix: String) throws -> CorpusManifestFixture? {
+  let fixtures = try manifestFixtures()
+  return fixtures.first { $0.path.hasSuffix(pathSuffix) }
 }
 
 private func repositoryRootURL() -> URL {
@@ -590,19 +402,15 @@ private func repositoryRootURL() -> URL {
     .deletingLastPathComponent()
 }
 
-private func sessionFixture(named fileName: String) -> ReviewSession {
+private func sessionFixture(named fileName: String) throws -> ReviewSession {
   let url = goldenFixtureDirectoryURL()
     .deletingLastPathComponent()
     .appendingPathComponent("session-fixtures")
     .appendingPathComponent(fileName)
   let decoder = JSONDecoder()
   decoder.dateDecodingStrategy = .iso8601
-  do {
-    let data = try Data(contentsOf: url)
-    return try decoder.decode(ReviewSession.self, from: data)
-  } catch {
-    fatalError("Could not load session fixture \(fileName): \(error)")
-  }
+  let data = try Data(contentsOf: url)
+  return try decoder.decode(ReviewSession.self, from: data)
 }
 
 private func reviewSession(forManifestFixtureID sessionFixtureID: String) throws -> ReviewSession {
@@ -619,13 +427,32 @@ private func reviewSession(forManifestFixtureID sessionFixtureID: String) throws
   }
   if sessionFixtureID.hasPrefix("file:") {
     let path = String(sessionFixtureID.dropFirst("file:".count))
-    return sessionFixture(named: URL(fileURLWithPath: path).lastPathComponent)
+    return try sessionFixture(named: URL(fileURLWithPath: path).lastPathComponent)
   }
   throw ManifestFixtureError.unsupportedSessionFixture(sessionFixtureID)
 }
 
 private enum ManifestFixtureError: Error, Equatable {
+  case emptyManifest
+  case invalidFixturePath(String)
   case unsupportedSessionFixture(String)
+}
+
+private extension CorpusManifestFixture {
+  var fixtureURL: URL {
+    repositoryRootURL().appendingPathComponent(path)
+  }
+
+  var runsInFixtureOfflineSmoke: Bool {
+    fixtureOfflineSmoke != false
+  }
+
+  func validateGoldenFixturePath() throws {
+    guard path.hasPrefix("Fixtures/golden-opsets/"),
+          URL(fileURLWithPath: path).pathExtension == "jsonl" else {
+      throw ManifestFixtureError.invalidFixturePath(path)
+    }
+  }
 }
 
 private func goldenFixtureDirectoryURL() -> URL {

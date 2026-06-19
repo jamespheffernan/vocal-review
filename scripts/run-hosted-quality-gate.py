@@ -42,8 +42,17 @@ def main() -> int:
 
   try:
     matrix_config = load_json(matrix_path)
+    validate_matrix_config(matrix_path, matrix_config)
     manifest = load_json(manifest_path)
+    validate_manifest(manifest_path, manifest)
     trials = args.trials or int(matrix_config.get("trials", DEFAULT_TRIALS))
+    binary = find_replay_binary(args.replay_binary)
+    if binary is None:
+      raise FileNotFoundError(
+        "VocalReviewReplay binary not found. Build it first with "
+        "xcodebuild -project VocalReview.xcodeproj -scheme VocalReviewReplay -configuration Debug build."
+      )
+    replay_binary = replay_binary_metadata(binary)
     cache_key, cache_payload = build_cache_key(
       matrix_path=matrix_path,
       matrix_config=matrix_config,
@@ -52,16 +61,11 @@ def main() -> int:
       trials=trials,
       threshold=args.semantic_pass_rate_threshold,
       deterministic_policy_mode=args.deterministic_policy_mode,
+      replay_binary=replay_binary,
     )
   except Exception as error:
     print(f"FAIL hosted quality gate setup: {error}", file=sys.stderr)
     return 2
-
-  if args.print_cache_key:
-    print(cache_key)
-    for dep in cache_payload["dependencies"]:
-      print(f"{dep['sha256']}  {dep['path']}")
-    return 0
 
   cache_dir = resolve_path(args.cache_dir)
   cache_entry = cache_dir / cache_key
@@ -69,33 +73,65 @@ def main() -> int:
   cached_md = cache_entry / "matrix.md"
   cached_meta = cache_entry / "metadata.json"
 
-  if not args.refresh_cache and cached_json.exists() and cached_md.exists() and cached_meta.exists():
-    metadata = load_json(cached_meta)
-    copy_outputs(cached_json, cached_md, output_json, output_md)
-    print(f"PASS hosted quality gate cache hit: {cache_key}")
-    print_outputs(output_json, output_md)
-    return int(metadata.get("returnCode", 0))
+  if args.print_cache_key:
+    print_cache_key(cache_key, cache_payload)
+    return 0
+
+  if args.dry_run:
+    credential_source, _, credential_error = openrouter_credential_source(binary)
+    if credential_source is None:
+      print(
+        "FAIL hosted quality gate setup: OPENROUTER_API_KEY is required in the environment "
+        "or in the Vocal Review credential store.",
+        file=sys.stderr,
+      )
+      if credential_error:
+        print(credential_error, file=sys.stderr)
+      return 2
+    print("PASS hosted quality gate setup check")
+    print(f"cache-key: {cache_key}")
+    print(f"matrix: {path_for_report(matrix_path)}")
+    print(f"manifest: {path_for_report(manifest_path)}")
+    print(f"trials: {trials}")
+    print(f"deterministic-policy-mode: {args.deterministic_policy_mode}")
+    print(f"replay-binary: {replay_binary['path']}")
+    print(f"replay-binary-sha256: {replay_binary['sha256']}")
+    print(f"credential-source: {credential_source}")
+    print_cache_status(cached_json, cached_md, cached_meta, args.reuse_failure_cache)
+    return 0
+
+  if not args.refresh_cache:
+    try:
+      cached_entry_status = read_cache_entry(cached_json, cached_md, cached_meta)
+    except Exception as error:
+      cached_entry_status = None
+      print(f"SKIP hosted quality gate cache read: {error}", file=sys.stderr)
+    if cached_entry_status is not None:
+      metadata, result_summary = cached_entry_status
+      allowed, reason = cache_entry_allowed(result_summary, args.reuse_failure_cache)
+      if allowed:
+        copy_outputs(cached_json, cached_md, output_json, output_md)
+        return_code = safe_int(metadata.get("returnCode"), 0)
+        status = "PASS" if return_code == 0 else "FAIL"
+        print(f"{status} hosted quality gate cache hit: {cache_key}")
+        print(f"cache-outcome: {result_summary['cacheOutcome']}")
+        print_outputs(output_json, output_md)
+        return return_code
+      print(f"SKIP hosted quality gate cache hit: {cache_key} ({reason})")
 
   if args.cache_only:
     print(f"FAIL hosted quality gate cache miss: {cache_key}", file=sys.stderr)
     return 2
 
-  binary = find_replay_binary(args.replay_binary)
-  if binary is None:
-    print(
-      "FAIL hosted quality gate: VocalReviewReplay binary not found. "
-      "Build it first with xcodebuild -project VocalReview.xcodeproj -scheme VocalReviewReplay -configuration Debug build.",
-      file=sys.stderr,
-    )
-    return 2
-
-  credential_source = openrouter_credential_source()
+  credential_source, credential_environment, credential_error = openrouter_credential_source(binary)
   if credential_source is None:
     print(
       "FAIL hosted quality gate: OPENROUTER_API_KEY is required in the environment "
-      "or in the Vocal Review Keychain item.",
+      "or in the Vocal Review credential store.",
       file=sys.stderr,
     )
+    if credential_error:
+      print(credential_error, file=sys.stderr)
     return 2
 
   with tempfile.TemporaryDirectory(prefix="hosted-quality-gate-") as tmp:
@@ -124,30 +160,60 @@ def main() -> int:
     print(f"cache-key: {cache_key}")
     print(f"trials: {trials}")
     print(f"deterministic-policy-mode: {args.deterministic_policy_mode}")
+    print(f"replay-binary: {replay_binary['path']}")
+    print(f"replay-binary-sha256: {replay_binary['sha256']}")
     print(f"credential-source: {credential_source}")
     print("command: " + " ".join(command))
-    result = run_command(command, args.timeout_seconds)
+    result = run_command(command, args.timeout_seconds, credential_environment)
 
     artifacts_exist = tmp_json.exists() and tmp_md.exists()
     if artifacts_exist:
       copy_outputs(tmp_json, tmp_md, output_json, output_md)
-      cache_entry.mkdir(parents=True, exist_ok=True)
-      shutil.copyfile(tmp_json, cached_json)
-      shutil.copyfile(tmp_md, cached_md)
-      metadata = {
-        "cacheKey": cache_key,
-        "createdAt": now_stamp(),
-        "returnCode": result["returnCode"],
-        "command": command,
-        "matrix": path_for_report(matrix_path),
-        "manifest": path_for_report(manifest_path),
-        "trials": trials,
-        "semanticPassRateThreshold": args.semantic_pass_rate_threshold,
-        "deterministicPolicyMode": args.deterministic_policy_mode,
-        "credentialSource": credential_source,
-        "dependencies": cache_payload["dependencies"],
-      }
-      cached_meta.write_text(json.dumps(metadata, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+      try:
+        result_summary = summarize_matrix_result(load_json(tmp_json), safe_int(result["returnCode"], 2))
+      except Exception as error:
+        result["returnCode"] = 2
+        result["stderr"] = append_stderr(result["stderr"], f"matrix artifact classification failed: {error}")
+        result_summary = {
+          "cacheOutcome": "unclassified_failure",
+          "cacheableByDefault": False,
+          "returnCode": 2,
+          "rows": 0,
+          "verdicts": 0,
+          "providerErrors": 0,
+          "providerErrorClasses": [],
+          "semanticFailedRows": 0,
+          "failedVerdicts": 0,
+          "finalStateFailures": 0,
+        }
+      allowed, reason = cache_entry_allowed(result_summary, args.reuse_failure_cache)
+      if allowed:
+        cache_entry.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(tmp_json, cached_json)
+        shutil.copyfile(tmp_md, cached_md)
+        metadata = {
+          "cacheKey": cache_key,
+          "cacheOutcome": result_summary["cacheOutcome"],
+          "cachePolicy": {
+            "cacheableByDefault": result_summary["cacheableByDefault"],
+            "reuseFailureCache": args.reuse_failure_cache,
+          },
+          "createdAt": now_stamp(),
+          "returnCode": result["returnCode"],
+          "command": command,
+          "matrix": path_for_report(matrix_path),
+          "manifest": path_for_report(manifest_path),
+          "trials": trials,
+          "semanticPassRateThreshold": args.semantic_pass_rate_threshold,
+          "deterministicPolicyMode": args.deterministic_policy_mode,
+          "credentialSource": credential_source,
+          "replayBinary": replay_binary,
+          "dependencies": cache_payload["dependencies"],
+          "resultSummary": result_summary,
+        }
+        cached_meta.write_text(json.dumps(metadata, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+      else:
+        print(f"SKIP hosted quality gate cache write: {reason}")
     elif result["returnCode"] == 0:
       result["returnCode"] = 2
       result["stderr"] = "matrix command exited 0 but did not write JSON and Markdown artifacts"
@@ -176,6 +242,12 @@ def parse_args() -> argparse.Namespace:
   parser.add_argument("--refresh-cache", action="store_true")
   parser.add_argument("--cache-only", action="store_true")
   parser.add_argument("--print-cache-key", action="store_true")
+  parser.add_argument("--dry-run", "--setup-check", dest="dry_run", action="store_true")
+  parser.add_argument(
+    "--reuse-failure-cache",
+    action="store_true",
+    help="Allow cached provider-error or unclassified failed artifacts to satisfy the gate.",
+  )
   parser.add_argument("--timeout-seconds", type=int, default=3600)
   return parser.parse_args()
 
@@ -200,10 +272,11 @@ def build_cache_key(
   trials: int,
   threshold: float,
   deterministic_policy_mode: str,
+  replay_binary: dict[str, Any],
 ) -> tuple[str, dict[str, Any]]:
   dependencies = dependency_hashes(matrix_path, manifest_path, manifest)
-  payload = {
-    "version": 1,
+  key_payload = {
+    "version": 2,
     "matrix": canonical_json(matrix_config),
     "models": matrix_config.get("models", []),
     "policies": matrix_config.get("policies", []),
@@ -211,10 +284,15 @@ def build_cache_key(
     "trials": trials,
     "semanticPassRateThreshold": threshold,
     "deterministicPolicyMode": deterministic_policy_mode,
+    "replayBinary": {
+      "sha256": replay_binary["sha256"],
+    },
     "dependencies": dependencies,
   }
-  raw = canonical_json(payload).encode("utf-8")
-  return hashlib.sha256(raw).hexdigest(), payload
+  report_payload = dict(key_payload)
+  report_payload["replayBinary"] = replay_binary
+  raw = canonical_json(key_payload).encode("utf-8")
+  return hashlib.sha256(raw).hexdigest(), report_payload
 
 
 def dependency_hashes(matrix_path: Path, manifest_path: Path, manifest: dict[str, Any]) -> list[dict[str, str]]:
@@ -257,6 +335,40 @@ def load_json(path: Path) -> dict[str, Any]:
   return data
 
 
+def validate_matrix_config(path: Path, config: dict[str, Any]) -> None:
+  spoken_model = config.get("spokenModel")
+  models = config.get("models")
+  policies = config.get("policies")
+
+  if not isinstance(spoken_model, str) or not spoken_model:
+    raise ValueError(f"{path_for_report(path)} must define spokenModel")
+  if not is_non_empty_string_list(models):
+    raise ValueError(f"{path_for_report(path)} must define at least one model")
+  if not is_non_empty_string_list(policies):
+    raise ValueError(f"{path_for_report(path)} must define at least one policy")
+
+  if "trials" in config and (not isinstance(config["trials"], int) or config["trials"] <= 0):
+    raise ValueError(f"{path_for_report(path)} trials must be a positive integer")
+
+
+def validate_manifest(path: Path, manifest: dict[str, Any]) -> None:
+  fixtures = manifest.get("fixtures")
+  if not isinstance(fixtures, list) or not fixtures:
+    raise ValueError(f"{path_for_report(path)} must define at least one fixture")
+
+  for index, fixture in enumerate(fixtures):
+    if not isinstance(fixture, dict):
+      raise ValueError(f"{path_for_report(path)} fixture {index + 1} must be an object")
+    if not isinstance(fixture.get("id"), str) or not fixture["id"]:
+      raise ValueError(f"{path_for_report(path)} fixture {index + 1} must define id")
+    if not isinstance(fixture.get("path"), str) or not fixture["path"]:
+      raise ValueError(f"{path_for_report(path)} fixture {fixture['id']} must define path")
+
+
+def is_non_empty_string_list(value: Any) -> bool:
+  return isinstance(value, list) and bool(value) and all(isinstance(item, str) and item for item in value)
+
+
 def find_replay_binary(raw_path: str | None) -> Path | None:
   if raw_path:
     candidate = resolve_path(raw_path)
@@ -275,35 +387,230 @@ def find_replay_binary(raw_path: str | None) -> Path | None:
   return max(existing, key=lambda path: path.stat().st_mtime)
 
 
-def openrouter_credential_source() -> str | None:
-  if os.environ.get("OPENROUTER_API_KEY"):
-    return "environment:OPENROUTER_API_KEY"
-  if shutil.which("security") is None:
+def replay_binary_metadata(path: Path) -> dict[str, Any]:
+  resolved = path.resolve()
+  stat = resolved.stat()
+  modified = dt.datetime.fromtimestamp(stat.st_mtime, dt.timezone.utc)
+  return {
+    "path": path_for_report(resolved),
+    "sha256": sha256_file(resolved),
+    "sizeBytes": stat.st_size,
+    "modifiedAt": modified.replace(microsecond=0).isoformat().replace("+00:00", "Z"),
+  }
+
+
+def print_cache_key(cache_key: str, cache_payload: dict[str, Any]) -> None:
+  print(cache_key)
+  replay_binary = cache_payload["replayBinary"]
+  print(f"{replay_binary['sha256']}  {replay_binary['path']} (replay-binary)")
+  for dep in cache_payload["dependencies"]:
+    print(f"{dep['sha256']}  {dep['path']}")
+
+
+def print_cache_status(cached_json: Path, cached_md: Path, cached_meta: Path, reuse_failure_cache: bool) -> None:
+  try:
+    cached_entry_status = read_cache_entry(cached_json, cached_md, cached_meta)
+  except Exception as error:
+    print(f"cache-status: unreadable ({error})")
+    return
+
+  if cached_entry_status is None:
+    print("cache-status: miss")
+    return
+
+  metadata, result_summary = cached_entry_status
+  allowed, reason = cache_entry_allowed(result_summary, reuse_failure_cache)
+  status = "usable" if allowed else "skipped"
+  print(f"cache-status: hit {status}")
+  print(f"cache-outcome: {result_summary['cacheOutcome']}")
+  print(f"cache-return-code: {safe_int(metadata.get('returnCode'), 0)}")
+  if not allowed:
+    print(f"cache-skip-reason: {reason}")
+
+
+def read_cache_entry(cached_json: Path, cached_md: Path, cached_meta: Path) -> tuple[dict[str, Any], dict[str, Any]] | None:
+  if not (cached_json.exists() and cached_md.exists() and cached_meta.exists()):
     return None
 
-  result = subprocess.run(
-    [
-      "security",
-      "find-generic-password",
-      "-s",
-      "com.jamesheffernan.VocalReview",
-      "-a",
-      "OPENROUTER_API_KEY",
-    ],
-    stdout=subprocess.DEVNULL,
-    stderr=subprocess.DEVNULL,
-    check=False,
-  )
-  if result.returncode == 0:
-    return "keychain:com.jamesheffernan.VocalReview/OPENROUTER_API_KEY"
-  return None
+  metadata = load_json(cached_meta)
+  raw_summary = metadata.get("resultSummary")
+  if isinstance(raw_summary, dict) and "cacheOutcome" in raw_summary:
+    result_summary = raw_summary
+  else:
+    result_summary = summarize_matrix_result(load_json(cached_json), safe_int(metadata.get("returnCode"), 0))
+  return metadata, result_summary
 
 
-def run_command(command: list[str], timeout_seconds: int) -> dict[str, Any]:
+def summarize_matrix_result(matrix_result: dict[str, Any], return_code: int) -> dict[str, Any]:
+  raw_rows = matrix_result.get("rows")
+  rows = raw_rows if isinstance(raw_rows, list) else []
+  raw_verdicts = matrix_result.get("verdicts")
+  verdicts = raw_verdicts if isinstance(raw_verdicts, list) else []
+
+  if rows:
+    provider_errors = sum(safe_int(row.get("providerErrors"), 0) for row in rows if isinstance(row, dict))
+  else:
+    provider_errors = sum_provider_errors(matrix_result)
+
+  final_state_failures = sum(safe_int(row.get("finalStateFailures"), 0) for row in rows if isinstance(row, dict))
+  semantic_failed_rows = [
+    row for row in rows
+    if isinstance(row, dict) and safe_int(row.get("semanticPassed"), 0) < safe_int(row.get("totalTurns"), 0)
+  ]
+  failed_verdicts = [
+    verdict for verdict in verdicts
+    if isinstance(verdict, dict) and verdict.get("passesHostedGate") is False
+  ]
+  provider_error_classes = sorted(collect_provider_error_classes(matrix_result))
+
+  if provider_errors > 0:
+    cache_outcome = "provider_failure"
+  elif rows and return_code == 0:
+    cache_outcome = "pass"
+  elif rows:
+    cache_outcome = "quality_failure"
+  else:
+    cache_outcome = "unclassified_failure"
+
+  return {
+    "cacheOutcome": cache_outcome,
+    "cacheableByDefault": cache_outcome in {"pass", "quality_failure"},
+    "returnCode": return_code,
+    "rows": len(rows),
+    "verdicts": len(verdicts),
+    "providerErrors": provider_errors,
+    "providerErrorClasses": provider_error_classes,
+    "semanticFailedRows": len(semantic_failed_rows),
+    "failedVerdicts": len(failed_verdicts),
+    "finalStateFailures": final_state_failures,
+  }
+
+
+def collect_provider_error_classes(value: Any) -> set[str]:
+  classes: set[str] = set()
+  if isinstance(value, dict):
+    raw_classes = value.get("providerErrorClasses")
+    if isinstance(raw_classes, list):
+      classes.update(item for item in raw_classes if isinstance(item, str) and item)
+    for child in value.values():
+      classes.update(collect_provider_error_classes(child))
+  elif isinstance(value, list):
+    for child in value:
+      classes.update(collect_provider_error_classes(child))
+  return classes
+
+
+def sum_provider_errors(value: Any) -> int:
+  if isinstance(value, dict):
+    count = safe_int(value.get("providerErrors"), 0)
+    return count + sum(sum_provider_errors(child) for child in value.values())
+  if isinstance(value, list):
+    return sum(sum_provider_errors(child) for child in value)
+  return 0
+
+
+def cache_entry_allowed(result_summary: dict[str, Any], reuse_failure_cache: bool) -> tuple[bool, str]:
+  if result_summary.get("cacheableByDefault") is True:
+    return True, "cacheable by default"
+  if reuse_failure_cache:
+    return True, "allowed by --reuse-failure-cache"
+
+  outcome = result_summary.get("cacheOutcome", "unclassified_failure")
+  if outcome == "provider_failure":
+    return False, "provider-error result requires --reuse-failure-cache"
+  return False, f"{outcome} result requires --reuse-failure-cache"
+
+
+def safe_int(value: Any, default: int) -> int:
+  try:
+    return int(value)
+  except (TypeError, ValueError):
+    return default
+
+
+def append_stderr(existing: str, message: str) -> str:
+  if existing:
+    return existing.rstrip() + "\n" + message
+  return message
+
+
+def openrouter_credential_source(binary: Path) -> tuple[str | None, dict[str, str] | None, str | None]:
+  try:
+    result = subprocess.run(
+      [str(binary), "check-setup", "--credential", "OPENROUTER_API_KEY"],
+      cwd=ROOT,
+      text=True,
+      stdout=subprocess.PIPE,
+      stderr=subprocess.PIPE,
+      timeout=15,
+      check=False,
+    )
+  except subprocess.TimeoutExpired:
+    return None, None, "VocalReviewReplay check-setup timed out after 15s."
+  if result.returncode != 0:
+    detail = (result.stderr or result.stdout).strip()
+    return None, None, detail or None
+
+  fields = parse_setup_fields(result.stdout)
+  credential_source = fields.get("credential-source")
+  if credential_source == "environment:OPENROUTER_API_KEY":
+    return credential_source, None, None
+
+  service = fields.get("credential-service")
+  account = fields.get("credential-account")
+  if not service or not account:
+    return None, None, "VocalReviewReplay check-setup did not report a credential service and account."
+
+  credential_value, credential_error = read_keychain_credential(service, account)
+  if credential_value is None:
+    return None, None, credential_error
+  return f"keychain:{service}/{account} via wrapper-env", {account: credential_value}, None
+
+
+def parse_setup_fields(output: str) -> dict[str, str]:
+  fields: dict[str, str] = {}
+  for line in output.splitlines():
+    if ":" not in line:
+      continue
+    key, value = line.split(":", 1)
+    fields[key.strip()] = value.strip()
+  return fields
+
+
+def read_keychain_credential(service: str, account: str) -> tuple[str | None, str | None]:
+  try:
+    result = subprocess.run(
+      ["security", "find-generic-password", "-s", service, "-a", account, "-w"],
+      text=True,
+      stdout=subprocess.PIPE,
+      stderr=subprocess.PIPE,
+      timeout=15,
+      check=False,
+    )
+  except FileNotFoundError:
+    return None, "macOS security CLI is required to read the Vocal Review Keychain credential."
+  except subprocess.TimeoutExpired:
+    return None, f"Keychain credential lookup timed out after 15s: {service}/{account}"
+
+  if result.returncode != 0:
+    detail = (result.stderr or result.stdout).strip()
+    return None, detail or f"Keychain credential lookup failed: {service}/{account}"
+
+  credential = result.stdout.strip()
+  if not credential:
+    return None, f"Keychain credential is empty: {service}/{account}"
+  return credential, None
+
+
+def run_command(command: list[str], timeout_seconds: int, environment: dict[str, str] | None = None) -> dict[str, Any]:
   output_lines: list[str] = []
+  process_environment = os.environ.copy()
+  if environment:
+    process_environment.update(environment)
   process = subprocess.Popen(
     command,
     cwd=ROOT,
+    env=process_environment,
     text=True,
     stdout=subprocess.PIPE,
     stderr=subprocess.STDOUT,

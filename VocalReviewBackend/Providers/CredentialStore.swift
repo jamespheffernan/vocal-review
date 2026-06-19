@@ -70,9 +70,11 @@ public struct DictionaryCredentialStore: CredentialStore {
 }
 
 public struct KeychainCredentialStore: CredentialStore {
+  public static let defaultService = "com.jamesheffernan.VocalReview"
+
   private let service: String
 
-  public init(service: String = "com.jamesheffernan.VocalReview") {
+  public init(service: String = KeychainCredentialStore.defaultService) {
     self.service = service
   }
 

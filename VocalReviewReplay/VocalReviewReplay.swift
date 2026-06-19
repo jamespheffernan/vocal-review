@@ -31,6 +31,11 @@ struct VocalReviewReplay {
       try await repairReviewedProjects(rawArguments)
       return
     }
+    if rawArguments.first == "check-setup" {
+      rawArguments.removeFirst()
+      try await checkSetup(rawArguments)
+      return
+    }
 
     let options = try ReplayOptions.parse(CommandLine.arguments.dropFirst())
     let fixtureURL = URL(fileURLWithPath: options.fixturePath)
@@ -190,9 +195,10 @@ struct VocalReviewReplay {
     let options = try AllGoldenOptions.parse(arguments)
     var totals = ScoreAccumulator()
     let credentialStore = AppCredentialStore()
+    let baseFixtures = try GoldenCorpusFixture.committed(useLegacyHardcodedCorpus: options.useLegacyHardcodedCorpus)
     let fixtures = options.profileID == RuntimeProfile.fixtureOffline.id
-      ? GoldenCorpusFixture.committed.filter(\.fixtureOfflineSmoke)
-      : GoldenCorpusFixture.committed
+      ? baseFixtures.filter(\.fixtureOfflineSmoke)
+      : baseFixtures
 
     for fixture in fixtures {
       let cases = try GoldenTurnCase.loadJSONL(from: URL(fileURLWithPath: fixture.path))
@@ -363,6 +369,41 @@ struct VocalReviewReplay {
     print("session: \(sessionID.uuidString)")
   }
 
+  private static func checkSetup(_ arguments: [String]) async throws {
+    var credentialName = "OPENROUTER_API_KEY"
+    var iterator = arguments.makeIterator()
+    while let argument = iterator.next() {
+      switch argument {
+      case "--credential":
+        guard let value = iterator.next(), !value.isEmpty else {
+          throw ReplayCLIError.invalidArguments("Expected --credential <name>")
+        }
+        credentialName = value
+      case "--help", "-h":
+        print("""
+        Usage:
+          VocalReviewReplay check-setup [--credential OPENROUTER_API_KEY]
+
+        Reports the credential source contract used by hosted wrapper preflights.
+        """)
+        throw ReplayCLIError.helpRequested
+      default:
+        throw ReplayCLIError.invalidArguments("Unknown check-setup option: \(argument)")
+      }
+    }
+
+    if ProcessInfo.processInfo.environment[credentialName]?.isEmpty == false {
+      print("credential-source: environment:\(credentialName)")
+      print("credential: \(credentialName)")
+      print("status: ok")
+    } else {
+      print("credential-source: keychain:\(KeychainCredentialStore.defaultService)/\(credentialName)")
+      print("credential-service: \(KeychainCredentialStore.defaultService)")
+      print("credential-account: \(credentialName)")
+      print("status: contract")
+    }
+  }
+
   private static func reviewedProjectBookkeepingOperations(in session: ReviewSession) -> [StagedOperation] {
     let reviewedUpperBound: Int
     switch session.stage {
@@ -513,22 +554,26 @@ private struct MatrixOptions {
   var spokenModel: String?
   var policies: [String]?
   var useAllGoldenFixtures = false
+  var useLegacyHardcodedCorpus = false
   var requireSemanticPass = false
   var allowSemanticFailures = false
   var semanticPassRateThreshold: Double = 0.8
   var deterministicPolicyMode: String?
 
   var corpusName: String {
-    useAllGoldenFixtures ? "all-golden" : "single-fixture"
+    if useAllGoldenFixtures && useLegacyHardcodedCorpus {
+      return "all-golden-legacy-hardcoded"
+    }
+    return useAllGoldenFixtures ? "all-golden" : "single-fixture"
   }
 
   func fixtureInputs() throws -> [GoldenFixtureInput] {
     let baseFixtures: [GoldenCorpusFixture]
     if useAllGoldenFixtures {
-      baseFixtures = GoldenCorpusFixture.committed
+      baseFixtures = try GoldenCorpusFixture.committed(useLegacyHardcodedCorpus: useLegacyHardcodedCorpus)
     } else {
       baseFixtures = [
-        GoldenCorpusFixture.fixture(forPath: fixturePath, sessionFixtureID: sessionFixtureID)
+        try GoldenCorpusFixture.fixture(forPath: fixturePath, sessionFixtureID: sessionFixtureID)
       ]
     }
     let fixtures = useAllGoldenFixtures && profileID == RuntimeProfile.fixtureOffline.id
@@ -608,6 +653,8 @@ private struct MatrixOptions {
         options.policies = value.split(separator: ",").map { String($0) }
       case "--all-golden":
         options.useAllGoldenFixtures = true
+      case "--legacy-hardcoded-corpus":
+        options.useLegacyHardcodedCorpus = true
       case "--require-semantic-pass":
         options.requireSemanticPass = true
       case "--allow-semantic-failures":
@@ -617,10 +664,11 @@ private struct MatrixOptions {
         print("""
         Usage:
           VocalReviewReplay matrix --models-file <path> [--fixture <path>] [--session-fixture stage-a|inbox-project] [--trials N] [--output <json>] [--markdown <md>]
-          VocalReviewReplay matrix --models-file <path> --all-golden [--trials N] [--semantic-pass-rate-threshold 0.8] [--deterministic-policy-mode enabled|disabled] [--output <json>] [--markdown <md>]
+          VocalReviewReplay matrix --models-file <path> --all-golden [--legacy-hardcoded-corpus] [--trials N] [--semantic-pass-rate-threshold 0.8] [--deterministic-policy-mode enabled|disabled] [--output <json>] [--markdown <md>]
 
         Runs an OpenRouter provider matrix through the backend replay evaluator.
-        --all-golden runs every committed golden-opset fixture and exits nonzero on hosted gate failure.
+        --all-golden runs every corpus-manifest.json fixture and exits nonzero on hosted gate failure.
+        --legacy-hardcoded-corpus uses the pre-manifest fixture list.
         --allow-semantic-failures keeps exploratory all-golden matrices exit-zero.
         """)
         throw ReplayCLIError.helpRequested
@@ -644,16 +692,18 @@ private struct GoldenCorpusFixture {
   var behaviorTags: [String] = []
   var source: String? = nil
 
-  static var committed: [GoldenCorpusFixture] {
-    (try? loadManifestFixtures()) ?? fallbackCommitted
+  static func committed(useLegacyHardcodedCorpus: Bool = false) throws -> [GoldenCorpusFixture] {
+    if useLegacyHardcodedCorpus {
+      return legacyHardcodedCommitted
+    }
+    return try loadManifestFixtures()
   }
 
   private static func loadManifestFixtures() throws -> [GoldenCorpusFixture] {
-    let url = URL(fileURLWithPath: "Fixtures/golden-opsets/corpus-manifest.json")
-    guard FileManager.default.fileExists(atPath: url.path) else {
+    guard FileManager.default.fileExists(atPath: manifestURL.path) else {
       throw ReplayCLIError.invalidArguments("Missing corpus manifest.")
     }
-    let data = try Data(contentsOf: url)
+    let data = try Data(contentsOf: manifestURL)
     let manifest = try JSONDecoder().decode(GoldenCorpusManifest.self, from: data)
     guard !manifest.fixtures.isEmpty else {
       throw ReplayCLIError.invalidArguments("Corpus manifest has no fixtures.")
@@ -671,7 +721,7 @@ private struct GoldenCorpusFixture {
     }
   }
 
-  private static let fallbackCommitted: [GoldenCorpusFixture] = [
+  private static let legacyHardcodedCommitted: [GoldenCorpusFixture] = [
     GoldenCorpusFixture(
       id: "stage-a-project-walk",
       path: "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
@@ -814,9 +864,10 @@ private struct GoldenCorpusFixture {
     return name.isEmpty ? path : name
   }
 
-  static func fixture(forPath path: String, sessionFixtureID: String) -> GoldenCorpusFixture {
+  static func fixture(forPath path: String, sessionFixtureID: String) throws -> GoldenCorpusFixture {
     let normalizedPath = pathForComparison(path)
-    if let fixture = committed.first(where: { pathForComparison($0.path) == normalizedPath }) {
+    if FileManager.default.fileExists(atPath: manifestURL.path),
+       let fixture = try loadManifestFixtures().first(where: { pathForComparison($0.path) == normalizedPath }) {
       var copy = fixture
       copy.sessionFixtureID = sessionFixtureID
       return copy
@@ -830,6 +881,10 @@ private struct GoldenCorpusFixture {
 
   private static func pathForComparison(_ path: String) -> String {
     URL(fileURLWithPath: path).standardizedFileURL.path
+  }
+
+  private static var manifestURL: URL {
+    URL(fileURLWithPath: "Fixtures/golden-opsets/corpus-manifest.json")
   }
 }
 
@@ -877,6 +932,7 @@ private struct AllGoldenOptions {
   var profileID = RuntimeProfile.fixtureOffline.id
   var verbose = false
   var deterministicPolicyMode: String?
+  var useLegacyHardcodedCorpus = false
 
   static func parse(_ arguments: [String]) throws -> AllGoldenOptions {
     var options = AllGoldenOptions()
@@ -900,14 +956,17 @@ private struct AllGoldenOptions {
           throw ReplayCLIError.invalidArguments("Expected --deterministic-policy-mode <enabled|disabled>")
         }
         options.deterministicPolicyMode = value
+      case "--legacy-hardcoded-corpus":
+        options.useLegacyHardcodedCorpus = true
       case "--help", "-h":
         print("""
         Usage:
-          VocalReviewReplay all-golden [--profile fixture-offline|hosted-openrouter|direct-openai|dev-codex] [--deterministic-policy-mode enabled|disabled] [--verbose]
+          VocalReviewReplay all-golden [--profile fixture-offline|hosted-openrouter|direct-openai|dev-codex] [--deterministic-policy-mode enabled|disabled] [--legacy-hardcoded-corpus] [--verbose]
 
-        Runs committed golden-opset fixtures with matching session context.
+        Runs corpus-manifest.json fixtures with matching session context.
         `fixture-offline` skips hosted-only fixtures marked fixture_offline_smoke=false.
         `fixture-offline` is an orchestration smoke test. Hosted profiles are quality evaluations.
+        `--legacy-hardcoded-corpus` uses the pre-manifest fixture list.
         """)
         throw ReplayCLIError.helpRequested
       default:
@@ -1854,6 +1913,7 @@ private struct ReplayOptions {
           VocalReviewReplay [fixture.jsonl] [--profile fixture-offline|hosted-openrouter|direct-openai|dev-codex] [--session-fixture stage-a|inbox-project] [--verbose]
           VocalReviewReplay all-golden [--profile fixture-offline|hosted-openrouter|direct-openai|dev-codex] [--verbose]
           VocalReviewReplay repair-reviewed <session-id>
+          VocalReviewReplay check-setup [--credential OPENROUTER_API_KEY]
 
         --profile fixture-offline Use deterministic canned responses. Default.
         --profile dev-codex       Use the local Codex App Server backend. Dev only.

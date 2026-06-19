@@ -85,13 +85,29 @@ Use this gate for coach quality outside the active edit loop:
 python3 scripts/run-hosted-quality-gate.py
 ```
 
-The wrapper calls `VocalReviewReplay matrix --all-golden --require-semantic-pass` with 5 trials and `semanticPassAtK >= 0.8`. It streams matrix progress, handles interrupts cleanly, and caches by model list, policy list, fixture hashes, manifest hash, prompt and schema hashes, trial count, semantic threshold, and deterministic-policy mode.
+The wrapper calls `VocalReviewReplay matrix --all-golden --require-semantic-pass` with 5 trials and `semanticPassAtK >= 0.8`. It streams matrix progress, handles interrupts cleanly, and caches by model list, policy list, fixture hashes, manifest hash, prompt and schema hashes, trial count, semantic threshold, deterministic-policy mode, and the built `VocalReviewReplay` binary hash. Swift scorer or engine changes now invalidate hosted cache entries once you rebuild the replay binary.
 
-The hosted gate accepts either `OPENROUTER_API_KEY` in the shell or the same Keychain item the app writes: service `com.jamesheffernan.VocalReview`, account `OPENROUTER_API_KEY`.
+Corpus split as of 2026-06-19:
+
+- `fixture-offline all-golden`: 42 smoke turns.
+- Hosted-only held-out fixture: 1 fixture.
+- Hosted `matrix --all-golden`: 43 total manifest turns.
+
+The hosted gate accepts either `OPENROUTER_API_KEY` in the shell or the same Keychain item the app writes. The wrapper asks `VocalReviewReplay check-setup` for the Swift-owned credential contract, resolves that Keychain item non-interactively, then passes the key through the replay process environment. U2 owns model and runtime drift between hosted gates and the installed app.
 
 `fixture-offline all-golden` skips manifest entries marked `fixture_offline_smoke: false`. Hosted `matrix --all-golden` keeps those entries so the held-out quality rate still tests cases the fixture brain does not know.
 
-Use `--refresh-cache` when you deliberately want new hosted calls. Use `--print-cache-key` to see the exact dependency hashes before spending provider budget.
+Use `--setup-check` or `--dry-run` before spending provider budget:
+
+```bash
+python3 scripts/run-hosted-quality-gate.py --setup-check
+```
+
+The setup check validates the matrix, manifest, cache key, replay binary discovery, replay binary hash, cache status, and credential source. It runs the replay binary's no-spend setup command and performs a non-interactive credential lookup, but it does not call OpenRouter or run a replay matrix.
+
+Use `--refresh-cache` when you deliberately want new hosted calls. Use `--print-cache-key` to see the replay binary hash and source dependency hashes before spending provider budget.
+
+The cache reuses passes and provider-clean quality failures by default. It skips cached provider-error or unclassified failure artifacts unless you pass `--reuse-failure-cache`, because transient provider failures should not become cached gate truth.
 
 Run the full pre-release gate with:
 
@@ -100,6 +116,13 @@ scripts/run-pre-release-gates.sh
 ```
 
 The gate must use the shipping prompt, schema, and default model. If the winner differs from the app default, either change the app default or record why the model is not eligible to ship.
+
+## Immediate Hardening Order
+
+1. Canonicalize the manifest and fail loudly when fixture paths, held-out flags, smoke eligibility, or expected counts disagree.
+2. Add the replay binary hash to the hosted cache key.
+3. Add a held-out contamination guard that runs independently from deterministic policy mode.
+4. Add a wrapper setup check that proves the pre-release wrapper can reach the replay binary and credential source before hosted calls run.
 
 ## Bake-Off Stopping Rule
 

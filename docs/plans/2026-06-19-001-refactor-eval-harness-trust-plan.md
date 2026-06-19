@@ -10,13 +10,15 @@ date: 2026-06-19
 
 The original assessment was right: a green `fixture-offline` run cannot prove coach quality. It uses a deterministic fixture brain and should certify only replay plumbing, `ReviewEngine` state transitions, staging, confirmation, retraction, snapshot assertions, and commit-gate flow.
 
-Several corrective pieces now exist in the working tree: `fixture-offline` is labeled as orchestration smoke, the manifest marks held-out fixtures, the replay output reports held-out metrics and deterministic attribution, hosted runs can use multiple trials, the schema constrains operation kinds, and `scripts/run-hosted-quality-gate.py` adds caching and a full-corpus hosted gate.
+Several corrective pieces now exist in the working tree: `fixture-offline` is labeled as orchestration smoke, the manifest marks held-out fixtures, the replay output reports held-out metrics and deterministic attribution, hosted runs can use multiple trials, the schema constrains operation kinds, `scripts/run-hosted-quality-gate.py` adds caching and a full-corpus hosted gate, and wrapper credential prechecks ask `VocalReviewReplay check-setup` for the app credential contract.
+
+The corpus split is explicit: `fixture-offline all-golden` runs 42 smoke turns, the manifest has 1 hosted-only held-out fixture, and hosted `matrix --all-golden` covers all 43 manifest turns.
 
 Do not rebuild those from scratch. The remaining work is narrower and more important:
 
 1. Make the harness auditable in git.
-2. Make hosted gates use the same credential and runtime settings as the installed app.
-3. Reconcile the gated model with the model the product ships.
+2. Record hosted model/runtime drift against the installed app. U1 wrapper credential parity is done; U2 owns model/runtime drift.
+3. Pick one model policy: gate what ships, or ship what clears the gate.
 4. Add live-app audit replay for real-session breadth. Keep the fixed empty-ASR confirmation bug as a regression test; do not treat it as still open.
 5. Keep `FixtureCoachBrain` out of quality claims and keep held-out answers unknown to it.
 6. Finish the model-contract and scorer work that reduces the job the model has to do.
@@ -26,7 +28,7 @@ Full evidence: `docs/2026-06-19-harness-test-suite-assessment.md`.
 ## Items to review
 
 - [ ] Treat git auditability as the first trust gate, not cleanup (U0).
-- [ ] Make hosted wrappers accept the same OpenRouter credential path as the installed app (U1).
+- [x] Keep U1 wrapper credential prechecks marked implemented; leave model/runtime drift in U2.
 - [ ] Pick one shipping model policy: gate what ships, or ship what clears the gate (U2).
 - [ ] Add live-app audit replay for broader real-session regression coverage (U3).
 - [ ] Retire `FixtureCoachBrain` from quality reporting; keep it only as an orchestration smoke brain (U4).
@@ -46,14 +48,14 @@ Full evidence: `docs/2026-06-19-harness-test-suite-assessment.md`.
 - `VocalReviewReplay` exposes held-out metrics, deterministic operation counts, and a `--deterministic-policy-mode` flag.
 - `scripts/run-hosted-quality-gate.py` runs full-corpus hosted matrices with cache keys and default `trials = 5`.
 - `scripts/run-pre-release-gates.sh` runs offline smoke, then hosted quality.
+- Hosted wrapper prechecks accept either shell `OPENROUTER_API_KEY` or the app credential contract from `VocalReviewReplay check-setup`.
 - `SubmitTurnJSONSchema.swift` constrains `op` to `OperationKind`.
 - `ReviewEngine` gates deterministic preflight behind `deterministicPolicyMode` and attributes deterministic preflight turns.
 
 ### Still Untrusted
 
 - The harness and fixtures remain largely untracked, so history cannot yet show whether golden edits and engine edits moved together.
-- `VocalReviewReplay` already uses `AppCredentialStore`; only wrapper prechecks still need to avoid shell-only credential assumptions.
-- The gate can still optimize a model that the installed app does not use.
+- U1 wrapper credential parity is implemented. The gate can still optimize a model or runtime policy that the installed app does not use; keep that drift in U2.
 - The golden corpus still under-tests the live path: real audit/session replay, installed-app settings drift, microphone recovery UX, and real OmniFocus write boundaries.
 - `FixtureCoachBrain` still exists as a tempting answer key. It is fine for smoke. It should not appear in any quality leaderboard or know held-out answers.
 
@@ -65,8 +67,8 @@ The harness must answer three different questions:
 
 | Question | Correct signal | Current direction |
 | --- | --- | --- |
-| Is the replay/state-machine plumbing intact? | `fixture-offline` smoke over committed fixtures | Keep. Label as smoke. |
-| Does the coach choose the right edits? | Hosted full-corpus and held-out replay against the shipped model/prompt/schema | Make this the quality gate. |
+| Is the replay/state-machine plumbing intact? | `fixture-offline` smoke over 42 manifest-eligible turns | Keep. Label as smoke. |
+| Does the coach choose the right edits? | Hosted full-corpus and held-out replay over all 43 manifest turns against the shipped model/prompt/schema | Make this the quality gate. |
 | Does the installed app behave correctly in real use? | App-support audit/session replay plus live smoke checks | Add this. The latest bad chat proved the gap. |
 
 The latest confirmation-state failure now has a committed unit regression: empty ASR recovery preserves `.confirming`, and the next "yes" confirms without a model call. The remaining live-app gap is broader: real sessions can still fail through mic suspension, ASR confidence, audit import, installed settings drift, or UI/runtime paths that clean golden replay does not exercise.
@@ -80,10 +82,10 @@ The plan should therefore stop treating eval trust as only a model-bakeoff probl
 **Auditability**
 - R1. Harness files, fixtures, scripts, and docs are tracked in git.
 - R2. Golden `.jsonl` edits and engine behavior edits land in separate commits, or the commit message explains why they must land together.
-- R3. Reports record fixture hash, prompt/schema hash, model, policy, deterministic-policy mode, and credential/runtime source.
+- R3. Reports record fixture hash, manifest hash, prompt/schema hash, replay binary hash, model, policy, deterministic-policy mode, and credential/runtime source.
 
 **Hosted parity**
-- R4. Hosted replay uses `AppCredentialStore`; hosted wrappers accept either shell `OPENROUTER_API_KEY` or the app Keychain item.
+- R4. Hosted replay uses `AppCredentialStore`; hosted wrappers accept either shell `OPENROUTER_API_KEY` or the app credential contract, then inject the resolved key through the replay process environment.
 - R5. Hosted gate output records installed-app runtime settings when available: runtime profile, spoken model, edit model, policy id, and development-profile flag.
 - R6. A run fails or warns loudly when the gated model differs from the installed app's configured model, unless an explicit `--allow-model-drift` flag is supplied.
 
@@ -121,7 +123,7 @@ The plan should therefore stop treating eval trust as only a model-bakeoff probl
 - KTD1. Do not build a smarter fake `FixtureCoachBrain`. Keep it as a deterministic smoke brain and remove it from quality reporting.
 - KTD2. Treat the hosted held-out gate as the model-quality signal. Held-out fixtures must not be hardcoded into `FixtureCoachBrain`.
 - KTD3. Treat live app audit replay as regression breadth, not as proof that the fixed empty-ASR confirmation bug is still broken.
-- KTD4. Credential parity is mandatory. `VocalReviewReplay` has the right credential path; wrapper prechecks must not block Keychain-backed runs.
+- KTD4. Credential parity is implemented for wrapper prechecks. `VocalReviewReplay check-setup` owns the credential contract, and U2 now owns model and runtime drift.
 - KTD5. The shipping model policy must be explicit: either the app default follows the gated winner, or the gate only tests models eligible to ship.
 - KTD6. Use cached/nightly full gates. During active harness work, run focused matrices against the behavior under change.
 - KTD7. Preserve exact unsafe-write guards. Loosen only the places where exact strings reward memorization instead of correctness.
@@ -153,12 +155,12 @@ Each unit lists goal, likely files, outcome, and proof. File lists are starting 
 - **Outcome:** Harness source, fixtures, runners, and plan docs are tracked. Commit hygiene rule is documented. Generated artifacts are either tracked intentionally or ignored intentionally.
 - **Proof:** `git ls-files` includes the harness inputs. `git status --short` no longer hides key harness code as untracked. The docs state the golden-edit/engine-edit split rule.
 
-### U1. Remove Shell-Only Hosted Wrapper Prechecks
+### U1. Implemented: Remove Shell-Only Hosted Wrapper Prechecks
 
 - **Goal:** Stop wrapper scripts from blocking hosted replay when the app Keychain credential exists.
 - **Requirements:** R3, R4, R5, R6.
-- **Files:** `scripts/run-hosted-quality-gate.py`, `scripts/run-pre-release-gates.sh`, credential docs.
-- **Outcome:** Hosted wrapper prechecks accept either shell `OPENROUTER_API_KEY` or the app Keychain item. The deeper runtime/model-pinning drift work stays in U2.
+- **Files:** `VocalReviewReplay/VocalReviewReplay.swift`, `scripts/run-hosted-quality-gate.py`, `scripts/run-pre-release-gates.sh`, credential docs.
+- **Outcome:** Implemented. Hosted wrapper prechecks call `VocalReviewReplay check-setup`, which reports the Swift-owned credential contract. The wrapper validates that Keychain item and injects the key through `OPENROUTER_API_KEY`, so hosted replay still uses `AppCredentialStore`. Runtime and model drift stay in U2.
 - **Proof:** Hosted gate setup reaches the replay binary without `OPENROUTER_API_KEY` when the app credential exists. The wrapper records credential source in gate metadata.
 
 ### U2. Reconcile The Shipping Model With The Gate
@@ -166,7 +168,7 @@ Each unit lists goal, likely files, outcome, and proof. File lists are starting 
 - **Goal:** Ensure eval work changes what users get.
 - **Requirements:** R5, R6, R7.
 - **Files:** `VocalReviewIntegrations/LLM/OpenRouterCoachBrain.swift`, runtime profile defaults, settings UI/defaults if present, `docs/coach/eval-local/README.md`, hosted matrix config.
-- **Outcome:** One model policy exists. Either the shipping default equals the gated winner, or the gate config tests only candidates that the product may ship. Installed-app saved settings are reported when they differ from repo defaults.
+- **Outcome:** One model policy exists. Either the shipping default equals the gated winner, or the gate config tests only candidates that the product may ship. Installed-app saved settings are reported when they differ from repo defaults. This unit owns runtime/model drift; do not move the implemented U1 credential precheck back here.
 - **Proof:** Report line shows `gatedModel == shippingDefault` or records a clear exception. Installed preferences no longer silently pin old models during local validation.
 
 ### U3. Add Live-App Audit Replay
@@ -219,25 +221,38 @@ Each unit lists goal, likely files, outcome, and proof. File lists are starting 
 
 ---
 
+## Immediate Hardening Order
+
+1. Canonicalize the corpus manifest and fail loudly when fixture paths, held-out flags, smoke eligibility, or counts disagree.
+2. Add the replay binary hash to the hosted cache key so cached quality gates cannot outlive the binary they claim to test.
+3. Add a held-out contamination guard that runs independently from deterministic policy mode.
+4. Add a wrapper setup check that proves the pre-release wrapper can reach the replay binary and credential source before spending hosted-call budget.
+
+---
+
 ## Recommended Order
 
 1. **U0**: commit/audit baseline. Without this, every later result is hard to trust.
-2. **U1 and U2**: wrapper credential parity plus shipping model reconciliation. These define what the gate means.
-3. **U4**: held-out hardening. This prevents offline smoke from becoming a fake quality signal again.
-4. **U3**: live-app audit replay. Broaden coverage beyond the already-fixed empty-ASR unit case.
-5. **U5**: input constraints and held-out-safe examples. This is the main lever for lesser models.
-6. **U6**: scorer intent and stable state.
-7. **U7 and U8**: cadence, stopping rule, cache hygiene, and coverage health.
+2. **Immediate hardening**: canonical manifest and fail-loud checks, binary hash cache key, held-out contamination guard decoupled from deterministic policy, then wrapper setup check.
+3. **U2**: shipping model and runtime reconciliation. U1 wrapper credential prechecks are already implemented.
+4. **U4**: held-out hardening. This prevents offline smoke from becoming a fake quality signal again.
+5. **U3**: live-app audit replay. Broaden coverage beyond the already-fixed empty-ASR unit case.
+6. **U5**: input constraints and held-out-safe examples. This is the main lever for lesser models.
+7. **U6**: scorer intent and stable state.
+8. **U7 and U8**: cadence, stopping rule, cache hygiene, and coverage health.
 
 ---
 
 ## Acceptance Gates
 
 - `xcodebuild test -project VocalReview.xcodeproj -scheme VocalReview -destination 'platform=macOS' -only-testing:VocalReviewCoreTests/GoldenReplayTests -only-testing:VocalReviewCoreTests/ReviewEngineTests -only-testing:VocalReviewCoreTests/SubmitTurnSchemaTests -only-testing:VocalReviewBackendTests/InProcessReviewBackendTests` passes.
-- `python3 scripts/run-hosted-quality-gate.py --print-cache-key` reports hashes for matrix, manifest, fixtures, prompt, schema, model, policy, and deterministic-policy mode.
+- `python3 scripts/run-hosted-quality-gate.py --print-cache-key` reports hashes for matrix, manifest, fixtures, prompt, schema, replay binary, model, policy, and deterministic-policy mode.
 - Hosted quality wrapper can use the installed app's OpenRouter credential path without `OPENROUTER_API_KEY`.
 - Hosted quality report records installed runtime settings and fails or warns on model drift.
 - `fixture-offline` output and reports say smoke-only and never rank it beside hosted models.
+- Manifest validation fails loudly when the 42-turn smoke set, 1 hosted-only held-out fixture, and 43-turn hosted manifest disagree.
+- Held-out contamination checks run even when deterministic policy mode is off.
+- Wrapper setup check proves binary and credential reachability before hosted calls.
 - The empty-ASR-then-yes unit regression passes and proves no model call occurs for the confirming `yes`.
 - Gate-history report includes held-out hosted rate, deterministic attribution, behavior coverage, duplicate flags, and named coverage gaps.
 - `git ls-files` includes harness source and fixture inputs; generated artifacts are tracked or ignored by explicit policy.

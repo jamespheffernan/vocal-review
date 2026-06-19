@@ -3,6 +3,12 @@
 Top-level `.jsonl` files are the committed replay corpus used by `all-golden`.
 As of 2026-06-19, the committed corpus has 43 turns across 28 fixtures.
 
+Corpus split:
+
+- `fixture-offline all-golden`: 42 smoke turns.
+- Hosted-only held-out fixture: 1 fixture.
+- Hosted `matrix --all-golden`: 43 total manifest turns.
+
 `fixture-offline` is an orchestration smoke test. It proves the replay runner,
 `ReviewEngine`, staging, confirmation, retraction, snapshot assertions, and
 commit-gate plumbing still line up. It is not a coach-quality gate, because the
@@ -15,6 +21,16 @@ expected values must not be edited to make a model pass. Held-out entries must
 not match a `FixtureCoachBrain` branch. If a held-out fixture should run only in
 hosted quality gates, set `fixture_offline_smoke` to `false`; fixture-offline
 `all-golden` skips it.
+
+Immediate hardening order:
+
+1. Make `corpus-manifest.json` canonical and fail loudly when fixture paths,
+   held-out flags, smoke eligibility, or expected counts disagree.
+2. Add the replay binary hash to the hosted cache key.
+3. Add a held-out contamination guard that runs independently from
+   deterministic policy mode.
+4. Add a wrapper setup check that proves the pre-release wrapper can reach the
+   replay binary and credential source.
 
 Run the full committed smoke corpus:
 
@@ -73,7 +89,7 @@ These fixtures cover confirmation, correction, and multi-action staging behavior
 ## P2 Redacted Corpus Additions
 
 - `june-09-existing-project-routing.jsonl`: clarify a vague "belongs with existing project" answer, then route the inbox item into the redacted existing project once the concrete action is named.
-- `june-19-held-out-due-next-friday.jsonl`: hosted-only held-out tripwire. The fixture asserts due-date intent while staying unknown to `FixtureCoachBrain`.
+- `june-19-held-out-due-next-friday.jsonl`: hosted-only held-out tripwire. The fixture asserts due-date intent while staying unknown to `FixtureCoachBrain`. It accounts for the one manifest fixture excluded from the 42-turn `fixture-offline` smoke run.
 
 ## Deliberately Loose Areas
 
