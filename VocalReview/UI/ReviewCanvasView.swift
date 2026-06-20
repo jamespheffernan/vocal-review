@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 import VocalReviewCore
 import VocalReviewIntegrations
@@ -7,13 +8,15 @@ struct ReviewCanvasView: View {
   @Environment(\.openSettings) private var openSettings
   @FocusState private var inputFocused: Bool
   @AppStorage("vr.appearance") private var appearance: AppearanceMode = .system
+  @State private var showTextEntry = false
+  @State private var showTranscript = false
 
   var body: some View {
     VStack(spacing: 0) {
       toolbar
       ZStack(alignment: .bottom) {
         HStack(spacing: 0) {
-          FocusPaneView(snapshot: model.snapshot, onRetract: model.retract)
+          FocusPaneView(snapshot: model.snapshot, onRetract: model.retract, dataSourceStatus: model.dataSourceStatus)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
           Rectangle()
@@ -23,7 +26,8 @@ struct ReviewCanvasView: View {
           StagedRailView(
             operations: model.snapshot.stagedOperations,
             onRetract: model.retract,
-            onUndoAll: model.undoAllEdits
+            onUndoAll: model.undoAllEdits,
+            onRetry: model.commitStage
           )
           .frame(width: Theme.railWidth)
           .frame(maxHeight: .infinity)
@@ -39,12 +43,12 @@ struct ReviewCanvasView: View {
     .tint(Theme.accent)
     .preferredColorScheme(appearance.colorScheme)
     .task {
-      inputFocused = true
+      if !model.canUseVoice { inputFocused = true }
       await model.startSessionIfNeeded()
-      inputFocused = true
+      if !model.canUseVoice { inputFocused = true }
     }
     .onChange(of: model.micState) { _, state in
-      if state == .idle || state == .listening {
+      if (!model.canUseVoice || showTextEntry), state == .idle || state == .listening {
         inputFocused = true
       }
     }
@@ -60,11 +64,26 @@ struct ReviewCanvasView: View {
           .foregroundStyle(Theme.ink)
         Text(toolbarProgressLabel)
           .font(.system(size: 12))
+          .monospacedDigit()
           .foregroundStyle(Theme.ink2)
           .lineLimit(1)
       }
 
       progressBar
+
+      VStack(alignment: .leading, spacing: 2) {
+        Text(model.runtimeProfileSummary)
+          .font(.system(size: 10, weight: .semibold))
+          .foregroundStyle(Theme.faint)
+          .lineLimit(1)
+          .truncationMode(.middle)
+        Text(model.dataSourceLabel)
+          .font(.system(size: 10))
+          .foregroundStyle(model.dataSourceStatus == .blocked ? Theme.statusRed : Theme.faint)
+          .lineLimit(1)
+          .truncationMode(.middle)
+      }
+      .frame(maxWidth: 240, alignment: .leading)
 
       Spacer(minLength: 12)
 
@@ -116,10 +135,21 @@ struct ReviewCanvasView: View {
       .help("Settings")
       .accessibilityLabel("Settings")
 
-      Button("Finish review", action: model.commitStage)
-        .buttonStyle(.borderedProminent)
-        .controlSize(.small)
-        .disabled(!model.canFinishReview)
+      Button {
+        model.commitStage()
+      } label: {
+        if model.isCommitting {
+          HStack(spacing: 6) {
+            ProgressView().controlSize(.small)
+            Text("Writing…")
+          }
+        } else {
+          Text("Finish review")
+        }
+      }
+      .buttonStyle(.borderedProminent)
+      .controlSize(.small)
+      .disabled(!model.canFinishReview || model.isCommitting)
     }
     .padding(.horizontal, 16)
     .frame(height: 50)
@@ -135,11 +165,13 @@ struct ReviewCanvasView: View {
     HStack(spacing: 3) {
       ForEach(0..<progressSegmentCount, id: \.self) { index in
         Capsule()
-          .fill(index < filledProgressSegments ? Theme.accent : Theme.hairline)
+          .fill(index < filledProgressSegments ? Theme.accent : Theme.track)
           .frame(width: 16, height: 3)
       }
     }
+    .accessibilityElement(children: .ignore)
     .accessibilityLabel("Review progress")
+    .accessibilityValue(toolbarProgressLabel)
   }
 
   private var progressSegmentCount: Int {
@@ -162,6 +194,19 @@ struct ReviewCanvasView: View {
 
   private var voiceOverlay: some View {
     VStack(spacing: 8) {
+      if showTranscript {
+        TranscriptRibbonView(turns: model.snapshot.transcript, micState: model.micState, preferredHeight: 220)
+          .frame(maxWidth: 620)
+          .background(Theme.hud, in: RoundedRectangle(cornerRadius: Theme.radiusLarge, style: .continuous))
+          .overlay {
+            RoundedRectangle(cornerRadius: Theme.radiusLarge, style: .continuous)
+              .strokeBorder(Theme.hairline, lineWidth: 0.5)
+          }
+          .shadow(color: Color.black.opacity(0.14), radius: 22, x: 0, y: 10)
+          .padding(.horizontal, 16)
+          .transition(.move(edge: .bottom).combined(with: .opacity))
+      }
+
       if let error = model.errorMessage {
         Text(error)
           .font(.system(size: 12))
@@ -169,39 +214,102 @@ struct ReviewCanvasView: View {
           .lineLimit(2)
           .padding(.horizontal, 14)
           .padding(.vertical, 8)
-          .background(Theme.hud, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+          .background(Theme.hud, in: RoundedRectangle(cornerRadius: Theme.radius, style: .continuous))
           .overlay {
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
-              .strokeBorder(Theme.hairline, lineWidth: 0.5)
+            RoundedRectangle(cornerRadius: Theme.radius, style: .continuous)
+              .strokeBorder(Theme.statusRed.opacity(0.3), lineWidth: 0.5)
           }
       }
 
-      if model.micState.isExpandedVoiceHUD {
+      commitResultBanner
+
+      if shouldShowReplyHUD {
         expandedVoiceHUD
       } else {
         voicePill
       }
+
+      Button {
+        withAnimation(.easeOut(duration: 0.2)) { showTranscript.toggle() }
+      } label: {
+        Label(showTranscript ? "Hide conversation" : "Show conversation", systemImage: "text.bubble")
+          .font(.system(size: 11, weight: .medium))
+      }
+      .buttonStyle(.plain)
+      .foregroundStyle(Theme.faint)
+      .opacity(model.snapshot.transcript.isEmpty ? 0 : 1)
     }
     .frame(maxWidth: .infinity, alignment: .center)
+    .animation(.easeOut(duration: 0.22), value: model.commitPhase)
+  }
+
+  @ViewBuilder
+  private var commitResultBanner: some View {
+    switch model.commitPhase {
+    case let .succeeded(applied, reviewed):
+      commitBanner(
+        icon: "checkmark.seal.fill",
+        tint: Theme.accent,
+        fill: Theme.accentTint,
+        text: "Wrote \(applied) change\(applied == 1 ? "" : "s")\(reviewed > 0 ? " · \(reviewed) reviewed" : "") to OmniFocus & Obsidian."
+      )
+    case let .partial(applied, failed):
+      commitBanner(
+        icon: "exclamationmark.triangle.fill",
+        tint: Theme.warn,
+        fill: Theme.warnTint,
+        text: "Wrote \(applied), but \(failed) didn't save. Check the ledger and retry."
+      )
+    case let .failed(message):
+      commitBanner(
+        icon: "xmark.octagon.fill",
+        tint: Theme.statusRed,
+        fill: Theme.statusRed.opacity(0.1),
+        text: "Nothing was written — \(message)"
+      )
+    case .idle, .committing:
+      EmptyView()
+    }
+  }
+
+  private func commitBanner(icon: String, tint: Color, fill: Color, text: String) -> some View {
+    HStack(spacing: 10) {
+      Image(systemName: icon)
+        .font(.system(size: 14))
+        .foregroundStyle(tint)
+      Text(text)
+        .font(.system(size: 12.5, weight: .medium))
+        .foregroundStyle(Theme.ink)
+        .fixedSize(horizontal: false, vertical: true)
+      Spacer(minLength: 8)
+      Button {
+        model.dismissCommitResult()
+      } label: {
+        Image(systemName: "xmark")
+          .font(.system(size: 11, weight: .semibold))
+          .foregroundStyle(Theme.ink2)
+      }
+      .buttonStyle(.plain)
+      .accessibilityLabel("Dismiss")
+    }
+    .padding(.horizontal, 14)
+    .padding(.vertical, 10)
+    .frame(maxWidth: 620)
+    .background(fill, in: RoundedRectangle(cornerRadius: Theme.radius, style: .continuous))
+    .overlay {
+      RoundedRectangle(cornerRadius: Theme.radius, style: .continuous)
+        .strokeBorder(tint.opacity(0.3), lineWidth: 0.5)
+    }
+    .padding(.horizontal, 16)
+    .transition(.move(edge: .bottom).combined(with: .opacity))
   }
 
   private var voicePill: some View {
     HStack(spacing: 12) {
-      Button {
-        model.toggleVoiceTurn()
-      } label: {
-        Image(systemName: model.microphonePermissionStatus == .denied ? "mic.slash.fill" : "mic.fill")
-          .font(.system(size: 14, weight: .semibold))
-          .foregroundStyle(Theme.onAccent)
-          .frame(width: 37, height: 37)
-          .background(Theme.accent, in: Circle())
-      }
-      .buttonStyle(.plain)
-      .disabled(!model.canToggleVoiceTurn)
-      .accessibilityLabel(model.micState == .listening ? "Stop listening" : "Start listening")
+      micButton(diameter: 44)
 
       Text(coachCaption)
-        .font(.system(size: 13))
+        .font(.system(size: 14))
         .foregroundStyle(Theme.ink2)
         .lineLimit(1)
         .truncationMode(.tail)
@@ -214,102 +322,245 @@ struct ReviewCanvasView: View {
         .foregroundStyle(model.microphonePermissionStatus == .denied ? Theme.statusRed : Theme.faint)
         .lineLimit(1)
     }
-    .padding(.leading, 6)
+    .padding(.leading, 7)
     .padding(.trailing, 16)
-    .frame(height: 48)
+    .frame(height: 56)
     .background(Theme.hud, in: Capsule())
     .overlay(Capsule().strokeBorder(Theme.hairline, lineWidth: 0.5))
-    .shadow(color: Color.black.opacity(0.16), radius: 28, x: 0, y: 16)
+    .shadow(color: Color.black.opacity(0.12), radius: 18, x: 0, y: 8)
+  }
+
+  private func micButton(diameter: CGFloat) -> some View {
+    Button {
+      model.toggleVoiceTurn()
+    } label: {
+      Image(systemName: micGlyph)
+        .font(.system(size: diameter * 0.42, weight: .semibold))
+        .foregroundStyle(Theme.onAccent)
+        .frame(width: diameter, height: diameter)
+        .background(micFill, in: Circle())
+        .shadow(color: micFill.opacity(model.micState == .listening ? 0.5 : 0), radius: 10)
+    }
+    .buttonStyle(.plain)
+    .disabled(!model.canToggleVoiceTurn)
+    .accessibilityLabel(micAccessibilityLabel)
+  }
+
+  private var micGlyph: String {
+    if model.microphonePermissionStatus == .denied { return "mic.slash.fill" }
+    switch model.micState {
+    case .listening, .speaking: return "stop.fill"
+    default: return "mic.fill"
+    }
+  }
+
+  private var micFill: Color {
+    model.micState == .listening ? Theme.statusRed : Theme.accent
+  }
+
+  private var micAccessibilityLabel: String {
+    switch model.micState {
+    case .listening: return "Stop listening"
+    case .speaking: return "Interrupt coach"
+    default: return "Start listening"
+    }
   }
 
   private var expandedVoiceHUD: some View {
-    VStack(alignment: .leading, spacing: 12) {
+    VStack(alignment: .leading, spacing: 14) {
       HStack(alignment: .top, spacing: 11) {
         Text("Coach")
           .font(.system(size: 10, weight: .bold))
+          .tracking(0.6)
           .foregroundStyle(Theme.accentText)
           .padding(.horizontal, 8)
           .padding(.vertical, 5)
-          .background(Theme.accentSoft, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-          .padding(.top, 2)
+          .background(Theme.accentSoft, in: RoundedRectangle(cornerRadius: Theme.radiusChip, style: .continuous))
+          .padding(.top, 3)
 
         Text(model.latestCoachLine)
-          .font(.system(size: 18, weight: .medium, design: .rounded))
+          .font(Theme.Fonts.coach)
           .foregroundStyle(Theme.ink)
           .lineSpacing(2)
           .fixedSize(horizontal: false, vertical: true)
-      }
+          .frame(maxWidth: 470, alignment: .leading)
+          .accessibilityLabel("Coach said: \(model.latestCoachLine)")
 
-      HStack(spacing: 13) {
-        WaveformBars(
-          tint: model.micState == .listening ? Theme.statusRed : Theme.accent,
-          isAnimating: model.micState == .listening
-        )
+        Spacer(minLength: 8)
 
-        TextField("Reply", text: $model.draftText)
-          .textFieldStyle(.plain)
-          .font(.system(size: 14.5))
-          .foregroundStyle(Theme.ink2)
-          .focused($inputFocused)
-          .onSubmit(model.submitDraft)
-          .disabled(!model.canSubmitDraft)
-
-        HStack(spacing: 7) {
-          Circle()
-            .fill(model.micState == .listening ? Theme.statusRed : Theme.accent)
-            .frame(width: 8, height: 8)
-            .shadow(color: (model.micState == .listening ? Theme.statusRed : Theme.accent).opacity(0.7), radius: 5)
-          Text(model.micState.label)
-            .font(.system(size: 11, weight: .semibold))
-            .foregroundStyle(model.micState == .listening ? Theme.statusRed : Theme.accentText)
+        if model.canUseVoice {
+          Button {
+            model.repeatLastSpokenLine()
+          } label: {
+            Image(systemName: "arrow.clockwise")
+              .font(.system(size: 13, weight: .semibold))
+              .foregroundStyle(Theme.ink2)
+              .padding(.top, 4)
+          }
+          .buttonStyle(.plain)
+          .help("Repeat that")
+          .accessibilityLabel("Repeat coach line")
         }
       }
-      .padding(.horizontal, 13)
-      .padding(.vertical, 10)
-      .background(Theme.accentTint, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
 
-      HStack(spacing: 9) {
-        Button {
-          model.toggleVoiceTurn()
-        } label: {
-          Image(systemName: model.micState == .listening ? "stop.fill" : "mic.fill")
-            .font(.system(size: 11, weight: .bold))
-            .foregroundStyle(Theme.accentText)
-            .frame(width: 24, height: 24)
-            .background(Theme.accentSoft, in: Circle())
-        }
-        .buttonStyle(.plain)
-        .disabled(!model.canToggleVoiceTurn)
-        .accessibilityLabel(model.micState == .listening ? "Stop listening" : "Start listening")
-
-        Text(voiceStatusLine)
-          .font(.system(size: 12))
-          .foregroundStyle(Theme.faint)
-
-        Spacer()
-
-        Button {
-          model.submitDraft()
-        } label: {
-          Image(systemName: "arrow.up.circle.fill")
-            .font(.system(size: 20))
-            .foregroundStyle(Theme.accentText)
-        }
-        .buttonStyle(.plain)
-        .disabled(!model.canSubmitDraft || model.draftText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-        .accessibilityLabel("Send reply")
-      }
+      inputRegion
     }
     .padding(.horizontal, 20)
-    .padding(.vertical, 16)
-    .frame(maxWidth: 640, alignment: .leading)
-    .background(Theme.hud, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+    .padding(.vertical, 18)
+    .frame(maxWidth: 620, alignment: .leading)
+    .background(Theme.hud, in: RoundedRectangle(cornerRadius: Theme.radiusLarge, style: .continuous))
     .overlay {
-      RoundedRectangle(cornerRadius: 18, style: .continuous)
+      RoundedRectangle(cornerRadius: Theme.radiusLarge, style: .continuous)
         .strokeBorder(Theme.hairline, lineWidth: 0.5)
     }
-    .shadow(color: Color.black.opacity(0.20), radius: 34, x: 0, y: 18)
+    .shadow(color: Color.black.opacity(0.14), radius: 22, x: 0, y: 10)
     .padding(.horizontal, 16)
+  }
+
+  @ViewBuilder
+  private var inputRegion: some View {
+    if !model.canUseVoice {
+      textEntryRow
+    } else if model.microphonePermissionStatus == .denied {
+      permissionBanner(
+        text: "Microphone access is off. Turn it on to talk, or type instead.",
+        actionTitle: "Open System Settings",
+        action: openMicSettings
+      )
+      textEntryRow
+    } else if model.microphonePermissionStatus == .notDetermined {
+      permissionBanner(
+        text: "Enable the microphone to talk through your review.",
+        actionTitle: "Enable microphone",
+        action: model.promptMicrophonePermission
+      )
+      textEntryRow
+    } else if model.microphonePermissionStatus == .unavailable {
+      permissionBanner(text: "Voice is unavailable in this mode — type your reply.", actionTitle: nil, action: {})
+      textEntryRow
+    } else {
+      voiceControlRow
+      if showTextEntry {
+        textEntryRow
+      } else {
+        Button {
+          showTextEntry = true
+          inputFocused = true
+        } label: {
+          Label("Type instead", systemImage: "keyboard")
+            .font(.system(size: 12, weight: .medium))
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(Theme.ink2)
+      }
+    }
+  }
+
+  private var voiceControlRow: some View {
+    HStack(spacing: 14) {
+      micButton(diameter: 56)
+
+      VStack(alignment: .leading, spacing: 7) {
+        WaveformBars(mode: waveMode)
+        Text(voiceStatusLine)
+          .font(.system(size: 12, weight: .medium))
+          .foregroundStyle(model.micState == .listening ? Theme.statusRed : Theme.faint)
+      }
+
+      Spacer(minLength: 0)
+    }
+    .padding(.horizontal, 14)
+    .padding(.vertical, 12)
+    .background(Theme.accentTint, in: RoundedRectangle(cornerRadius: Theme.radius, style: .continuous))
+  }
+
+  private var textEntryRow: some View {
+    HStack(spacing: 11) {
+      Image(systemName: "keyboard")
+        .font(.system(size: 13))
+        .foregroundStyle(Theme.faint)
+
+      TextField("Type your reply", text: $model.draftText)
+        .textFieldStyle(.plain)
+        .font(.system(size: 14.5))
+        .foregroundStyle(Theme.ink)
+        .focused($inputFocused)
+        .onSubmit(model.submitDraft)
+        .disabled(!model.canSubmitDraft)
+        .accessibilityLabel("Reply")
+
+      sendButton
+    }
+    .padding(.horizontal, 13)
+    .padding(.vertical, 10)
+    .background(Theme.inset, in: RoundedRectangle(cornerRadius: Theme.radius, style: .continuous))
+    .overlay {
+      RoundedRectangle(cornerRadius: Theme.radius, style: .continuous)
+        .strokeBorder(Theme.hairline, lineWidth: 0.5)
+    }
+  }
+
+  private var sendButton: some View {
+    Button {
+      model.submitDraft()
+    } label: {
+      Group {
+        if model.micState == .thinking {
+          ProgressView().controlSize(.small)
+        } else {
+          Image(systemName: "arrow.up.circle.fill")
+            .font(.system(size: 22))
+            .foregroundStyle(canSend ? Theme.accent : Theme.faint)
+        }
+      }
+      .frame(width: 24, height: 24)
+    }
+    .buttonStyle(.plain)
+    .disabled(!canSend)
+    .accessibilityLabel("Send reply")
+  }
+
+  private var canSend: Bool {
+    model.canSubmitDraft && !model.draftText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+  }
+
+  private func permissionBanner(text: String, actionTitle: String?, action: @escaping () -> Void) -> some View {
+    HStack(spacing: 10) {
+      Image(systemName: "mic.slash.fill")
+        .font(.system(size: 13))
+        .foregroundStyle(Theme.warn)
+      Text(text)
+        .font(.system(size: 12.5))
+        .foregroundStyle(Theme.ink2)
+        .fixedSize(horizontal: false, vertical: true)
+      Spacer(minLength: 8)
+      if let actionTitle {
+        Button(actionTitle, action: action)
+          .buttonStyle(.bordered)
+          .controlSize(.small)
+      }
+    }
+    .padding(.horizontal, 13)
+    .padding(.vertical, 10)
+    .background(Theme.warnTint, in: RoundedRectangle(cornerRadius: Theme.radius, style: .continuous))
+    .overlay {
+      RoundedRectangle(cornerRadius: Theme.radius, style: .continuous)
+        .strokeBorder(Theme.warn.opacity(0.3), lineWidth: 0.5)
+    }
+  }
+
+  private func openMicSettings() {
+    if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone") {
+      NSWorkspace.shared.open(url)
+    }
+  }
+
+  private var waveMode: WaveformBars.Mode {
+    switch model.micState {
+    case .listening: .listening
+    case .transcribing, .thinking, .speaking: .processing
+    case .idle: .idle
+    }
   }
 
   private var coachCaption: String {
@@ -318,35 +569,39 @@ struct ReviewCanvasView: View {
 
   private var voiceStatusLine: String {
     switch model.micState {
-    case .listening:
-      "Listening to your reply."
-    case .transcribing:
-      "Transcribing your reply."
-    case .thinking:
-      model.microphonePermissionStatus.voicePillLabel
-    case .speaking:
-      model.microphonePermissionStatus.voicePillLabel
-    case .idle:
-      model.microphonePermissionStatus.voicePillLabel
+    case .listening: "Listening…"
+    case .transcribing: "Transcribing your reply…"
+    case .thinking: "Thinking through your reply…"
+    case .speaking: "Coach is speaking — tap to interrupt"
+    case .idle: model.microphonePermissionStatus.voicePillLabel
     }
+  }
+
+  private var shouldShowReplyHUD: Bool {
+    !model.canUseVoice || model.micState.isExpandedVoiceHUD
   }
 }
 
 private struct WaveformBars: View {
-  let tint: Color
-  let isAnimating: Bool
+  enum Mode { case idle, listening, processing }
+  let mode: Mode
   private let heights: [CGFloat] = [10, 18, 24, 13, 28, 20, 12, 30, 16, 25, 14, 22, 31, 17, 27, 11, 19, 29, 15, 24, 12, 21]
 
   var body: some View {
+    let animating = mode != .idle
+    let tint: Color = mode == .listening ? Theme.statusRed : Theme.accent
+    let minScale: CGFloat = mode == .listening ? 0.42 : 0.62
+    let basePeriod: Double = mode == .listening ? 0.6 : 1.0
+
     HStack(alignment: .center, spacing: 3) {
       ForEach(Array(heights.enumerated()), id: \.offset) { index, height in
         RoundedRectangle(cornerRadius: 2, style: .continuous)
-          .fill(tint)
+          .fill(tint.opacity(mode == .processing ? 0.7 : 1))
           .frame(width: 3, height: height)
-          .scaleEffect(y: isAnimating && pulse ? 0.42 : 1, anchor: .center)
+          .scaleEffect(y: animating && pulse ? minScale : 1, anchor: .center)
           .animation(
-            isAnimating
-              ? .easeInOut(duration: 0.7 + Double(index % 5) * 0.08)
+            animating
+              ? .easeInOut(duration: basePeriod + Double(index % 5) * 0.08)
                 .repeatForever(autoreverses: true)
                 .delay(Double(index) * 0.025)
               : .easeOut(duration: 0.15),
@@ -354,10 +609,10 @@ private struct WaveformBars: View {
           )
       }
     }
-    .frame(height: 32)
-    .onAppear { pulse = isAnimating }
-    .onChange(of: isAnimating) { _, isAnimating in
-      pulse = isAnimating
+    .frame(height: 30)
+    .onAppear { pulse = animating }
+    .onChange(of: mode) { _, newMode in
+      pulse = (newMode != .idle)
     }
   }
 

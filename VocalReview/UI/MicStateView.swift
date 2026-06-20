@@ -29,9 +29,9 @@ enum MicState: String, Equatable {
 
   var tint: Color {
     switch self {
-    case .idle: .secondary
-    case .listening: .red
-    case .transcribing, .thinking, .speaking: .accentColor
+    case .idle: Theme.faint
+    case .listening: Theme.statusRed
+    case .transcribing, .thinking, .speaking: Theme.accent
     }
   }
 
@@ -53,12 +53,12 @@ struct MicStateView: View {
         .foregroundStyle(state.tint)
       Text(state.label)
         .font(.system(size: 12, weight: .medium))
-        .foregroundStyle(state.isActive ? Color.primary : Color.secondary)
+        .foregroundStyle(state.isActive ? Theme.ink : Theme.faint)
     }
     .padding(.horizontal, 11)
     .padding(.vertical, 6)
     .background(
-      (state == .listening ? Color.red.opacity(0.10) : Theme.inset),
+      (state == .listening ? Theme.statusRed.opacity(0.10) : Theme.inset),
       in: Capsule()
     )
     .overlay(Capsule().strokeBorder(Theme.hairline, lineWidth: 0.5))

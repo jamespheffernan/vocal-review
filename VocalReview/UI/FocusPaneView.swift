@@ -4,9 +4,18 @@ import VocalReviewCore
 struct FocusPaneView: View {
   let snapshot: ReviewSnapshot
   let onRetract: (String) -> Void
+  var dataSourceStatus: DataSourceStatus = .real
 
   @State private var editableNotes = ""
   @State private var lastSyncedExcerpt = ""
+  @State private var closeAppeared = false
+  @State private var skeletonPulse = false
+
+  private var inboxEyebrow: String {
+    guard snapshot.progress.total > 0 else { return "Get Clear · Inbox" }
+    let remaining = max(0, snapshot.progress.total - snapshot.progress.index + 1)
+    return "Get Clear · Inbox · \(remaining) to clear"
+  }
 
   var body: some View {
     ScrollView {
@@ -17,10 +26,12 @@ struct FocusPaneView: View {
           closeSection
         } else if let task = snapshot.focus.tasks.first {
           inboxDossier(task)
+        } else if dataSourceStatus == .pending {
+          loadingState
+        } else if dataSourceStatus == .blocked {
+          blockedState
         } else {
-          Text("No focus object loaded.")
-            .font(.system(size: 14))
-            .foregroundStyle(Theme.ink2)
+          emptyState
         }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
@@ -38,11 +49,13 @@ struct FocusPaneView: View {
     VStack(alignment: .leading, spacing: 0) {
       Text("\(snapshot.stage.displayName) · Project \(snapshot.progress.index) of \(snapshot.progress.total)")
         .font(.system(size: 11, weight: .semibold))
-        .foregroundStyle(Theme.accentText)
+        .tracking(0.3)
+        .monospacedDigit()
+        .foregroundStyle(Theme.ink2)
 
       HStack(alignment: .firstTextBaseline, spacing: 12) {
         Text(projectDisplayName(for: project))
-          .font(.system(size: 28, weight: .semibold, design: .rounded))
+          .font(Theme.Fonts.title)
           .foregroundStyle(Theme.ink)
           .lineLimit(2)
           .fixedSize(horizontal: false, vertical: true)
@@ -72,11 +85,11 @@ struct FocusPaneView: View {
       HStack(alignment: .top, spacing: 0) {
         workColumn(project)
           .frame(maxWidth: .infinity, alignment: .topLeading)
-          .padding(.trailing, 32)
+          .padding(.trailing, 24)
 
         contextColumn(project)
           .frame(maxWidth: 390, alignment: .topLeading)
-          .padding(.leading, 32)
+          .padding(.leading, 24)
           .overlay(alignment: .leading) {
             Rectangle()
               .fill(Theme.hairline)
@@ -85,17 +98,19 @@ struct FocusPaneView: View {
       }
       .padding(.top, 19)
     }
-    .animation(.easeInOut(duration: 0.2), value: snapshot.focus.project?.id)
+    .animation(.spring(response: 0.45, dampingFraction: 0.9), value: snapshot.focus.project?.id)
   }
 
   private func inboxDossier(_ task: LLMTaskContext) -> some View {
     VStack(alignment: .leading, spacing: 18) {
-      Text("Get Clear · Inbox")
+      Text(inboxEyebrow)
         .font(.system(size: 11, weight: .semibold))
-        .foregroundStyle(Theme.accentText)
+        .tracking(0.3)
+        .monospacedDigit()
+        .foregroundStyle(Theme.ink2)
 
       Text("OmniFocus Inbox")
-        .font(.system(size: 28, weight: .semibold, design: .rounded))
+        .font(Theme.Fonts.title)
         .foregroundStyle(Theme.ink)
 
       NextActionHero(
@@ -111,19 +126,97 @@ struct FocusPaneView: View {
   }
 
   private var closeSection: some View {
-    VStack(alignment: .leading, spacing: 12) {
-      Text("Review Complete")
-        .font(.system(size: 30, weight: .semibold, design: .rounded))
+    let edits = snapshot.stagedOperations.count
+    return VStack(alignment: .leading, spacing: 16) {
+      Image(systemName: "checkmark.seal.fill")
+        .font(.system(size: 40))
+        .foregroundStyle(Theme.accent)
+
+      Text("Review complete")
+        .font(Theme.Fonts.display)
         .foregroundStyle(Theme.ink)
-      Label(
-        "Reviewed \(snapshot.progress.reviewed) of \(snapshot.progress.total) projects",
-        systemImage: "checkmark.circle.fill"
-      )
-      .font(.system(size: 15, weight: .medium))
-      .foregroundStyle(Theme.accentText)
-      Text("The edit ledger has synced and the reviewed projects have been marked reviewed.")
+
+      HStack(alignment: .top, spacing: 28) {
+        closeStat(value: "\(snapshot.progress.reviewed)", label: "projects reviewed")
+        if edits > 0 {
+          closeStat(value: "\(edits)", label: edits == 1 ? "edit written" : "edits written")
+        }
+      }
+      .padding(.top, 2)
+
+      Text("Everything you confirmed has synced to OmniFocus and Obsidian.")
         .font(.system(size: 14))
         .foregroundStyle(Theme.ink2)
+    }
+    .scaleEffect(closeAppeared ? 1 : 0.96, anchor: .topLeading)
+    .opacity(closeAppeared ? 1 : 0)
+    .onAppear {
+      withAnimation(.spring(response: 0.5, dampingFraction: 0.85).delay(0.05)) {
+        closeAppeared = true
+      }
+    }
+  }
+
+  private func closeStat(value: String, label: String) -> some View {
+    VStack(alignment: .leading, spacing: 2) {
+      Text(value)
+        .font(.system(size: 30, weight: .semibold, design: .rounded))
+        .monospacedDigit()
+        .foregroundStyle(Theme.accentText)
+      Text(label)
+        .font(.system(size: 12))
+        .foregroundStyle(Theme.faint)
+    }
+  }
+
+  private var loadingState: some View {
+    VStack(alignment: .leading, spacing: 16) {
+      Text("Loading your review")
+        .font(Theme.Fonts.title)
+        .foregroundStyle(Theme.ink)
+      ForEach(0..<3, id: \.self) { _ in
+        RoundedRectangle(cornerRadius: Theme.radius, style: .continuous)
+          .fill(Theme.inset)
+          .frame(height: 56)
+          .opacity(skeletonPulse ? 0.45 : 0.9)
+      }
+      Text("Reading OmniFocus and Obsidian…")
+        .font(.system(size: 13))
+        .foregroundStyle(Theme.faint)
+    }
+    .onAppear {
+      withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) {
+        skeletonPulse = true
+      }
+    }
+  }
+
+  private var emptyState: some View {
+    VStack(alignment: .leading, spacing: 10) {
+      Image(systemName: "checkmark.circle")
+        .font(.system(size: 36))
+        .foregroundStyle(Theme.accent)
+      Text("Nothing to review")
+        .font(Theme.Fonts.title)
+        .foregroundStyle(Theme.ink)
+      Text("No active projects need attention right now.")
+        .font(.system(size: 14))
+        .foregroundStyle(Theme.ink2)
+    }
+  }
+
+  private var blockedState: some View {
+    VStack(alignment: .leading, spacing: 10) {
+      Image(systemName: "exclamationmark.triangle")
+        .font(.system(size: 36))
+        .foregroundStyle(Theme.statusRed)
+      Text("Couldn't load your data")
+        .font(Theme.Fonts.title)
+        .foregroundStyle(Theme.ink)
+      Text("The review didn't start because your OmniFocus data wasn't available. See the message below.")
+        .font(.system(size: 14))
+        .foregroundStyle(Theme.ink2)
+        .fixedSize(horizontal: false, vertical: true)
     }
   }
 
@@ -186,7 +279,8 @@ struct FocusPaneView: View {
               dueDate: nil,
               flagged: false,
               isCompleted: true,
-              completionDate: row.date
+              completionDate: row.date,
+              completedThisSession: row.thisSession
             )
           }
         }
@@ -241,7 +335,7 @@ struct FocusPaneView: View {
             .foregroundStyle(Theme.onAccent)
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
-            .background(Theme.accent, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
+            .background(Theme.accent, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
         }
         .padding(.top, 8)
       }
@@ -272,22 +366,22 @@ struct FocusPaneView: View {
     Text(reviewReasonText(for: project))
       .font(.system(size: 13))
       .foregroundStyle(Theme.ink2)
-      .lineSpacing(2)
+      .lineSpacing(4)
       .fixedSize(horizontal: false, vertical: true)
   }
 
   private func reviewReasonText(for project: LLMProjectContext) -> AttributedString {
     var lead = AttributedString("Up for review")
-    lead.foregroundColor = Theme.accentText
+    lead.foregroundColor = Theme.ink2
     lead.font = .system(size: 13, weight: .semibold)
 
     let reason: String
     if project.stalled {
-      reason = " - it has not moved recently and needs an exact next action."
+      reason = " — it has not moved recently and needs an exact next action."
     } else if snapshot.focus.tasks.isEmpty {
-      reason = " - it has no visible next action."
+      reason = " — it has no visible next action."
     } else {
-      reason = " - confirm the next action and fix only what is inaccurate."
+      reason = " — confirm the next action and fix only what is inaccurate."
     }
 
     return lead + AttributedString(reason)
@@ -309,6 +403,7 @@ struct FocusPaneView: View {
       if let trailing {
         Text(trailing.uppercased())
           .font(.system(size: 10, weight: .semibold))
+          .tracking(0.5)
           .foregroundStyle(Theme.faint)
       }
     }
@@ -450,10 +545,10 @@ struct FocusPaneView: View {
 
   private func completedActionRows(for project: LLMProjectContext) -> [CompletedActionRowModel] {
     let stagedRows = stagedCompletionOperations(for: project).map {
-      CompletedActionRowModel(id: $0.ref, title: $0.targetName ?? $0.summary, date: $0.createdAt)
+      CompletedActionRowModel(id: $0.ref, title: $0.targetName ?? $0.summary, date: $0.createdAt, thisSession: true)
     }
     let completedRows = snapshot.focus.recentlyCompletedTasks.map {
-      CompletedActionRowModel(id: $0.ref, title: $0.name, date: $0.completionDate)
+      CompletedActionRowModel(id: $0.ref, title: $0.name, date: $0.completionDate, thisSession: false)
     }
     return stagedRows + completedRows
   }
@@ -510,21 +605,23 @@ private struct NextActionHero: View {
       HStack(spacing: 9) {
         Text(label.uppercased())
           .font(.system(size: 11, weight: .bold))
+          .tracking(0.5)
           .foregroundStyle(Theme.accentText)
         if let badge {
           Text(badge.uppercased())
             .font(.system(size: 9, weight: .bold))
+            .tracking(0.6)
             .foregroundStyle(Theme.onAccent)
             .padding(.horizontal, 7)
             .padding(.vertical, 3)
-            .background(Theme.accent, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+            .background(Theme.accent, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
         }
       }
 
       Text(title)
-        .font(.system(size: 22, weight: .semibold, design: .rounded))
+        .font(Theme.Fonts.heroAction)
         .foregroundStyle(Theme.ink)
-        .lineSpacing(2)
+        .lineSpacing(0)
         .fixedSize(horizontal: false, vertical: true)
         .padding(.top, 8)
 
@@ -535,7 +632,7 @@ private struct NextActionHero: View {
             .foregroundStyle(Theme.accentText)
             .padding(.horizontal, 10)
             .padding(.vertical, 4)
-            .background(Theme.accentSoft, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+            .background(Theme.accentSoft, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
         }
         if let dueDate {
           Text("due \(dueDate.shortMonthDay)")
@@ -554,9 +651,10 @@ private struct NextActionHero: View {
       }
       .padding(.top, 12)
     }
-    .padding(.vertical, 14)
+    .padding(.top, 12)
+    .padding(.bottom, 14)
     .padding(.leading, 18)
-    .padding(.trailing, 17)
+    .padding(.trailing, 18)
     .frame(maxWidth: .infinity, alignment: .leading)
     .background(Theme.accentTint, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
     .overlay(alignment: .leading) {
@@ -578,28 +676,29 @@ private struct ActionRow: View {
   let flagged: Bool
   let isCompleted: Bool
   let completionDate: Date?
+  var completedThisSession: Bool = false
 
   var body: some View {
     HStack(alignment: .center, spacing: 11) {
       RoundedRectangle(cornerRadius: 5, style: .continuous)
-        .strokeBorder(isCompleted ? Theme.hairline : (flagged ? Theme.accent : Theme.faint), lineWidth: isCompleted ? 0 : 1.5)
+        .strokeBorder(isCompleted ? Color.clear : (flagged ? Theme.accent : Theme.faint), lineWidth: isCompleted ? 0 : 1.5)
         .background(
           RoundedRectangle(cornerRadius: 5, style: .continuous)
-            .fill(isCompleted ? Theme.hairline : (flagged ? Theme.accentSoft : Color.clear))
+            .fill(isCompleted ? (completedThisSession ? Theme.accent : Theme.hairline) : (flagged ? Theme.accentSoft : Color.clear))
         )
         .overlay {
           if isCompleted {
             Image(systemName: "checkmark")
               .font(.system(size: 8, weight: .bold))
-              .foregroundStyle(Theme.content)
+              .foregroundStyle(completedThisSession ? Theme.onAccent : Theme.content)
           }
         }
         .frame(width: 15, height: 15)
 
       Text(title)
         .font(.system(size: 13.5))
-        .foregroundStyle(isCompleted ? Theme.done : Theme.ink)
-        .strikethrough(isCompleted, color: Theme.done)
+        .foregroundStyle(isCompleted ? (completedThisSession ? Theme.ink2 : Theme.done) : Theme.ink)
+        .strikethrough(isCompleted, color: completedThisSession ? Theme.ink2 : Theme.done)
         .lineLimit(2)
         .fixedSize(horizontal: false, vertical: true)
 
@@ -626,7 +725,11 @@ private struct ActionRow: View {
             .font(.system(size: 11))
             .foregroundStyle(Theme.faint)
         }
-        if let completionDate, isCompleted {
+        if isCompleted, completedThisSession {
+          Text("this review")
+            .font(.system(size: 11, weight: .semibold))
+            .foregroundStyle(Theme.accentText)
+        } else if let completionDate, isCompleted {
           Text(completionDate.shortMonthDay)
             .font(.system(size: 11))
             .foregroundStyle(Theme.faint)
@@ -697,6 +800,7 @@ private struct CompletedActionRowModel: Identifiable {
   let id: String
   let title: String
   let date: Date?
+  var thisSession: Bool = false
 }
 
 private extension StagedOperation {

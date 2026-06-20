@@ -1,9 +1,24 @@
 import AppKit
 import Foundation
 import Observation
+import SwiftUI
 import VocalReviewBackend
 import VocalReviewCore
 import VocalReviewIntegrations
+
+/// Provenance of the data on screen — drives the toolbar status color (never a string match).
+enum DataSourceStatus {
+  case pending, real, practice, blocked
+}
+
+/// The end-of-review write phase — a distinct, higher-stakes state than a voice turn.
+enum CommitPhase: Equatable {
+  case idle
+  case committing
+  case succeeded(applied: Int, reviewed: Int)
+  case partial(applied: Int, failed: Int)
+  case failed(String)
+}
 
 @MainActor
 @Observable
@@ -25,6 +40,9 @@ final class ReviewCanvasModel {
   var autoListenEnabled: Bool
   var errorMessage: String?
   var lastCommitSummary: String?
+  var dataSourceLabel: String
+  var dataSourceStatus: DataSourceStatus = .pending
+  var commitPhase: CommitPhase = .idle
   private var hasStartedSession = false
   private var hasLoadedAvailableTags = false
 
@@ -54,6 +72,8 @@ final class ReviewCanvasModel {
     self.microphonePermissionRequester = microphonePermissionRequester
     self.auditURL = auditURL
     self.autoListenEnabled = autoListenEnabled
+    dataSourceLabel = Self.initialDataSourceLabel(profile: backend.profile, hasReviewDataLoader: reviewDataLoader != nil)
+    dataSourceStatus = backend.profile.id == RuntimeProfile.fixtureOffline.id ? .practice : .pending
     self.microphonePermissionStatus = (turnController != nil || turnControllerProvider != nil)
       ? microphonePermissionStatusProvider()
       : .unavailable
@@ -92,6 +112,8 @@ final class ReviewCanvasModel {
     self.microphonePermissionRequester = microphonePermissionRequester
     self.auditURL = auditURL
     self.autoListenEnabled = autoListenEnabled
+    dataSourceLabel = Self.initialDataSourceLabel(profile: backend.profile, hasReviewDataLoader: reviewDataLoader != nil)
+    dataSourceStatus = backend.profile.id == RuntimeProfile.fixtureOffline.id ? .practice : .pending
     self.microphonePermissionStatus = (turnController != nil || turnControllerProvider != nil)
       ? microphonePermissionStatusProvider()
       : .unavailable
@@ -121,6 +143,16 @@ final class ReviewCanvasModel {
     micState == .idle || micState == .listening
   }
 
+  var runtimeProfileSummary: String {
+    let profile = backend.profile
+    let spokenModel = profile.spokenBrain.modelID ?? "none"
+    let editModel = profile.editBrain.modelID ?? "none"
+    if spokenModel == editModel {
+      return "\(profile.id) · \(spokenModel)"
+    }
+    return "\(profile.id) · spoken \(spokenModel) · edit \(editModel)"
+  }
+
   var latestCoachLine: String {
     lastCommitSummary ?? snapshot.transcript.last?.assistantReply ?? "Let's get the review current."
   }
@@ -135,7 +167,12 @@ final class ReviewCanvasModel {
       return
     }
     micState = .thinking
-    await loadReviewDataIfPossible()
+    let didLoadReviewData = await loadReviewDataIfPossible()
+    guard didLoadReviewData else {
+      micState = .idle
+      await startAutoListeningIfAppropriate()
+      return
+    }
     do {
       let output = try await backend.seedConversation(Self.seededKickoffUtterance)
       snapshot = output.snapshot
@@ -157,28 +194,48 @@ final class ReviewCanvasModel {
     }
   }
 
-  private func loadReviewDataIfPossible() async {
-    guard !hasLoadedAvailableTags, let reviewDataLoader else { return }
+  private func loadReviewDataIfPossible() async -> Bool {
+    guard !hasLoadedAvailableTags, let reviewDataLoader else { return true }
     hasLoadedAvailableTags = true
     do {
       let reviewData = try await reviewDataLoader()
       guard !reviewData.focusObjects.isEmpty else {
         recordDiagnosticEvent("reviewData.loadEmpty")
-        errorMessage = "OmniFocus returned no active projects; using practice data."
-        return
+        if backend.profile.id == RuntimeProfile.fixtureOffline.id {
+          dataSourceLabel = "Practice data"
+          dataSourceStatus = .practice
+          errorMessage = "OmniFocus returned no active projects; using practice data."
+          return true
+        }
+        dataSourceLabel = "Data blocked"
+        dataSourceStatus = .blocked
+        errorMessage = "OmniFocus returned no active projects. The real-review session did not start."
+        return false
       }
+      dataSourceLabel = "Real data"
+      dataSourceStatus = .real
       snapshot = try await backend.replaceReviewData(
         focusObjects: reviewData.focusObjects,
         availableTags: reviewData.availableTags,
         routingDestinations: reviewData.routingDestinations,
         githubRepositories: reviewData.githubRepositories
       )
+      return true
     } catch {
       recordDiagnosticEvent(
         "reviewData.loadFailed",
         metadata: ["error": error.localizedDescription]
       )
-      errorMessage = "Could not load OmniFocus data; using practice data. \(error.localizedDescription)"
+      if backend.profile.id == RuntimeProfile.fixtureOffline.id {
+        dataSourceLabel = "Practice data"
+        dataSourceStatus = .practice
+        errorMessage = "Could not load OmniFocus data; using practice data. \(error.localizedDescription)"
+        return true
+      }
+      dataSourceLabel = "Data blocked"
+      dataSourceStatus = .blocked
+      errorMessage = "Could not load OmniFocus data. The real-review session did not start. \(error.localizedDescription)"
+      return false
     }
   }
 
@@ -417,7 +474,7 @@ final class ReviewCanvasModel {
   private func submitSynchronously(utterance: String, confidence: Double) async throws {
     micState = .thinking
     let output = try await backend.submitText(utterance, asrConfidence: confidence)
-    snapshot = output.snapshot
+    withAnimation(Self.ledgerSpring) { snapshot = output.snapshot }
     lastCommitSummary = nil
     var spokenReply = output.spokenReply
     if output.requestsCommit {
@@ -497,16 +554,87 @@ final class ReviewCanvasModel {
         "error": error.localizedDescription
       ]
     )
-    let recordedRecovery = await recordRecoveryReply(
-      Self.malformedTurnRecoveryReply,
+    if isMalformedCoachOutputError(error) {
+      let recordedRecovery = await recordRecoveryReply(
+        Self.malformedTurnRecoveryReply,
+        userUtterance: utterance,
+        asrConfidence: confidence
+      )
+      if recordedRecovery {
+        errorMessage = nil
+      } else {
+        errorMessage = error.localizedDescription
+      }
+      return
+    }
+
+    let reply = providerFailureRecoveryReply(for: error)
+    _ = await recordRecoveryReply(
+      reply,
       userUtterance: utterance,
       asrConfidence: confidence
     )
-    if isMalformedCoachOutputError(error), recordedRecovery {
-      errorMessage = nil
-    } else {
-      errorMessage = error.localizedDescription
+    errorMessage = userFacingProviderError(for: error)
+  }
+
+  private func userFacingProviderError(for error: Error) -> String {
+    if let traceError = error as? ProviderCallTraceError {
+      let provider = traceError.trace.providerID
+      let model = traceError.trace.modelID ?? "unknown model"
+      let errorClass = traceError.trace.errorClass ?? "providerError"
+      let status = traceError.trace.statusCode.map { " HTTP \($0)" } ?? ""
+      return "\(provider) \(model) failed with \(errorClass)\(status)."
     }
+    return error.localizedDescription
+  }
+
+  private func providerFailureRecoveryReply(for error: Error) -> String {
+    if let traceError = error as? ProviderCallTraceError {
+      let provider = traceError.trace.providerID
+      let model = traceError.trace.modelID ?? "unknown model"
+      let lane = traceError.trace.lane.rawValue
+      let errorClass = traceError.trace.errorClass ?? "providerError"
+      let status = traceError.trace.statusCode.map { " HTTP \($0)" } ?? ""
+      return "\(provider) \(model) failed during \(lane) with \(errorClass)\(status). No changes were staged. Retry, or switch the runtime profile before continuing."
+    }
+    if let credentialError = error as? CredentialStoreError {
+      return "\(credentialError.localizedDescription) No changes were staged. Fix the credential or switch runtime profile before continuing."
+    }
+    if let codexError = error as? CodexAppServerBrainError {
+      switch codexError {
+      case .timedOut:
+        return "Codex App Server timed out before returning a turn. No changes were staged. Retry after increasing the timeout or switch runtime profile."
+      default:
+        return "\(codexError.localizedDescription) No changes were staged. Retry, or switch runtime profile before continuing."
+      }
+    }
+    return "\(error.localizedDescription) No changes were staged. Retry, or switch runtime profile before continuing."
+  }
+
+  private func isMalformedCoachOutputError(_ error: Error) -> Bool {
+    if error is SubmitTurnResultTextDecodingError {
+      return true
+    }
+    if let traceError = error as? ProviderCallTraceError, traceError.trace.errorClass == "invalidJSON" {
+      return true
+    }
+    if let openRouterError = error as? OpenRouterCoachBrainError {
+      switch openRouterError {
+      case .missingMessageContent:
+        return true
+      default:
+        return false
+      }
+    }
+    if let codexError = error as? CodexAppServerBrainError {
+      switch codexError {
+      case .invalidOutputText, .invalidResponse:
+        return true
+      default:
+        return false
+      }
+    }
+    return false
   }
 
   @discardableResult
@@ -540,29 +668,6 @@ final class ReviewCanvasModel {
     return false
   }
 
-  private func isMalformedCoachOutputError(_ error: Error) -> Bool {
-    if error is SubmitTurnResultTextDecodingError {
-      return true
-    }
-    if let openRouterError = error as? OpenRouterCoachBrainError {
-      switch openRouterError {
-      case .missingMessageContent:
-        return true
-      default:
-        return false
-      }
-    }
-    if let codexError = error as? CodexAppServerBrainError {
-      switch codexError {
-      case .invalidOutputText, .invalidResponse:
-        return true
-      default:
-        return false
-      }
-    }
-    return false
-  }
-
   private func ensureTurnController() -> (any TurnController)? {
     if let turnController {
       return turnController
@@ -578,11 +683,29 @@ final class ReviewCanvasModel {
   func retract(_ stagedRef: String) {
     Task {
       do {
-        snapshot = try await backend.retract(stagedRef)
+        let updated = try await backend.retract(stagedRef)
+        withAnimation(Self.ledgerSpring) { snapshot = updated }
       } catch {
         errorMessage = error.localizedDescription
       }
     }
+  }
+
+  /// Re-speak the coach's most recent line (no-op in text-only mode).
+  func repeatLastSpokenLine() {
+    guard let speechSynthesizer else { return }
+    let line = snapshot.transcript.last?.assistantReply ?? latestCoachLine
+    Task {
+      await speechSynthesizer.cancel()
+      micState = .speaking
+      try? await speechSynthesizer.speak(line)
+      if micState == .speaking { micState = .idle }
+    }
+  }
+
+  /// Prompt for microphone access (used by the denied/not-determined HUD state).
+  func promptMicrophonePermission() {
+    Task { await refreshMicrophonePermission(promptIfNeeded: true) }
   }
 
   func undoLatestEdit() {
@@ -596,7 +719,8 @@ final class ReviewCanvasModel {
     Task {
       do {
         for ref in refs {
-          snapshot = try await backend.retract(ref)
+          let updated = try await backend.retract(ref)
+          withAnimation(Self.ledgerSpring) { snapshot = updated }
         }
       } catch {
         errorMessage = error.localizedDescription
@@ -604,8 +728,14 @@ final class ReviewCanvasModel {
     }
   }
 
+  var isCommitting: Bool { commitPhase == .committing }
+
+  func dismissCommitResult() {
+    if commitPhase != .committing { commitPhase = .idle }
+  }
+
   func commitStage() {
-    guard canFinishReview else { return }
+    guard canFinishReview, commitPhase != .committing else { return }
     micState = .thinking
     Task {
       do {
@@ -638,16 +768,28 @@ final class ReviewCanvasModel {
   @discardableResult
   private func performCommitStage(triggerEvent: String) async throws -> String {
     recordDiagnosticEvent(triggerEvent)
-    let output = try await backend.commitStage()
-    snapshot = output.snapshot
-    let count = output.appliedOperations.count
-    let reviewedCount = output.reviewBookkeepingOperations.count
-    let reviewSummary = reviewedCount == 0
-      ? ""
-      : "; marked \(reviewedCount) project\(reviewedCount == 1 ? "" : "s") reviewed"
-    let summary = "Committed \(count) staged change\(count == 1 ? "" : "s")\(reviewSummary)."
-    lastCommitSummary = summary
-    return summary
+    commitPhase = .committing
+    let activeBefore = snapshot.stagedOperations.filter(\.isActive).count
+    do {
+      let output = try await backend.commitStage()
+      withAnimation(Self.ledgerSpring) { snapshot = output.snapshot }
+      let count = output.appliedOperations.count
+      let failed = output.snapshot.stagedOperations.filter { $0.state == .failed }.count
+      let reviewedCount = output.reviewBookkeepingOperations.count
+      let reviewSummary = reviewedCount == 0
+        ? ""
+        : "; marked \(reviewedCount) project\(reviewedCount == 1 ? "" : "s") reviewed"
+      let summary = "Committed \(count) staged change\(count == 1 ? "" : "s")\(reviewSummary)."
+      lastCommitSummary = summary
+      let applied = count > 0 ? count : max(0, activeBefore - failed)
+      commitPhase = failed > 0
+        ? .partial(applied: applied, failed: failed)
+        : .succeeded(applied: applied, reviewed: reviewedCount)
+      return summary
+    } catch {
+      commitPhase = .failed(error.localizedDescription)
+      throw error
+    }
   }
 
   static func prototype(useLocalVoice: Bool = false) -> ReviewCanvasModel {
@@ -841,27 +983,42 @@ final class ReviewCanvasModel {
         autoListenEnabled: useLocalVoice && runtime.turnControllerProvider != nil
       )
     } catch {
-      let session = ReviewSession.previewStageA()
-      let backend = InProcessReviewBackend(
-        session: session,
-        brain: FixtureCoachBrain(),
-        store: InMemorySessionStore(session: session),
-        commitCoordinator: CommitCoordinator(applier: PreviewOperationApplier()),
-        profile: .fixtureOffline
+      let session = ReviewSession(stage: .projectWalk, focusObjects: [])
+      let backend = StartupBlockedReviewBackend(
+        snapshot: session.snapshot,
+        profile: startupProfile(profileID: profileID, allowsDevelopmentProfiles: allowsDevelopmentProfiles),
+        error: error
       )
       let model = ReviewCanvasModel(
         backend: backend,
         snapshot: session.snapshot,
         autoListenEnabled: false
       )
+      model.dataSourceLabel = "Startup blocked"
+      model.dataSourceStatus = .blocked
       model.errorMessage = error.localizedDescription
       return model
     }
   }
 
+  private static func initialDataSourceLabel(profile: RuntimeProfile, hasReviewDataLoader: Bool) -> String {
+    if profile.id == RuntimeProfile.fixtureOffline.id {
+      return "Practice data"
+    }
+    return hasReviewDataLoader ? "Real data pending" : "No data loader"
+  }
+
+  private static func startupProfile(profileID: String?, allowsDevelopmentProfiles: Bool) -> RuntimeProfile {
+    (try? ProviderRegistry(allowsDevelopmentProfiles: allowsDevelopmentProfiles).profile(id: profileID))
+      ?? .fixtureOffline
+  }
+
   private static let seededKickoffUtterance = """
   Guide me through my weekly review. Start the session as the coach: orient me to the current focus, ask exactly one useful first question, and do not stage any operations yet.
   """
+
+  /// Spring used when the page/ledger mutates so edits animate in instead of popping.
+  static let ledgerSpring = Animation.spring(response: 0.42, dampingFraction: 0.82)
 
   private static let trailingSilenceAutoSubmitSeconds: TimeInterval = 5
   private static let trailingSilenceAutoSubmitConfirmationSeconds: TimeInterval = 1.25
@@ -890,5 +1047,69 @@ private enum VoiceCaptureRecoveryError: LocalizedError {
 private struct PreviewOperationApplier: OperationApplier {
   func apply(_ operation: StagedOperation) async throws -> AppliedOperation {
     AppliedOperation(stagedRef: operation.ref, sink: "Preview", externalID: operation.targetID, verified: true)
+  }
+}
+
+private actor StartupBlockedReviewBackend: ReviewBackend {
+  nonisolated let profile: RuntimeProfile
+  nonisolated let sessionID = UUID()
+  nonisolated let auditURL: URL? = nil
+
+  private let snapshot: ReviewSnapshot
+  private let errorDescription: String
+
+  init(snapshot: ReviewSnapshot, profile: RuntimeProfile, error: Error) {
+    self.snapshot = snapshot
+    self.profile = profile
+    errorDescription = error.localizedDescription
+  }
+
+  func recordEvent(_ name: String, metadata: [String: String]) async throws -> ReviewSnapshot {
+    snapshot
+  }
+
+  func seedConversation(_ seedUtterance: String) async throws -> EngineOutput {
+    throw startupError
+  }
+
+  func submitText(_ utterance: String, asrConfidence: Double) async throws -> EngineOutput {
+    throw startupError
+  }
+
+  func replaceReviewData(
+    focusObjects: [FocusObject],
+    availableTags: [OmniFocusTagSnapshot],
+    routingDestinations: [RoutingDestinationSnapshot],
+    githubRepositories: [GitHubRepositorySnapshot]
+  ) async throws -> ReviewSnapshot {
+    throw startupError
+  }
+
+  func recordRecoveryTurn(
+    userUtterance: String,
+    asrConfidence: Double,
+    assistantReply: String
+  ) async throws -> ReviewSnapshot {
+    snapshot
+  }
+
+  func retract(_ stagedRef: String) async throws -> ReviewSnapshot {
+    throw startupError
+  }
+
+  func commitStage() async throws -> CommitStageOutput {
+    throw startupError
+  }
+
+  private var startupError: StartupBlockedReviewBackendError {
+    StartupBlockedReviewBackendError(message: errorDescription)
+  }
+}
+
+private struct StartupBlockedReviewBackendError: LocalizedError, Sendable {
+  var message: String
+
+  var errorDescription: String? {
+    "Vocal Review startup is blocked: \(message)"
   }
 }
