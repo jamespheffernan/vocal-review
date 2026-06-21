@@ -15,7 +15,7 @@ The script writes JSON and Markdown under `docs/review-artifacts/` unless you pa
 The runner enforces this order:
 
 1. Read and validate `Fixtures/golden-opsets/stage-a-project-walk.jsonl`.
-2. Run `VocalReviewReplay` with `--profile fixture-offline` as an orchestration smoke test.
+2. Run `PithReplay` with `--profile fixture-offline` as an orchestration smoke test.
 3. Stop if fixture validation or the smoke replay fails.
 4. Fetch OpenRouter metadata and run hosted models only after the offline gate passes.
 
@@ -44,7 +44,7 @@ Hosted runs default to 5 trials. The Swift matrix runner emits a pass@k verdict 
 
 ## Session Harness
 
-`run_sessions.py` now uses `VocalReviewReplay matrix` by default. That path runs the spoken lane, the edit-extraction JSON lane, schema decoding, operation staging, and provider tracing.
+`run_sessions.py` now uses `PithReplay matrix` by default. That path runs the spoken lane, the edit-extraction JSON lane, schema decoding, operation staging, and provider tracing.
 
 ```bash
 python3 docs/coach/eval-local/run_sessions.py \
@@ -61,16 +61,16 @@ Use offline mode when you only want fixture and scorer proof:
 python3 scripts/run-stage-a-sentinel.py --mode offline
 ```
 
-Build output is required. If the script cannot find `VocalReviewReplay`, build it first:
+Build output is required. If the script cannot find `PithReplay`, build it first:
 
 ```bash
-xcodebuild -project VocalReview.xcodeproj -scheme VocalReviewReplay -configuration Debug build
+xcodebuild -project Pith.xcodeproj -scheme PithReplay -configuration Debug build
 ```
 
 You can also point the session harness or gate wrappers at a specific binary:
 
 ```bash
-VOCAL_REVIEW_REPLAY_BIN=/absolute/path/to/VocalReviewReplay \
+PITH_REPLAY_BIN=/absolute/path/to/PithReplay \
   python3 docs/coach/eval-local/run_sessions.py \
     docs/coach/coach-system-prompt-v5.txt \
     docs/coach/eval-local/models_sessions.txt \
@@ -82,7 +82,7 @@ VOCAL_REVIEW_REPLAY_BIN=/absolute/path/to/VocalReviewReplay \
 Use focused matrices while changing the harness. They return quickly and keep the failure local to the behavior under work:
 
 ```bash
-VocalReviewReplay matrix \
+PithReplay matrix \
   --models-file docs/coach/eval-local/openrouter-stage-a-sentinel-matrix.json \
   --fixture Fixtures/golden-opsets/stage-a-project-walk.jsonl \
   --session-fixture stage-a \
@@ -102,7 +102,7 @@ Use this gate for coach quality outside the active edit loop:
 python3 scripts/run-hosted-quality-gate.py
 ```
 
-The wrapper calls `VocalReviewReplay matrix --all-golden --require-semantic-pass` with 5 trials and `semanticPassAtK >= 0.8`. It streams matrix progress, handles interrupts cleanly, and caches by model list, policy list, fixture hashes, manifest hash, prompt and schema hashes, trial count, semantic threshold, deterministic-policy mode, and the built `VocalReviewReplay` binary hash. Swift scorer or engine changes now invalidate hosted cache entries once you rebuild the replay binary.
+The wrapper calls `PithReplay matrix --all-golden --require-semantic-pass` with 5 trials and `semanticPassAtK >= 0.8`. It streams matrix progress, handles interrupts cleanly, and caches by model list, policy list, fixture hashes, manifest hash, prompt and schema hashes, trial count, semantic threshold, deterministic-policy mode, and the built `PithReplay` binary hash. Swift scorer or engine changes now invalidate hosted cache entries once you rebuild the replay binary.
 
 Corpus split as of 2026-06-19:
 
@@ -110,7 +110,7 @@ Corpus split as of 2026-06-19:
 - Hosted-only held-out fixture: 1 fixture.
 - Hosted `matrix --all-golden`: 43 total manifest turns.
 
-The hosted gate accepts either `OPENROUTER_API_KEY` in the shell or the same Keychain item the app writes. The wrapper asks `VocalReviewReplay check-setup` for the Swift-owned credential contract, resolves that Keychain item non-interactively, then passes the key through the replay process environment. U2 owns model and runtime drift between hosted gates and the installed app.
+The hosted gate accepts either `OPENROUTER_API_KEY` in the shell or the same Keychain item the app writes. The wrapper asks `PithReplay check-setup` for the Swift-owned credential contract, resolves that Keychain item non-interactively, then passes the key through the replay process environment. U2 owns model and runtime drift between hosted gates and the installed app.
 
 `fixture-offline all-golden` skips manifest entries marked `fixture_offline_smoke: false`. Hosted `matrix --all-golden` keeps those entries so the held-out quality rate still tests cases the fixture brain does not know.
 

@@ -1,6 +1,6 @@
-# Vocal Review Full Conversation Audit - 2026-06-12
+# Pith Full Conversation Audit - 2026-06-12
 
-This packet preserves every turn from Vocal Review session `3AC42567-0EF3-4983-A5EC-35BB30829ECF`. It keeps the full conversation readable and places each staged decision beside the turn that produced it.
+This packet preserves every turn from Pith session `3AC42567-0EF3-4983-A5EC-35BB30829ECF`. It keeps the full conversation readable and places each staged decision beside the turn that produced it.
 
 ## How To Read This
 
@@ -1790,11 +1790,11 @@ This packet preserves every turn from Vocal Review session `3AC42567-0EF3-4983-A
 
 ## Source Files
 
-- Raw audit: `/Users/jamesheffernan/Library/Application Support/Vocal Review/Audits/3AC42567-0EF3-4983-A5EC-35BB30829ECF.md`
-- Session JSON: `/Users/jamesheffernan/Library/Application Support/Vocal Review/Sessions/3AC42567-0EF3-4983-A5EC-35BB30829ECF.json`
-- Pre-commit backup: `/Users/jamesheffernan/Library/Application Support/Vocal Review/Sessions/3AC42567-0EF3-4983-A5EC-35BB30829ECF.json.pre-codex-commit-20260612-112543.bak`
-- Original raw-audit Turf source: `/Users/jamesheffernan/GitHub/Vocal Review/docs/review-artifacts/2026-06-12-vocal-review-session-3AC42567-audit.md`
-- Shortened human-audit Turf source: `/Users/jamesheffernan/GitHub/Vocal Review/docs/review-artifacts/2026-06-12-vocal-review-session-3AC42567-human-audit.md`
+- Raw audit: `/Users/jamesheffernan/Library/Application Support/Pith/Audits/3AC42567-0EF3-4983-A5EC-35BB30829ECF.md`
+- Session JSON: `/Users/jamesheffernan/Library/Application Support/Pith/Sessions/3AC42567-0EF3-4983-A5EC-35BB30829ECF.json`
+- Pre-commit backup: `/Users/jamesheffernan/Library/Application Support/Pith/Sessions/3AC42567-0EF3-4983-A5EC-35BB30829ECF.json.pre-codex-commit-20260612-112543.bak`
+- Original raw-audit Turf source: `/Users/jamesheffernan/GitHub/Pith/docs/review-artifacts/2026-06-12-pith-session-3AC42567-audit.md`
+- Shortened human-audit Turf source: `/Users/jamesheffernan/GitHub/Pith/docs/review-artifacts/2026-06-12-pith-session-3AC42567-human-audit.md`
 
 ## Audit Caveats
 

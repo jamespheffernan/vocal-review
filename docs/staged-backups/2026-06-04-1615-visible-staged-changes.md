@@ -1,15 +1,15 @@
-# Vocal Review Visible Staged Changes Backup - 2026-06-04 16:15
+# Pith Visible Staged Changes Backup - 2026-06-04 16:15
 
-This is a text backup of the staged-changes rail visible in the running Vocal Review session.
+This is a text backup of the staged-changes rail visible in the running Pith session.
 
 Important: the current app prototype is using `InMemorySessionStore`, so the live staged buffer is not persisted as a JSON session file. This backup is reconstructed from the visible UI and screenshots, not from the app's in-memory model. There may be additional off-screen staged cards that are not captured here.
 
 Screenshots captured:
 
-- `docs/staged-backups/vocal-review-front-2026-06-04-1615.png`
-- `docs/staged-backups/vocal-review-front-2026-06-04-1616.png`
-- `docs/staged-backups/vocal-review-front-after-scroll-2026-06-04-1619.png`
-- `docs/staged-backups/vocal-review-visible-staged-rail-2026-06-04-1615.png`
+- `docs/staged-backups/pith-front-2026-06-04-1615.png`
+- `docs/staged-backups/pith-front-2026-06-04-1616.png`
+- `docs/staged-backups/pith-front-after-scroll-2026-06-04-1619.png`
+- `docs/staged-backups/pith-visible-staged-rail-2026-06-04-1615.png`
 
 ## Visible Staged Operations
 

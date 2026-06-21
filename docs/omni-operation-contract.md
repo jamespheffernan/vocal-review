@@ -1,6 +1,6 @@
 # OmniFocus Operation Contract
 
-Vocal Review treats OmniFocus writes as a verified contract. An operation is not considered supported unless it is classified here, covered by fast contract tests, and either verified through the raw adapter or explicitly handled by the cross-system applier.
+Pith treats OmniFocus writes as a verified contract. An operation is not considered supported unless it is classified here, covered by fast contract tests, and either verified through the raw adapter or explicitly handled by the cross-system applier.
 
 ## Classification
 
@@ -45,6 +45,6 @@ Live sacrificial tests:
 ./scripts/run-omni-operation-suite.sh --live
 ```
 
-These create a unique `[VocalReview Test ...]` namespace in the real OmniFocus database, run the supported raw adapter operations, read OmniFocus back to verify each result, then delete any project, task, or tag carrying the namespace token. If the test fails, teardown still attempts cleanup before surfacing the failure.
+These create a unique `[Pith Test ...]` namespace in the real OmniFocus database, run the supported raw adapter operations, read OmniFocus back to verify each result, then delete any project, task, or tag carrying the namespace token. If the test fails, teardown still attempts cleanup before surfacing the failure.
 
 Run live tests before trusting a new OmniFocus operation in a real review.

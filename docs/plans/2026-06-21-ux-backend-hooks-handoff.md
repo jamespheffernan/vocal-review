@@ -1,13 +1,13 @@
 # UX → backend seams to wire (handoff for the architecture lane)
 
-The 2026-06-21 UX/craft pass (see memory `vocal-review-design-direction`, "2026-06-21" note) built the UI for two features whose *producers* live in the Voice / Commit integration layers (Codex's lane). The UI consumers are in place with graceful fallbacks; wiring the producers makes them real. Both are additive — no UI changes required to light them up.
+The 2026-06-21 UX/craft pass (see memory `pith-design-direction`, "2026-06-21" note) built the UI for two features whose *producers* live in the Voice / Commit integration layers (Codex's lane). The UI consumers are in place with graceful fallbacks; wiring the producers makes them real. Both are additive — no UI changes required to light them up.
 
 ## 1. Real-audio waveform (the "is it actually hearing me?" cue)
 
-**Today:** `WaveformBars` (in `VocalReview/UI/ReviewCanvasView.swift`) animates from a state-driven synthetic pulse — distinct per `Mode` (`.listening` = red/lively, `.processing` = accent/breathing, `.idle` = static). It does **not** react to the user's actual voice. This is the single biggest "voice-trust illusion" gap from the critique.
+**Today:** `WaveformBars` (in `Pith/UI/ReviewCanvasView.swift`) animates from a state-driven synthetic pulse — distinct per `Mode` (`.listening` = red/lively, `.processing` = accent/breathing, `.idle` = static). It does **not** react to the user's actual voice. This is the single biggest "voice-trust illusion" gap from the critique.
 
 **Seam to add:**
-1. `SpeechTranscriber` (`VocalReviewIntegrations/Voice/VoiceProtocols.swift`): expose a normalized input level, e.g.
+1. `SpeechTranscriber` (`PithIntegrations/Voice/VoiceProtocols.swift`): expose a normalized input level, e.g.
    ```swift
    public protocol AudioLevelProviding: Sendable {
      /// 0…1 normalized mic level (fast attack / slow decay), emitted while capturing.

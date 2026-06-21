@@ -21,7 +21,7 @@ This plan does not write production data. Every live test uses sacrificial objec
 
 Information to collect:
 
-- The full list of write operations used by Blinders, Vocal Review, Project Support Materials, and related tools.
+- The full list of write operations used by Blinders, Pith, Project Support Materials, and related tools.
 - The current implementation path for each operation: AppleScript, JXA `evaluateJavascript`, Omni Automation plugin, URL scheme, or CLI.
 - Known failure classes: property/method drift, `-1700`, `-10003`, missing plugin, permissions, lock conflicts, slow batch writes, parse errors, and unverified writes.
 - Existing read-back contracts and sacrificial test coverage.
@@ -188,7 +188,7 @@ Each candidate gets scored on:
 - Maintenance cost across OmniFocus updates.
 - Permission complexity.
 - Failure clarity.
-- Fit with Vocal Review's commit gate.
+- Fit with Pith's commit gate.
 
 Decision rules:
 
@@ -215,7 +215,7 @@ Decision rules:
 
 ## First Concrete Pass
 
-1. Freeze the operation list from Vocal Review, Blinders, and Project Support Materials.
+1. Freeze the operation list from Pith, Blinders, and Project Support Materials.
 2. Run the non-Hopper app inventory.
 3. Open OmniFocus in Hopper and search for the primary operation terms.
 4. Trace `markReviewed`, due date mutation, tag mutation, TaskPaper paste, and task creation first.

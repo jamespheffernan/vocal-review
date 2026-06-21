@@ -1,4 +1,4 @@
-name: VocalReview
+name: Pith
 options:
   bundleIdPrefix: com.jamesheffernan
   deploymentTarget:
@@ -9,117 +9,117 @@ settings:
     CODE_SIGN_STYLE: Automatic
     ENABLE_USER_SCRIPT_SANDBOXING: "NO"
 targets:
-  VocalReview:
+  Pith:
     type: application
     platform: macOS
     sources:
-      - VocalReview
+      - Pith
     dependencies:
-      - target: VocalReviewCore
-      - target: VocalReviewIntegrations
-      - target: VocalReviewBackend
+      - target: PithCore
+      - target: PithIntegrations
+      - target: PithBackend
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.jamesheffernan.VocalReview
-        INFOPLIST_FILE: VocalReview/Info.plist
-        CODE_SIGN_ENTITLEMENTS: VocalReview/VocalReview.entitlements
-  VocalReviewCore:
+        PRODUCT_BUNDLE_IDENTIFIER: com.jamesheffernan.Pith
+        INFOPLIST_FILE: Pith/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Pith/Pith.entitlements
+  PithCore:
     type: framework
     platform: macOS
     sources:
-      - VocalReviewCore
+      - PithCore
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.jamesheffernan.VocalReviewCore
-        INFOPLIST_FILE: VocalReviewCore/Info.plist
-  VocalReviewIntegrations:
+        PRODUCT_BUNDLE_IDENTIFIER: com.jamesheffernan.PithCore
+        INFOPLIST_FILE: PithCore/Info.plist
+  PithIntegrations:
     type: framework
     platform: macOS
     sources:
-      - VocalReviewIntegrations
+      - PithIntegrations
     dependencies:
-      - target: VocalReviewCore
+      - target: PithCore
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.jamesheffernan.VocalReviewIntegrations
-        INFOPLIST_FILE: VocalReviewIntegrations/Info.plist
-  VocalReviewBackend:
+        PRODUCT_BUNDLE_IDENTIFIER: com.jamesheffernan.PithIntegrations
+        INFOPLIST_FILE: PithIntegrations/Info.plist
+  PithBackend:
     type: framework
     platform: macOS
     sources:
-      - VocalReviewBackend
+      - PithBackend
     dependencies:
-      - target: VocalReviewCore
-      - target: VocalReviewIntegrations
+      - target: PithCore
+      - target: PithIntegrations
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.jamesheffernan.VocalReviewBackend
+        PRODUCT_BUNDLE_IDENTIFIER: com.jamesheffernan.PithBackend
         GENERATE_INFOPLIST_FILE: "YES"
-  VocalReviewCoreTests:
+  PithCoreTests:
     type: bundle.unit-test
     platform: macOS
     sources:
-      - VocalReviewCoreTests
+      - PithCoreTests
     dependencies:
-      - target: VocalReviewCore
+      - target: PithCore
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.jamesheffernan.VocalReviewCoreTests
+        PRODUCT_BUNDLE_IDENTIFIER: com.jamesheffernan.PithCoreTests
         GENERATE_INFOPLIST_FILE: "YES"
-  VocalReviewReplay:
+  PithReplay:
     type: tool
     platform: macOS
     sources:
-      - VocalReviewReplay
+      - PithReplay
     dependencies:
-      - target: VocalReviewCore
-      - target: VocalReviewIntegrations
-      - target: VocalReviewBackend
+      - target: PithCore
+      - target: PithIntegrations
+      - target: PithBackend
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.jamesheffernan.VocalReviewReplay
-        CODE_SIGN_ENTITLEMENTS: VocalReview/VocalReview.entitlements
+        PRODUCT_BUNDLE_IDENTIFIER: com.jamesheffernan.PithReplay
+        CODE_SIGN_ENTITLEMENTS: Pith/Pith.entitlements
         LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path"
-  VocalReviewTests:
+  PithTests:
     type: bundle.unit-test
     platform: macOS
     sources:
-      - VocalReviewTests
+      - PithTests
     dependencies:
-      - target: VocalReview
-      - target: VocalReviewCore
-      - target: VocalReviewIntegrations
-      - target: VocalReviewBackend
+      - target: Pith
+      - target: PithCore
+      - target: PithIntegrations
+      - target: PithBackend
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.jamesheffernan.VocalReviewTests
+        PRODUCT_BUNDLE_IDENTIFIER: com.jamesheffernan.PithTests
         GENERATE_INFOPLIST_FILE: "YES"
-  VocalReviewBackendTests:
+  PithBackendTests:
     type: bundle.unit-test
     platform: macOS
     sources:
-      - VocalReviewBackendTests
+      - PithBackendTests
     dependencies:
-      - target: VocalReviewBackend
-      - target: VocalReviewCore
-      - target: VocalReviewIntegrations
+      - target: PithBackend
+      - target: PithCore
+      - target: PithIntegrations
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.jamesheffernan.VocalReviewBackendTests
+        PRODUCT_BUNDLE_IDENTIFIER: com.jamesheffernan.PithBackendTests
         GENERATE_INFOPLIST_FILE: "YES"
 
 schemes:
-  VocalReview:
+  Pith:
     build:
       targets:
-        VocalReview: all
-        VocalReviewCore: all
-        VocalReviewIntegrations: all
-        VocalReviewBackend: all
-        VocalReviewReplay: all
+        Pith: all
+        PithCore: all
+        PithIntegrations: all
+        PithBackend: all
+        PithReplay: all
     test:
       gatherCoverageData: false
       targets:
-        - VocalReviewCoreTests
-        - VocalReviewTests
-        - VocalReviewBackendTests
+        - PithCoreTests
+        - PithTests
+        - PithBackendTests

@@ -1,4 +1,4 @@
-# Vocal Review Harness Subagent Launch Ledger
+# Pith Harness Subagent Launch Ledger
 
 Date: 2026-06-18
 
@@ -15,9 +15,9 @@ Date: 2026-06-18
 ## Coordination Notes
 
 - The corpus lane owns new fixtures only, so it should not collide with the snapshot lane's edits to existing fixtures.
-- The snapshot lane can touch `VocalReviewCoreTests/GoldenReplayTests.swift` only for focused final-state scorer coverage.
+- The snapshot lane can touch `PithCoreTests/GoldenReplayTests.swift` only for focused final-state scorer coverage.
 - Matrix and dashboard lanes should write new artifacts rather than editing production Swift.
-- Stage A sentinel should prefer a script or eval README before touching `VocalReviewReplay.swift`.
+- Stage A sentinel should prefer a script or eval README before touching `PithReplay.swift`.
 - Integration should wait for handoffs, inspect diffs file by file, then run full Xcode tests and offline all-golden replay.
 
 ## Closed Stale Agents

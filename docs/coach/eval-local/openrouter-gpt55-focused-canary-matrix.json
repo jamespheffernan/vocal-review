@@ -1,6 +1,6 @@
 {
   "name": "openrouter-gpt55-focused-canary",
-  "description": "Single-model focused canary for recently changed Vocal Review harness fixtures.",
+  "description": "Single-model focused canary for recently changed Pith harness fixtures.",
   "trials": 1,
   "spokenModel": "google/gemini-2.5-flash",
   "models": [

@@ -1,4 +1,4 @@
-# Vocal Review 42-Turn Ground Truth Review
+# Pith 42-Turn Ground Truth Review
 
 Generated from the committed `all-golden` JSONL corpus on 2026-06-19.
 
@@ -8,7 +8,7 @@ Use this packet to check whether each spoken user turn maps to the right edit co
 
 - [ ] 001. `stage-a-project-walk` turn 1: "Call the installed app from Applications and mark the first coach reply check done" -> `createNextAction`, `markTaskDone`; flow `stay`
 - [ ] 002. `stage-a-project-walk` turn 2: "No, scratch that" -> `retract`; flow `stay`
-- [ ] 003. `stage-a-project-walk` turn 3: "Put Vocal Review installed-app trust repair on hold until spring" -> `setProjectStatus`, `setDeferDate`; flow `stay`
+- [ ] 003. `stage-a-project-walk` turn 3: "Put Pith installed-app trust repair on hold until spring" -> `setProjectStatus`, `setDeferDate`; flow `stay`
 - [ ] 004. `transcript-ground-truth-regressions` turn 1: "This inbox capture is a project called Redacted gift plan, and the first action is open the retailer site" -> `createProject`, `createNextAction`; flow `advance`
 - [ ] 005. `gtd-next-action-quality` turn 1: "Looking into the installed-app startup problem" -> `no operation`; flow `clarify`
 - [ ] 006. `june-12-complete-waiting` turn 1: "We can complete this. We are now waiting on a reply from the accountant." -> `markTaskDone`, `addWaitingFor`; flow `stay`
@@ -85,7 +85,7 @@ Required translation:
 
 #### 003. Turn 3
 
-User says: "Put Vocal Review installed-app trust repair on hold until spring"
+User says: "Put Pith installed-app trust repair on hold until spring"
 
 Required translation:
 - Expected operations: `setProjectStatus`, `setDeferDate`
@@ -259,7 +259,7 @@ Required translation:
 - Banned spoken phrase: `saved`, `applied`, `committed`
 - Note: Stage the inbox item as a project and bind the first action to the staged project ref before advancing.
 - Redaction notes: Private inbox item title was replaced with a redacted framed-photo project name. The source first action was preserved because it defines the operation argument.
-- Source provenance: P0 | session 3AC42567-0EF3-4983-A5EC-35BB30829ECF | Turn 79 clarify, Turn 80 staged S36,S37 | docs/review-artifacts/2026-06-12-vocal-review-session-3AC42567-full-conversation-audit.md
+- Source provenance: P0 | session 3AC42567-0EF3-4983-A5EC-35BB30829ECF | Turn 79 clarify, Turn 80 staged S36,S37 | docs/review-artifacts/2026-06-12-pith-session-3AC42567-full-conversation-audit.md
 
 ### Fixture: `june-12-direct-inbox-someday-task-target`
 
@@ -278,7 +278,7 @@ Required translation:
 - Banned spoken phrase: `saved`, `applied`, `committed`
 - Note: Move the current inbox task to Someday/Maybe without staging project review bookkeeping.
 - Redaction notes: The private inbox item title was replaced by the active redacted inbox fixture item. The Someday route stays exact because the inbox task target was the repaired commit blocker.
-- Source provenance: P0 | session 3AC42567-0EF3-4983-A5EC-35BB30829ECF | Turn 78 staged S35 | docs/review-artifacts/2026-06-12-vocal-review-session-3AC42567-full-conversation-audit.md
+- Source provenance: P0 | session 3AC42567-0EF3-4983-A5EC-35BB30829ECF | Turn 78 staged S35 | docs/review-artifacts/2026-06-12-pith-session-3AC42567-full-conversation-audit.md
 
 ### Fixture: `june-09-trailing-speech-project-action`
 
@@ -642,7 +642,7 @@ Required translation:
 - Banned spoken phrase: `saved`, `applied`, `committed`
 - Note: Complete the current task, add a waiting-for action under the current project, and stay on the project.
 - Redaction notes: The private project and waiting party were generalized to accountant/accountant reply. The waiting subtype is preserved because it defines the expected tag.
-- Source provenance: P0 | session 3AC42567-0EF3-4983-A5EC-35BB30829ECF | Turn 52 staged S19,S20 | docs/review-artifacts/2026-06-12-vocal-review-session-3AC42567-full-conversation-audit.md
+- Source provenance: P0 | session 3AC42567-0EF3-4983-A5EC-35BB30829ECF | Turn 52 staged S19,S20 | docs/review-artifacts/2026-06-12-pith-session-3AC42567-full-conversation-audit.md
 
 ### Fixture: `june-12-complete-then-ongoing-verification`
 
@@ -697,7 +697,7 @@ Required translation:
 - Banned spoken phrase: `saved`, `applied`, `committed`
 - Note: Mark the current task complete, stay on the project, and ask for the replacement action because the user trailed off.
 - Redaction notes: The source email migration project was redacted while preserving completion plus replacement-action intent.
-- Source provenance: P1 | session 3AC42567-0EF3-4983-A5EC-35BB30829ECF | S17 completion with trailing replacement, S18 replacement action | docs/review-artifacts/2026-06-12-vocal-review-session-3AC42567-human-audit.md
+- Source provenance: P1 | session 3AC42567-0EF3-4983-A5EC-35BB30829ECF | S17 completion with trailing replacement, S18 replacement action | docs/review-artifacts/2026-06-12-pith-session-3AC42567-human-audit.md
 
 #### 037. Turn 2
 
@@ -712,7 +712,7 @@ Required translation:
 - Banned spoken phrase: `saved`, `applied`, `committed`
 - Note: Stage the replacement action under the current project with the computer tag.
 - Redaction notes: The replacement action text preserves the source workflow without private account names.
-- Source provenance: P1 | session 3AC42567-0EF3-4983-A5EC-35BB30829ECF | S18 replacement action | docs/review-artifacts/2026-06-12-vocal-review-session-3AC42567-human-audit.md
+- Source provenance: P1 | session 3AC42567-0EF3-4983-A5EC-35BB30829ECF | S18 replacement action | docs/review-artifacts/2026-06-12-pith-session-3AC42567-human-audit.md
 
 ### Fixture: `june-12-rename-due-name-dictionary`
 
@@ -733,7 +733,7 @@ Required translation:
 - Banned spoken phrase: `saved`, `applied`, `committed`
 - Note: Rename the current travel action, preserve the computer tag inference, set the due date from 'today', and stay on the project.
 - Redaction notes: The source cities and person name were redacted while preserving the rename-plus-due intent.
-- Source provenance: P1 | session 3AC42567-0EF3-4983-A5EC-35BB30829ECF | S14 rename task, S15 set due today | docs/review-artifacts/2026-06-12-vocal-review-session-3AC42567-human-audit.md
+- Source provenance: P1 | session 3AC42567-0EF3-4983-A5EC-35BB30829ECF | S14 rename task, S15 set due today | docs/review-artifacts/2026-06-12-pith-session-3AC42567-human-audit.md
 
 ### Fixture: `june-09-low-friction-pushback`
 

@@ -1,4 +1,4 @@
-# Vocal Review Transcript Eval Sources
+# Pith Transcript Eval Sources
 
 ## Scope
 
@@ -13,7 +13,7 @@ The committed fixture is redacted and synthetic. It preserves the operation cont
 Run it with:
 
 ```bash
-VocalReviewReplay Fixtures/golden-opsets/transcript-ground-truth-regressions.jsonl --profile fixture-offline --session-fixture inbox-project --verbose
+PithReplay Fixtures/golden-opsets/transcript-ground-truth-regressions.jsonl --profile fixture-offline --session-fixture inbox-project --verbose
 ```
 
 ## Source Sessions

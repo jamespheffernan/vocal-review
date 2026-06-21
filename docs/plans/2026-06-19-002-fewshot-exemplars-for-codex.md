@@ -40,12 +40,12 @@ Inject a small, deterministic set of `context â†’ operations` worked examples â€
 
 ## Implementation sketch (Codex confirms exact paths/types)
 
-- **New selector**, e.g. `CoachExemplarSelector` (likely `VocalReviewCore/Eval` or `VocalReviewIntegrations/LLM`):
+- **New selector**, e.g. `CoachExemplarSelector` (likely `PithCore/Eval` or `PithIntegrations/LLM`):
   - Input: the corpus manifest + a curated allow-set or behavior-tag priority + `count`.
   - Reads manifest, filters `held_out == false`, loads turns via `GoldenTurnCase.loadJSONL`, returns a deterministic `[Exemplar]` (utterance + focus summary + rendered ops JSON).
   - Renders ops JSON from `expectedOperationAssertions` in the `SubmitTurnJSONSchema`/`OperationKind` shape.
 - **Wire into** `OpenRouterCoachBrain` edit call (`editPrompt`/`editInstructions`, ~`:332`/`:500-520`). Replace the lone static example at `:516` with the selected block (or keep one curated anchor + the selected set).
-- **Manifest access:** reuse the existing manifest decoder (`GoldenCorpusManifest`, currently used by `VocalReviewReplay`/tests). If it's not in a shared module the integrations layer can import, lift it into Core.
+- **Manifest access:** reuse the existing manifest decoder (`GoldenCorpusManifest`, currently used by `PithReplay`/tests). If it's not in a shared module the integrations layer can import, lift it into Core.
 - **Config:** add `exemplarCount` to the brain configuration (env/profile), default small, `0` disables.
 
 ## Tests (the proof)

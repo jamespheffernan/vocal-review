@@ -68,12 +68,12 @@
   ],
   "generatedAt" : "2026-06-13T16:41:29Z",
   "liveMode" : true,
-  "namespace" : "[VocalReview Test 04A5667B]",
+  "namespace" : "[Pith Test 04A5667B]",
   "notes" : [
     "Live benchmark is gated by scripts\/run-omni-operation-suite.sh --live.",
     "Batch cases use the lab-only supported Omni Automation batch writer; sequential cases use the current per-operation Apple Event path.",
     "All benchmark objects share the sacrificial namespace and are removed by the live suite cleanup."
   ],
-  "outputPath" : "\/Users\/jamesheffernan\/GitHub\/Vocal Review\/docs\/review-artifacts\/omnifocus-write-benchmark.json",
+  "outputPath" : "\/Users\/jamesheffernan\/GitHub\/Pith\/docs\/review-artifacts\/omnifocus-write-benchmark.json",
   "schemaVersion" : 1
 }

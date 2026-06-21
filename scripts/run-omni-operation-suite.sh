@@ -2,8 +2,8 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PROJECT="$ROOT_DIR/VocalReview.xcodeproj"
-SCHEME="VocalReview"
+PROJECT="$ROOT_DIR/Pith.xcodeproj"
+SCHEME="Pith"
 DESTINATION="platform=macOS"
 
 usage() {
@@ -16,7 +16,7 @@ USAGE
 
 RUN_LIVE=0
 LIVE_TMPDIR="$(getconf DARWIN_USER_TEMP_DIR 2>/dev/null || printf '%s\n' "${TMPDIR:-/tmp}")"
-LIVE_FLAG="${LIVE_TMPDIR%/}/vocal-review-live-omni-tests.enabled"
+LIVE_FLAG="${LIVE_TMPDIR%/}/pith-live-omni-tests.enabled"
 if [[ "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then
   usage
   exit 0
@@ -33,7 +33,7 @@ xcodebuild \
   -project "$PROJECT" \
   -scheme "$SCHEME" \
   -destination "$DESTINATION" \
-  -only-testing:VocalReviewTests/OmniFocusAutomationContractTests \
+  -only-testing:PithTests/OmniFocusAutomationContractTests \
   test
 
 if [[ "$RUN_LIVE" == "1" ]]; then
@@ -41,10 +41,10 @@ if [[ "$RUN_LIVE" == "1" ]]; then
   mkdir -p "$(dirname "$BENCHMARK_PATH")"
   touch "$LIVE_FLAG"
   trap 'rm -f "$LIVE_FLAG"' EXIT
-  VOCAL_REVIEW_LIVE_OMNI_TESTS=1 VOCAL_REVIEW_OMNI_BENCHMARK_PATH="$BENCHMARK_PATH" xcodebuild \
+  PITH_LIVE_OMNI_TESTS=1 PITH_OMNI_BENCHMARK_PATH="$BENCHMARK_PATH" xcodebuild \
     -project "$PROJECT" \
     -scheme "$SCHEME" \
     -destination "$DESTINATION" \
-    -only-testing:VocalReviewTests/LiveOmniFocusOperationSuiteTests \
+    -only-testing:PithTests/LiveOmniFocusOperationSuiteTests \
     test
 fi

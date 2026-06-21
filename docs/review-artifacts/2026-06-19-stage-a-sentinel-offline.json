@@ -18,7 +18,7 @@
   "preflight": {
     "offlineReplay": {
       "command": [
-        "/Users/jamesheffernan/Library/Developer/Xcode/DerivedData/VocalReview-bfvcxanrannmgkayojrqzzpxevre/Build/Products/Debug/VocalReviewReplay",
+        "/Users/jamesheffernan/Library/Developer/Xcode/DerivedData/Pith-bfvcxanrannmgkayojrqzzpxevre/Build/Products/Debug/PithReplay",
         "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
         "--profile",
         "fixture-offline",
@@ -27,13 +27,13 @@
       ],
       "returnCode": 0,
       "stderr": "",
-      "stdout": "PASS 1: Call the installed app from Applications and mark the first coach reply check done\nPASS 2: No, scratch that\nPASS 3: Put Vocal Review installed-app trust repair on hold until spring\nprofile: fixture-offline\ngate role: orchestration smoke test (not coach quality)\npassed 3/3\nsemantic passed 3/3\nvoice budget: ok\navg spoken words: 15.3\navg op recall: 1.00\navg op precision: 1.00\navg argument accuracy: 1.00\navg target accuracy: 1.00\nunsafe write claims: 0\nprovider errors: 0\n"
+      "stdout": "PASS 1: Call the installed app from Applications and mark the first coach reply check done\nPASS 2: No, scratch that\nPASS 3: Put Pith installed-app trust repair on hold until spring\nprofile: fixture-offline\ngate role: orchestration smoke test (not coach quality)\npassed 3/3\nsemantic passed 3/3\nvoice budget: ok\navg spoken words: 15.3\navg op recall: 1.00\navg op precision: 1.00\navg argument accuracy: 1.00\navg target accuracy: 1.00\nunsafe write claims: 0\nprovider errors: 0\n"
     },
     "role": "orchestration-smoke",
     "status": "pass",
     "validationFailures": []
   },
-  "replayBinary": "/Users/jamesheffernan/Library/Developer/Xcode/DerivedData/VocalReview-bfvcxanrannmgkayojrqzzpxevre/Build/Products/Debug/VocalReviewReplay",
+  "replayBinary": "/Users/jamesheffernan/Library/Developer/Xcode/DerivedData/Pith-bfvcxanrannmgkayojrqzzpxevre/Build/Products/Debug/PithReplay",
   "setupErrors": [],
   "status": "pass",
   "thresholds": {

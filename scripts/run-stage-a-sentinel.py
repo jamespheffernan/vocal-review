@@ -56,11 +56,11 @@ def main() -> int:
   if binary is None:
     report["status"] = "fail"
     report["setupErrors"].append(
-      "VocalReviewReplay binary not found. Build it first: "
-      "xcodebuild -scheme VocalReview -destination 'platform=macOS' build"
+      "PithReplay binary not found. Build it first: "
+      "xcodebuild -scheme Pith -destination 'platform=macOS' build"
     )
     write_reports(report, output_json, output_md)
-    print("FAIL Stage A sentinel: VocalReviewReplay binary not found.", file=sys.stderr)
+    print("FAIL Stage A sentinel: PithReplay binary not found.", file=sys.stderr)
     print_outputs(output_json, output_md)
     return 2
 
@@ -123,7 +123,7 @@ def main() -> int:
 
 
 def parse_args() -> argparse.Namespace:
-  parser = argparse.ArgumentParser(description="Run the Vocal Review Stage A regression sentinel.")
+  parser = argparse.ArgumentParser(description="Run the Pith Stage A regression sentinel.")
   parser.add_argument("--mode", choices=["hosted", "offline"], default="hosted")
   parser.add_argument("--matrix", default=str(DEFAULT_MATRIX))
   parser.add_argument("--fixture")
@@ -297,10 +297,10 @@ def find_replay_binary(raw_path: str | None) -> Path | None:
   candidates: list[Path] = []
   if raw_path:
     candidates.append(resolve_path(raw_path))
-  env_path = os.environ.get("VOCAL_REVIEW_REPLAY_BIN")
+  env_path = os.environ.get("PITH_REPLAY_BIN")
   if env_path:
     candidates.append(resolve_path(env_path))
-  pattern = str(Path.home() / "Library/Developer/Xcode/DerivedData/VocalReview-*/Build/Products/Debug/VocalReviewReplay")
+  pattern = str(Path.home() / "Library/Developer/Xcode/DerivedData/Pith-*/Build/Products/Debug/PithReplay")
   candidates.extend(Path(path) for path in glob.glob(pattern))
   existing = [candidate for candidate in candidates if candidate.exists() and os.access(candidate, os.X_OK)]
   if not existing:

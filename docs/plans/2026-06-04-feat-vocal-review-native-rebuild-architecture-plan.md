@@ -1,16 +1,16 @@
 ---
-title: "Vocal Review native rebuild architecture and implementation plan"
+title: "Pith native rebuild architecture and implementation plan"
 type: feat
 status: active
 date: 2026-06-04
-origin: docs/plans/2026-06-04-feat-vocal-review-rebuild-ux-spec-plan.md
+origin: docs/plans/2026-06-04-feat-pith-rebuild-ux-spec-plan.md
 ---
 
-# Vocal Review native rebuild architecture and implementation plan
+# Pith native rebuild architecture and implementation plan
 
 ## Summary
 
-Rebuild Vocal Review as a native macOS SwiftUI app with a deterministic review engine, an LLM-backed `submit_turn` brain, staged and verified writes to OmniFocus plus Obsidian, and on-device voice first. The old Bun, TypeScript, and Tauri implementation is removed rather than migrated; only the product intent and the UX spec carry forward.
+Rebuild Pith as a native macOS SwiftUI app with a deterministic review engine, an LLM-backed `submit_turn` brain, staged and verified writes to OmniFocus plus Obsidian, and on-device voice first. The old Bun, TypeScript, and Tauri implementation is removed rather than migrated; only the product intent and the UX spec carry forward.
 
 The MVP is Stage A from the UX spec: kickoff, per-project review, and a per-stage commit gate. The architecture below is deliberately wider than Stage A where the later stages need early seams: EventKit, Someday/Maybe, Obsidian notes, turn-taking modes, and transcript replay all get first-class protocols from the start.
 
@@ -139,7 +139,7 @@ Stage A is the MVP path. Later stages add nodes to the same state machine rather
 - KTD6. Short refs are generated per turn: `ReferenceResolver` maps `T1`, `P1`, `S1`, and similar refs to stable internal ids and live external ids. Refs are regenerated as focus changes and are persisted with each turn for audit.
 - KTD7. Operation policy matrix in code: Allowed operations, destructive confirmation, required fields, valid targets, and legal stage transitions are defined in Swift, not prompt prose.
 - KTD8. Direct-download distribution first: Apple Events to OmniFocus are too central to let Mac App Store sandboxing drive the MVP architecture. The code still isolates permissions and vault access so a sandbox experiment is possible later.
-- KTD9. OmniFocus automation through Apple Events, not CLI: The app uses `evaluate javascript` against OmniFocus for normal reads and writes and a dedicated AppleScript command for mark-reviewed. The existing `of` CLI may remain part of the external sync system but is not a Vocal Review dependency.
+- KTD9. OmniFocus automation through Apple Events, not CLI: The app uses `evaluate javascript` against OmniFocus for normal reads and writes and a dedicated AppleScript command for mark-reviewed. The existing `of` CLI may remain part of the external sync system but is not a Pith dependency.
 - KTD10. Obsidian writes preserve sync-owned zones: The app never rewrites sync frontmatter or headings on project pages. It appends user-zone Pulse Checks and creates Someday note files with the observed Base frontmatter keys.
 - KTD11. Hosted voice is an adapter replacement: The review engine consumes `SpeechTurn` and emits `SpokenReply`. Parakeet.cpp/AVSpeech is the MVP adapter; Deepgram/Cartesia can replace voice IO without touching stage logic or prompts.
 
@@ -200,11 +200,11 @@ Commit is a transaction at the app level, not a distributed transaction across O
 Implementation notes:
 
 - Use Apple Events to send `evaluate javascript` to OmniFocus and return JSON strings for Swift decoding.
-- Store Omni Automation JavaScript snippets as app resources under `VocalReview/Integrations/OmniFocus/Scripts/`.
+- Store Omni Automation JavaScript snippets as app resources under `Pith/Integrations/OmniFocus/Scripts/`.
 - Filter inbox reads by remaining/incomplete status; completed and dropped items are excluded.
 - Use preconditions at commit time: the project or task must still exist, the target status must still make sense, and a task cannot be marked done twice silently.
 - `mark_project_reviewed` uses AppleScript to set last review date to now and clear next review date so OmniFocus recomputes it.
-- Acquire the same automation lock name used by the existing sync before live writes so Vocal Review and the sync do not race OmniFocus automation.
+- Acquire the same automation lock name used by the existing sync before live writes so Pith and the sync do not race OmniFocus automation.
 
 ### Obsidian
 
@@ -259,84 +259,84 @@ Hosted adapter seam:
 ### U1. Repository reset and native app skeleton
 
 - **Goal:** Remove old application code and create the native macOS app structure without reusing the Bun/Tauri implementation.
-- **Files:** Delete `src/`, `tests/`, `desktop/`, `package.json`, `tsconfig.json`, `bun.lock`, and old runtime-specific config. Keep `docs/plans/`. Create `VocalReview.xcodeproj`, `VocalReview/`, `VocalReviewCore/`, `VocalReviewIntegrations/`, `VocalReviewTests/`, `VocalReviewCoreTests/`, `VocalReviewReplay/`, and `README.md`.
+- **Files:** Delete `src/`, `tests/`, `desktop/`, `package.json`, `tsconfig.json`, `bun.lock`, and old runtime-specific config. Keep `docs/plans/`. Create `Pith.xcodeproj`, `Pith/`, `PithCore/`, `PithIntegrations/`, `PithTests/`, `PithCoreTests/`, `PithReplay/`, and `README.md`.
 - **Test Scenarios:** The app builds and launches to a functional empty canvas; no old TypeScript or Tauri source is imported by any target; README names the UX spec and this plan as the current source of truth.
 - **Verification:** `xcodebuild` builds app and test targets; repository file list no longer contains old app/runtime paths.
 
 ### U2. Core domain model, operation vocabulary, and policy matrix
 
 - **Goal:** Define the typed GTD review domain, staged operation types, flow signals, confirmation policies, and legal per-step operation sets.
-- **Files:** `VocalReviewCore/Domain/ReviewSession.swift`, `VocalReviewCore/Domain/ReviewStage.swift`, `VocalReviewCore/Domain/FocusObject.swift`, `VocalReviewCore/Operations/ReviewOperation.swift`, `VocalReviewCore/Operations/OperationPolicy.swift`, `VocalReviewCore/Operations/FlowSignal.swift`, `VocalReviewCoreTests/OperationPolicyTests.swift`.
+- **Files:** `PithCore/Domain/ReviewSession.swift`, `PithCore/Domain/ReviewStage.swift`, `PithCore/Domain/FocusObject.swift`, `PithCore/Operations/ReviewOperation.swift`, `PithCore/Operations/OperationPolicy.swift`, `PithCore/Operations/FlowSignal.swift`, `PithCoreTests/OperationPolicyTests.swift`.
 - **Test Scenarios:** Each UX spec operation is represented; destructive status/drop operations require confirmation; ordinary stage flow operations are not staged writes; illegal operations for a step are rejected; raw external ids cannot appear in LLM-facing operation payloads.
 - **Verification:** Unit tests cover every operation in UX spec section 6.
 
 ### U3. Session store, autosave, transcript, and resumability
 
 - **Goal:** Persist every turn, staged operation, prompt version, and applied record with crash-safe autosave and Markdown transcript export.
-- **Files:** `VocalReviewCore/Persistence/SessionStore.swift`, `VocalReviewCore/Persistence/SQLiteSessionStore.swift`, `VocalReviewCore/Persistence/TranscriptExporter.swift`, `VocalReviewCoreTests/SessionStoreTests.swift`, `VocalReviewCoreTests/TranscriptExporterTests.swift`.
+- **Files:** `PithCore/Persistence/SessionStore.swift`, `PithCore/Persistence/SQLiteSessionStore.swift`, `PithCore/Persistence/TranscriptExporter.swift`, `PithCoreTests/SessionStoreTests.swift`, `PithCoreTests/TranscriptExporterTests.swift`.
 - **Test Scenarios:** A turn and its staged operations save atomically; retracted operations remain in the audit trail; a session resumes to the same stage/focus/buffer; Markdown transcript includes user turns, assistant replies, staged records, applied records, and model/prompt versions; failed writes are preserved for retry.
 - **Verification:** Tests run against an in-memory store and a temporary file-backed store.
 
 ### U4. Deterministic review engine and Stage A state machine
 
 - **Goal:** Implement the actor that drives kickoff, project walk, inline confirmation, retraction, legal progression, and per-stage commit gating.
-- **Files:** `VocalReviewCore/Engine/ReviewEngine.swift`, `VocalReviewCore/Engine/StageMachine.swift`, `VocalReviewCore/Engine/TurnValidator.swift`, `VocalReviewCore/Engine/ReferenceResolver.swift`, `VocalReviewCoreTests/StageMachineTests.swift`, `VocalReviewCoreTests/TurnValidatorTests.swift`.
+- **Files:** `PithCore/Engine/ReviewEngine.swift`, `PithCore/Engine/StageMachine.swift`, `PithCore/Engine/TurnValidator.swift`, `PithCore/Engine/ReferenceResolver.swift`, `PithCoreTests/StageMachineTests.swift`, `PithCoreTests/TurnValidatorTests.swift`.
 - **Test Scenarios:** `advance` moves to the next project only from legal substates; illegal `flow_signal` values are ignored or converted to clarification; ambiguous refs trigger clarification; multi-operation turns stage all valid operations in order; `retract(S1)` removes only the targeted staged op; pending confirmations do not commit or stage destructive ops until confirmed.
 - **Verification:** Unit tests cover kickoff, project walk, wrap, go back, inline confirm, and stage commit gate.
 
 ### U5. LLM `submit_turn` brain and prompt/eval harness
 
 - **Goal:** Build the OpenAI Responses client, strict `submit_turn` schema, prompt resources, fake client, transcript replay CLI, and golden op-set tests.
-- **Files:** `VocalReviewCore/Brain/LLMClient.swift`, `VocalReviewCore/Brain/OpenAIResponsesClient.swift`, `VocalReviewCore/Brain/SubmitTurnSchema.swift`, `VocalReview/Resources/Prompts/submit_turn_v1.md`, `VocalReview/Resources/Prompts/submit_turn_examples_v1.jsonl`, `VocalReviewReplay/main.swift`, `Fixtures/golden-opsets/stage-a-project-walk.jsonl`, `VocalReviewCoreTests/SubmitTurnSchemaTests.swift`, `VocalReviewCoreTests/GoldenReplayTests.swift`.
+- **Files:** `PithCore/Brain/LLMClient.swift`, `PithCore/Brain/OpenAIResponsesClient.swift`, `PithCore/Brain/SubmitTurnSchema.swift`, `Pith/Resources/Prompts/submit_turn_v1.md`, `Pith/Resources/Prompts/submit_turn_examples_v1.jsonl`, `PithReplay/main.swift`, `Fixtures/golden-opsets/stage-a-project-walk.jsonl`, `PithCoreTests/SubmitTurnSchemaTests.swift`, `PithCoreTests/GoldenReplayTests.swift`.
 - **Test Scenarios:** The client forces one `submit_turn` call; model output with multiple operations decodes cleanly; low confidence returns clarify; prompt version is stamped on each transcript; replay can run with fake model outputs in CI; live replay is opt-in behind an API key and reports diffs without mutating local systems.
 - **Verification:** CI-safe fake replay tests pass before any OmniFocus or voice integration exists.
 
 ### U6. OmniFocus automation client
 
 - **Goal:** Implement live OmniFocus reads/writes through Apple Events, JSON-returning omnijs snippets, mark-reviewed AppleScript, and write verification.
-- **Files:** `VocalReviewIntegrations/OmniFocus/OmniFocusAutomationClient.swift`, `VocalReviewIntegrations/OmniFocus/AppleEventOmniRunner.swift`, `VocalReview/Resources/OmniFocusScripts/read_review_snapshot.js`, `VocalReview/Resources/OmniFocusScripts/apply_operation.js`, `VocalReview/Resources/OmniFocusScripts/mark_reviewed.applescript`, `VocalReviewTests/OmniFocusAutomationClientTests.swift`.
+- **Files:** `PithIntegrations/OmniFocus/OmniFocusAutomationClient.swift`, `PithIntegrations/OmniFocus/AppleEventOmniRunner.swift`, `Pith/Resources/OmniFocusScripts/read_review_snapshot.js`, `Pith/Resources/OmniFocusScripts/apply_operation.js`, `Pith/Resources/OmniFocusScripts/mark_reviewed.applescript`, `PithTests/OmniFocusAutomationClientTests.swift`.
 - **Test Scenarios:** Remaining inbox read excludes completed/dropped tasks; active project snapshot includes project metadata, limited remaining tasks, status, last-reviewed, and stalled signal; applying a task creation returns and verifies the new id; dropped status uses project status; mark-reviewed updates review dates; Automation denial returns a user-facing recoverable error.
 - **Verification:** Unit tests use a fake runner; live smoke tests are opt-in and never run in CI by default.
 
 ### U7. Obsidian vault integration and Someday/Maybe routing
 
 - **Goal:** Implement vault validation, project page lookup, Pulse Check append, Someday note creation/update, deterministic KitchenLux routing, and sync locking.
-- **Files:** `VocalReviewIntegrations/Obsidian/ObsidianVaultClient.swift`, `VocalReviewIntegrations/Obsidian/ObsidianRouter.swift`, `VocalReviewIntegrations/Obsidian/MarkdownFrontmatter.swift`, `VocalReviewIntegrations/Obsidian/SyncLock.swift`, `VocalReviewTests/ObsidianVaultClientTests.swift`, `VocalReviewTests/ObsidianRouterTests.swift`.
+- **Files:** `PithIntegrations/Obsidian/ObsidianVaultClient.swift`, `PithIntegrations/Obsidian/ObsidianRouter.swift`, `PithIntegrations/Obsidian/MarkdownFrontmatter.swift`, `PithIntegrations/Obsidian/SyncLock.swift`, `PithTests/ObsidianVaultClientTests.swift`, `PithTests/ObsidianRouterTests.swift`.
 - **Test Scenarios:** The vault validator finds both Base schemas; project page appends preserve frontmatter and heading; Pulse Check headings match the convention; general Someday notes use general keys; KitchenLux notes use KitchenLux keys; conflicting route signals produce clarification; `move_to_someday` fails before OmniFocus mutation if Obsidian write verification fails.
 - **Verification:** Tests use fixture vaults under `Fixtures/obsidian-vault/`, not the live vault.
 
 ### U8. Commit coordinator and integration-safe apply flow
 
 - **Goal:** Apply staged operations per stage across OmniFocus and Obsidian with ordering, preconditions, verification, partial-failure handling, and transcript records.
-- **Files:** `VocalReviewCore/Commit/CommitCoordinator.swift`, `VocalReviewCore/Commit/CommitPlan.swift`, `VocalReviewCore/Commit/CommitVerifier.swift`, `VocalReviewCoreTests/CommitCoordinatorTests.swift`.
+- **Files:** `PithCore/Commit/CommitCoordinator.swift`, `PithCore/Commit/CommitPlan.swift`, `PithCore/Commit/CommitVerifier.swift`, `PithCoreTests/CommitCoordinatorTests.swift`.
 - **Test Scenarios:** Non-destructive operations apply without extra confirmation after stage commit; destructive operations cannot apply unless confirmed inline; commit summary groups by type; failed operation remains staged with failure detail; successful operations record external ids; the assistant reply after commit uses verified applied counts only.
 - **Verification:** Fake OmniFocus and Obsidian clients simulate success, failure, and partial failure.
 
 ### U9. SwiftUI living canvas and click parity
 
 - **Goal:** Build a functional native UI that reflects engine state and can drive the same actions as voice.
-- **Files:** `VocalReview/VocalReviewApp.swift`, `VocalReview/UI/ReviewCanvasView.swift`, `VocalReview/UI/FocusPaneView.swift`, `VocalReview/UI/StagedRailView.swift`, `VocalReview/UI/TranscriptRibbonView.swift`, `VocalReview/UI/MicStateView.swift`, `VocalReview/UI/OnboardingView.swift`, `VocalReviewTests/ReviewCanvasViewTests.swift`.
+- **Files:** `Pith/PithApp.swift`, `Pith/UI/ReviewCanvasView.swift`, `Pith/UI/FocusPaneView.swift`, `Pith/UI/StagedRailView.swift`, `Pith/UI/TranscriptRibbonView.swift`, `Pith/UI/MicStateView.swift`, `Pith/UI/OnboardingView.swift`, `PithTests/ReviewCanvasViewTests.swift`.
 - **Test Scenarios:** Focus pane updates on project advance; staged rail retract invokes engine retraction; transcript ribbon shows recent turns and live captions; mic state has unambiguous idle/listening/thinking/speaking states; keyboard/text fallback submits to the same engine turn path.
 - **Verification:** UI smoke tests launch the app with fake clients and a fixture session.
 
 ### U10. On-device voice stack and swappable turn controllers
 
 - **Goal:** Implement local Parakeet.cpp STT, AVSpeech TTS, Apple Speech offline fallback, and all three turn modes behind the shared interfaces.
-- **Files:** `VocalReviewIntegrations/Voice/SpeechTranscriber.swift`, `VocalReviewIntegrations/Voice/LocalParakeetCppTranscriber.swift`, `VocalReviewIntegrations/Voice/AppleSpeechTranscriber.swift`, `VocalReviewIntegrations/Voice/SpeechSynthesizer.swift`, `VocalReviewIntegrations/Voice/AppleSpeechSynthesizer.swift`, `VocalReviewIntegrations/Voice/TurnController.swift`, `VocalReviewIntegrations/Voice/PushToTalkTurnController.swift`, `VocalReviewIntegrations/Voice/TapToToggleTurnController.swift`, `VocalReviewIntegrations/Voice/OpenMicTurnController.swift`, `VocalReviewTests/TurnControllerTests.swift`.
+- **Files:** `PithIntegrations/Voice/SpeechTranscriber.swift`, `PithIntegrations/Voice/LocalParakeetCppTranscriber.swift`, `PithIntegrations/Voice/AppleSpeechTranscriber.swift`, `PithIntegrations/Voice/SpeechSynthesizer.swift`, `PithIntegrations/Voice/AppleSpeechSynthesizer.swift`, `PithIntegrations/Voice/TurnController.swift`, `PithIntegrations/Voice/PushToTalkTurnController.swift`, `PithIntegrations/Voice/TapToToggleTurnController.swift`, `PithIntegrations/Voice/OpenMicTurnController.swift`, `PithTests/TurnControllerTests.swift`.
 - **Test Scenarios:** Push-to-talk preserves long thinking pauses; tap-to-toggle endpoints after configured silence; open-mic suppresses assistant speech echo enough for an experiment arm; cancellation stops TTS; partial captions update without submitting a turn; no fallback cascade is attempted.
 - **Verification:** Unit tests use fake audio/transcript streams; manual feel tests record latency metrics to transcripts.
 
 ### U11. Permissions, onboarding, and settings
 
 - **Goal:** Implement first-run permission flow for microphone, speech, Automation to OmniFocus, optional Calendar, Obsidian vault access, OpenAI API key, voice choice, and turn mode.
-- **Files:** `VocalReview/Onboarding/PermissionCoordinator.swift`, `VocalReview/Onboarding/AutomationPermissionProbe.swift`, `VocalReview/Onboarding/KeychainAPIKeyStore.swift`, `VocalReview/Settings/AppSettings.swift`, `VocalReviewTests/PermissionCoordinatorTests.swift`.
+- **Files:** `Pith/Onboarding/PermissionCoordinator.swift`, `Pith/Onboarding/AutomationPermissionProbe.swift`, `Pith/Onboarding/KeychainAPIKeyStore.swift`, `Pith/Settings/AppSettings.swift`, `PithTests/PermissionCoordinatorTests.swift`.
 - **Test Scenarios:** Automation denied explains OmniFocus permission and offers retry; calendar can be skipped; vault bookmark persists and revalidates; missing API key blocks brain calls but not fixture replay; voice test completes one round trip before first review.
 - **Verification:** Fake permission providers cover denial, retry, and granted paths.
 
 ### U12. EventKit and later review stages
 
 - **Goal:** Add Stage B through Stage D on the same engine, including inbox-to-zero, mind-sweep, action lists, calendar look-back/ahead, waiting-for, Someday/Maybe, new ideas, and checklists.
-- **Files:** `VocalReviewCore/Stages/GetClearStage.swift`, `VocalReviewCore/Stages/GetCurrentStage.swift`, `VocalReviewCore/Stages/GetCreativeStage.swift`, `VocalReviewIntegrations/Calendar/EventKitCalendarReader.swift`, `VocalReviewCoreTests/GetClearStageTests.swift`, `VocalReviewCoreTests/GetCurrentStageTests.swift`, `VocalReviewCoreTests/GetCreativeStageTests.swift`.
+- **Files:** `PithCore/Stages/GetClearStage.swift`, `PithCore/Stages/GetCurrentStage.swift`, `PithCore/Stages/GetCreativeStage.swift`, `PithIntegrations/Calendar/EventKitCalendarReader.swift`, `PithCoreTests/GetClearStageTests.swift`, `PithCoreTests/GetCurrentStageTests.swift`, `PithCoreTests/GetCreativeStageTests.swift`.
 - **Test Scenarios:** Inbox processing follows one decision per turn; mind-sweep trigger batches do not create ops from rambling; calendar steps read but never write calendar events; waiting-for uses the `Waiting` tag; Someday activation creates an active OF project; new ideas capture to inbox.
 - **Verification:** Golden op-set fixtures expand beyond Stage A before the stages ship.
 
@@ -399,7 +399,7 @@ Hosted adapter seam:
 
 ## Documentation and Operational Notes
 
-- The app README should name `docs/plans/2026-06-04-feat-vocal-review-rebuild-ux-spec-plan.md` as the UX source of truth and this plan as the architecture source.
+- The app README should name `docs/plans/2026-06-04-feat-pith-rebuild-ux-spec-plan.md` as the UX source of truth and this plan as the architecture source.
 - The old `docs/SPEC.md` should be deleted or clearly replaced during U1 so implementers do not accidentally revive the old rule-parser/voice-cascade model.
 - Live integration tests must be opt-in and clearly marked because they touch real OmniFocus or the live Obsidian vault.
 - Session transcripts should export to a user-visible app data location and also remain queryable in the local session store.
@@ -409,7 +409,7 @@ Hosted adapter seam:
 
 ## Sources and Research
 
-- Origin UX spec: `docs/plans/2026-06-04-feat-vocal-review-rebuild-ux-spec-plan.md`.
+- Origin UX spec: `docs/plans/2026-06-04-feat-pith-rebuild-ux-spec-plan.md`.
 - Codex handoff: `docs/plans/2026-06-04-codex-handoff.md`.
 - OpenAI Responses API and model docs: [Responses API](https://platform.openai.com/docs/api-reference/responses/create), [Function calling](https://platform.openai.com/docs/guides/function-calling?api-mode=responses), [Models](https://platform.openai.com/docs/models).
 - Apple platform docs: [Apple Events entitlement](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.security.automation.apple-events), [App Sandbox temporary Apple Event exceptions](https://developer.apple.com/library/archive/documentation/Miscellaneous/Reference/EntitlementKeyReference/Chapters/AppSandboxTemporaryExceptionEntitlements.html), [SpeechAnalyzer](https://developer.apple.com/documentation/speech/speechanalyzer), [AVSpeechSynthesizer](https://developer.apple.com/documentation/avfaudio/avspeechsynthesizer), [EventKit access](https://developer.apple.com/documentation/eventkit/accessing-the-event-store).

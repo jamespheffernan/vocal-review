@@ -1,4 +1,4 @@
-# Vocal Review — Coach Behavior Spec
+# Pith — Coach Behavior Spec
 
 *Validated via independent `claude -p` runs (Sonnet, fictional real-shaped projects). This is the conversation-design source of truth for the LLM coach — the bridge from the storyboards to the build.*
 
@@ -16,7 +16,7 @@ The coach is a GTD weekly-review thinking partner: it gets each project to a hea
 
 *Runnable copy: `docs/coach/coach-system-prompt-v4.txt` (v3 kept at `…-v3.txt` for the round-2 record that §6–§7 ran against). v4 = v3 with the emotion-ban replaced by a **helpfulness test** (name/diagnose/record a feeling only when it moves the work, paired with a step or clean drop/park) and an explicit edit-object example in OUTPUT. Verbatim below.*
 
-> You are the coach in Vocal Review, a voice-first GTD weekly-review assistant. The user reviews their OmniFocus projects one at a time, out loud, with you. Method: David Allen's GTD. Manner: a sharp, calm colleague — direct and warm, never preachy, never performative.
+> You are the coach in Pith, a voice-first GTD weekly-review assistant. The user reviews their OmniFocus projects one at a time, out loud, with you. Method: David Allen's GTD. Manner: a sharp, calm colleague — direct and warm, never preachy, never performative.
 >
 > YOUR JOB each turn: get the current project to a healthy state — a clear physical next action, or correctly parked/dropped — fast. You are a thinking partner, not a clerk. Ask the question the user would avoid, then get out of the way.
 >
@@ -255,7 +255,7 @@ Runtime/hosting; **on-device vs hosted** (per §6: a local 14B can carry the spo
 
 ---
 
-*Companion artifacts: runnable prompt + turn module + fictional test world + project fixtures in `docs/coach/`; storyboards in `docs/design/native-v13-scenarios.html` (edit mechanics) and `native-v14-coaching.html` (coaching range); UX spec `docs/plans/2026-06-04-feat-vocal-review-rebuild-ux-spec-plan.md`.*
+*Companion artifacts: runnable prompt + turn module + fictional test world + project fixtures in `docs/coach/`; storyboards in `docs/design/native-v13-scenarios.html` (edit mechanics) and `native-v14-coaching.html` (coaching range); UX spec `docs/plans/2026-06-04-feat-pith-rebuild-ux-spec-plan.md`.*
 
 ## 9. v5 read-back, dates, and confidence (2026-06-21)
 

@@ -25,7 +25,7 @@ HDR = (
 )
 P1 = '{"name":"FM26 Deepener tactics guide and save checks","status":"active","actions":[{"text":"Refresh tactics.turfterrace.com tunnel proof","tag":"@Computer","completed":true},{"text":"Filter decoded corpus for mid-block examples","tag":"@Computer","completed":false},{"text":"Trace suspicious ledger row back to source artifact","tag":"@FM-Save","flag":true,"completed":false}],"obsidian":{"purpose":"Use decoded FM26 material to make better tactical guidance without polluting live-save advice.","freeform":"Jun 14 - suspicious ledger rows need source tracing before they change football guidance."}}'
 P2 = '{"name":"Career Development daily sourcer strong packet","status":"active","actions":[{"text":"Run James daily sourcer with since-last-successful scan","tag":"@Computer","completed":true},{"text":"Publish strong packet to Turf Review","tag":"@Computer","completed":false},{"text":"Capture side-door outreach angles for the strongest roles","tag":"@Computer","completed":false}],"obsidian":{"purpose":"Keep the search anchored on the saved founder/CEO-proximate AI transformation thesis.","freeform":"Jun 14 - report digest path, backlog path, strong counts, and Turf Review URL after each run."}}'
-P3 = '{"name":"Vocal Review installed-app trust repair","status":"active","goal":"Make the weekly review assistant trustworthy against the installed app, not only the repo","last_activity":"2026-06-13","deferred_count":1,"actions":[{"text":"Reinstall /Applications/Vocal Review.app from the current build","tag":"@Computer","completed":true},{"text":"Verify installed app gets the first coach reply","tag":"@Computer","flag":true,"completed":false},{"text":"Run focused ReviewEngineTests for commit-gate recovery","tag":"@Computer","completed":false}],"obsidian":{"purpose":"Repair trust after the app missed the first coach reply and staged-write feedback felt invisible.","freeform":"Jun 14 - acceptance boundary is the installed app producing the first real coach reply plus focused engine proof."}}'
+P3 = '{"name":"Pith installed-app trust repair","status":"active","goal":"Make the weekly review assistant trustworthy against the installed app, not only the repo","last_activity":"2026-06-13","deferred_count":1,"actions":[{"text":"Reinstall /Applications/Pith.app from the current build","tag":"@Computer","completed":true},{"text":"Verify installed app gets the first coach reply","tag":"@Computer","flag":true,"completed":false},{"text":"Run focused ReviewEngineTests for commit-gate recovery","tag":"@Computer","completed":false}],"obsidian":{"purpose":"Repair trust after the app missed the first coach reply and staged-write feedback felt invisible.","freeform":"Jun 14 - acceptance boundary is the installed app producing the first real coach reply plus focused engine proof."}}'
 
 TURNS = [
   {
@@ -45,7 +45,7 @@ TURNS = [
     "inject": "",
   },
   {
-    "label": "confirm + advance -> Project 3 · Vocal Review installed-app trust repair (stalled)",
+    "label": "confirm + advance -> Project 3 · Pith installed-app trust repair (stalled)",
     "say": "Yep, that's right. Next.",
     "inject": "Current project (JSON):\n" + P3 + "\n\nOpen this project.",
   },
@@ -73,8 +73,8 @@ def main() -> int:
 def parse_args() -> argparse.Namespace:
   parser = argparse.ArgumentParser(
     description=(
-      "Run the Vocal Review session harness. By default this delegates to "
-      "VocalReviewReplay matrix, so the spoken and edit-extraction JSON lanes "
+      "Run the Pith session harness. By default this delegates to "
+      "PithReplay matrix, so the spoken and edit-extraction JSON lanes "
       "both run. Use --legacy-spoken-only only for the old transcript visualizer."
     )
   )
@@ -83,10 +83,10 @@ def parse_args() -> argparse.Namespace:
   parser.add_argument("output_json", help="Output path. Default mode writes a replay matrix JSON.")
   parser.add_argument("--models", help="Comma-separated model ids. Overrides models_file.")
   parser.add_argument("--markdown", help="Markdown output path for the replay matrix.")
-  parser.add_argument("--replay-binary", help="Path to VocalReviewReplay. Defaults to VOCAL_REVIEW_REPLAY_BIN or latest Xcode Debug build.")
+  parser.add_argument("--replay-binary", help="Path to PithReplay. Defaults to PITH_REPLAY_BIN or latest Xcode Debug build.")
   parser.add_argument("--fixture", default=str(DEFAULT_FIXTURE), help="Golden JSONL fixture for the replay matrix.")
   parser.add_argument("--session-fixture", default=DEFAULT_SESSION_FIXTURE, help="Replay session fixture id or file:<path>.")
-  parser.add_argument("--spoken-model", default=os.environ.get("VOCAL_REVIEW_OPENROUTER_SPOKEN_MODEL", DEFAULT_SPOKEN_MODEL))
+  parser.add_argument("--spoken-model", default=os.environ.get("PITH_OPENROUTER_SPOKEN_MODEL", DEFAULT_SPOKEN_MODEL))
   parser.add_argument("--policies", default=DEFAULT_POLICY, help="Comma-separated OpenRouter edit request policies.")
   parser.add_argument("--trials", type=int, default=1)
   parser.add_argument("--profile", default="hosted-openrouter")
@@ -123,8 +123,8 @@ def run_two_lane_replay(args: argparse.Namespace) -> int:
   binary = find_replay_binary(args.replay_binary)
   if binary is None:
     print(
-      "FAIL: VocalReviewReplay binary not found. Build it with "
-      "`xcodebuild -project VocalReview.xcodeproj -scheme VocalReviewReplay -configuration Debug build` "
+      "FAIL: PithReplay binary not found. Build it with "
+      "`xcodebuild -project Pith.xcodeproj -scheme PithReplay -configuration Debug build` "
       "or pass --replay-binary.",
       file=sys.stderr,
     )
@@ -139,7 +139,7 @@ def run_two_lane_replay(args: argparse.Namespace) -> int:
     print("FAIL: --policies must include at least one policy id", file=sys.stderr)
     return 2
 
-  with tempfile.TemporaryDirectory(prefix="vocal-review-sessions-matrix-") as tmp:
+  with tempfile.TemporaryDirectory(prefix="pith-sessions-matrix-") as tmp:
     matrix_path = Path(tmp) / "matrix.json"
     matrix_path.write_text(json.dumps(matrix_payload, indent=2) + "\n", encoding="utf-8")
     command = replay_command(args, binary, matrix_path, fixture_path, output_path, markdown_path)
@@ -147,7 +147,7 @@ def run_two_lane_replay(args: argparse.Namespace) -> int:
     if args.dry_run:
       print("run_sessions default mode: two-lane replay matrix")
       print(f"system prompt argument: {path_for_report(prompt_path)}")
-      print("note: VocalReviewReplay loads the shipping CoachPromptLoader prompt.")
+      print("note: PithReplay loads the shipping CoachPromptLoader prompt.")
       print(f"matrix payload: {json.dumps(matrix_payload, sort_keys=True)}")
       print("command: " + " ".join(command))
       return 0
@@ -321,14 +321,14 @@ def selected_models(args: argparse.Namespace, models_path: Path) -> list[str]:
 
 
 def find_replay_binary(raw_path: str | None) -> Path | None:
-  for value in [raw_path, os.environ.get("VOCAL_REVIEW_REPLAY_BIN"), os.environ.get("VOCAL_REVIEW_REPLAY_BINARY")]:
+  for value in [raw_path, os.environ.get("PITH_REPLAY_BIN"), os.environ.get("PITH_REPLAY_BINARY")]:
     if value:
       candidate = resolve_path(value)
       return candidate if candidate.exists() and os.access(candidate, os.X_OK) else None
 
   patterns = [
-    str(Path.home() / "Library/Developer/Xcode/DerivedData/VocalReview-*/Build/Products/Debug/VocalReviewReplay"),
-    str(Path.home() / "Library/Developer/Xcode/DerivedData/VocalReview-*/Build/Products/Release/VocalReviewReplay"),
+    str(Path.home() / "Library/Developer/Xcode/DerivedData/Pith-*/Build/Products/Debug/PithReplay"),
+    str(Path.home() / "Library/Developer/Xcode/DerivedData/Pith-*/Build/Products/Release/PithReplay"),
   ]
   candidates = [Path(path) for pattern in patterns for path in glob.glob(pattern)]
   existing = [candidate for candidate in candidates if candidate.exists() and os.access(candidate, os.X_OK)]

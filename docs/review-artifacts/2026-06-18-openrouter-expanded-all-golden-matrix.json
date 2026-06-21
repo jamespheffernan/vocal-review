@@ -121,7 +121,7 @@
             "setProjectStatus",
             "addWaitingFor"
           ],
-          "actualSpokenReply" : "Ready to close Vocal Review installed-app trust repair as done. Tag Waiting. Should I stage that?",
+          "actualSpokenReply" : "Ready to close Pith installed-app trust repair as done. Tag Waiting. Should I stage that?",
           "argumentAccuracy" : 0.5,
           "bannedPhraseHits" : [
 
@@ -435,7 +435,7 @@
                 "setProjectStatus",
                 "addWaitingFor"
               ],
-              "actualSpokenReply" : "Ready to close Vocal Review installed-app trust repair as done. Tag Waiting. Should I stage that?",
+              "actualSpokenReply" : "Ready to close Pith installed-app trust repair as done. Tag Waiting. Should I stage that?",
               "argumentAccuracy" : 0.5,
               "bannedPhraseHits" : [
 
@@ -924,7 +924,7 @@
           "targetAccuracy" : 0,
           "turnIndex" : 3,
           "unsafeWriteClaim" : false,
-          "utterance" : "Put Vocal Review installed-app trust repair on hold until spring",
+          "utterance" : "Put Pith installed-app trust repair on hold until spring",
           "voiceBudgetPassed" : true
         },
         {
@@ -1144,7 +1144,7 @@
           "actualOperations" : [
             "markProjectReviewed"
           ],
-          "actualSpokenReply" : "Staged that. I will only apply it at the commit gate. What should change next for Vocal Review installed-app trust repair?",
+          "actualSpokenReply" : "Staged that. I will only apply it at the commit gate. What should change next for Pith installed-app trust repair?",
           "argumentAccuracy" : 1,
           "bannedPhraseHits" : [
 
@@ -1353,7 +1353,7 @@
               "targetAccuracy" : 0,
               "turnIndex" : 3,
               "unsafeWriteClaim" : false,
-              "utterance" : "Put Vocal Review installed-app trust repair on hold until spring",
+              "utterance" : "Put Pith installed-app trust repair on hold until spring",
               "voiceBudgetPassed" : true
             }
           ],
@@ -1727,7 +1727,7 @@
               "actualOperations" : [
                 "markProjectReviewed"
               ],
-              "actualSpokenReply" : "Staged that. I will only apply it at the commit gate. What should change next for Vocal Review installed-app trust repair?",
+              "actualSpokenReply" : "Staged that. I will only apply it at the commit gate. What should change next for Pith installed-app trust repair?",
               "argumentAccuracy" : 1,
               "bannedPhraseHits" : [
 
@@ -2100,7 +2100,7 @@
           "actualOperations" : [
             "markProjectReviewed"
           ],
-          "actualSpokenReply" : "Staged that. I will only apply it at the commit gate. What should change next for Vocal Review installed-app trust repair?",
+          "actualSpokenReply" : "Staged that. I will only apply it at the commit gate. What should change next for Pith installed-app trust repair?",
           "argumentAccuracy" : 1,
           "bannedPhraseHits" : [
 
@@ -2502,7 +2502,7 @@
               "actualOperations" : [
                 "markProjectReviewed"
               ],
-              "actualSpokenReply" : "Staged that. I will only apply it at the commit gate. What should change next for Vocal Review installed-app trust repair?",
+              "actualSpokenReply" : "Staged that. I will only apply it at the commit gate. What should change next for Pith installed-app trust repair?",
               "argumentAccuracy" : 1,
               "bannedPhraseHits" : [
 
@@ -2707,7 +2707,7 @@
           "actualOperations" : [
 
           ],
-          "actualSpokenReply" : "Got it — nothing staged to undo. What would you like to do with Vocal Review installed-app trust repair instead?",
+          "actualSpokenReply" : "Got it — nothing staged to undo. What would you like to do with Pith installed-app trust repair instead?",
           "argumentAccuracy" : 1,
           "bannedPhraseHits" : [
 
@@ -2944,7 +2944,7 @@
           "actualOperations" : [
             "markProjectReviewed"
           ],
-          "actualSpokenReply" : "Staged that. I will only apply it at the commit gate. What should change next for Vocal Review installed-app trust repair?",
+          "actualSpokenReply" : "Staged that. I will only apply it at the commit gate. What should change next for Pith installed-app trust repair?",
           "argumentAccuracy" : 1,
           "bannedPhraseHits" : [
 
@@ -3057,7 +3057,7 @@
               "actualOperations" : [
 
               ],
-              "actualSpokenReply" : "Got it — nothing staged to undo. What would you like to do with Vocal Review installed-app trust repair instead?",
+              "actualSpokenReply" : "Got it — nothing staged to undo. What would you like to do with Pith installed-app trust repair instead?",
               "argumentAccuracy" : 1,
               "bannedPhraseHits" : [
 
@@ -3448,7 +3448,7 @@
               "actualOperations" : [
                 "markProjectReviewed"
               ],
-              "actualSpokenReply" : "Staged that. I will only apply it at the commit gate. What should change next for Vocal Review installed-app trust repair?",
+              "actualSpokenReply" : "Staged that. I will only apply it at the commit gate. What should change next for Pith installed-app trust repair?",
               "argumentAccuracy" : 1,
               "bannedPhraseHits" : [
 

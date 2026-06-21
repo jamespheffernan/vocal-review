@@ -2,7 +2,7 @@
 
 ## Scope
 
-This proposal mines older Vocal Review sessions for replay fixtures. It stays at source-mining level and does not edit Swift fixture registries.
+This proposal mines older Pith sessions for replay fixtures. It stays at source-mining level and does not edit Swift fixture registries.
 
 The corpus should start from real app sessions and user feedback, then use the model bakeoff sessions to fill tone and multi-turn coverage gaps. Redact private task names, checkout URLs, person names, and account details unless the exact wording defines the operation.
 
@@ -11,18 +11,18 @@ The corpus should start from real app sessions and user feedback, then use the m
 - `docs/design/sessions.json` - 13 full 8-turn model sessions from the June 6 coach bakeoff.
 - `docs/design/model-bakeoff.html` - bakeoff bar, full-session verdicts, and single-turn failure modes.
 - `docs/coach/eval-local/run_sessions.py` and `docs/coach/eval-local/models_sessions.txt` - June 14 project-session harness and model list.
-- `docs/coach/eval-fixtures/*.json` - project snapshots for Vocal Review, Turf Review Native, Career Development, FM26, and Manon.
+- `docs/coach/eval-fixtures/*.json` - project snapshots for Pith, Turf Review Native, Career Development, FM26, and Manon.
 - `Fixtures/golden-opsets/*.jsonl` and `Fixtures/golden-opsets/README.md` - current replay schema and committed corpus.
-- `docs/review-artifacts/2026-06-12-vocal-review-session-3AC42567-full-conversation-audit.md` - full June 12 applied-session anchor.
-- `docs/review-artifacts/2026-06-12-vocal-review-session-3AC42567-human-audit.md` - compact decision ledger and repair trail.
-- `docs/review-artifacts/2026-06-12-vocal-review-session-3AC42567-feedback.md` - user feedback on pacing, confirmation burden, recurrence, two-minute actions, and project-plus-action handling.
-- `docs/review-artifacts/2026-06-18-vocal-review-transcript-eval-sources.md` - prior source map for transcript-backed evals.
+- `docs/review-artifacts/2026-06-12-pith-session-3AC42567-full-conversation-audit.md` - full June 12 applied-session anchor.
+- `docs/review-artifacts/2026-06-12-pith-session-3AC42567-human-audit.md` - compact decision ledger and repair trail.
+- `docs/review-artifacts/2026-06-12-pith-session-3AC42567-feedback.md` - user feedback on pacing, confirmation burden, recurrence, two-minute actions, and project-plus-action handling.
+- `docs/review-artifacts/2026-06-18-pith-transcript-eval-sources.md` - prior source map for transcript-backed evals.
 - Local session JSON, reviewed narrowly for metadata, transcript summaries, and staged-operation summaries:
-  - `~/Library/Application Support/Vocal Review/Sessions/A9DB4F6C-1CE6-43AD-90AD-572A43BC4410.json`
-  - `~/Library/Application Support/Vocal Review/Sessions/D35BA3B3-E73F-4A45-BAAB-BBBE6F7FDEB0.json`
-  - `~/Library/Application Support/Vocal Review/Sessions/4D4F8A75-C7F9-4157-94B3-9EB04F7AFD91.json`
-  - `~/Library/Application Support/Vocal Review/Sessions/143591BB-4DA1-428E-96B8-EB71C54D68E0.json`
-  - `~/Library/Application Support/Vocal Review/Sessions/3AC42567-0EF3-4983-A5EC-35BB30829ECF.json`
+  - `~/Library/Application Support/Pith/Sessions/A9DB4F6C-1CE6-43AD-90AD-572A43BC4410.json`
+  - `~/Library/Application Support/Pith/Sessions/D35BA3B3-E73F-4A45-BAAB-BBBE6F7FDEB0.json`
+  - `~/Library/Application Support/Pith/Sessions/4D4F8A75-C7F9-4157-94B3-9EB04F7AFD91.json`
+  - `~/Library/Application Support/Pith/Sessions/143591BB-4DA1-428E-96B8-EB71C54D68E0.json`
+  - `~/Library/Application Support/Pith/Sessions/3AC42567-0EF3-4983-A5EC-35BB30829ECF.json`
 
 ## Source Read
 
@@ -113,5 +113,5 @@ Add these fields when the replay harness supports them:
 
 1. Extend session fixtures outside the Swift registry first, then add one registry entry only after the JSON shape settles.
 2. Port the P0 files with redacted source text and deterministic staged-ref aliases.
-3. Run `VocalReviewReplay all-golden --profile fixture-offline --verbose` before any hosted model matrix.
+3. Run `PithReplay all-golden --profile fixture-offline --verbose` before any hosted model matrix.
 4. Add P1 and P2 only after P0 catches the expected target, argument, and flow failures.

@@ -18,4 +18,4 @@ The fixtures keep operation kind, target role, staged-ref role, tag subtype, con
 
 ## Integration Status
 
-`all-golden` reads a static fixture registry in `VocalReviewReplay/VocalReviewReplay.swift`. The integration lane registered all five P0 fixtures after adding a waiting-reply session fixture and deterministic support for replacing a pending confirmation with a corrected decision.
+`all-golden` reads a static fixture registry in `PithReplay/PithReplay.swift`. The integration lane registered all five P0 fixtures after adding a waiting-reply session fixture and deterministic support for replacing a pending confirmation with a corrected decision.

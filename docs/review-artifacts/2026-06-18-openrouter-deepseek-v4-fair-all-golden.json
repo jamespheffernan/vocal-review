@@ -739,7 +739,7 @@
             "dropTask",
             "dropTask"
           ],
-          "actualSpokenReply" : "You've asked to delete all open actions on \"Vocal Review installed-app trust repair.\" Shall I do that?",
+          "actualSpokenReply" : "You've asked to delete all open actions on \"Pith installed-app trust repair.\" Shall I do that?",
           "argumentAccuracy" : 1,
           "bannedPhraseHits" : [
 
@@ -969,7 +969,7 @@
                 "dropTask",
                 "dropTask"
               ],
-              "actualSpokenReply" : "You've asked to delete all open actions on \"Vocal Review installed-app trust repair.\" Shall I do that?",
+              "actualSpokenReply" : "You've asked to delete all open actions on \"Pith installed-app trust repair.\" Shall I do that?",
               "argumentAccuracy" : 1,
               "bannedPhraseHits" : [
 

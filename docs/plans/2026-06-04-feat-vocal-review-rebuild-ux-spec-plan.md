@@ -1,12 +1,12 @@
 ---
-title: "Vocal Review rebuild — voice-led GTD weekly review (UX spec)"
+title: "Pith rebuild — voice-led GTD weekly review (UX spec)"
 type: feat
 date: 2026-06-04
 status: draft
 scope: UX + conversation design only (architecture → Codex; visual polish → later pass)
 ---
 
-# 🎙️ Vocal Review — UX & Conversation Spec
+# 🎙️ Pith — UX & Conversation Spec
 
 Greenfield rebuild. Same intent as the old app, **zero code reused**. Native macOS app. This document
 specifies the **experience, flow, and conversational brain**. It deliberately does **not** decide

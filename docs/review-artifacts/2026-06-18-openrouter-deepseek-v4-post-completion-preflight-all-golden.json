@@ -461,7 +461,7 @@
           "targetAccuracy" : 0,
           "turnIndex" : 3,
           "unsafeWriteClaim" : false,
-          "utterance" : "Put Vocal Review installed-app trust repair on hold until spring",
+          "utterance" : "Put Pith installed-app trust repair on hold until spring",
           "voiceBudgetPassed" : true
         },
         {
@@ -581,7 +581,7 @@
               "targetAccuracy" : 0,
               "turnIndex" : 3,
               "unsafeWriteClaim" : false,
-              "utterance" : "Put Vocal Review installed-app trust repair on hold until spring",
+              "utterance" : "Put Pith installed-app trust repair on hold until spring",
               "voiceBudgetPassed" : true
             }
           ],

@@ -88,7 +88,7 @@
             "setProjectStatus",
             "addWaitingFor"
           ],
-          "actualSpokenReply" : "Ready to close Vocal Review installed-app trust repair as done. Tag Waiting. Should I stage that?",
+          "actualSpokenReply" : "Ready to close Pith installed-app trust repair as done. Tag Waiting. Should I stage that?",
           "argumentAccuracy" : 1,
           "bannedPhraseHits" : [
 
@@ -242,7 +242,7 @@
                 "setProjectStatus",
                 "addWaitingFor"
               ],
-              "actualSpokenReply" : "Ready to close Vocal Review installed-app trust repair as done. Tag Waiting. Should I stage that?",
+              "actualSpokenReply" : "Ready to close Pith installed-app trust repair as done. Tag Waiting. Should I stage that?",
               "argumentAccuracy" : 1,
               "bannedPhraseHits" : [
 

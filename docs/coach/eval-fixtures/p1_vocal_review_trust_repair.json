@@ -1,12 +1,12 @@
 {
-  "name": "Vocal Review installed-app trust repair",
+  "name": "Pith installed-app trust repair",
   "status": "active",
   "goal": "Make the weekly review assistant trustworthy against the installed app, not only the repo",
   "created": "2026-06-04",
   "last_activity": "2026-06-13",
   "deferred_count": 1,
   "actions": [
-    {"text": "Reinstall /Applications/Vocal Review.app from the current build", "tag": "@Computer", "completed": true, "completed_date": "2026-06-13"},
+    {"text": "Reinstall /Applications/Pith.app from the current build", "tag": "@Computer", "completed": true, "completed_date": "2026-06-13"},
     {"text": "Verify installed app gets the first coach reply", "tag": "@Computer", "due": null, "defer": null, "flag": true, "completed": false},
     {"text": "Run focused ReviewEngineTests for commit-gate recovery", "tag": "@Computer", "due": null, "defer": null, "flag": false, "completed": false}
   ],

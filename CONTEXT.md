@@ -1,6 +1,6 @@
-# Vocal Review
+# Pith
 
-Vocal Review is a voice-led GTD weekly review assistant for clarifying OmniFocus material, reviewing projects, and staging exact edits before any sync.
+Pith is a voice-led GTD weekly review assistant for clarifying OmniFocus material, reviewing projects, and staging exact edits before any sync.
 
 ## Language
 

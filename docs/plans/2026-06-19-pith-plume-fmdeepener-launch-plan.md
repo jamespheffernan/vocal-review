@@ -4,11 +4,11 @@ Date: 2026-06-19
 
 This plan covers three separate launches:
 
-- Pith, the next name for Vocal Review, as a Mac App Store submission.
+- Pith, the next name for Pith, as a Mac App Store submission.
 - Plume, formerly Breathe Clock, as an iOS App Store submission.
 - FM Deepener as a self-hosted site with a productized decoder/download path.
 
-I checked the current local product materials in `/Users/jamesheffernan/GitHub/Vocal Review`, `/Users/jamesheffernan/Breathe Clock`, and `/Users/jamesheffernan/GitHub/FM26 Deepener`, plus current service docs and launch tooling pages.
+I checked the current local product materials in `/Users/jamesheffernan/GitHub/Pith`, `/Users/jamesheffernan/Breathe Clock`, and `/Users/jamesheffernan/GitHub/FM26 Deepener`, plus current service docs and launch tooling pages.
 
 ## Executive call
 

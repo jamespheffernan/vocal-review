@@ -21,7 +21,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_MATRIX = ROOT / "docs/coach/eval-local/openrouter-repeat-all-golden-shortlist-matrix.json"
 DEFAULT_MANIFEST = ROOT / "Fixtures/golden-opsets/corpus-manifest.json"
-DEFAULT_CACHE_DIR = ROOT / ".cache/vocal-review-eval/hosted-quality-gate"
+DEFAULT_CACHE_DIR = ROOT / ".cache/pith-eval/hosted-quality-gate"
 DEFAULT_THRESHOLD = 0.8
 DEFAULT_TRIALS = 5
 
@@ -29,10 +29,10 @@ PROMPT_AND_SCHEMA_DEPS = [
   ROOT / "docs/coach/coach-system-prompt-v5.txt",
   ROOT / "docs/coach/turn-module-review-opening.txt",
   ROOT / "docs/coach/turn-module-inbox-processing.txt",
-  ROOT / "VocalReviewIntegrations/LLM/GoldenEditExemplarSelector.swift",
-  ROOT / "VocalReviewIntegrations/LLM/OpenRouterCoachBrain.swift",
-  ROOT / "VocalReviewIntegrations/LLM/OpenRouterRequestPolicy.swift",
-  ROOT / "VocalReviewIntegrations/LLM/SubmitTurnJSONSchema.swift",
+  ROOT / "PithIntegrations/LLM/GoldenEditExemplarSelector.swift",
+  ROOT / "PithIntegrations/LLM/OpenRouterCoachBrain.swift",
+  ROOT / "PithIntegrations/LLM/OpenRouterRequestPolicy.swift",
+  ROOT / "PithIntegrations/LLM/SubmitTurnJSONSchema.swift",
 ]
 
 
@@ -51,8 +51,8 @@ def main() -> int:
     binary = find_replay_binary(args.replay_binary)
     if binary is None:
       raise FileNotFoundError(
-        "VocalReviewReplay binary not found. Build it first with "
-        "xcodebuild -project VocalReview.xcodeproj -scheme VocalReviewReplay -configuration Debug build."
+        "PithReplay binary not found. Build it first with "
+        "xcodebuild -project Pith.xcodeproj -scheme PithReplay -configuration Debug build."
       )
     replay_binary = replay_binary_metadata(binary)
     cache_key, cache_payload = build_cache_key(
@@ -85,7 +85,7 @@ def main() -> int:
     if credential_source is None:
       print(
         "FAIL hosted quality gate setup: OPENROUTER_API_KEY is required in the environment "
-        "or in the Vocal Review credential store.",
+        "or in the Pith credential store.",
         file=sys.stderr,
       )
       if credential_error:
@@ -131,7 +131,7 @@ def main() -> int:
   if credential_source is None:
     print(
       "FAIL hosted quality gate: OPENROUTER_API_KEY is required in the environment "
-      "or in the Vocal Review credential store.",
+      "or in the Pith credential store.",
       file=sys.stderr,
     )
     if credential_error:
@@ -170,7 +170,7 @@ def main() -> int:
     print(f"credential-source: {credential_source}")
     print("command: " + " ".join(command))
     replay_environment = dict(credential_environment or {})
-    replay_environment["VOCAL_REVIEW_OPENROUTER_EXEMPLAR_COUNT"] = str(args.exemplar_count)
+    replay_environment["PITH_OPENROUTER_EXEMPLAR_COUNT"] = str(args.exemplar_count)
     result = run_command(command, args.timeout_seconds, replay_environment)
 
     artifacts_exist = tmp_json.exists() and tmp_md.exists()
@@ -237,7 +237,7 @@ def main() -> int:
 
 
 def parse_args() -> argparse.Namespace:
-  parser = argparse.ArgumentParser(description="Run the full-corpus hosted Vocal Review quality gate with cache keys.")
+  parser = argparse.ArgumentParser(description="Run the full-corpus hosted Pith quality gate with cache keys.")
   parser.add_argument("--matrix", default=str(DEFAULT_MATRIX))
   parser.add_argument("--manifest", default=str(DEFAULT_MANIFEST))
   parser.add_argument("--trials", type=int)
@@ -265,7 +265,7 @@ def parse_args() -> argparse.Namespace:
   parser.add_argument("--timeout-seconds", type=int, default=3600)
   args = parser.parse_args()
   if args.exemplar_count is None:
-    args.exemplar_count = environment_int("VOCAL_REVIEW_OPENROUTER_EXEMPLAR_COUNT", 0)
+    args.exemplar_count = environment_int("PITH_OPENROUTER_EXEMPLAR_COUNT", 0)
   if args.exemplar_count < 0:
     parser.error("--exemplar-count must be zero or a positive integer")
   return args
@@ -395,12 +395,12 @@ def find_replay_binary(raw_path: str | None) -> Path | None:
     candidate = resolve_path(raw_path)
     return candidate if candidate.exists() and os.access(candidate, os.X_OK) else None
 
-  env_path = os.environ.get("VOCAL_REVIEW_REPLAY_BIN")
+  env_path = os.environ.get("PITH_REPLAY_BIN")
   if env_path:
     candidate = resolve_path(env_path)
     return candidate if candidate.exists() and os.access(candidate, os.X_OK) else None
 
-  pattern = str(Path.home() / "Library/Developer/Xcode/DerivedData/VocalReview-*/Build/Products/Debug/VocalReviewReplay")
+  pattern = str(Path.home() / "Library/Developer/Xcode/DerivedData/Pith-*/Build/Products/Debug/PithReplay")
   candidates = [Path(path) for path in glob.glob(pattern)]
   existing = [candidate for candidate in candidates if candidate.exists() and os.access(candidate, os.X_OK)]
   if not existing:
@@ -574,7 +574,7 @@ def openrouter_credential_source(binary: Path) -> tuple[str | None, dict[str, st
       check=False,
     )
   except subprocess.TimeoutExpired:
-    return None, None, "VocalReviewReplay check-setup timed out after 15s."
+    return None, None, "PithReplay check-setup timed out after 15s."
   if result.returncode != 0:
     detail = (result.stderr or result.stdout).strip()
     return None, None, detail or None
@@ -587,7 +587,7 @@ def openrouter_credential_source(binary: Path) -> tuple[str | None, dict[str, st
   service = fields.get("credential-service")
   account = fields.get("credential-account")
   if not service or not account:
-    return None, None, "VocalReviewReplay check-setup did not report a credential service and account."
+    return None, None, "PithReplay check-setup did not report a credential service and account."
 
   credential_value, credential_error = read_keychain_credential(service, account)
   if credential_value is None:
@@ -616,7 +616,7 @@ def read_keychain_credential(service: str, account: str) -> tuple[str | None, st
       check=False,
     )
   except FileNotFoundError:
-    return None, "macOS security CLI is required to read the Vocal Review Keychain credential."
+    return None, "macOS security CLI is required to read the Pith Keychain credential."
   except subprocess.TimeoutExpired:
     return None, f"Keychain credential lookup timed out after 15s: {service}/{account}"
 

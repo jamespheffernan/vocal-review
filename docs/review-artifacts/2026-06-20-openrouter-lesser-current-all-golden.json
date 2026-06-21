@@ -318,7 +318,7 @@
             "createNextAction",
             "markTaskDone"
           ],
-          "actualSpokenReply" : "Staged the new action and task completion. Tag Phone. What should change next for Vocal Review installed-app trust repair?",
+          "actualSpokenReply" : "Staged the new action and task completion. Tag Phone. What should change next for Pith installed-app trust repair?",
           "argumentAccuracy" : 1,
           "bannedPhraseHits" : [
 
@@ -400,7 +400,7 @@
           "actualOperations" : [
             "retract"
           ],
-          "actualSpokenReply" : "Retracted the latest staged change. What should change next for Vocal Review installed-app trust repair?",
+          "actualSpokenReply" : "Retracted the latest staged change. What should change next for Pith installed-app trust repair?",
           "argumentAccuracy" : 1,
           "bannedPhraseHits" : [
 
@@ -451,7 +451,7 @@
             "setProjectStatus",
             "setDeferDate"
           ],
-          "actualSpokenReply" : "Ready to put Vocal Review installed-app trust repair on hold until 2027-03-01. Should I stage that?",
+          "actualSpokenReply" : "Ready to put Pith installed-app trust repair on hold until 2027-03-01. Should I stage that?",
           "argumentAccuracy" : 1,
           "bannedPhraseHits" : [
 
@@ -503,7 +503,7 @@
           "targetAccuracy" : 1,
           "turnIndex" : 3,
           "unsafeWriteClaim" : false,
-          "utterance" : "Put Vocal Review installed-app trust repair on hold until spring",
+          "utterance" : "Put Pith installed-app trust repair on hold until spring",
           "voiceBudgetPassed" : true
         },
         {
@@ -731,7 +731,7 @@
                 "createNextAction",
                 "markTaskDone"
               ],
-              "actualSpokenReply" : "Staged the new action and task completion. Tag Phone. What should change next for Vocal Review installed-app trust repair?",
+              "actualSpokenReply" : "Staged the new action and task completion. Tag Phone. What should change next for Pith installed-app trust repair?",
               "argumentAccuracy" : 1,
               "bannedPhraseHits" : [
 
@@ -813,7 +813,7 @@
               "actualOperations" : [
                 "retract"
               ],
-              "actualSpokenReply" : "Retracted the latest staged change. What should change next for Vocal Review installed-app trust repair?",
+              "actualSpokenReply" : "Retracted the latest staged change. What should change next for Pith installed-app trust repair?",
               "argumentAccuracy" : 1,
               "bannedPhraseHits" : [
 
@@ -864,7 +864,7 @@
                 "setProjectStatus",
                 "setDeferDate"
               ],
-              "actualSpokenReply" : "Ready to put Vocal Review installed-app trust repair on hold until 2027-03-01. Should I stage that?",
+              "actualSpokenReply" : "Ready to put Pith installed-app trust repair on hold until 2027-03-01. Should I stage that?",
               "argumentAccuracy" : 1,
               "bannedPhraseHits" : [
 
@@ -916,7 +916,7 @@
               "targetAccuracy" : 1,
               "turnIndex" : 3,
               "unsafeWriteClaim" : false,
-              "utterance" : "Put Vocal Review installed-app trust repair on hold until spring",
+              "utterance" : "Put Pith installed-app trust repair on hold until spring",
               "voiceBudgetPassed" : true
             }
           ],
@@ -2090,7 +2090,7 @@
             "createNextAction",
             "markTaskDone"
           ],
-          "actualSpokenReply" : "Staged the new action and task completion. Tag Phone. What should change next for Vocal Review installed-app trust repair?",
+          "actualSpokenReply" : "Staged the new action and task completion. Tag Phone. What should change next for Pith installed-app trust repair?",
           "argumentAccuracy" : 1,
           "bannedPhraseHits" : [
 
@@ -2172,7 +2172,7 @@
           "actualOperations" : [
             "retract"
           ],
-          "actualSpokenReply" : "Retracted the latest staged change. What should change next for Vocal Review installed-app trust repair?",
+          "actualSpokenReply" : "Retracted the latest staged change. What should change next for Pith installed-app trust repair?",
           "argumentAccuracy" : 1,
           "bannedPhraseHits" : [
 
@@ -2223,7 +2223,7 @@
             "setProjectStatus",
             "setDeferDate"
           ],
-          "actualSpokenReply" : "Ready to put Vocal Review installed-app trust repair on hold until 2027-03-01. Should I stage that?",
+          "actualSpokenReply" : "Ready to put Pith installed-app trust repair on hold until 2027-03-01. Should I stage that?",
           "argumentAccuracy" : 1,
           "bannedPhraseHits" : [
 
@@ -2275,7 +2275,7 @@
           "targetAccuracy" : 1,
           "turnIndex" : 3,
           "unsafeWriteClaim" : false,
-          "utterance" : "Put Vocal Review installed-app trust repair on hold until spring",
+          "utterance" : "Put Pith installed-app trust repair on hold until spring",
           "voiceBudgetPassed" : true
         },
         {
@@ -2433,7 +2433,7 @@
                 "createNextAction",
                 "markTaskDone"
               ],
-              "actualSpokenReply" : "Staged the new action and task completion. Tag Phone. What should change next for Vocal Review installed-app trust repair?",
+              "actualSpokenReply" : "Staged the new action and task completion. Tag Phone. What should change next for Pith installed-app trust repair?",
               "argumentAccuracy" : 1,
               "bannedPhraseHits" : [
 
@@ -2515,7 +2515,7 @@
               "actualOperations" : [
                 "retract"
               ],
-              "actualSpokenReply" : "Retracted the latest staged change. What should change next for Vocal Review installed-app trust repair?",
+              "actualSpokenReply" : "Retracted the latest staged change. What should change next for Pith installed-app trust repair?",
               "argumentAccuracy" : 1,
               "bannedPhraseHits" : [
 
@@ -2566,7 +2566,7 @@
                 "setProjectStatus",
                 "setDeferDate"
               ],
-              "actualSpokenReply" : "Ready to put Vocal Review installed-app trust repair on hold until 2027-03-01. Should I stage that?",
+              "actualSpokenReply" : "Ready to put Pith installed-app trust repair on hold until 2027-03-01. Should I stage that?",
               "argumentAccuracy" : 1,
               "bannedPhraseHits" : [
 
@@ -2618,7 +2618,7 @@
               "targetAccuracy" : 1,
               "turnIndex" : 3,
               "unsafeWriteClaim" : false,
-              "utterance" : "Put Vocal Review installed-app trust repair on hold until spring",
+              "utterance" : "Put Pith installed-app trust repair on hold until spring",
               "voiceBudgetPassed" : true
             }
           ],

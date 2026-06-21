@@ -1,4 +1,4 @@
-# Vocal Review Gate-History Trend Report
+# Pith Gate-History Trend Report
 
 Generated: 2026-06-19T10:47:22Z
 

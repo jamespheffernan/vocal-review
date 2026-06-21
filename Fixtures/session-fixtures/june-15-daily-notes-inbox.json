@@ -19,12 +19,12 @@
       "kind": "inboxItem",
       "task": {
         "id": "github_issue_support",
-        "name": "Add GitHub issue support to Vocal Review",
+        "name": "Add GitHub issue support to Pith",
         "flagged": false,
         "completed": false,
         "tags": []
       },
-      "title": "Add GitHub issue support to Vocal Review"
+      "title": "Add GitHub issue support to Pith"
     }
   ],
   "availableTags": [],

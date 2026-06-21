@@ -35,13 +35,13 @@ Immediate hardening order:
 Run the full committed smoke corpus:
 
 ```bash
-VocalReviewReplay all-golden --profile fixture-offline --verbose
+PithReplay all-golden --profile fixture-offline --verbose
 ```
 
 Run a hosted quality matrix:
 
 ```bash
-VocalReviewReplay matrix \
+PithReplay matrix \
   --models-file docs/coach/eval-local/openrouter-repeat-all-golden-shortlist-matrix.json \
   --all-golden \
   --trials 5 \

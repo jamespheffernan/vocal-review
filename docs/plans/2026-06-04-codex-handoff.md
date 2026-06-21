@@ -1,6 +1,6 @@
-You're building **Vocal Review**: a native macOS app — a voice-led GTD weekly-review coach for OmniFocus + Obsidian. This is a **greenfield rebuild**. Ignore and delete the existing Bun/TypeScript + Tauri code in this repo; reuse none of it. Same intent only.
+You're building **Pith**: a native macOS app — a voice-led GTD weekly-review coach for OmniFocus + Obsidian. This is a **greenfield rebuild**. Ignore and delete the existing Bun/TypeScript + Tauri code in this repo; reuse none of it. Same intent only.
 
-**Read first (source of truth):** `docs/plans/2026-06-04-feat-vocal-review-rebuild-ux-spec-plan.md`. It defines the UX, the interaction model, and — most importantly — the conversational brain. It is deliberately **architecture-light: the architecture is your job.**
+**Read first (source of truth):** `docs/plans/2026-06-04-feat-pith-rebuild-ux-spec-plan.md`. It defines the UX, the interaction model, and — most importantly — the conversational brain. It is deliberately **architecture-light: the architecture is your job.**
 
 **Division of labor:** the spec author owns UX, conversation design, and (later) visual polish. **You own every architecture and implementation decision.** Final visual design is explicitly deferred — build it native, functional, and clean; the polish pass comes after.
 

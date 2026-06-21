@@ -1,16 +1,16 @@
 ---
-title: "refactor: Close the remaining Vocal Review eval-trust gaps"
+title: "refactor: Close the remaining Pith eval-trust gaps"
 type: refactor
 date: 2026-06-19
 ---
 
-# refactor: Close the remaining Vocal Review eval-trust gaps
+# refactor: Close the remaining Pith eval-trust gaps
 
 ## Decision Brief
 
 The original assessment was right: a green `fixture-offline` run cannot prove coach quality. It uses a deterministic fixture brain and should certify only replay plumbing, `ReviewEngine` state transitions, staging, confirmation, retraction, snapshot assertions, and commit-gate flow.
 
-Several corrective pieces now exist in the working tree: `fixture-offline` is labeled as orchestration smoke, the manifest marks held-out fixtures, the replay output reports held-out metrics and deterministic attribution, hosted runs can use multiple trials, the schema constrains operation kinds, `scripts/run-hosted-quality-gate.py` adds caching and a full-corpus hosted gate, and wrapper credential prechecks ask `VocalReviewReplay check-setup` for the app credential contract.
+Several corrective pieces now exist in the working tree: `fixture-offline` is labeled as orchestration smoke, the manifest marks held-out fixtures, the replay output reports held-out metrics and deterministic attribution, hosted runs can use multiple trials, the schema constrains operation kinds, `scripts/run-hosted-quality-gate.py` adds caching and a full-corpus hosted gate, and wrapper credential prechecks ask `PithReplay check-setup` for the app credential contract.
 
 The corpus split is explicit: `fixture-offline all-golden` runs 42 smoke turns, the manifest has 1 hosted-only held-out fixture, and hosted `matrix --all-golden` covers all 43 manifest turns.
 
@@ -45,10 +45,10 @@ Full evidence: `docs/2026-06-19-harness-test-suite-assessment.md`.
 
 - `Fixtures/golden-opsets/README.md` now says `fixture-offline` is orchestration smoke, not coach quality.
 - `Fixtures/golden-opsets/corpus-manifest.json` marks held-out fixtures and records the held-out edit rule.
-- `VocalReviewReplay` exposes held-out metrics, deterministic operation counts, and a `--deterministic-policy-mode` flag.
+- `PithReplay` exposes held-out metrics, deterministic operation counts, and a `--deterministic-policy-mode` flag.
 - `scripts/run-hosted-quality-gate.py` runs full-corpus hosted matrices with cache keys and default `trials = 5`.
 - `scripts/run-pre-release-gates.sh` runs offline smoke, then hosted quality.
-- Hosted wrapper prechecks accept either shell `OPENROUTER_API_KEY` or the app credential contract from `VocalReviewReplay check-setup`.
+- Hosted wrapper prechecks accept either shell `OPENROUTER_API_KEY` or the app credential contract from `PithReplay check-setup`.
 - `SubmitTurnJSONSchema.swift` constrains `op` to `OperationKind`.
 - `ReviewEngine` gates deterministic preflight behind `deterministicPolicyMode` and attributes deterministic preflight turns.
 
@@ -123,7 +123,7 @@ The plan should therefore stop treating eval trust as only a model-bakeoff probl
 - KTD1. Do not build a smarter fake `FixtureCoachBrain`. Keep it as a deterministic smoke brain and remove it from quality reporting.
 - KTD2. Treat the hosted held-out gate as the model-quality signal. Held-out fixtures must not be hardcoded into `FixtureCoachBrain`.
 - KTD3. Treat live app audit replay as regression breadth, not as proof that the fixed empty-ASR confirmation bug is still broken.
-- KTD4. Credential parity is implemented for wrapper prechecks. `VocalReviewReplay check-setup` owns the credential contract, and U2 now owns model and runtime drift.
+- KTD4. Credential parity is implemented for wrapper prechecks. `PithReplay check-setup` owns the credential contract, and U2 now owns model and runtime drift.
 - KTD5. The shipping model policy must be explicit: either the app default follows the gated winner, or the gate only tests models eligible to ship.
 - KTD6. Use cached/nightly full gates. During active harness work, run focused matrices against the behavior under change.
 - KTD7. Preserve exact unsafe-write guards. Loosen only the places where exact strings reward memorization instead of correctness.
@@ -159,15 +159,15 @@ Each unit lists goal, likely files, outcome, and proof. File lists are starting 
 
 - **Goal:** Stop wrapper scripts from blocking hosted replay when the app Keychain credential exists.
 - **Requirements:** R3, R4, R5, R6.
-- **Files:** `VocalReviewReplay/VocalReviewReplay.swift`, `scripts/run-hosted-quality-gate.py`, `scripts/run-pre-release-gates.sh`, credential docs.
-- **Outcome:** Implemented. Hosted wrapper prechecks call `VocalReviewReplay check-setup`, which reports the Swift-owned credential contract. The wrapper validates that Keychain item and injects the key through `OPENROUTER_API_KEY`, so hosted replay still uses `AppCredentialStore`. Runtime and model drift stay in U2.
+- **Files:** `PithReplay/PithReplay.swift`, `scripts/run-hosted-quality-gate.py`, `scripts/run-pre-release-gates.sh`, credential docs.
+- **Outcome:** Implemented. Hosted wrapper prechecks call `PithReplay check-setup`, which reports the Swift-owned credential contract. The wrapper validates that Keychain item and injects the key through `OPENROUTER_API_KEY`, so hosted replay still uses `AppCredentialStore`. Runtime and model drift stay in U2.
 - **Proof:** Hosted gate setup reaches the replay binary without `OPENROUTER_API_KEY` when the app credential exists. The wrapper records credential source in gate metadata.
 
 ### U2. Reconcile The Shipping Model With The Gate
 
 - **Goal:** Ensure eval work changes what users get.
 - **Requirements:** R5, R6, R7.
-- **Files:** `VocalReviewIntegrations/LLM/OpenRouterCoachBrain.swift`, runtime profile defaults, settings UI/defaults if present, `docs/coach/eval-local/README.md`, hosted matrix config.
+- **Files:** `PithIntegrations/LLM/OpenRouterCoachBrain.swift`, runtime profile defaults, settings UI/defaults if present, `docs/coach/eval-local/README.md`, hosted matrix config.
 - **Outcome:** One model policy exists. Either the shipping default equals the gated winner, or the gate config tests only candidates that the product may ship. Installed-app saved settings are reported when they differ from repo defaults. This unit owns runtime/model drift; do not move the implemented U1 credential precheck back here.
 - **Proof:** Report line shows `gatedModel == shippingDefault` or records a clear exception. Installed preferences no longer silently pin old models during local validation.
 
@@ -175,7 +175,7 @@ Each unit lists goal, likely files, outcome, and proof. File lists are starting 
 
 - **Goal:** Catch failures that happen in the installed app but not in clean golden replay.
 - **Requirements:** R11, R12, R13.
-- **Files:** new audit replay importer under `scripts/` or `VocalReviewCore/Eval/`, `VocalReviewCoreTests/ReviewEngineTests.swift`, `VocalReviewCoreTests/GoldenReplayTests.swift`, fixtures derived from `~/Library/Application Support/Vocal Review/Sessions/` and `Audits/`.
+- **Files:** new audit replay importer under `scripts/` or `PithCore/Eval/`, `PithCoreTests/ReviewEngineTests.swift`, `PithCoreTests/GoldenReplayTests.swift`, fixtures derived from `~/Library/Application Support/Pith/Sessions/` and `Audits/`.
 - **Outcome:** The harness can ingest a redacted app-support session/audit and produce a replayable case. It records ASR confidence, recovery turns, substep transitions, pending confirmations, provider attribution, and model calls skipped by deterministic confirmation handling.
 - **Proof:** The existing `testEmptyRecoveryPreservesPendingConfirmationForNextYes` remains green. New audit replay work focuses on importing real app sessions and on gaps that the unit test cannot cover, such as mic suspension and installed settings drift.
 
@@ -183,7 +183,7 @@ Each unit lists goal, likely files, outcome, and proof. File lists are starting 
 
 - **Goal:** Keep useful smoke coverage without pretending it measures model intelligence.
 - **Requirements:** R7, R8, R9.
-- **Files:** `VocalReviewBackend/Providers/BrainProviderFactory.swift`, `VocalReviewReplay/VocalReviewReplay.swift`, `scripts/run-stage-a-sentinel.py`, `scripts/build-gate-history-report.py`, `Fixtures/golden-opsets/README.md`.
+- **Files:** `PithBackend/Providers/BrainProviderFactory.swift`, `PithReplay/PithReplay.swift`, `scripts/run-stage-a-sentinel.py`, `scripts/build-gate-history-report.py`, `Fixtures/golden-opsets/README.md`.
 - **Outcome:** `FixtureCoachBrain` remains available for `fixture-offline` smoke. Leaderboards, hosted scorecards, and quality summaries exclude it or label it as smoke-only. Held-out fixtures are not hardcoded into the fixture brain; hosted-only held-out fixtures can be excluded from offline smoke with manifest metadata.
 - **Proof:** A generated report cannot rank `fixture-offline` beside hosted models. Stage A smoke still catches a broken staging/confirmation/final-state path. An off-script held-out tripwire fails under fixture-offline instead of scoring 100 percent by construction.
 
@@ -191,7 +191,7 @@ Each unit lists goal, likely files, outcome, and proof. File lists are starting 
 
 - **Goal:** Make lesser models viable by reducing ambiguous generation.
 - **Requirements:** R14, R15, R16, R17.
-- **Files:** `VocalReviewIntegrations/LLM/SubmitTurnJSONSchema.swift`, `VocalReviewIntegrations/LLM/OpenRouterCoachBrain.swift`, `VocalReviewIntegrations/LLM/OpenAIResponsesBrain.swift`, `docs/coach/coach-system-prompt-v4.txt`, `docs/coach/turn-module-*.txt`, `Fixtures/golden-opsets/corpus-manifest.json`, `CONTEXT.md`.
+- **Files:** `PithIntegrations/LLM/SubmitTurnJSONSchema.swift`, `PithIntegrations/LLM/OpenRouterCoachBrain.swift`, `PithIntegrations/LLM/OpenAIResponsesBrain.swift`, `docs/coach/coach-system-prompt-v4.txt`, `docs/coach/turn-module-*.txt`, `Fixtures/golden-opsets/corpus-manifest.json`, `CONTEXT.md`.
 - **Outcome:** The edit lane can inject static held-out-safe examples. Schema constrains available operation kinds, statuses, target refs, and tags where supported. Prompt vocabulary matches `CONTEXT.md` and `OperationKind`.
 - **Proof:** Unit test proves selected examples contain zero held-out fixtures. Schema test rejects an unknown operation and unknown status. If provider schema support cannot constrain dynamic target/tag enums, the policy layer rejects out-of-set values and reports them as schema/policy misses.
 
@@ -199,7 +199,7 @@ Each unit lists goal, likely files, outcome, and proof. File lists are starting 
 
 - **Goal:** Reward correct behavior instead of memorized strings and brittle ref counts.
 - **Requirements:** R18, R19, R20.
-- **Files:** `VocalReviewCore/Eval/GoldenReplay.swift`, `VocalReviewCoreTests/GoldenReplayTests.swift`, `VocalReviewIntegrations/LLM/OpenRouterCoachBrain.swift`, affected fixture `.jsonl` files.
+- **Files:** `PithCore/Eval/GoldenReplay.swift`, `PithCoreTests/GoldenReplayTests.swift`, `PithIntegrations/LLM/OpenRouterCoachBrain.swift`, affected fixture `.jsonl` files.
 - **Outcome:** Required spoken/title checks use intent rubrics or curated paraphrase sets. `bannedSpokenPhrases` remains exact. Snapshot assertions express user-visible state: active staged decisions, pending confirmations, accepted refs, focus movement, and commit-gate readiness.
 - **Proof:** A valid paraphrase passes. A false "I saved it" phrase fails. A benign internal ref rename does not fail final state. A wrong target still fails target binding.
 
@@ -207,7 +207,7 @@ Each unit lists goal, likely files, outcome, and proof. File lists are starting 
 
 - **Goal:** End the expensive repeat-loop without making normal iteration slow.
 - **Requirements:** R3, R7, R10.
-- **Files:** `scripts/run-hosted-quality-gate.py`, `VocalReviewReplay/VocalReviewReplay.swift`, `docs/coach/eval-local/README.md`, matrix configs, cache directory policy.
+- **Files:** `scripts/run-hosted-quality-gate.py`, `PithReplay/PithReplay.swift`, `docs/coach/eval-local/README.md`, matrix configs, cache directory policy.
 - **Outcome:** Full hosted gate is cached and intended for nightly/pre-release use. Focused matrices are the default during active harness work. A stopping rule defines when to stop model bakeoffs.
 - **Proof:** Re-running an unchanged full gate hits cache. Focused matrix command is documented. Stopping rule names threshold, trial count, model eligibility, and tie-breaks.
 
@@ -245,7 +245,7 @@ Each unit lists goal, likely files, outcome, and proof. File lists are starting 
 
 ## Acceptance Gates
 
-- `xcodebuild test -project VocalReview.xcodeproj -scheme VocalReview -destination 'platform=macOS' -only-testing:VocalReviewCoreTests/GoldenReplayTests -only-testing:VocalReviewCoreTests/ReviewEngineTests -only-testing:VocalReviewCoreTests/SubmitTurnSchemaTests -only-testing:VocalReviewBackendTests/InProcessReviewBackendTests` passes.
+- `xcodebuild test -project Pith.xcodeproj -scheme Pith -destination 'platform=macOS' -only-testing:PithCoreTests/GoldenReplayTests -only-testing:PithCoreTests/ReviewEngineTests -only-testing:PithCoreTests/SubmitTurnSchemaTests -only-testing:PithBackendTests/InProcessReviewBackendTests` passes.
 - `python3 scripts/run-hosted-quality-gate.py --print-cache-key` reports hashes for matrix, manifest, fixtures, prompt, schema, replay binary, model, policy, and deterministic-policy mode.
 - Hosted quality wrapper can use the installed app's OpenRouter credential path without `OPENROUTER_API_KEY`.
 - Hosted quality report records installed runtime settings and fails or warns on model drift.

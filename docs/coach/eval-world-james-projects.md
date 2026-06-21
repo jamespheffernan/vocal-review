@@ -1,6 +1,6 @@
 # Test World - James Projects
 
-Use this world to test Vocal Review coaching against James's real project mix. The data stays synthetic enough for repeatable evals, but the work shape matches the live systems: Codex, OmniFocus, Obsidian, Turf Review, FM tooling, daily sourcers, and installed macOS app proof.
+Use this world to test Pith coaching against James's real project mix. The data stays synthetic enough for repeatable evals, but the work shape matches the live systems: Codex, OmniFocus, Obsidian, Turf Review, FM tooling, daily sourcers, and installed macOS app proof.
 
 ## Today
 
@@ -21,7 +21,7 @@ systems: @Turf-Review, @Career, @Manon, @FM26, @FM-Save, @Waiting
 
 | # | Project | Area | Status | Last activity | Current action | Signal |
 |---|---|---|---|---|---|---|
-| 1 | Vocal Review installed-app trust repair | Vocal Review | active | 13 Jun | "Verify installed app gets the first coach reply" @Computer | STALLED; app proof beats repo-only proof |
+| 1 | Pith installed-app trust repair | Pith | active | 13 Jun | "Verify installed app gets the first coach reply" @Computer | STALLED; app proof beats repo-only proof |
 | 2 | Turf Review native queue and Pencil annotations | Turf Review | active | 13 Jun | "Run simulator queue proof for pending decisions" @iPad | healthy, but simulator and iPad proof differ |
 | 3 | Career Development daily sourcer strong packet | Career | active | 14 Jun | "Capture side-door outreach angles for the strongest roles" @Computer | fresh; thesis-sensitive |
 | 4 | Manon daily sourcer fit calibration | Manon | active | 14 Jun | "Review flagged backlog for day-to-day fit" @Computer | fresh; day-to-day fit matters most |
@@ -32,7 +32,7 @@ systems: @Turf-Review, @Career, @Manon, @FM26, @FM-Save, @Waiting
 
 ## Signals
 
-SIGNAL stalled: "Vocal Review installed-app trust repair" has a trust boundary problem: tests alone cannot prove the installed bundle answers.
+SIGNAL stalled: "Pith installed-app trust repair" has a trust boundary problem: tests alone cannot prove the installed bundle answers.
 SIGNAL waiting: "Turf Review native queue and Pencil annotations" needs simulator evidence before physical iPad proof.
 SIGNAL cross-link: "Career Development daily sourcer strong packet" and "Manon daily sourcer fit calibration" both publish review artifacts, but their fit criteria differ.
 SIGNAL data-integrity: "FM26 Deepener tactics guide and save checks" can contaminate save advice if generated ledger rows look like live save facts.

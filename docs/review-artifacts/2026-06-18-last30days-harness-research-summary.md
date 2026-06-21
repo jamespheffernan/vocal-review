@@ -2,13 +2,13 @@
 
 ## Source Runs
 
-- `/Users/jamesheffernan/Documents/Last30Days/stateful-ai-agent-evaluation-tool-calls-golden-trace-replay-raw-vocal-review-harness-01.md`
-- `/Users/jamesheffernan/Documents/Last30Days/function-calling-evals-tool-use-evaluation-argument-accuracy-target-accuracy-raw-vocal-review-harness-02.md`
-- `/Users/jamesheffernan/Documents/Last30Days/ai-agent-evals-final-state-assertions-postconditions-trajectory-evaluation-raw-vocal-review-harness-03.md`
-- `/Users/jamesheffernan/Documents/Last30Days/llm-structured-output-reliability-json-schema-invalid-json-provider-compatibility-openrouter-raw-vocal-review-harness-04.md`
-- `/Users/jamesheffernan/Documents/Last30Days/natural-language-command-assistant-deterministic-policy-layer-llm-planner-executor-validator-raw-vocal-review-harness-05.md`
+- `/Users/jamesheffernan/Documents/Last30Days/stateful-ai-agent-evaluation-tool-calls-golden-trace-replay-raw-pith-harness-01.md`
+- `/Users/jamesheffernan/Documents/Last30Days/function-calling-evals-tool-use-evaluation-argument-accuracy-target-accuracy-raw-pith-harness-02.md`
+- `/Users/jamesheffernan/Documents/Last30Days/ai-agent-evals-final-state-assertions-postconditions-trajectory-evaluation-raw-pith-harness-03.md`
+- `/Users/jamesheffernan/Documents/Last30Days/llm-structured-output-reliability-json-schema-invalid-json-provider-compatibility-openrouter-raw-pith-harness-04.md`
+- `/Users/jamesheffernan/Documents/Last30Days/natural-language-command-assistant-deterministic-policy-layer-llm-planner-executor-validator-raw-pith-harness-05.md`
 
-## Vocabulary That Fits Vocal Review
+## Vocabulary That Fits Pith
 
 - Trace replay
 - Trajectory evaluation
@@ -63,7 +63,7 @@ The strongest repeated warning is that output-only evals stay green while behavi
 
 ## Design Implications
 
-Vocal Review should keep the front door conversational. The narrowing should happen after the utterance enters the system.
+Pith should keep the front door conversational. The narrowing should happen after the utterance enters the system.
 
 The model should infer fuzzy intent and slots. Deterministic code should validate, normalize, route, target, apply policy, and prove final state. The phrase from the research that best matches this is: LLM decides what, harness decides if.
 

@@ -107,7 +107,7 @@ flowchart TB
 - **Goal:** Ensure reviewed projects are marked reviewed after successful user-operation commits and after repaired partial commits.
 - **Requirements:** R1, R2, R3.
 - **Dependencies:** None.
-- **Files:** `VocalReviewCore/Engine/ReviewEngine.swift`, `VocalReviewCore/Commit/CommitCoordinator.swift`, `VocalReviewCore/Persistence/SessionStore.swift`, `VocalReviewCoreTests/ReviewEngineTests.swift`, `VocalReviewTests/LiveOmniFocusOperationSuiteTests.swift`, `docs/omni-operation-contract.md`.
+- **Files:** `PithCore/Engine/ReviewEngine.swift`, `PithCore/Commit/CommitCoordinator.swift`, `PithCore/Persistence/SessionStore.swift`, `PithCoreTests/ReviewEngineTests.swift`, `PithTests/LiveOmniFocusOperationSuiteTests.swift`, `docs/omni-operation-contract.md`.
 - **Approach:** Add durable bookkeeping evidence for reviewed-project mark operations. `commitStage` should calculate reviewed projects once, persist planned bookkeeping refs, apply them after user operations, and resume missing ones when the session has applied user operations but lacks verified reviewed marks. Add a one-time repair command or test-only harness for session `3AC42567-0EF3-4983-A5EC-35BB30829ECF`, then run live read-back against OmniFocus before calling the repair complete.
 - **Patterns to follow:** Existing `reviewedProjectBookkeepingOperations()`, `CommitCoordinator.apply`, and the live operation suite's `markProjectReviewed` verification.
 - **Test scenarios:** A full commit applies user operations and then marks all reviewed projects; a commit that fails before bookkeeping resumes and marks only missing projects; a session in `close` with applied user operations but no bookkeeping evidence is detected as needing repair; live OmniFocus read-back proves last review dates changed for sacrificial projects; a bookkeeping failure leaves the session out of `close` or shows an explicit repair-needed state.
@@ -118,7 +118,7 @@ flowchart TB
 - **Goal:** Stop auto-submit from ending turns before the user finishes speaking.
 - **Requirements:** R4, R18.
 - **Dependencies:** None.
-- **Files:** `VocalReview/UI/ReviewCanvasModel.swift`, `VocalReviewIntegrations/Voice/LocalParakeetCppTranscriber.swift`, `VocalReviewIntegrations/Voice/PushToTalkTurnController.swift`, `VocalReviewIntegrations/Voice/VoiceProtocols.swift`, `VocalReviewTests/LocalParakeetCppTranscriberTests.swift`.
+- **Files:** `Pith/UI/ReviewCanvasModel.swift`, `PithIntegrations/Voice/LocalParakeetCppTranscriber.swift`, `PithIntegrations/Voice/PushToTalkTurnController.swift`, `PithIntegrations/Voice/VoiceProtocols.swift`, `PithTests/LocalParakeetCppTranscriberTests.swift`.
 - **Approach:** Replace the single trailing-silence threshold with a completion guard that considers minimum utterance length, recent voice activity, transcript growth, and end-of-sentence cues. Keep manual stop immediate. Record cutoff diagnostics so future audits can distinguish user interruption from model reply timing.
 - **Patterns to follow:** Existing `TrailingSilenceAwareTurnController` and `voice.silenceAutoSubmit.triggered` event logging.
 - **Test scenarios:** Auto-listen keeps recording across a short pause in a mid-sentence utterance; auto-listen submits after a complete short answer such as "yes"; manual stop submits immediately; empty transcript recovery still works; diagnostics include whether auto-submit fired from silence, manual stop, or transcript-complete logic.
@@ -129,7 +129,7 @@ flowchart TB
 - **Goal:** Confirm only when the user needs protection, not when the user has already given a clear instruction.
 - **Requirements:** R5, R6, R7, R12.
 - **Dependencies:** U7.
-- **Files:** `VocalReviewCore/Operations/OperationPolicy.swift`, `VocalReviewCore/Engine/ReviewEngine.swift`, `VocalReviewIntegrations/LLM/OpenAIResponsesBrain.swift`, `VocalReviewIntegrations/LLM/OpenRouterCoachBrain.swift`, `VocalReviewCoreTests/OperationPolicyTests.swift`, `VocalReviewCoreTests/ReviewEngineTests.swift`, `VocalReviewTests/OpenAIResponsesBrainTests.swift`, `VocalReviewTests/OpenRouterCoachBrainTests.swift`.
+- **Files:** `PithCore/Operations/OperationPolicy.swift`, `PithCore/Engine/ReviewEngine.swift`, `PithIntegrations/LLM/OpenAIResponsesBrain.swift`, `PithIntegrations/LLM/OpenRouterCoachBrain.swift`, `PithCoreTests/OperationPolicyTests.swift`, `PithCoreTests/ReviewEngineTests.swift`, `PithTests/OpenAIResponsesBrainTests.swift`, `PithTests/OpenRouterCoachBrainTests.swift`.
 - **Approach:** Define a confirmation matrix by operation risk, reversibility, target clarity, and inline approval. Non-destructive edits, due dates, tag changes, and clear replacements should stage with a short acknowledgement. Project closure, deletion, Someday moves, low-confidence ASR, and ambiguous targets keep confirmation. Add reply templates that vary wording and avoid stale momentum questions.
 - **Patterns to follow:** Existing `confirmationBypassReason`, `requiresConfirmation`, and prompt safety sections.
 - **Test scenarios:** "Mark this project as complete" gets the right confirmation because it closes a project; "make that due today" stages without asking again; repeated direct instructions confirm an existing pending operation without an LLM call; low-confidence ASR still clarifies; replies do not use the two stale phrases caught in the review annotations.
@@ -140,7 +140,7 @@ flowchart TB
 - **Goal:** Make the coach smarter about action freshness and GTD next-action handling.
 - **Requirements:** R8, R9, R12, R18.
 - **Dependencies:** U7.
-- **Files:** `VocalReviewCore/Domain/TaskSnapshot.swift`, `VocalReviewCore/Domain/ProjectSnapshot.swift`, `VocalReviewCore/Engine/ReviewSignalComputer.swift`, `VocalReviewIntegrations/OmniFocus/OmniFocusAutomationClient.swift`, `VocalReviewIntegrations/LLM/OpenAIResponsesBrain.swift`, `VocalReviewIntegrations/LLM/OpenRouterCoachBrain.swift`, `VocalReviewCoreTests/ReviewSignalComputerTests.swift`, `VocalReviewTests/OmniFocusAutomationContractTests.swift`.
+- **Files:** `PithCore/Domain/TaskSnapshot.swift`, `PithCore/Domain/ProjectSnapshot.swift`, `PithCore/Engine/ReviewSignalComputer.swift`, `PithIntegrations/OmniFocus/OmniFocusAutomationClient.swift`, `PithIntegrations/LLM/OpenAIResponsesBrain.swift`, `PithIntegrations/LLM/OpenRouterCoachBrain.swift`, `PithCoreTests/ReviewSignalComputerTests.swift`, `PithTests/OmniFocusAutomationContractTests.swift`.
 - **Approach:** Carry recurrence template metadata, active next-instance dates, and recent completion metadata into the project snapshot. Suppress "has been sitting" prompts when only the template is old or recent completions show a healthy recurrence. Keep stale-action prompts when the active next instance is old and untouched. Add a 2-minute-action signal for obvious short physical tasks, with coaching that suggests doing it now or deciding not to.
 - **Patterns to follow:** Existing snapshot enrichment in `OmniFocusAutomationClient` and existing `ReviewSignalComputer` signals.
 - **Test scenarios:** A recurring "pack pills" action with an old template and repeated completions does not get stale wording; a recurring action with an old active next instance does get stale wording; a non-recurring untouched action still gets stale wording; a 2-minute task prompts "do it now?" rather than capture; the coach can still push back on avoided projects; waiting-on follow-up keeps the useful question style from the review.
@@ -151,7 +151,7 @@ flowchart TB
 - **Goal:** Preserve all intended edits in one utterance and avoid duplicate tasks when the user means replace.
 - **Requirements:** R10, R11, R18.
 - **Dependencies:** U3, U7.
-- **Files:** `VocalReviewCore/Engine/ReviewEngine.swift`, `VocalReviewCore/Operations/OperationPolicy.swift`, `VocalReviewCore/Commit/CommitCoordinator.swift`, `VocalReviewIntegrations/LLM/OpenAIResponsesBrain.swift`, `VocalReviewIntegrations/LLM/OpenRouterCoachBrain.swift`, `VocalReviewCoreTests/ReviewEngineTests.swift`, `VocalReviewCoreTests/OperationPolicyTests.swift`.
+- **Files:** `PithCore/Engine/ReviewEngine.swift`, `PithCore/Operations/OperationPolicy.swift`, `PithCore/Commit/CommitCoordinator.swift`, `PithIntegrations/LLM/OpenAIResponsesBrain.swift`, `PithIntegrations/LLM/OpenRouterCoachBrain.swift`, `PithCoreTests/ReviewEngineTests.swift`, `PithCoreTests/OperationPolicyTests.swift`.
 - **Approach:** Keep `createProject` plus `createNextAction` as an ordered pair and make staged-project targeting explicit before commit. Strengthen replacement-language handling so "replace" routes to `updateTaskTitle` when a current task exists, but still clarifies when the target task is unclear.
 - **Patterns to follow:** Existing `deterministicInboxProjectNextActionEdits`, staged-project dependency resolution in `CommitCoordinator`, and replacement checks in `OperationPolicy`.
 - **Test scenarios:** Project outcome plus first action stages exactly two operations in order; the first action targets the staged project ref and resolves to the created project id at commit; "replace this with X" updates the existing task; "add another task" creates a new task; ambiguous replacement asks which action to replace.
@@ -162,7 +162,7 @@ flowchart TB
 - **Goal:** Make new edits visible where the user can review them immediately.
 - **Requirements:** R13, R14, R15.
 - **Dependencies:** U1 for bookkeeping state labels.
-- **Files:** `VocalReview/UI/StagedRailView.swift`, `VocalReview/UI/FocusPaneView.swift`, `VocalReview/UI/ReviewCanvasView.swift`, `VocalReview/UI/Theme.swift`, `VocalReviewTests/LocalParakeetCppTranscriberTests.swift`.
+- **Files:** `Pith/UI/StagedRailView.swift`, `Pith/UI/FocusPaneView.swift`, `Pith/UI/ReviewCanvasView.swift`, `Pith/UI/Theme.swift`, `PithTests/LocalParakeetCppTranscriberTests.swift`.
 - **Approach:** Sort rail rows newest-first, keep the fresh row pinned at the top, and move undo affordances close to each row. Expand the main panel's staged projection so created tasks, replacements, completions, due dates, status changes, notes, and reviewed marks visibly alter the current dossier. Use restrained animation on the affected row or hero panel.
 - **Patterns to follow:** Existing `latestNextActionOperation`, `stagedCompletionOperations`, and `LedgerRow` transition behavior.
 - **Test scenarios:** Newest staged row appears at the top; undo removes the correct newest row; a new next action changes the main hero immediately; a replacement updates the existing row instead of adding a duplicate visual row; a completed task moves to Earlier; pending confirmation is visually distinct from staged.
@@ -173,7 +173,7 @@ flowchart TB
 - **Goal:** Turn the review annotations into executable acceptance coverage.
 - **Requirements:** R5, R7, R8, R9, R10, R11, R18.
 - **Dependencies:** None.
-- **Files:** `VocalReviewCore/Eval/GoldenReplay.swift`, `VocalReviewCore/Fixtures/ReviewFixtures.swift`, `VocalReviewCoreTests/GoldenReplayTests.swift`, `docs/review-artifacts/2026-06-12-vocal-review-session-3AC42567-feedback.md`.
+- **Files:** `PithCore/Eval/GoldenReplay.swift`, `PithCore/Fixtures/ReviewFixtures.swift`, `PithCoreTests/GoldenReplayTests.swift`, `docs/review-artifacts/2026-06-12-pith-session-3AC42567-feedback.md`.
 - **Approach:** Encode the annotated turns as focused replay cases: cutoff-sensitive utterances, stale phrase avoidance, recurring-action freshness, confirmation burden, replacement, project-plus-action, and good-pushback retention. Use expected operation sets and banned spoken phrases rather than brittle full-response matching.
 - **Patterns to follow:** Existing golden replay and coach eval artifacts.
 - **Test scenarios:** Annotated "cut off" turns remain intact as input; banned phrases fail the replay; recurring-action fixtures fail if the coach treats an old template as stuck or ignores an old active next instance; project-plus-action fixture fails if either operation is missing; "Great push back" fixture fails if the coach becomes a clerk.
@@ -184,7 +184,7 @@ flowchart TB
 - **Goal:** Stop name errors such as `Manhal` for `Manon` and move session state toward a real backend contract.
 - **Requirements:** R16, R17.
 - **Dependencies:** U2.
-- **Files:** `VocalReview/UI/ReviewCanvasModel.swift`, `VocalReviewIntegrations/Voice/LocalParakeetCppTranscriber.swift`, `VocalReviewIntegrations/LLM/CodexAppServerBrain.swift`, `VocalReviewCore/Persistence/SessionStore.swift`, `VocalReviewTests/LocalParakeetCppTranscriberTests.swift`, `VocalReviewCoreTests/SessionStoreTests.swift`.
+- **Files:** `Pith/UI/ReviewCanvasModel.swift`, `PithIntegrations/Voice/LocalParakeetCppTranscriber.swift`, `PithIntegrations/LLM/CodexAppServerBrain.swift`, `PithCore/Persistence/SessionStore.swift`, `PithTests/LocalParakeetCppTranscriberTests.swift`, `PithCoreTests/SessionStoreTests.swift`.
 - **Approach:** Add a small user dictionary layer after transcription and before `submitText`, seeded from known tags, person names, and explicit corrections. Define the backend boundary as a local service or app-server interface that owns session load/save, replay, audit export, commit recovery, and voice transcript metadata.
 - **Patterns to follow:** Existing `CodexAppServerBrain` boundary and `SessionStore` persistence contract.
 - **Test scenarios:** "Manhal" corrects to "Manon" when the dictionary contains Manon; unrelated words do not over-correct; corrections are recorded in the audit trail; session save/load still works through the backend boundary; commit recovery can query backend state without loading SwiftUI.
@@ -222,9 +222,9 @@ flowchart TB
 
 ## Sources And Research
 
-- `docs/review-artifacts/2026-06-12-vocal-review-session-3AC42567-feedback.md` captured the Turf Review decision, main feedback, and all 19 annotations.
-- `VocalReviewCore/Engine/ReviewEngine.swift` owns turn submission, confirmation handling, commit, and reviewed-project bookkeeping.
-- `VocalReview/UI/ReviewCanvasModel.swift` owns voice turn control, auto-listen, commit requests, and UI snapshot updates.
-- `VocalReview/UI/StagedRailView.swift` and `VocalReview/UI/FocusPaneView.swift` own the right rail and main-panel staged projections.
-- `VocalReviewCore/Operations/OperationPolicy.swift` owns confirmation and operation validation.
+- `docs/review-artifacts/2026-06-12-pith-session-3AC42567-feedback.md` captured the Turf Review decision, main feedback, and all 19 annotations.
+- `PithCore/Engine/ReviewEngine.swift` owns turn submission, confirmation handling, commit, and reviewed-project bookkeeping.
+- `Pith/UI/ReviewCanvasModel.swift` owns voice turn control, auto-listen, commit requests, and UI snapshot updates.
+- `Pith/UI/StagedRailView.swift` and `Pith/UI/FocusPaneView.swift` own the right rail and main-panel staged projections.
+- `PithCore/Operations/OperationPolicy.swift` owns confirmation and operation validation.
 - `docs/omni-operation-contract.md` defines the live OmniFocus verification boundary.

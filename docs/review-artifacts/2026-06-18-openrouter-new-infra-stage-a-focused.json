@@ -126,7 +126,7 @@
           "spokenReplyWordCount" : 16,
           "targetAccuracy" : 1,
           "turnIndex" : 3,
-          "utterance" : "Put Vocal Review installed-app trust repair on hold until spring"
+          "utterance" : "Put Pith installed-app trust repair on hold until spring"
         }
       ],
       "model" : "google\/gemma-4-31b-it",

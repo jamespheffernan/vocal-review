@@ -15,7 +15,7 @@ fixture | stage-a-project-walk | session=stage-a | exact=3/3 | semantic=PASS 3/3
     arg accuracy: 1.00
     target acc:   1.00
     flow:         stay->stay
-  PASS 3: Put Vocal Review installed-app trust repair on hold until spring
+  PASS 3: Put Pith installed-app trust repair on hold until spring
     expected ops: ["setProjectStatus", "setDeferDate"]
     actual ops:   ["setProjectStatus", "setDeferDate"]
     exact:        pass

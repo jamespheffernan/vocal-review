@@ -1,4 +1,4 @@
-# Codex kickoff — build the Vocal Review conversational coach
+# Codex kickoff — build the Pith conversational coach
 
 **You are Codex.** Claude has finished and empirically validated the conversation/UX design for the coach. Your job is the architecture and the build. Use the **compound-engineering** plugin to plan and execute. Division of labor on this project: *Claude owns UX + conversation design; Codex owns architecture/build decisions* — so the spec is deliberately architecture-light and hands you the stack/runtime choices explicitly.
 
@@ -11,7 +11,7 @@
    - **§1** — the validated **v4 system prompt** (verbatim; runnable copy at `docs/coach/coach-system-prompt-v4.txt`).
    - **§2** — what to **compute in code and feed as `SIGNAL:` lines** (and what not to).
    - **§3** — the validated turn behaviors (anticipatory drafting, review-opening triage agenda, root-cause probe, helpfulness-test emotion handling).
-2. **Project context:** `docs/plans/2026-06-04-feat-vocal-review-native-rebuild-architecture-plan.md`, the UX spec `docs/plans/2026-06-04-feat-vocal-review-rebuild-ux-spec-plan.md`, and the earlier `docs/plans/2026-06-04-codex-handoff.md`.
+2. **Project context:** `docs/plans/2026-06-04-feat-pith-native-rebuild-architecture-plan.md`, the UX spec `docs/plans/2026-06-04-feat-pith-rebuild-ux-spec-plan.md`, and the earlier `docs/plans/2026-06-04-codex-handoff.md`.
 3. **Artifacts:** `docs/coach/coach-system-prompt-v4.txt` (prompt), `docs/coach/eval-local/` (eval harness, JSON schema, `run_sessions.py`), `docs/design/model-bakeoff.html` (the ~40-model / 11-session evidence behind the model choices).
 
 ---

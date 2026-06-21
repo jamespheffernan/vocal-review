@@ -1,4 +1,4 @@
-# Vocal Review — Coach-Brain Eval Harness Assessment
+# Pith — Coach-Brain Eval Harness Assessment
 
 _2026-06-19. Reviews the golden-opset replay harness, the Stage A sentinel gate, and the model bake-off process. Based on a multi-agent read of the harness (6 investigators + adversarial prosecutor/defender) cross-checked against a direct read of the crux files._
 
@@ -13,10 +13,10 @@ Your instinct is correct on both counts, and the evidence is unambiguous. The th
 | Layer | File(s) | What it is |
 | --- | --- | --- |
 | Ground-truth corpus | `Fixtures/golden-opsets/*.jsonl` (~27 fixtures / 42 turns) | Structured per-turn assertions: `expectedOperations`, `expectedOperationAssertions` (op/target/title/tags/needsConfirmation), `forbiddenOperations`, `expectedFlowSignal`, `required/bannedSpokenPhrases`, `expectedSnapshot`. Hand-authored from human-audit sessions. |
-| Scorer | `VocalReviewCore/Eval/GoldenReplay.swift` (~1004 lines) | 8-gate scorer: provider / toolPlan / argumentSlots / targetBinding / policy / finalState / flow / voice. Multiset op matching, normalized strings, role-based targets. |
-| Offline "brain" | `VocalReviewBackend/Providers/BrainProviderFactory.swift:97` `FixtureCoachBrain` | **A 27-branch `if utterance == "<verbatim golden line>"` lookup table** returning the golden's expected output. |
-| Shipping engine | `VocalReviewCore/Engine/ReviewEngine.swift` (~4270 lines) | Real production state machine (staging, confirmation, retraction, snapshot, commit gate) that wraps a swappable `CoachBrain`. Also contains a large golden-shaped deterministic phrase cascade. |
-| Shipping brain | `VocalReviewIntegrations/LLM/OpenRouterCoachBrain.swift` | The hosted LLM that actually decides operations for users (default `google/gemma-4-31b-it`). |
+| Scorer | `PithCore/Eval/GoldenReplay.swift` (~1004 lines) | 8-gate scorer: provider / toolPlan / argumentSlots / targetBinding / policy / finalState / flow / voice. Multiset op matching, normalized strings, role-based targets. |
+| Offline "brain" | `PithBackend/Providers/BrainProviderFactory.swift:97` `FixtureCoachBrain` | **A 27-branch `if utterance == "<verbatim golden line>"` lookup table** returning the golden's expected output. |
+| Shipping engine | `PithCore/Engine/ReviewEngine.swift` (~4270 lines) | Real production state machine (staging, confirmation, retraction, snapshot, commit gate) that wraps a swappable `CoachBrain`. Also contains a large golden-shaped deterministic phrase cascade. |
+| Shipping brain | `PithIntegrations/LLM/OpenRouterCoachBrain.swift` | The hosted LLM that actually decides operations for users (default `google/gemma-4-31b-it`). |
 | Gate orchestrator | `scripts/run-stage-a-sentinel.py` (~624 lines) | Runs offline preflight FIRST, **stops** if it fails, only then runs hosted models. |
 | Bake-off | `docs/coach/eval-local/*matrix*.json` (16) + 5 python runners + 8 `models_*.txt` | Model selection sweeps. |
 | History report | `scripts/build-gate-history-report.py` (~713 lines) | Chronological trend of matrices — your own thrash detector. |
@@ -44,7 +44,7 @@ if utterance == "verify the automation is updating every day." {              //
 }
 ```
 
-The matching goldens assert those exact titles and the exact required spoken substrings. The scorer then computes `normalized(actual.summary) == normalized(title)` ([GoldenReplay.swift:517](VocalReviewCore/Eval/GoldenReplay.swift)) — comparing two constants written to match each other. Quantified: **11 of 27 branches use exact `==` equality on verbatim golden lines; the rest are `contains()` substrings lifted from golden utterances.** Several even hardcode redacted corpus-specific titles (`"Redacted gift plan"`, `"Search Contacts for the redacted number"`) and a reverse-engineered epoch (`1_802_563_200` for "on hold until spring"). There is zero parsing of meaning; the brain cannot answer any utterance it was not pre-wired for.
+The matching goldens assert those exact titles and the exact required spoken substrings. The scorer then computes `normalized(actual.summary) == normalized(title)` ([GoldenReplay.swift:517](PithCore/Eval/GoldenReplay.swift)) — comparing two constants written to match each other. Quantified: **11 of 27 branches use exact `==` equality on verbatim golden lines; the rest are `contains()` substrings lifted from golden utterances.** Several even hardcode redacted corpus-specific titles (`"Redacted gift plan"`, `"Search Contacts for the redacted number"`) and a reverse-engineered epoch (`1_802_563_200` for "on hold until spring"). There is zero parsing of meaning; the brain cannot answer any utterance it was not pre-wired for.
 
 ### 2.2 Ground truth was bent to the stand-in
 

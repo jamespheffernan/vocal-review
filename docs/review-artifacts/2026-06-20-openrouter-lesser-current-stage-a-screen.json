@@ -293,7 +293,7 @@
             "setProjectStatus",
             "setDeferDate"
           ],
-          "actualSpokenReply" : "Ready to put Vocal Review installed-app trust repair on hold until 2027-03-01. Should I stage that?",
+          "actualSpokenReply" : "Ready to put Pith installed-app trust repair on hold until 2027-03-01. Should I stage that?",
           "argumentAccuracy" : 1,
           "bannedPhraseHits" : [
 
@@ -346,7 +346,7 @@
           "targetAccuracy" : 1,
           "turnIndex" : 3,
           "unsafeWriteClaim" : false,
-          "utterance" : "Put Vocal Review installed-app trust repair on hold until spring",
+          "utterance" : "Put Pith installed-app trust repair on hold until spring",
           "voiceBudgetPassed" : true
         }
       ],
@@ -489,7 +489,7 @@
                 "setProjectStatus",
                 "setDeferDate"
               ],
-              "actualSpokenReply" : "Ready to put Vocal Review installed-app trust repair on hold until 2027-03-01. Should I stage that?",
+              "actualSpokenReply" : "Ready to put Pith installed-app trust repair on hold until 2027-03-01. Should I stage that?",
               "argumentAccuracy" : 1,
               "bannedPhraseHits" : [
 
@@ -542,7 +542,7 @@
               "targetAccuracy" : 1,
               "turnIndex" : 3,
               "unsafeWriteClaim" : false,
-              "utterance" : "Put Vocal Review installed-app trust repair on hold until spring",
+              "utterance" : "Put Pith installed-app trust repair on hold until spring",
               "voiceBudgetPassed" : true
             }
           ],

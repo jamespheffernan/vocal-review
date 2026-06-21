@@ -1,14 +1,14 @@
 ---
-title: "refactor: Add deterministic operation planning for Vocal Review"
+title: "refactor: Add deterministic operation planning for Pith"
 type: refactor
 date: 2026-06-18
 ---
 
-# refactor: Add deterministic operation planning for Vocal Review
+# refactor: Add deterministic operation planning for Pith
 
 ## Decision Brief
 
-Vocal Review should stop asking the model to invent the whole operation set from a raw utterance. The failed eval did not show Gemini losing to GPT-5.5. It showed both models missing the same paired obligation: the user asked for a new next action and a focused-task completion, but both models staged only the completion.
+Pith should stop asking the model to invent the whole operation set from a raw utterance. The failed eval did not show Gemini losing to GPT-5.5. It showed both models missing the same paired obligation: the user asked for a new next action and a focused-task completion, but both models staged only the completion.
 
 The fix is a narrow refactor, not a broader model hunt. Add a deterministic operation planner inside `ReviewEngine` that identifies required operation obligations before edit extraction. The model then fills uncertain slots. `ReviewEngine` still owns validation, staging, confirmation, and commit safety.
 
@@ -119,9 +119,9 @@ The first V1 obligation pair is:
 - **Goal:** Make the current miss impossible to hide behind model choice.
 - **Requirements:** R1, R8, R9.
 - **Dependencies:** None.
-- **Files:** `Fixtures/golden-opsets/stage-a-project-walk.jsonl`, `Fixtures/golden-opsets/transcript-ground-truth-regressions.jsonl`, `VocalReviewCoreTests/GoldenReplayTests.swift`, `VocalReviewCore/Eval/GoldenReplay.swift`.
+- **Files:** `Fixtures/golden-opsets/stage-a-project-walk.jsonl`, `Fixtures/golden-opsets/transcript-ground-truth-regressions.jsonl`, `PithCoreTests/GoldenReplayTests.swift`, `PithCore/Eval/GoldenReplay.swift`.
 - **Approach:** Extend fixture assertions with operation obligations and spoken-ledger consistency. Keep existing semantic scoring, but add a reason code when a required obligation is missing.
-- **Patterns to follow:** Current `ExpectedOperationAssertion` and failed-turn matrix output in `VocalReviewReplay`.
+- **Patterns to follow:** Current `ExpectedOperationAssertion` and failed-turn matrix output in `PithReplay`.
 - **Test scenarios:**
   - Given "Call the installed app from Applications and mark the first coach reply check done," replay fails unless both `createNextAction` and `markTaskDone` stage.
   - Given "Mark the first coach reply check done, and call the installed app from Applications," order does not matter.
@@ -135,7 +135,7 @@ The first V1 obligation pair is:
 - **Goal:** Detect the measured operation pair before model extraction.
 - **Requirements:** R1, R2, R3, R5.
 - **Dependencies:** U1.
-- **Files:** `VocalReviewCore/Engine/ReviewEngine.swift`, `VocalReviewCore/Brain/TurnContextEnvelope.swift`, `VocalReviewCoreTests/ReviewEngineTests.swift`.
+- **Files:** `PithCore/Engine/ReviewEngine.swift`, `PithCore/Brain/TurnContextEnvelope.swift`, `PithCoreTests/ReviewEngineTests.swift`.
 - **Approach:** Add engine-internal preflight values and a classifier for project-walk turns. V1 should detect two spans: an imperative next-action span and a focused-task completion span. The completion target must resolve from current task refs; the next action target is the current project.
 - **Patterns to follow:** Existing deterministic lanes in `ReviewEngine`, especially GitHub issue handling, inbox project first-action extraction, relative-date resolution, and target normalization.
 - **Test scenarios:**
@@ -151,7 +151,7 @@ The first V1 obligation pair is:
 - **Goal:** Reduce the edit model's job from operation invention to slot completion.
 - **Requirements:** R2, R3, R4.
 - **Dependencies:** U2.
-- **Files:** `VocalReviewIntegrations/LLM/OpenRouterCoachBrain.swift`, `VocalReviewIntegrations/LLM/OpenAIResponsesBrain.swift`, `VocalReviewIntegrations/LLM/SubmitTurnJSONSchema.swift`, `VocalReviewCore/Brain/SubmitTurnResult.swift`, `VocalReviewBackendTests/InProcessReviewBackendTests.swift`.
+- **Files:** `PithIntegrations/LLM/OpenRouterCoachBrain.swift`, `PithIntegrations/LLM/OpenAIResponsesBrain.swift`, `PithIntegrations/LLM/SubmitTurnJSONSchema.swift`, `PithCore/Brain/SubmitTurnResult.swift`, `PithBackendTests/InProcessReviewBackendTests.swift`.
 - **Approach:** When preflight returns obligations, include them in the edit prompt and schema. The model fills titles, note text, tags, destinations, or clarifying questions for open slots. The prompt must say that missing required slots should produce clarification, not a partial operation set.
 - **Patterns to follow:** Current strict JSON edit extraction and OpenRouter request-policy handling.
 - **Test scenarios:**
@@ -166,7 +166,7 @@ The first V1 obligation pair is:
 - **Goal:** Merge deterministic obligations and model-filled slots without creating a second mutation boundary.
 - **Requirements:** R4, R5, R6.
 - **Dependencies:** U3.
-- **Files:** `VocalReviewCore/Engine/ReviewEngine.swift`, `VocalReviewCore/Operations/OperationPolicy.swift`, `VocalReviewCoreTests/ReviewEngineTests.swift`.
+- **Files:** `PithCore/Engine/ReviewEngine.swift`, `PithCore/Operations/OperationPolicy.swift`, `PithCoreTests/ReviewEngineTests.swift`.
 - **Approach:** Convert obligations plus slots into candidate `OperationProposal` values immediately before the existing normalization, `RelativeDateResolver`, `OperationPolicy.validate`, and staging path. The assembler must return a clarification if any required obligation cannot become a valid proposal.
 - **Patterns to follow:** Existing `apply` flow, `normalizedProposal`, `retractTarget`, and `confirmationBypassReason`.
 - **Test scenarios:**
@@ -181,7 +181,7 @@ The first V1 obligation pair is:
 - **Goal:** Make spoken output match the staging ledger.
 - **Requirements:** R7, R8.
 - **Dependencies:** U4.
-- **Files:** `VocalReviewCore/Engine/ReviewEngine.swift`, `VocalReviewCoreTests/ReviewEngineTests.swift`, `VocalReviewBackend/Evaluation/ProviderEvaluationReport.swift`.
+- **Files:** `PithCore/Engine/ReviewEngine.swift`, `PithCoreTests/ReviewEngineTests.swift`, `PithBackend/Evaluation/ProviderEvaluationReport.swift`.
 - **Approach:** For planned turns, produce a compact deterministic readback after accepted refs exist. Keep the model for coaching questions when no operation plan exists. Existing reply safety checks still run.
 - **Patterns to follow:** Current `finalizedReply`, `replyWithCreateProjectDisclosure`, and accepted-tag disclosure logic.
 - **Test scenarios:**
@@ -196,7 +196,7 @@ The first V1 obligation pair is:
 - **Goal:** Prevent the new planner from overfitting to one sentence.
 - **Requirements:** R8, R9.
 - **Dependencies:** U1, U5.
-- **Files:** `VocalReviewReplay/VocalReviewReplay.swift`, `VocalReviewBackend/Evaluation/BackendReplayRunner.swift`, `VocalReviewBackend/Evaluation/ProviderEvaluationReport.swift`, `docs/coach/eval-local/openrouter-regression-focused-matrix.json`, `docs/review-artifacts/`.
+- **Files:** `PithReplay/PithReplay.swift`, `PithBackend/Evaluation/BackendReplayRunner.swift`, `PithBackend/Evaluation/ProviderEvaluationReport.swift`, `docs/coach/eval-local/openrouter-regression-focused-matrix.json`, `docs/review-artifacts/`.
 - **Approach:** Add scorecard fields for missed obligations, unsupported extras, partial-invalid behavior, and spoken-ledger mismatch. Keep exact, semantic, argument, and target scoring.
 - **Patterns to follow:** The current focused matrix reports in `docs/review-artifacts/2026-06-18-openrouter-new-infra-stage-a-focused.md` and `docs/review-artifacts/2026-06-18-openrouter-new-infra-inbox-focused.md`.
 - **Test scenarios:**
@@ -211,7 +211,7 @@ The first V1 obligation pair is:
 - **Goal:** Move acceptance back to the real app boundary.
 - **Requirements:** R10.
 - **Dependencies:** U6.
-- **Files:** `scripts/install-vocal-review.sh`, `docs/review-artifacts/`.
+- **Files:** `scripts/install-pith.sh`, `docs/review-artifacts/`.
 - **Approach:** After local replay passes, rebuild and relaunch the installed app through the repo install path. Drive the Stage A utterance through the installed app and capture the audit artifact that proves both operations staged before commit.
 - **Patterns to follow:** Existing installed-app trust-repair workflow and audit persistence.
 - **Test scenarios:**
@@ -285,8 +285,8 @@ An adversarial reviewer attacked the first proposal before this plan was written
 ## Sources and Research
 
 - Current failure evidence: `docs/review-artifacts/2026-06-18-openrouter-new-infra-stage-a-focused.md`.
-- Transcript fixture evidence: `docs/review-artifacts/2026-06-18-openrouter-new-infra-inbox-focused.md` and `docs/review-artifacts/2026-06-18-vocal-review-transcript-eval-sources.md`.
-- Existing architecture precedent: `docs/plans/2026-06-13-003-improve-provider-evaluation-plan.md`, `VocalReviewCore/Engine/ReviewEngine.swift`, `VocalReviewCore/Operations/OperationPolicy.swift`, `VocalReviewIntegrations/LLM/OpenRouterCoachBrain.swift`.
+- Transcript fixture evidence: `docs/review-artifacts/2026-06-18-openrouter-new-infra-inbox-focused.md` and `docs/review-artifacts/2026-06-18-pith-transcript-eval-sources.md`.
+- Existing architecture precedent: `docs/plans/2026-06-13-003-improve-provider-evaluation-plan.md`, `PithCore/Engine/ReviewEngine.swift`, `PithCore/Operations/OperationPolicy.swift`, `PithIntegrations/LLM/OpenRouterCoachBrain.swift`.
 - Prior local learning: the durable shape is split brain, deterministic mutation boundary, and replay fixtures as proof; the GitHub issue lane already uses deterministic recognition before normal flow.
 - External guidance: OpenAI's agent guide recommends eval baselines before model optimization and guardrails around production agents: https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/.
 - External guidance: OpenAI's developer track recommends structured outputs when model output feeds the application: https://developers.openai.com/tracks/building-agents.

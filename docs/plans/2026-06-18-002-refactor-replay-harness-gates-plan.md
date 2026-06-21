@@ -1,14 +1,14 @@
 ---
-title: "refactor: Split Vocal Review replay into agent tool and harness gates"
+title: "refactor: Split Pith replay into agent tool and harness gates"
 type: refactor
 date: 2026-06-18
 ---
 
-# refactor: Split Vocal Review replay into agent tool and harness gates
+# refactor: Split Pith replay into agent tool and harness gates
 
 ## Decision Brief
 
-Yes: this is a case where Vocal Review should put a sharper tool contract in the agent path instead of asking the model to generate the whole turn.
+Yes: this is a case where Pith should put a sharper tool contract in the agent path instead of asking the model to generate the whole turn.
 
 The model should infer fuzzy intent and fill slots. The app should own target binding, product policy, flow, state mutation, final-state proof, and voice safety. Today the code already has the pieces: `EditExtractionResult.operations` works like a tool-call list, `OperationPolicy.validate` protects the mutation path, `ReviewEngine` has deterministic preflights, and replay scores operation, argument, target, flow, voice, and provider error signals. The weak point is that the harness still compresses most of those signals into `semanticPassed`.
 
@@ -33,9 +33,9 @@ That makes model selection noisy. A provider-format failure should not count as 
 
 The latest OpenRouter sweep adds one more constraint. Qwen 3.7 Plus and Max failed every current request policy with `invalidJSON`, while Kimi K2.7 Code failed intermittently with `missingContent`. Those failures are not debuggable from error class alone. The harness needs lane attribution plus bounded failed-response evidence before we can tell whether a provider needs a parser repair, retry, prompt change, or exclusion.
 
-The code is ready for a cleaner split. `GoldenReplay.swift` already loads per-turn operation assertions and computes operation recall, precision, argument accuracy, target accuracy, flow, voice budget, and provider error class. `ProviderEvaluationReport.swift` already aggregates core metrics. `VocalReviewReplay.swift` already emits matrix rows and failed-turn boundaries. `ReviewEngine.swift` already contains deterministic rules for retracting the latest staged change, hold-until-date, complete-and-waiting, complete-task-plus-project-done, multi-drop, due today, Someday, and mark-reviewed.
+The code is ready for a cleaner split. `GoldenReplay.swift` already loads per-turn operation assertions and computes operation recall, precision, argument accuracy, target accuracy, flow, voice budget, and provider error class. `ProviderEvaluationReport.swift` already aggregates core metrics. `PithReplay.swift` already emits matrix rows and failed-turn boundaries. `ReviewEngine.swift` already contains deterministic rules for retracting the latest staged change, hold-until-date, complete-and-waiting, complete-task-plus-project-done, multi-drop, due today, Someday, and mark-reviewed.
 
-The proposed change does not make Vocal Review command-driven. The user still speaks naturally. The model gets fewer things to invent.
+The proposed change does not make Pith command-driven. The user still speaks naturally. The model gets fewer things to invent.
 
 ---
 
@@ -184,7 +184,7 @@ The names can change during implementation. The contract matters: one turn can e
 
 - **Goal:** Stop hiding distinct failures behind `semanticPassed`.
 - **Requirements:** R1, R2, R3, R4, R5.
-- **Files:** `VocalReviewCore/Eval/GoldenReplay.swift`, `VocalReviewCoreTests/GoldenReplayTests.swift`, `VocalReviewBackend/Evaluation/ProviderEvaluationReport.swift`, `VocalReviewBackendTests/RuntimeProfileTests.swift`, `VocalReviewReplay/VocalReviewReplay.swift`.
+- **Files:** `PithCore/Eval/GoldenReplay.swift`, `PithCoreTests/GoldenReplayTests.swift`, `PithBackend/Evaluation/ProviderEvaluationReport.swift`, `PithBackendTests/RuntimeProfileTests.swift`, `PithReplay/PithReplay.swift`.
 - **Approach:** Add `ReplayGateScores` to `ReplayTurnScore`. Compute gates from existing values first: provider error class, missing or extra operations, argument accuracy, target accuracy, forbidden operations, flow, voice budget, banned phrases, and required phrases. Keep `semanticPassed` as the rollup. Mark `policy` as `notMeasured` until U6 emits policy events. Add planner-eligible aggregate counts to the backend report and matrix markdown.
 - **Tests:**
   - Provider error fails the provider gate and the rollup.
@@ -199,7 +199,7 @@ The names can change during implementation. The contract matters: one turn can e
 
 - **Goal:** Make provider failures debuggable before running more broad matrices.
 - **Requirements:** R4, R14, R15, R16.
-- **Files:** `VocalReviewCore/Brain/SubmitTurnResult.swift`, `VocalReviewIntegrations/LLM/OpenRouterCoachBrain.swift`, `VocalReviewIntegrations/LLM/OpenAIResponsesBrain.swift`, `VocalReviewIntegrations/LLM/CodexAppServerBrain.swift`, `VocalReviewBackend/Evaluation/BackendReplayRunner.swift`, `VocalReviewReplay/VocalReviewReplay.swift`.
+- **Files:** `PithCore/Brain/SubmitTurnResult.swift`, `PithIntegrations/LLM/OpenRouterCoachBrain.swift`, `PithIntegrations/LLM/OpenAIResponsesBrain.swift`, `PithIntegrations/LLM/CodexAppServerBrain.swift`, `PithBackend/Evaluation/BackendReplayRunner.swift`, `PithReplay/PithReplay.swift`.
 - **Approach:** Capture one trace per provider call. Start with lane, provider, model, request policy, schema mode, supported params, timeout, latency, error class, and a bounded redacted failure excerpt or artifact pointer. Attach traces to `ReplayTurnResult` and matrix JSON. Markdown should summarize counts by lane and link failed-response artifacts when present.
 - **Tests:**
   - `invalidJSON` from edit extraction marks the edit lane and stores bounded failed-response evidence.
@@ -213,7 +213,7 @@ The names can change during implementation. The contract matters: one turn can e
 
 - **Goal:** Prove state, not only emitted operations.
 - **Requirements:** R1, R2, R10, R11.
-- **Files:** `VocalReviewCore/Eval/GoldenReplay.swift`, `VocalReviewCoreTests/GoldenReplayTests.swift`, `VocalReviewBackend/Evaluation/BackendReplayRunner.swift`, `Fixtures/golden-opsets/stage-a-project-walk.jsonl`, `Fixtures/golden-opsets/june-12-mark-reviewed.jsonl`.
+- **Files:** `PithCore/Eval/GoldenReplay.swift`, `PithCoreTests/GoldenReplayTests.swift`, `PithBackend/Evaluation/BackendReplayRunner.swift`, `Fixtures/golden-opsets/stage-a-project-walk.jsonl`, `Fixtures/golden-opsets/june-12-mark-reviewed.jsonl`.
 - **Approach:** Add `expectedSnapshot` to `GoldenTurnCase`. Capture both pre-turn alias context and post-turn snapshot in `ReplayTurnResult`. Resolve aliases such as `latestStagedChange` against the pre-turn snapshot, then test active staged refs, retracted staged refs, staged count, focus index, stage, substep, and pending confirmation against the post-turn snapshot.
 - **Tests:**
   - A retract turn fails when the operation appears but the staged ref stays active.
@@ -226,7 +226,7 @@ The names can change during implementation. The contract matters: one turn can e
 
 - **Goal:** Keep bad fixtures from polluting provider matrices.
 - **Requirements:** R12, R13.
-- **Files:** `VocalReviewCore/Eval/GoldenReplay.swift`, `VocalReviewCoreTests/GoldenReplayTests.swift`, `VocalReviewReplay/VocalReviewReplay.swift`, `Fixtures/golden-opsets/README.md`.
+- **Files:** `PithCore/Eval/GoldenReplay.swift`, `PithCoreTests/GoldenReplayTests.swift`, `PithReplay/PithReplay.swift`, `Fixtures/golden-opsets/README.md`.
 - **Approach:** Add a `GoldenFixtureValidator` that runs after JSONL load. It should reject destructive expected operations without target assertions, duplicate ambiguous staged-ref aliases, unknown snapshot assertion keys, and mismatched assertion counts where order matters.
 - **Tests:**
   - `dropTask`, `markTaskDone`, `setProjectStatus`, `moveToSomeday`, and `retract` require target or staged-ref assertions.
@@ -237,7 +237,7 @@ The names can change during implementation. The contract matters: one turn can e
 
 - **Goal:** Reduce model-owned generation without removing natural speech.
 - **Requirements:** R6, R7, R8, R9.
-- **Files:** `VocalReviewCore/Brain/SubmitTurnResult.swift`, `VocalReviewIntegrations/LLM/SubmitTurnJSONSchema.swift`, `VocalReviewIntegrations/LLM/OpenRouterCoachBrain.swift`, `VocalReviewIntegrations/LLM/OpenAIResponsesBrain.swift`, `VocalReviewCore/Engine/ReviewEngine.swift`, `VocalReviewCoreTests/ReviewEngineTests.swift`, `VocalReviewCoreTests/SubmitTurnSchemaTests.swift`.
+- **Files:** `PithCore/Brain/SubmitTurnResult.swift`, `PithIntegrations/LLM/SubmitTurnJSONSchema.swift`, `PithIntegrations/LLM/OpenRouterCoachBrain.swift`, `PithIntegrations/LLM/OpenAIResponsesBrain.swift`, `PithCore/Engine/ReviewEngine.swift`, `PithCoreTests/ReviewEngineTests.swift`, `PithCoreTests/SubmitTurnSchemaTests.swift`.
 - **Approach:** Keep `EditExtractionResult.operations`, but describe it as tool selection in prompts and schema comments. Add source span and model confidence where useful. Force unsupported extras through existing policy rejection. Clamp spoken replies against accepted operations, but keep the natural spoken lane when it is truthful and concise. Do not replace the voice model with a mechanical ledger readout unless the ledger and spoken reply conflict.
 - **Tests:**
   - A model may fill a next-action title, waiting-for title, date, destination, or note text.
@@ -250,7 +250,7 @@ The names can change during implementation. The contract matters: one turn can e
 
 - **Goal:** Make product rules testable as product rules.
 - **Requirements:** R1, R8.
-- **Files:** `VocalReviewCore/Engine/ReviewEngine.swift`, `VocalReviewCore/Engine/ReviewPolicyResolver.swift`, `VocalReviewCoreTests/ReviewEngineTests.swift`, `VocalReviewCoreTests/OperationPolicyTests.swift`.
+- **Files:** `PithCore/Engine/ReviewEngine.swift`, `PithCore/Engine/ReviewPolicyResolver.swift`, `PithCoreTests/ReviewEngineTests.swift`, `PithCoreTests/OperationPolicyTests.swift`.
 - **Approach:** Extract the existing deterministic review rules into an internal resolver after U1 through U3 land. Preserve behavior first. The resolver should accept utterance, context, proposed tool requests, and fixed review date, then return repaired proposals, pruned proposals, deterministic reply hint, and policy events. Those events turn the policy gate from `notMeasured` into pass or fail.
 - **Tests:**
   - `move on` stages `markProjectReviewed` and advances.
@@ -265,7 +265,7 @@ The names can change during implementation. The contract matters: one turn can e
 
 - **Goal:** Grow coverage without lowering trust.
 - **Requirements:** R10, R12, R13.
-- **Files:** `Fixtures/golden-opsets/README.md`, `Fixtures/golden-opsets/corpus-manifest.json`, `VocalReviewReplay/VocalReviewReplay.swift`, `docs/review-artifacts/2026-06-18-older-successful-session-corpus-candidates.md`.
+- **Files:** `Fixtures/golden-opsets/README.md`, `Fixtures/golden-opsets/corpus-manifest.json`, `PithReplay/PithReplay.swift`, `docs/review-artifacts/2026-06-18-older-successful-session-corpus-candidates.md`.
 - **Approach:** Register committed fixtures in a manifest with source session, confidence tier, fixture owner, redaction status, session fixture, and expected state coverage. Use the older June 9 and June 12 candidates only after U1 through U4 make failures interpretable.
 - **Tests:**
   - All committed fixtures have manifest rows.
@@ -287,8 +287,8 @@ The names can change during implementation. The contract matters: one turn can e
 
 ## Acceptance Gates
 
-- `xcodebuild test -project VocalReview.xcodeproj -scheme VocalReview -destination 'platform=macOS' -only-testing:VocalReviewCoreTests/GoldenReplayTests -only-testing:VocalReviewCoreTests/ReviewEngineTests -only-testing:VocalReviewCoreTests/SubmitTurnSchemaTests -only-testing:VocalReviewBackendTests/RuntimeProfileTests` passes.
-- `VocalReviewReplay all-golden --profile fixture-offline` passes all committed fixtures.
+- `xcodebuild test -project Pith.xcodeproj -scheme Pith -destination 'platform=macOS' -only-testing:PithCoreTests/GoldenReplayTests -only-testing:PithCoreTests/ReviewEngineTests -only-testing:PithCoreTests/SubmitTurnSchemaTests -only-testing:PithBackendTests/RuntimeProfileTests` passes.
+- `PithReplay all-golden --profile fixture-offline` passes all committed fixtures.
 - A hosted matrix report includes gate counts, provider-call lane counts, planner-eligible counts, final-state failures, and bounded failed-response evidence.
 - The latest contender matrix can distinguish provider compatibility failures from tool-plan failures and can say which turns counted toward model-quality scoring.
 - The installed app path remains a separate release proof after code behavior changes.
@@ -298,14 +298,14 @@ The names can change during implementation. The contract matters: one turn can e
 ## Source Evidence
 
 - `docs/review-artifacts/2026-06-18-last30days-harness-research-summary.md`
-- `docs/review-artifacts/2026-06-18-vocal-review-harness-system-map.md`
+- `docs/review-artifacts/2026-06-18-pith-harness-system-map.md`
 - `docs/review-artifacts/2026-06-18-coding-model-harness-analysis.md`
 - `docs/review-artifacts/2026-06-18-openrouter-latest-contenders-all-golden.md`
 - `docs/review-artifacts/2026-06-18-openrouter-latest-contenders-compat-all-golden.md`
-- `VocalReviewCore/Eval/GoldenReplay.swift`
-- `VocalReviewCore/Engine/ReviewEngine.swift`
-- `VocalReviewCore/Operations/OperationPolicy.swift`
-- `VocalReviewCore/Brain/SubmitTurnResult.swift`
-- `VocalReviewBackend/Evaluation/BackendReplayRunner.swift`
-- `VocalReviewBackend/Evaluation/ProviderEvaluationReport.swift`
-- `VocalReviewReplay/VocalReviewReplay.swift`
+- `PithCore/Eval/GoldenReplay.swift`
+- `PithCore/Engine/ReviewEngine.swift`
+- `PithCore/Operations/OperationPolicy.swift`
+- `PithCore/Brain/SubmitTurnResult.swift`
+- `PithBackend/Evaluation/BackendReplayRunner.swift`
+- `PithBackend/Evaluation/ProviderEvaluationReport.swift`
+- `PithReplay/PithReplay.swift`

@@ -1,4 +1,4 @@
-# Vocal Review Harness Integration Status
+# Pith Harness Integration Status
 
 Date: 2026-06-19
 
@@ -23,7 +23,7 @@ The harness now separates smoke from quality:
 - Golden fixtures can assert semantic staged refs such as `staged:active:createProject:first`.
 - Scoring accepts intent-equivalent title and spoken-content matches while keeping banned phrases strict.
 - Final operations record attribution: brain, deterministic preflight, deterministic policy, confirmation, or auto-review mark.
-- Deterministic policy can run in `enabled` or `disabled` mode through profile config, CLI flags, and `VOCAL_REVIEW_DETERMINISTIC_POLICY_MODE`.
+- Deterministic policy can run in `enabled` or `disabled` mode through profile config, CLI flags, and `PITH_DETERMINISTIC_POLICY_MODE`.
 
 ## Held-Out Corpus
 
@@ -58,13 +58,13 @@ The weak lanes remain conversational state, target binding, and deterministic pr
 Passed:
 
 ```bash
-xcodebuild -project VocalReview.xcodeproj -scheme VocalReviewReplay -configuration Debug build
+xcodebuild -project Pith.xcodeproj -scheme PithReplay -configuration Debug build
 ```
 
 Passed:
 
 ```bash
-/Users/jamesheffernan/Library/Developer/Xcode/DerivedData/VocalReview-bfvcxanrannmgkayojrqzzpxevre/Build/Products/Debug/VocalReviewReplay all-golden --profile fixture-offline --verbose
+/Users/jamesheffernan/Library/Developer/Xcode/DerivedData/Pith-bfvcxanrannmgkayojrqzzpxevre/Build/Products/Debug/PithReplay all-golden --profile fixture-offline --verbose
 ```
 
 Result:
@@ -78,27 +78,27 @@ Result:
 Passed:
 
 ```bash
-xcodebuild test -project VocalReview.xcodeproj -scheme VocalReview \
+xcodebuild test -project Pith.xcodeproj -scheme Pith \
   -destination 'platform=macOS,arch=arm64' -parallel-testing-enabled NO \
-  -only-testing:VocalReviewCoreTests/GoldenReplayTests \
-  -only-testing:VocalReviewCoreTests/ReviewEngineTests \
-  -only-testing:VocalReviewBackendTests/RuntimeProfileTests \
-  -only-testing:VocalReviewBackendTests/InProcessReviewBackendTests/testFixtureOfflineRunsCommittedGoldenCorpus
+  -only-testing:PithCoreTests/GoldenReplayTests \
+  -only-testing:PithCoreTests/ReviewEngineTests \
+  -only-testing:PithBackendTests/RuntimeProfileTests \
+  -only-testing:PithBackendTests/InProcessReviewBackendTests/testFixtureOfflineRunsCommittedGoldenCorpus
 ```
 
 Passed:
 
 ```bash
-xcodebuild test -project VocalReview.xcodeproj -scheme VocalReview \
+xcodebuild test -project Pith.xcodeproj -scheme Pith \
   -destination 'platform=macOS,arch=arm64' -parallel-testing-enabled NO \
-  -only-testing:VocalReviewBackendTests/InProcessReviewBackendTests/testFixtureOfflineSmokeFailsUnwiredHeldOutStyleCase
+  -only-testing:PithBackendTests/InProcessReviewBackendTests/testFixtureOfflineSmokeFailsUnwiredHeldOutStyleCase
 ```
 
 Passed:
 
 ```bash
 python3 scripts/run-stage-a-sentinel.py --mode offline \
-  --replay-binary /Users/jamesheffernan/Library/Developer/Xcode/DerivedData/VocalReview-bfvcxanrannmgkayojrqzzpxevre/Build/Products/Debug/VocalReviewReplay \
+  --replay-binary /Users/jamesheffernan/Library/Developer/Xcode/DerivedData/Pith-bfvcxanrannmgkayojrqzzpxevre/Build/Products/Debug/PithReplay \
   --output-json docs/review-artifacts/2026-06-19-stage-a-sentinel-offline.json \
   --output-md docs/review-artifacts/2026-06-19-stage-a-sentinel-offline.md
 ```
@@ -120,8 +120,8 @@ bash -n scripts/run-pre-release-gates.sh
 python3 scripts/run-hosted-quality-gate.py --print-cache-key
 OPENROUTER_API_KEY=dummy python3 scripts/run-hosted-quality-gate.py \
   --replay-binary /bin/echo \
-  --output-json /tmp/vocal-review-fake-gate.json \
-  --output-md /tmp/vocal-review-fake-gate.md \
+  --output-json /tmp/pith-fake-gate.json \
+  --output-md /tmp/pith-fake-gate.md \
   --timeout-seconds 5
 ```
 
@@ -130,7 +130,7 @@ The fake-binary check exits nonzero because `/bin/echo` writes no matrix artifac
 Passed hosted Stage A smoke over DeepSeek V3.2 and DeepSeek V4 Pro:
 
 ```bash
-OPENROUTER_API_KEY="$KEY" /Users/jamesheffernan/Library/Developer/Xcode/DerivedData/VocalReview-bfvcxanrannmgkayojrqzzpxevre/Build/Products/Debug/VocalReviewReplay matrix \
+OPENROUTER_API_KEY="$KEY" /Users/jamesheffernan/Library/Developer/Xcode/DerivedData/Pith-bfvcxanrannmgkayojrqzzpxevre/Build/Products/Debug/PithReplay matrix \
   --models-file docs/coach/eval-local/openrouter-stage-a-sentinel-matrix.json \
   --fixture Fixtures/golden-opsets/stage-a-project-walk.jsonl \
   --session-fixture stage-a \
@@ -155,8 +155,8 @@ Result:
 - `docs/review-artifacts/2026-06-19-stage-a-sentinel-offline.json`
 - `docs/review-artifacts/2026-06-19-openrouter-stage-a-verdict-smoke.md`
 - `docs/review-artifacts/2026-06-19-openrouter-stage-a-verdict-smoke.json`
-- `docs/review-artifacts/2026-06-18-vocal-review-gate-history-report.md`
-- `docs/review-artifacts/2026-06-18-vocal-review-gate-history-summary.json`
+- `docs/review-artifacts/2026-06-18-pith-gate-history-report.md`
+- `docs/review-artifacts/2026-06-18-pith-gate-history-summary.json`
 
 ## Remaining Gaps
 

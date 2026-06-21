@@ -1,12 +1,12 @@
 ---
-title: "feat: Add the two-call Vocal Review coach brain"
+title: "feat: Add the two-call Pith coach brain"
 type: feat
 status: completed
 date: 2026-06-06
 origin: docs/plans/2026-06-06-coach-behavior-spec.md
 ---
 
-# feat: Add the two-call Vocal Review coach brain
+# feat: Add the two-call Pith coach brain
 
 ## Summary
 
@@ -85,9 +85,9 @@ sequenceDiagram
 - **Goal:** Add domain types for spoken coach turns and edit extraction, while preserving test fakes.
 - **Requirements:** R1, R2, R3
 - **Dependencies:** None
-- **Files:** Modify `VocalReviewCore/Brain/SubmitTurnResult.swift`; create `VocalReviewCore/Brain/CoachBrain.swift`; modify `VocalReviewCoreTests/SubmitTurnSchemaTests.swift`; modify `VocalReviewCoreTests/GoldenReplayTests.swift`.
+- **Files:** Modify `PithCore/Brain/SubmitTurnResult.swift`; create `PithCore/Brain/CoachBrain.swift`; modify `PithCoreTests/SubmitTurnSchemaTests.swift`; modify `PithCoreTests/GoldenReplayTests.swift`.
 - **Approach:** Keep `SubmitTurnResult` only as a compatibility or test adapter if needed, but make `ReviewEngine` depend on `CoachBrain` with `makeSpokenTurn(_:)` and `extractEdits(_:spokenTurn:)`.
-- **Patterns to follow:** `FakeLLMBrain` in `VocalReviewCore/Brain/SubmitTurnResult.swift`; `GoldenReplayRunner` in `VocalReviewCore/Eval/GoldenReplay.swift`.
+- **Patterns to follow:** `FakeLLMBrain` in `PithCore/Brain/SubmitTurnResult.swift`; `GoldenReplayRunner` in `PithCore/Eval/GoldenReplay.swift`.
 - **Test scenarios:** A fake coach can return a spoken turn with no edits; a fake coach can return two edit proposals after the spoken turn; old schema round-trip coverage is replaced with spoken-turn and edit-extraction round trips.
 - **Verification:** Unit tests compile without requiring any hosted model key.
 
@@ -96,7 +96,7 @@ sequenceDiagram
 - **Goal:** Make the engine call speech then edits, stage only accepted edit proposals, and detect speech/edit mismatch.
 - **Requirements:** R1, R4, R5, R6, R7
 - **Dependencies:** U1
-- **Files:** Modify `VocalReviewCore/Engine/ReviewEngine.swift`; modify `VocalReviewCore/Operations/OperationPolicy.swift`; create `VocalReviewCore/Operations/RelativeDateResolver.swift`; modify `VocalReviewCoreTests/ReviewEngineTests.swift`; modify `VocalReviewCoreTests/OperationPolicyTests.swift`.
+- **Files:** Modify `PithCore/Engine/ReviewEngine.swift`; modify `PithCore/Operations/OperationPolicy.swift`; create `PithCore/Operations/RelativeDateResolver.swift`; modify `PithCoreTests/ReviewEngineTests.swift`; modify `PithCoreTests/OperationPolicyTests.swift`.
 - **Approach:** Add a small guard that checks unsafe write-claim words in the spoken turn when no accepted edits survive validation. Keep the existing pending-confirmation and ledger logic, but reject model-initiated review/status ops unless explicit user language is present.
 - **Execution note:** Characterize current engine behavior with tests before replacing the constructor and submit loop.
 - **Patterns to follow:** `containsUnsafeWriteClaim`, `finalizedReply`, and `OperationTagPolicy.validationClarification`.
@@ -108,7 +108,7 @@ sequenceDiagram
 - **Goal:** Provide a production-shaped hosted adapter with separate prompts, models, and schema-constrained edit extraction.
 - **Requirements:** R1, R2, R3, R9
 - **Dependencies:** U1
-- **Files:** Create `VocalReviewIntegrations/LLM/OpenRouterCoachBrain.swift`; modify `VocalReviewIntegrations/LLM/SubmitTurnJSONSchema.swift`; modify `VocalReviewTests/OpenAIResponsesBrainTests.swift`.
+- **Files:** Create `PithIntegrations/LLM/OpenRouterCoachBrain.swift`; modify `PithIntegrations/LLM/SubmitTurnJSONSchema.swift`; modify `PithTests/OpenAIResponsesBrainTests.swift`.
 - **Approach:** Use `OPENROUTER_API_KEY`, endpoint `https://openrouter.ai/api/v1/chat/completions`, `messages`, and `response_format: { type: "json_schema", json_schema: { name, strict, schema } }` for edit extraction. The spoken request uses the v4 prompt as system context and requests plain speech only. Keep `OpenAIResponsesBrain` as a fallback/legacy adapter if it still compiles, but do not make it the default.
 - **Patterns to follow:** `OpenAIResponsesBrain.makeRequestData`, `SubmitTurnJSONSchema.schema`, and `SubmitTurnResultTextDecoder`.
 - **Test scenarios:** Request body uses `google/gemma-4-31b-it` by default; edit request contains `response_format.type=json_schema`; schema has `additionalProperties=false`; chat-completion responses decode from `choices[0].message.content`; missing API key throws before network work.
@@ -119,7 +119,7 @@ sequenceDiagram
 - **Goal:** Feed the coach the §2 data explicitly, especially date/day and cross-project `SIGNAL:` lines.
 - **Requirements:** R4, R8
 - **Dependencies:** U1
-- **Files:** Modify `VocalReviewCore/Brain/TurnContextEnvelope.swift`; create `VocalReviewCore/Domain/ReviewSignal.swift`; create `VocalReviewCore/Engine/ReviewSignalComputer.swift`; modify `VocalReviewCore/Fixtures/ReviewFixtures.swift`; add `VocalReviewCoreTests/ReviewSignalComputerTests.swift`.
+- **Files:** Modify `PithCore/Brain/TurnContextEnvelope.swift`; create `PithCore/Domain/ReviewSignal.swift`; create `PithCore/Engine/ReviewSignalComputer.swift`; modify `PithCore/Fixtures/ReviewFixtures.swift`; add `PithCoreTests/ReviewSignalComputerTests.swift`.
 - **Approach:** Add `reviewDate`, `reviewDay`, and `[ReviewSignal]` to the context envelope. Compute obvious shared-context, shared-waiting, duplicate, orphan, and stalled aggregate signals from the current review snapshot.
 - **Patterns to follow:** `ReferenceResolver.makeFocusContext` and `ReviewSession.previewStageA`.
 - **Test scenarios:** Date/day encode deterministically; shared `Phone` or `Agendas : Priya` tags produce batch/waiting signals; duplicate project names produce a duplicate signal; no unrelated signal is emitted for a healthy single project.
@@ -130,11 +130,11 @@ sequenceDiagram
 - **Goal:** Make the regression surface match §8's full-session risk, not only isolated single turns.
 - **Requirements:** R6, R7, R10
 - **Dependencies:** U1, U2, U3
-- **Files:** Modify `VocalReviewCore/Eval/GoldenReplay.swift`; modify `VocalReviewReplay/VocalReviewReplay.swift`; update `Fixtures/golden-opsets/stage-a-project-walk.jsonl`; reference `docs/coach/eval-local/run_sessions.py`.
+- **Files:** Modify `PithCore/Eval/GoldenReplay.swift`; modify `PithReplay/PithReplay.swift`; update `Fixtures/golden-opsets/stage-a-project-walk.jsonl`; reference `docs/coach/eval-local/run_sessions.py`.
 - **Approach:** Replay through `CoachBrain`, record spoken budget, accepted operations, rejected operations, and flow per turn. Keep live model validation opt-in through environment keys; unit tests stay offline.
 - **Patterns to follow:** `ReplayTurnResult` and the existing JSONL fixtures.
 - **Test scenarios:** Full three-turn fixture records create/complete, retract, and hold-until-spring without unsafe write claims; replay fails when expected operations are dropped; replay flags auto status/review ops.
-- **Verification:** `VocalReviewCoreTests` can run offline and the CLI can point at `docs/coach/eval-local/run_sessions.py` for live model bakeoff work.
+- **Verification:** `PithCoreTests` can run offline and the CLI can point at `docs/coach/eval-local/run_sessions.py` for live model bakeoff work.
 
 ---
 
@@ -159,6 +159,6 @@ sequenceDiagram
 
 - Origin: `docs/plans/2026-06-06-coach-behavior-spec.md`, especially §2 and §8.
 - Kickoff: `docs/plans/2026-06-06-codex-coach-kickoff.md`.
-- Existing architecture: `docs/plans/2026-06-04-feat-vocal-review-native-rebuild-architecture-plan.md`.
+- Existing architecture: `docs/plans/2026-06-04-feat-pith-native-rebuild-architecture-plan.md`.
 - OpenRouter docs: Chat Completions requests use `/api/v1/chat/completions`; structured outputs use `response_format` with `type=json_schema`, `strict=true`, and a JSON Schema object.
 - OpenAI context hub: Responses API remains the primary OpenAI path, and model names should avoid deprecated GPT-4/GPT-3.5 families; the OpenAI/Codex fallback keeps the user-preferred `gpt-5.5` default.

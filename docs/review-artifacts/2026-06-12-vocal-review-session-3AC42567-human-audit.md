@@ -1,6 +1,6 @@
-# Vocal Review Human Audit - 2026-06-12
+# Pith Human Audit - 2026-06-12
 
-This is the human-readable audit packet for Vocal Review session `3AC42567-0EF3-4983-A5EC-35BB30829ECF`. It replaces the raw event dump for review on Turf Review. The raw audit remains available for forensic detail, but this packet puts each decision beside the words that produced it.
+This is the human-readable audit packet for Pith session `3AC42567-0EF3-4983-A5EC-35BB30829ECF`. It replaces the raw event dump for review on Turf Review. The raw audit remains available for forensic detail, but this packet puts each decision beside the words that produced it.
 
 ## Status
 
@@ -540,10 +540,10 @@ Only turns that introduced a staged decision appear here. This keeps the audit r
 
 ## Source Files
 
-- Raw audit: `/Users/jamesheffernan/Library/Application Support/Vocal Review/Audits/3AC42567-0EF3-4983-A5EC-35BB30829ECF.md`
-- Session JSON: `/Users/jamesheffernan/Library/Application Support/Vocal Review/Sessions/3AC42567-0EF3-4983-A5EC-35BB30829ECF.json`
-- Pre-commit backup: `/Users/jamesheffernan/Library/Application Support/Vocal Review/Sessions/3AC42567-0EF3-4983-A5EC-35BB30829ECF.json.pre-codex-commit-20260612-112543.bak`
-- Original Turf Review raw-audit copy: `/Users/jamesheffernan/GitHub/Vocal Review/docs/review-artifacts/2026-06-12-vocal-review-session-3AC42567-audit.md`
+- Raw audit: `/Users/jamesheffernan/Library/Application Support/Pith/Audits/3AC42567-0EF3-4983-A5EC-35BB30829ECF.md`
+- Session JSON: `/Users/jamesheffernan/Library/Application Support/Pith/Sessions/3AC42567-0EF3-4983-A5EC-35BB30829ECF.json`
+- Pre-commit backup: `/Users/jamesheffernan/Library/Application Support/Pith/Sessions/3AC42567-0EF3-4983-A5EC-35BB30829ECF.json.pre-codex-commit-20260612-112543.bak`
+- Original Turf Review raw-audit copy: `/Users/jamesheffernan/GitHub/Pith/docs/review-artifacts/2026-06-12-pith-session-3AC42567-audit.md`
 
 ## Audit Caveats
 

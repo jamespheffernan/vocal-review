@@ -1,8 +1,8 @@
-# Vocal Review Feedback From Full Conversation Audit
+# Pith Feedback From Full Conversation Audit
 
-Source review item: https://review.turfterrace.com/review/vocal-review-full-conversation-audit-2026-06-12-session-3ac42567-mqatuw20
+Source review item: https://review.turfterrace.com/review/pith-full-conversation-audit-2026-06-12-session-3ac42567-mqatuw20
 
-Source audit file: `/Users/jamesheffernan/GitHub/Vocal Review/docs/review-artifacts/2026-06-12-vocal-review-session-3AC42567-full-conversation-audit.md`
+Source audit file: `/Users/jamesheffernan/GitHub/Pith/docs/review-artifacts/2026-06-12-pith-session-3AC42567-full-conversation-audit.md`
 
 Review decision: Rework
 

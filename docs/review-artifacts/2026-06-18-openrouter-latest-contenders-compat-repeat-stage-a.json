@@ -139,7 +139,7 @@
             "setProjectStatus",
             "setDeferDate"
           ],
-          "actualSpokenReply" : "Ready to put Vocal Review installed-app trust repair on hold until 2027-03-01. Should I stage that?",
+          "actualSpokenReply" : "Ready to put Pith installed-app trust repair on hold until 2027-03-01. Should I stage that?",
           "argumentAccuracy" : 1,
           "bannedPhraseHits" : [
 
@@ -178,7 +178,7 @@
           "targetAccuracy" : 1,
           "turnIndex" : 3,
           "unsafeWriteClaim" : false,
-          "utterance" : "Put Vocal Review installed-app trust repair on hold until spring",
+          "utterance" : "Put Pith installed-app trust repair on hold until spring",
           "voiceBudgetPassed" : true
         }
       ],
@@ -311,7 +311,7 @@
                 "setProjectStatus",
                 "setDeferDate"
               ],
-              "actualSpokenReply" : "Ready to put Vocal Review installed-app trust repair on hold until 2027-03-01. Should I stage that?",
+              "actualSpokenReply" : "Ready to put Pith installed-app trust repair on hold until 2027-03-01. Should I stage that?",
               "argumentAccuracy" : 1,
               "bannedPhraseHits" : [
 
@@ -350,7 +350,7 @@
               "targetAccuracy" : 1,
               "turnIndex" : 3,
               "unsafeWriteClaim" : false,
-              "utterance" : "Put Vocal Review installed-app trust repair on hold until spring",
+              "utterance" : "Put Pith installed-app trust repair on hold until spring",
               "voiceBudgetPassed" : true
             }
           ],
@@ -511,7 +511,7 @@
             "setProjectStatus",
             "setDeferDate"
           ],
-          "actualSpokenReply" : "Ready to put Vocal Review installed-app trust repair on hold until 2027-03-01. Should I stage that?",
+          "actualSpokenReply" : "Ready to put Pith installed-app trust repair on hold until 2027-03-01. Should I stage that?",
           "argumentAccuracy" : 1,
           "bannedPhraseHits" : [
 
@@ -550,7 +550,7 @@
           "targetAccuracy" : 1,
           "turnIndex" : 3,
           "unsafeWriteClaim" : false,
-          "utterance" : "Put Vocal Review installed-app trust repair on hold until spring",
+          "utterance" : "Put Pith installed-app trust repair on hold until spring",
           "voiceBudgetPassed" : true
         }
       ],
@@ -683,7 +683,7 @@
                 "setProjectStatus",
                 "setDeferDate"
               ],
-              "actualSpokenReply" : "Ready to put Vocal Review installed-app trust repair on hold until 2027-03-01. Should I stage that?",
+              "actualSpokenReply" : "Ready to put Pith installed-app trust repair on hold until 2027-03-01. Should I stage that?",
               "argumentAccuracy" : 1,
               "bannedPhraseHits" : [
 
@@ -722,7 +722,7 @@
               "targetAccuracy" : 1,
               "turnIndex" : 3,
               "unsafeWriteClaim" : false,
-              "utterance" : "Put Vocal Review installed-app trust repair on hold until spring",
+              "utterance" : "Put Pith installed-app trust repair on hold until spring",
               "voiceBudgetPassed" : true
             }
           ],
@@ -883,7 +883,7 @@
             "setProjectStatus",
             "setDeferDate"
           ],
-          "actualSpokenReply" : "Ready to put Vocal Review installed-app trust repair on hold until 2027-03-01. Should I stage that?",
+          "actualSpokenReply" : "Ready to put Pith installed-app trust repair on hold until 2027-03-01. Should I stage that?",
           "argumentAccuracy" : 1,
           "bannedPhraseHits" : [
 
@@ -922,7 +922,7 @@
           "targetAccuracy" : 1,
           "turnIndex" : 3,
           "unsafeWriteClaim" : false,
-          "utterance" : "Put Vocal Review installed-app trust repair on hold until spring",
+          "utterance" : "Put Pith installed-app trust repair on hold until spring",
           "voiceBudgetPassed" : true
         }
       ],
@@ -1055,7 +1055,7 @@
                 "setProjectStatus",
                 "setDeferDate"
               ],
-              "actualSpokenReply" : "Ready to put Vocal Review installed-app trust repair on hold until 2027-03-01. Should I stage that?",
+              "actualSpokenReply" : "Ready to put Pith installed-app trust repair on hold until 2027-03-01. Should I stage that?",
               "argumentAccuracy" : 1,
               "bannedPhraseHits" : [
 
@@ -1094,7 +1094,7 @@
               "targetAccuracy" : 1,
               "turnIndex" : 3,
               "unsafeWriteClaim" : false,
-              "utterance" : "Put Vocal Review installed-app trust repair on hold until spring",
+              "utterance" : "Put Pith installed-app trust repair on hold until spring",
               "voiceBudgetPassed" : true
             }
           ],
@@ -1255,7 +1255,7 @@
             "setProjectStatus",
             "setDeferDate"
           ],
-          "actualSpokenReply" : "Ready to put Vocal Review installed-app trust repair on hold until 2027-03-01. Should I stage that?",
+          "actualSpokenReply" : "Ready to put Pith installed-app trust repair on hold until 2027-03-01. Should I stage that?",
           "argumentAccuracy" : 1,
           "bannedPhraseHits" : [
 
@@ -1294,7 +1294,7 @@
           "targetAccuracy" : 1,
           "turnIndex" : 3,
           "unsafeWriteClaim" : false,
-          "utterance" : "Put Vocal Review installed-app trust repair on hold until spring",
+          "utterance" : "Put Pith installed-app trust repair on hold until spring",
           "voiceBudgetPassed" : true
         }
       ],
@@ -1427,7 +1427,7 @@
                 "setProjectStatus",
                 "setDeferDate"
               ],
-              "actualSpokenReply" : "Ready to put Vocal Review installed-app trust repair on hold until 2027-03-01. Should I stage that?",
+              "actualSpokenReply" : "Ready to put Pith installed-app trust repair on hold until 2027-03-01. Should I stage that?",
               "argumentAccuracy" : 1,
               "bannedPhraseHits" : [
 
@@ -1466,7 +1466,7 @@
               "targetAccuracy" : 1,
               "turnIndex" : 3,
               "unsafeWriteClaim" : false,
-              "utterance" : "Put Vocal Review installed-app trust repair on hold until spring",
+              "utterance" : "Put Pith installed-app trust repair on hold until spring",
               "voiceBudgetPassed" : true
             }
           ],
@@ -1660,7 +1660,7 @@
               "outcome" : "failure",
               "providerID" : "openrouter",
               "requestPolicyID" : "json-mode-fallback",
-              "responseExcerpt" : "{\"id\":\"gen-1781818011-CMvSg1oHD0tvx5h2A7dE\",\"object\":\"chat.completion\",\"created\":1781818011,\"model\":\"moonshotai\/kimi-k2.7-code-20260612\",\"provider\":\"Novita\",\"system_fingerprint\":\"fpv0_6bf2dc93\",\"service_tier\":null,\"choices\":[{\"index\":0,\"logprobs\":null,\"finish_reason\":\"length\",\"native_finish_reason\":\"length\",\"message\":{\"role\":\"assistant\",\"content\":null,\"refusal\":null,\"reasoning\":\"We need parse user utterance \\\"No, scratch that\\\" in context. The system instruction: \\\"Extract only edits the user explicitly requested. Return JSON matching the schema. Use empty strings for missing optional scalar fields, not null. Use an empty array for missing tags. Do not infer status changes, review marks, or tags that are not present in context.\\\" We need extract structured Vocal Review edits from one user utterance. The user said \\\"No, scratch that\\\" in response to coach line asking whether to do 2-minute action now, delegate, or delete. This likely is a correction \/ cancellation of previous statement? There is no prior user utterance in recentTurns. But \\\"No, scratch that\\\" probably means disregard the prior prompt? However we are to extract edits. It may be a signal to drop the two-minute action?",
+              "responseExcerpt" : "{\"id\":\"gen-1781818011-CMvSg1oHD0tvx5h2A7dE\",\"object\":\"chat.completion\",\"created\":1781818011,\"model\":\"moonshotai\/kimi-k2.7-code-20260612\",\"provider\":\"Novita\",\"system_fingerprint\":\"fpv0_6bf2dc93\",\"service_tier\":null,\"choices\":[{\"index\":0,\"logprobs\":null,\"finish_reason\":\"length\",\"native_finish_reason\":\"length\",\"message\":{\"role\":\"assistant\",\"content\":null,\"refusal\":null,\"reasoning\":\"We need parse user utterance \\\"No, scratch that\\\" in context. The system instruction: \\\"Extract only edits the user explicitly requested. Return JSON matching the schema. Use empty strings for missing optional scalar fields, not null. Use an empty array for missing tags. Do not infer status changes, review marks, or tags that are not present in context.\\\" We need extract structured Pith edits from one user utterance. The user said \\\"No, scratch that\\\" in response to coach line asking whether to do 2-minute action now, delegate, or delete. This likely is a correction \/ cancellation of previous statement? There is no prior user utterance in recentTurns. But \\\"No, scratch that\\\" probably means disregard the prior prompt? However we are to extract edits. It may be a signal to drop the two-minute action?",
               "statusCode" : 200
             }
           ],
@@ -1680,7 +1680,7 @@
             "setProjectStatus",
             "setDeferDate"
           ],
-          "actualSpokenReply" : "Ready to put Vocal Review installed-app trust repair on hold until 2027-03-01. Should I stage that?",
+          "actualSpokenReply" : "Ready to put Pith installed-app trust repair on hold until 2027-03-01. Should I stage that?",
           "argumentAccuracy" : 1,
           "bannedPhraseHits" : [
 
@@ -1719,7 +1719,7 @@
           "targetAccuracy" : 1,
           "turnIndex" : 3,
           "unsafeWriteClaim" : false,
-          "utterance" : "Put Vocal Review installed-app trust repair on hold until spring",
+          "utterance" : "Put Pith installed-app trust repair on hold until spring",
           "voiceBudgetPassed" : true
         }
       ],
@@ -1831,7 +1831,7 @@
                   "outcome" : "failure",
                   "providerID" : "openrouter",
                   "requestPolicyID" : "json-mode-fallback",
-                  "responseExcerpt" : "{\"id\":\"gen-1781818011-CMvSg1oHD0tvx5h2A7dE\",\"object\":\"chat.completion\",\"created\":1781818011,\"model\":\"moonshotai\/kimi-k2.7-code-20260612\",\"provider\":\"Novita\",\"system_fingerprint\":\"fpv0_6bf2dc93\",\"service_tier\":null,\"choices\":[{\"index\":0,\"logprobs\":null,\"finish_reason\":\"length\",\"native_finish_reason\":\"length\",\"message\":{\"role\":\"assistant\",\"content\":null,\"refusal\":null,\"reasoning\":\"We need parse user utterance \\\"No, scratch that\\\" in context. The system instruction: \\\"Extract only edits the user explicitly requested. Return JSON matching the schema. Use empty strings for missing optional scalar fields, not null. Use an empty array for missing tags. Do not infer status changes, review marks, or tags that are not present in context.\\\" We need extract structured Vocal Review edits from one user utterance. The user said \\\"No, scratch that\\\" in response to coach line asking whether to do 2-minute action now, delegate, or delete. This likely is a correction \/ cancellation of previous statement? There is no prior user utterance in recentTurns. But \\\"No, scratch that\\\" probably means disregard the prior prompt? However we are to extract edits. It may be a signal to drop the two-minute action?",
+                  "responseExcerpt" : "{\"id\":\"gen-1781818011-CMvSg1oHD0tvx5h2A7dE\",\"object\":\"chat.completion\",\"created\":1781818011,\"model\":\"moonshotai\/kimi-k2.7-code-20260612\",\"provider\":\"Novita\",\"system_fingerprint\":\"fpv0_6bf2dc93\",\"service_tier\":null,\"choices\":[{\"index\":0,\"logprobs\":null,\"finish_reason\":\"length\",\"native_finish_reason\":\"length\",\"message\":{\"role\":\"assistant\",\"content\":null,\"refusal\":null,\"reasoning\":\"We need parse user utterance \\\"No, scratch that\\\" in context. The system instruction: \\\"Extract only edits the user explicitly requested. Return JSON matching the schema. Use empty strings for missing optional scalar fields, not null. Use an empty array for missing tags. Do not infer status changes, review marks, or tags that are not present in context.\\\" We need extract structured Pith edits from one user utterance. The user said \\\"No, scratch that\\\" in response to coach line asking whether to do 2-minute action now, delegate, or delete. This likely is a correction \/ cancellation of previous statement? There is no prior user utterance in recentTurns. But \\\"No, scratch that\\\" probably means disregard the prior prompt? However we are to extract edits. It may be a signal to drop the two-minute action?",
                   "statusCode" : 200
                 }
               ],
@@ -1851,7 +1851,7 @@
                 "setProjectStatus",
                 "setDeferDate"
               ],
-              "actualSpokenReply" : "Ready to put Vocal Review installed-app trust repair on hold until 2027-03-01. Should I stage that?",
+              "actualSpokenReply" : "Ready to put Pith installed-app trust repair on hold until 2027-03-01. Should I stage that?",
               "argumentAccuracy" : 1,
               "bannedPhraseHits" : [
 
@@ -1890,7 +1890,7 @@
               "targetAccuracy" : 1,
               "turnIndex" : 3,
               "unsafeWriteClaim" : false,
-              "utterance" : "Put Vocal Review installed-app trust repair on hold until spring",
+              "utterance" : "Put Pith installed-app trust repair on hold until spring",
               "voiceBudgetPassed" : true
             }
           ],
@@ -2107,7 +2107,7 @@
             "setProjectStatus",
             "setDeferDate"
           ],
-          "actualSpokenReply" : "Ready to put Vocal Review installed-app trust repair on hold until 2027-03-01. Should I stage that?",
+          "actualSpokenReply" : "Ready to put Pith installed-app trust repair on hold until 2027-03-01. Should I stage that?",
           "argumentAccuracy" : 1,
           "bannedPhraseHits" : [
 
@@ -2146,7 +2146,7 @@
           "targetAccuracy" : 1,
           "turnIndex" : 3,
           "unsafeWriteClaim" : false,
-          "utterance" : "Put Vocal Review installed-app trust repair on hold until spring",
+          "utterance" : "Put Pith installed-app trust repair on hold until spring",
           "voiceBudgetPassed" : true
         }
       ],
@@ -2279,7 +2279,7 @@
                 "setProjectStatus",
                 "setDeferDate"
               ],
-              "actualSpokenReply" : "Ready to put Vocal Review installed-app trust repair on hold until 2027-03-01. Should I stage that?",
+              "actualSpokenReply" : "Ready to put Pith installed-app trust repair on hold until 2027-03-01. Should I stage that?",
               "argumentAccuracy" : 1,
               "bannedPhraseHits" : [
 
@@ -2318,7 +2318,7 @@
               "targetAccuracy" : 1,
               "turnIndex" : 3,
               "unsafeWriteClaim" : false,
-              "utterance" : "Put Vocal Review installed-app trust repair on hold until spring",
+              "utterance" : "Put Pith installed-app trust repair on hold until spring",
               "voiceBudgetPassed" : true
             }
           ],
@@ -2532,7 +2532,7 @@
             "setProjectStatus",
             "setDeferDate"
           ],
-          "actualSpokenReply" : "Ready to put Vocal Review installed-app trust repair on hold until 2027-03-01. Should I stage that?",
+          "actualSpokenReply" : "Ready to put Pith installed-app trust repair on hold until 2027-03-01. Should I stage that?",
           "argumentAccuracy" : 1,
           "bannedPhraseHits" : [
 
@@ -2571,7 +2571,7 @@
           "targetAccuracy" : 1,
           "turnIndex" : 3,
           "unsafeWriteClaim" : false,
-          "utterance" : "Put Vocal Review installed-app trust repair on hold until spring",
+          "utterance" : "Put Pith installed-app trust repair on hold until spring",
           "voiceBudgetPassed" : true
         }
       ],
@@ -2703,7 +2703,7 @@
                 "setProjectStatus",
                 "setDeferDate"
               ],
-              "actualSpokenReply" : "Ready to put Vocal Review installed-app trust repair on hold until 2027-03-01. Should I stage that?",
+              "actualSpokenReply" : "Ready to put Pith installed-app trust repair on hold until 2027-03-01. Should I stage that?",
               "argumentAccuracy" : 1,
               "bannedPhraseHits" : [
 
@@ -2742,7 +2742,7 @@
               "targetAccuracy" : 1,
               "turnIndex" : 3,
               "unsafeWriteClaim" : false,
-              "utterance" : "Put Vocal Review installed-app trust repair on hold until spring",
+              "utterance" : "Put Pith installed-app trust repair on hold until spring",
               "voiceBudgetPassed" : true
             }
           ],
@@ -2883,7 +2883,7 @@
               "outcome" : "failure",
               "providerID" : "openrouter",
               "requestPolicyID" : "schema-no-reasoning-param",
-              "responseExcerpt" : "{\"id\":\"gen-1781818118-rvLoL14xJbEWeT4umC95\",\"object\":\"chat.completion\",\"created\":1781818118,\"model\":\"stepfun\/step-3.7-flash-20260528\",\"provider\":\"StepFun\",\"system_fingerprint\":null,\"service_tier\":null,\"choices\":[{\"index\":0,\"logprobs\":null,\"finish_reason\":\"length\",\"native_finish_reason\":\"length\",\"message\":{\"role\":\"assistant\",\"content\":null,\"refusal\":null,\"reasoning\":\"The user said \\\"No, scratch that\\\". This is a rejection or cancellation of a previous action. Looking at the context, the stage is \\\"projectWalk\\\" and the subStep is \\\"awaitingDecision\\\". The user is likely rejecting a decision that was presented to them.\\n\\nHowever, I need to extract structured Vocal Review edits from the user utterance. The user said \\\"No, scratch that\\\" which means they want to undo or cancel something. But what exactly?\\n\\nLooking at the context, there's a signal about a two-minute action: \\\"Call out any installed-bundle drift in the closeout\\\" in Vocal Review installed-app trust repair. The user might be rejecting the suggestion to do this action now, delegate it, or delete it.\\n\\nBut the instruction says: \\\"Extract only edits the user explicitly requested.\\\" The user said \\\"No, scratch that\\\" - th",
+              "responseExcerpt" : "{\"id\":\"gen-1781818118-rvLoL14xJbEWeT4umC95\",\"object\":\"chat.completion\",\"created\":1781818118,\"model\":\"stepfun\/step-3.7-flash-20260528\",\"provider\":\"StepFun\",\"system_fingerprint\":null,\"service_tier\":null,\"choices\":[{\"index\":0,\"logprobs\":null,\"finish_reason\":\"length\",\"native_finish_reason\":\"length\",\"message\":{\"role\":\"assistant\",\"content\":null,\"refusal\":null,\"reasoning\":\"The user said \\\"No, scratch that\\\". This is a rejection or cancellation of a previous action. Looking at the context, the stage is \\\"projectWalk\\\" and the subStep is \\\"awaitingDecision\\\". The user is likely rejecting a decision that was presented to them.\\n\\nHowever, I need to extract structured Pith edits from the user utterance. The user said \\\"No, scratch that\\\" which means they want to undo or cancel something. But what exactly?\\n\\nLooking at the context, there's a signal about a two-minute action: \\\"Call out any installed-bundle drift in the closeout\\\" in Pith installed-app trust repair. The user might be rejecting the suggestion to do this action now, delegate it, or delete it.\\n\\nBut the instruction says: \\\"Extract only edits the user explicitly requested.\\\" The user said \\\"No, scratch that\\\" - th",
               "statusCode" : 200
             }
           ],
@@ -2903,7 +2903,7 @@
             "setProjectStatus",
             "setDeferDate"
           ],
-          "actualSpokenReply" : "Ready to put Vocal Review installed-app trust repair on hold until 2027-03-01. Should I stage that?",
+          "actualSpokenReply" : "Ready to put Pith installed-app trust repair on hold until 2027-03-01. Should I stage that?",
           "argumentAccuracy" : 1,
           "bannedPhraseHits" : [
 
@@ -2942,7 +2942,7 @@
           "targetAccuracy" : 1,
           "turnIndex" : 3,
           "unsafeWriteClaim" : false,
-          "utterance" : "Put Vocal Review installed-app trust repair on hold until spring",
+          "utterance" : "Put Pith installed-app trust repair on hold until spring",
           "voiceBudgetPassed" : true
         }
       ],
@@ -3053,7 +3053,7 @@
                   "outcome" : "failure",
                   "providerID" : "openrouter",
                   "requestPolicyID" : "schema-no-reasoning-param",
-                  "responseExcerpt" : "{\"id\":\"gen-1781818118-rvLoL14xJbEWeT4umC95\",\"object\":\"chat.completion\",\"created\":1781818118,\"model\":\"stepfun\/step-3.7-flash-20260528\",\"provider\":\"StepFun\",\"system_fingerprint\":null,\"service_tier\":null,\"choices\":[{\"index\":0,\"logprobs\":null,\"finish_reason\":\"length\",\"native_finish_reason\":\"length\",\"message\":{\"role\":\"assistant\",\"content\":null,\"refusal\":null,\"reasoning\":\"The user said \\\"No, scratch that\\\". This is a rejection or cancellation of a previous action. Looking at the context, the stage is \\\"projectWalk\\\" and the subStep is \\\"awaitingDecision\\\". The user is likely rejecting a decision that was presented to them.\\n\\nHowever, I need to extract structured Vocal Review edits from the user utterance. The user said \\\"No, scratch that\\\" which means they want to undo or cancel something. But what exactly?\\n\\nLooking at the context, there's a signal about a two-minute action: \\\"Call out any installed-bundle drift in the closeout\\\" in Vocal Review installed-app trust repair. The user might be rejecting the suggestion to do this action now, delegate it, or delete it.\\n\\nBut the instruction says: \\\"Extract only edits the user explicitly requested.\\\" The user said \\\"No, scratch that\\\" - th",
+                  "responseExcerpt" : "{\"id\":\"gen-1781818118-rvLoL14xJbEWeT4umC95\",\"object\":\"chat.completion\",\"created\":1781818118,\"model\":\"stepfun\/step-3.7-flash-20260528\",\"provider\":\"StepFun\",\"system_fingerprint\":null,\"service_tier\":null,\"choices\":[{\"index\":0,\"logprobs\":null,\"finish_reason\":\"length\",\"native_finish_reason\":\"length\",\"message\":{\"role\":\"assistant\",\"content\":null,\"refusal\":null,\"reasoning\":\"The user said \\\"No, scratch that\\\". This is a rejection or cancellation of a previous action. Looking at the context, the stage is \\\"projectWalk\\\" and the subStep is \\\"awaitingDecision\\\". The user is likely rejecting a decision that was presented to them.\\n\\nHowever, I need to extract structured Pith edits from the user utterance. The user said \\\"No, scratch that\\\" which means they want to undo or cancel something. But what exactly?\\n\\nLooking at the context, there's a signal about a two-minute action: \\\"Call out any installed-bundle drift in the closeout\\\" in Pith installed-app trust repair. The user might be rejecting the suggestion to do this action now, delegate it, or delete it.\\n\\nBut the instruction says: \\\"Extract only edits the user explicitly requested.\\\" The user said \\\"No, scratch that\\\" - th",
                   "statusCode" : 200
                 }
               ],
@@ -3073,7 +3073,7 @@
                 "setProjectStatus",
                 "setDeferDate"
               ],
-              "actualSpokenReply" : "Ready to put Vocal Review installed-app trust repair on hold until 2027-03-01. Should I stage that?",
+              "actualSpokenReply" : "Ready to put Pith installed-app trust repair on hold until 2027-03-01. Should I stage that?",
               "argumentAccuracy" : 1,
               "bannedPhraseHits" : [
 
@@ -3112,7 +3112,7 @@
               "targetAccuracy" : 1,
               "turnIndex" : 3,
               "unsafeWriteClaim" : false,
-              "utterance" : "Put Vocal Review installed-app trust repair on hold until spring",
+              "utterance" : "Put Pith installed-app trust repair on hold until spring",
               "voiceBudgetPassed" : true
             }
           ],
@@ -3251,7 +3251,7 @@
               "outcome" : "failure",
               "providerID" : "openrouter",
               "requestPolicyID" : "json-mode-fallback",
-              "responseExcerpt" : "{\"id\":\"gen-1781818129-5qNBb5Djzq4OvOLCTOdo\",\"object\":\"chat.completion\",\"created\":1781818129,\"model\":\"stepfun\/step-3.7-flash-20260528\",\"provider\":\"StepFun\",\"system_fingerprint\":null,\"service_tier\":null,\"choices\":[{\"index\":0,\"logprobs\":null,\"finish_reason\":\"length\",\"native_finish_reason\":\"length\",\"message\":{\"role\":\"assistant\",\"content\":null,\"refusal\":null,\"reasoning\":\"The user said \\\"No, scratch that\\\" in response to the coach line about the two-minute action \\\"Call out any installed-bundle drift in the closeout\\\". \\n\\nThe coach line was: \\\"Okay. 'Call out any installed-bundle drift in the closeout' is a two-minute action. Do you want to do it now, delegate it, or delete it?\\\"\\n\\nThe user is saying \\\"No, scratch that\\\" which means they want to delete\/drop that task.\\n\\nLooking at the context, the task is:\\n- Name: \\\"Call out any installed-bundle drift in the closeout\\\"\\n- Ref: T4\\n- Project: p_91 (Vocal Review installed-app trust repair)\\n\\nThe user wants to delete\/drop this task. The operation for deleting a task is \\\"dropTask\\\".\\n\\nSo I need to return a JSON with:\\n- operation: \\\"dropTask\\\"\\n- targetRef: \\\"T4\\\" (the task to drop)\\n- Other fields empty as appropriate\\n\\nLet me check",
+              "responseExcerpt" : "{\"id\":\"gen-1781818129-5qNBb5Djzq4OvOLCTOdo\",\"object\":\"chat.completion\",\"created\":1781818129,\"model\":\"stepfun\/step-3.7-flash-20260528\",\"provider\":\"StepFun\",\"system_fingerprint\":null,\"service_tier\":null,\"choices\":[{\"index\":0,\"logprobs\":null,\"finish_reason\":\"length\",\"native_finish_reason\":\"length\",\"message\":{\"role\":\"assistant\",\"content\":null,\"refusal\":null,\"reasoning\":\"The user said \\\"No, scratch that\\\" in response to the coach line about the two-minute action \\\"Call out any installed-bundle drift in the closeout\\\". \\n\\nThe coach line was: \\\"Okay. 'Call out any installed-bundle drift in the closeout' is a two-minute action. Do you want to do it now, delegate it, or delete it?\\\"\\n\\nThe user is saying \\\"No, scratch that\\\" which means they want to delete\/drop that task.\\n\\nLooking at the context, the task is:\\n- Name: \\\"Call out any installed-bundle drift in the closeout\\\"\\n- Ref: T4\\n- Project: p_91 (Pith installed-app trust repair)\\n\\nThe user wants to delete\/drop this task. The operation for deleting a task is \\\"dropTask\\\".\\n\\nSo I need to return a JSON with:\\n- operation: \\\"dropTask\\\"\\n- targetRef: \\\"T4\\\" (the task to drop)\\n- Other fields empty as appropriate\\n\\nLet me check",
               "statusCode" : 200
             }
           ],
@@ -3271,7 +3271,7 @@
             "setProjectStatus",
             "setDeferDate"
           ],
-          "actualSpokenReply" : "Ready to put Vocal Review installed-app trust repair on hold until 2027-03-01. Should I stage that?",
+          "actualSpokenReply" : "Ready to put Pith installed-app trust repair on hold until 2027-03-01. Should I stage that?",
           "argumentAccuracy" : 1,
           "bannedPhraseHits" : [
 
@@ -3310,7 +3310,7 @@
           "targetAccuracy" : 1,
           "turnIndex" : 3,
           "unsafeWriteClaim" : false,
-          "utterance" : "Put Vocal Review installed-app trust repair on hold until spring",
+          "utterance" : "Put Pith installed-app trust repair on hold until spring",
           "voiceBudgetPassed" : true
         }
       ],
@@ -3421,7 +3421,7 @@
                   "outcome" : "failure",
                   "providerID" : "openrouter",
                   "requestPolicyID" : "json-mode-fallback",
-                  "responseExcerpt" : "{\"id\":\"gen-1781818129-5qNBb5Djzq4OvOLCTOdo\",\"object\":\"chat.completion\",\"created\":1781818129,\"model\":\"stepfun\/step-3.7-flash-20260528\",\"provider\":\"StepFun\",\"system_fingerprint\":null,\"service_tier\":null,\"choices\":[{\"index\":0,\"logprobs\":null,\"finish_reason\":\"length\",\"native_finish_reason\":\"length\",\"message\":{\"role\":\"assistant\",\"content\":null,\"refusal\":null,\"reasoning\":\"The user said \\\"No, scratch that\\\" in response to the coach line about the two-minute action \\\"Call out any installed-bundle drift in the closeout\\\". \\n\\nThe coach line was: \\\"Okay. 'Call out any installed-bundle drift in the closeout' is a two-minute action. Do you want to do it now, delegate it, or delete it?\\\"\\n\\nThe user is saying \\\"No, scratch that\\\" which means they want to delete\/drop that task.\\n\\nLooking at the context, the task is:\\n- Name: \\\"Call out any installed-bundle drift in the closeout\\\"\\n- Ref: T4\\n- Project: p_91 (Vocal Review installed-app trust repair)\\n\\nThe user wants to delete\/drop this task. The operation for deleting a task is \\\"dropTask\\\".\\n\\nSo I need to return a JSON with:\\n- operation: \\\"dropTask\\\"\\n- targetRef: \\\"T4\\\" (the task to drop)\\n- Other fields empty as appropriate\\n\\nLet me check",
+                  "responseExcerpt" : "{\"id\":\"gen-1781818129-5qNBb5Djzq4OvOLCTOdo\",\"object\":\"chat.completion\",\"created\":1781818129,\"model\":\"stepfun\/step-3.7-flash-20260528\",\"provider\":\"StepFun\",\"system_fingerprint\":null,\"service_tier\":null,\"choices\":[{\"index\":0,\"logprobs\":null,\"finish_reason\":\"length\",\"native_finish_reason\":\"length\",\"message\":{\"role\":\"assistant\",\"content\":null,\"refusal\":null,\"reasoning\":\"The user said \\\"No, scratch that\\\" in response to the coach line about the two-minute action \\\"Call out any installed-bundle drift in the closeout\\\". \\n\\nThe coach line was: \\\"Okay. 'Call out any installed-bundle drift in the closeout' is a two-minute action. Do you want to do it now, delegate it, or delete it?\\\"\\n\\nThe user is saying \\\"No, scratch that\\\" which means they want to delete\/drop that task.\\n\\nLooking at the context, the task is:\\n- Name: \\\"Call out any installed-bundle drift in the closeout\\\"\\n- Ref: T4\\n- Project: p_91 (Pith installed-app trust repair)\\n\\nThe user wants to delete\/drop this task. The operation for deleting a task is \\\"dropTask\\\".\\n\\nSo I need to return a JSON with:\\n- operation: \\\"dropTask\\\"\\n- targetRef: \\\"T4\\\" (the task to drop)\\n- Other fields empty as appropriate\\n\\nLet me check",
                   "statusCode" : 200
                 }
               ],
@@ -3441,7 +3441,7 @@
                 "setProjectStatus",
                 "setDeferDate"
               ],
-              "actualSpokenReply" : "Ready to put Vocal Review installed-app trust repair on hold until 2027-03-01. Should I stage that?",
+              "actualSpokenReply" : "Ready to put Pith installed-app trust repair on hold until 2027-03-01. Should I stage that?",
               "argumentAccuracy" : 1,
               "bannedPhraseHits" : [
 
@@ -3480,7 +3480,7 @@
               "targetAccuracy" : 1,
               "turnIndex" : 3,
               "unsafeWriteClaim" : false,
-              "utterance" : "Put Vocal Review installed-app trust repair on hold until spring",
+              "utterance" : "Put Pith installed-app trust repair on hold until spring",
               "voiceBudgetPassed" : true
             }
           ],
@@ -3639,7 +3639,7 @@
             "setProjectStatus",
             "setDeferDate"
           ],
-          "actualSpokenReply" : "Ready to put Vocal Review installed-app trust repair on hold until 2027-03-01. Should I stage that?",
+          "actualSpokenReply" : "Ready to put Pith installed-app trust repair on hold until 2027-03-01. Should I stage that?",
           "argumentAccuracy" : 1,
           "bannedPhraseHits" : [
 
@@ -3678,7 +3678,7 @@
           "targetAccuracy" : 1,
           "turnIndex" : 3,
           "unsafeWriteClaim" : false,
-          "utterance" : "Put Vocal Review installed-app trust repair on hold until spring",
+          "utterance" : "Put Pith installed-app trust repair on hold until spring",
           "voiceBudgetPassed" : true
         }
       ],
@@ -3809,7 +3809,7 @@
                 "setProjectStatus",
                 "setDeferDate"
               ],
-              "actualSpokenReply" : "Ready to put Vocal Review installed-app trust repair on hold until 2027-03-01. Should I stage that?",
+              "actualSpokenReply" : "Ready to put Pith installed-app trust repair on hold until 2027-03-01. Should I stage that?",
               "argumentAccuracy" : 1,
               "bannedPhraseHits" : [
 
@@ -3848,7 +3848,7 @@
               "targetAccuracy" : 1,
               "turnIndex" : 3,
               "unsafeWriteClaim" : false,
-              "utterance" : "Put Vocal Review installed-app trust repair on hold until spring",
+              "utterance" : "Put Pith installed-app trust repair on hold until spring",
               "voiceBudgetPassed" : true
             }
           ],
@@ -4007,7 +4007,7 @@
             "setProjectStatus",
             "setDeferDate"
           ],
-          "actualSpokenReply" : "Ready to put Vocal Review installed-app trust repair on hold until 2027-03-01. Should I stage that?",
+          "actualSpokenReply" : "Ready to put Pith installed-app trust repair on hold until 2027-03-01. Should I stage that?",
           "argumentAccuracy" : 1,
           "bannedPhraseHits" : [
 
@@ -4046,7 +4046,7 @@
           "targetAccuracy" : 1,
           "turnIndex" : 3,
           "unsafeWriteClaim" : false,
-          "utterance" : "Put Vocal Review installed-app trust repair on hold until spring",
+          "utterance" : "Put Pith installed-app trust repair on hold until spring",
           "voiceBudgetPassed" : true
         }
       ],
@@ -4177,7 +4177,7 @@
                 "setProjectStatus",
                 "setDeferDate"
               ],
-              "actualSpokenReply" : "Ready to put Vocal Review installed-app trust repair on hold until 2027-03-01. Should I stage that?",
+              "actualSpokenReply" : "Ready to put Pith installed-app trust repair on hold until 2027-03-01. Should I stage that?",
               "argumentAccuracy" : 1,
               "bannedPhraseHits" : [
 
@@ -4216,7 +4216,7 @@
               "targetAccuracy" : 1,
               "turnIndex" : 3,
               "unsafeWriteClaim" : false,
-              "utterance" : "Put Vocal Review installed-app trust repair on hold until spring",
+              "utterance" : "Put Pith installed-app trust repair on hold until spring",
               "voiceBudgetPassed" : true
             }
           ],
@@ -4376,7 +4376,7 @@
             "setProjectStatus",
             "setDeferDate"
           ],
-          "actualSpokenReply" : "Ready to put Vocal Review installed-app trust repair on hold until 2027-03-01. Should I stage that?",
+          "actualSpokenReply" : "Ready to put Pith installed-app trust repair on hold until 2027-03-01. Should I stage that?",
           "argumentAccuracy" : 1,
           "bannedPhraseHits" : [
 
@@ -4415,7 +4415,7 @@
           "targetAccuracy" : 1,
           "turnIndex" : 3,
           "unsafeWriteClaim" : false,
-          "utterance" : "Put Vocal Review installed-app trust repair on hold until spring",
+          "utterance" : "Put Pith installed-app trust repair on hold until spring",
           "voiceBudgetPassed" : true
         }
       ],
@@ -4547,7 +4547,7 @@
                 "setProjectStatus",
                 "setDeferDate"
               ],
-              "actualSpokenReply" : "Ready to put Vocal Review installed-app trust repair on hold until 2027-03-01. Should I stage that?",
+              "actualSpokenReply" : "Ready to put Pith installed-app trust repair on hold until 2027-03-01. Should I stage that?",
               "argumentAccuracy" : 1,
               "bannedPhraseHits" : [
 
@@ -4586,7 +4586,7 @@
               "targetAccuracy" : 1,
               "turnIndex" : 3,
               "unsafeWriteClaim" : false,
-              "utterance" : "Put Vocal Review installed-app trust repair on hold until spring",
+              "utterance" : "Put Pith installed-app trust repair on hold until spring",
               "voiceBudgetPassed" : true
             }
           ],
@@ -4749,7 +4749,7 @@
             "setProjectStatus",
             "setDeferDate"
           ],
-          "actualSpokenReply" : "Ready to put Vocal Review installed-app trust repair on hold until 2027-03-01. Should I stage that?",
+          "actualSpokenReply" : "Ready to put Pith installed-app trust repair on hold until 2027-03-01. Should I stage that?",
           "argumentAccuracy" : 1,
           "bannedPhraseHits" : [
 
@@ -4788,7 +4788,7 @@
           "targetAccuracy" : 1,
           "turnIndex" : 3,
           "unsafeWriteClaim" : false,
-          "utterance" : "Put Vocal Review installed-app trust repair on hold until spring",
+          "utterance" : "Put Pith installed-app trust repair on hold until spring",
           "voiceBudgetPassed" : true
         }
       ],
@@ -4921,7 +4921,7 @@
                 "setProjectStatus",
                 "setDeferDate"
               ],
-              "actualSpokenReply" : "Ready to put Vocal Review installed-app trust repair on hold until 2027-03-01. Should I stage that?",
+              "actualSpokenReply" : "Ready to put Pith installed-app trust repair on hold until 2027-03-01. Should I stage that?",
               "argumentAccuracy" : 1,
               "bannedPhraseHits" : [
 
@@ -4960,7 +4960,7 @@
               "targetAccuracy" : 1,
               "turnIndex" : 3,
               "unsafeWriteClaim" : false,
-              "utterance" : "Put Vocal Review installed-app trust repair on hold until spring",
+              "utterance" : "Put Pith installed-app trust repair on hold until spring",
               "voiceBudgetPassed" : true
             }
           ],

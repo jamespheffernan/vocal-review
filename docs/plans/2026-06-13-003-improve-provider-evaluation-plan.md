@@ -28,7 +28,7 @@ The recent matrix showed poor scores because the evaluator mixes four different 
 - Contract failure: The prompt or schema fails to tell the model how app-specific intents map to operation sets.
 - Scoring failure: The evaluator requires exact ordered operation arrays even when order has no product meaning.
 
-The next bakeoff should answer a narrower question: "Given a provider route that works, which model best extracts Vocal Review edits with low latency and low cost?"
+The next bakeoff should answer a narrower question: "Given a provider route that works, which model best extracts Pith edits with low latency and low cost?"
 
 ## Requirements
 
@@ -155,28 +155,28 @@ struct ReplayTurnScore: Codable, Equatable, Sendable {
 ### U1. Add semantic replay fixture support
 
 - **Goal:** Let fixtures declare expected operations with fields, targets, order sensitivity, and forbidden operations.
-- **Files:** `VocalReviewCore/Eval/GoldenReplay.swift`, `VocalReviewCoreTests/GoldenReplayTests.swift`, `Fixtures/`.
+- **Files:** `PithCore/Eval/GoldenReplay.swift`, `PithCoreTests/GoldenReplayTests.swift`, `Fixtures/`.
 - **Approach:** Keep `GoldenTurnCase.expectedOperations` for backward compatibility. Add `expectedOperationAssertions`, `orderSensitive`, and `forbiddenOperations`. Decode either old or new fixture shapes.
 - **Verification:** Old three-turn fixture still loads. New fixture can mark Sonnet/GLM's reversed multi-op set as semantically correct while preserving exact-match failure.
 
 ### U2. Add semantic operation scoring
 
 - **Goal:** Score model output by product meaning.
-- **Files:** `VocalReviewCore/Eval/GoldenReplay.swift`, `VocalReviewBackend/Evaluation/ProviderEvaluationReport.swift`, `VocalReviewCoreTests/GoldenReplayTests.swift`.
+- **Files:** `PithCore/Eval/GoldenReplay.swift`, `PithBackend/Evaluation/ProviderEvaluationReport.swift`, `PithCoreTests/GoldenReplayTests.swift`.
 - **Approach:** Match expected and actual operations by kind, target, and required arguments. Use multiset matching when `orderSensitive` is false. Report missing ops, extra ops, wrong targets, and wrong arguments.
 - **Verification:** A turn with `markTaskDone` plus `createNextAction` in reversed order gets semantic pass and exact fail. A turn that misses `setDeferDate` gets partial recall and a named missing-op reason.
 
 ### U3. Add OpenRouter model capability lookup
 
 - **Goal:** Stop sending unsupported parameters to every model.
-- **Files:** `VocalReviewIntegrations/LLM/OpenRouterModelCatalog.swift`, `VocalReviewTests/OpenRouterModelCatalogTests.swift`.
+- **Files:** `PithIntegrations/LLM/OpenRouterModelCatalog.swift`, `PithTests/OpenRouterModelCatalogTests.swift`.
 - **Approach:** Add a small OpenRouter model catalog client for `GET /api/v1/models`. Support a cached JSON fixture for tests. Extract `supported_parameters`, pricing, and model ids.
 - **Verification:** Catalog parsing works against a saved fixture. Missing fields degrade gracefully.
 
 ### U4. Add OpenRouter request-policy builder
 
 - **Goal:** Build request JSON from capabilities and an experiment policy.
-- **Files:** `VocalReviewIntegrations/LLM/OpenRouterCoachBrain.swift`, `VocalReviewIntegrations/LLM/OpenRouterRequestPolicy.swift`, `VocalReviewTests/OpenRouterCoachBrainTests.swift`.
+- **Files:** `PithIntegrations/LLM/OpenRouterCoachBrain.swift`, `PithIntegrations/LLM/OpenRouterRequestPolicy.swift`, `PithTests/OpenRouterCoachBrainTests.swift`.
 - **Approach:** Add policy variants:
   - `strict-exclude-reasoning`: strict schema, `reasoning.exclude=true`, no reasoning effort.
   - `strict-low-reasoning`: strict schema, low reasoning where supported, excluded from content.
@@ -188,16 +188,16 @@ struct ReplayTurnScore: Codable, Equatable, Sendable {
 ### U5. Add provider canary command
 
 - **Goal:** Classify model/provider compatibility before replay.
-- **Files:** `VocalReviewReplay/VocalReviewReplay.swift`, `VocalReviewBackend/Evaluation/ProviderCanaryRunner.swift`, `VocalReviewBackendTests/ProviderCanaryRunnerTests.swift`.
+- **Files:** `PithReplay/PithReplay.swift`, `PithBackend/Evaluation/ProviderCanaryRunner.swift`, `PithBackendTests/ProviderCanaryRunnerTests.swift`.
 - **Approach:** Add a canary that sends one tiny spoken request and one tiny edit-extraction request. Record routing status, schema validity, response-content shape, and latency.
 - **Verification:** Routing 404 becomes `providerIncompatible.routing`, invalid JSON becomes `providerIncompatible.schema`, and timeout becomes `providerIncompatible.timeout`.
 
 ### U6. Add matrix runner and JSON/Markdown reports
 
 - **Goal:** Run repeatable model matrices without ad hoc shell loops.
-- **Files:** `VocalReviewReplay/VocalReviewReplay.swift`, `VocalReviewBackend/Evaluation/ProviderMatrixRunner.swift`, `VocalReviewBackend/Evaluation/ProviderEvaluationReport.swift`.
+- **Files:** `PithReplay/PithReplay.swift`, `PithBackend/Evaluation/ProviderMatrixRunner.swift`, `PithBackend/Evaluation/ProviderEvaluationReport.swift`.
 - **Approach:** Add:
-  - `VocalReviewReplay matrix --profile hosted-openrouter --models-file ... --trials 3 --output ...`
+  - `PithReplay matrix --profile hosted-openrouter --models-file ... --trials 3 --output ...`
   - JSON output for machines.
   - Markdown output for review artifacts.
 - **Verification:** A fixture matrix with fake providers produces stable JSON and Markdown.
@@ -205,7 +205,7 @@ struct ReplayTurnScore: Codable, Equatable, Sendable {
 ### U7. Add GPT reasoning experiment definitions
 
 - **Goal:** Make the requested OpenAI test explicit.
-- **Files:** `docs/coach/eval-local/openrouter-oai-reasoning-matrix.json`, `VocalReviewBackend/Evaluation/ProviderMatrixRunner.swift`.
+- **Files:** `docs/coach/eval-local/openrouter-oai-reasoning-matrix.json`, `PithBackend/Evaluation/ProviderMatrixRunner.swift`.
 - **Approach:** Define OpenRouter candidates:
   - `openai/gpt-5.5`
   - `openai/gpt-5.4-mini`
@@ -229,7 +229,7 @@ For each, run these edit policies where supported:
 ### U8. Expand the fixture suite before broad ranking
 
 - **Goal:** Stop overfitting to three turns.
-- **Files:** `Fixtures/golden-opsets/`, `VocalReviewCore/Fixtures/ReviewFixtures.swift`, `VocalReviewCoreTests/GoldenReplayTests.swift`.
+- **Files:** `Fixtures/golden-opsets/`, `PithCore/Fixtures/ReviewFixtures.swift`, `PithCoreTests/GoldenReplayTests.swift`.
 - **Approach:** Add 20-30 fixtures across:
   - multi-op same project
   - reversed op order tolerance
@@ -251,13 +251,13 @@ Run the following sequence after U1-U7 land:
 1. Build and test:
 
 ```sh
-xcodebuild -project VocalReview.xcodeproj -scheme VocalReview -destination 'platform=macOS' -derivedDataPath /tmp/vocal-review-eval-dd test
+xcodebuild -project Pith.xcodeproj -scheme Pith -destination 'platform=macOS' -derivedDataPath /tmp/pith-eval-dd test
 ```
 
 2. Run offline fixture replay:
 
 ```sh
-/tmp/vocal-review-eval-dd/Build/Products/Debug/VocalReviewReplay --profile fixture-offline
+/tmp/pith-eval-dd/Build/Products/Debug/PithReplay --profile fixture-offline
 ```
 
 3. Run provider canaries for the broad candidate set.
@@ -266,7 +266,7 @@ xcodebuild -project VocalReview.xcodeproj -scheme VocalReview -destination 'plat
 
 ```sh
 OPENROUTER_API_KEY=... \
-/tmp/vocal-review-eval-dd/Build/Products/Debug/VocalReviewReplay matrix \
+/tmp/pith-eval-dd/Build/Products/Debug/PithReplay matrix \
   --profile hosted-openrouter \
   --models-file docs/coach/eval-local/openrouter-oai-reasoning-matrix.json \
   --trials 3 \

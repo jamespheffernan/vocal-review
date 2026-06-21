@@ -2264,7 +2264,7 @@
             "createNextAction",
             "markTaskDone"
           ],
-          "actualSpokenReply" : "Staged the new action and task completion. Tag Phone. What should change next for Vocal Review installed-app trust repair?",
+          "actualSpokenReply" : "Staged the new action and task completion. Tag Phone. What should change next for Pith installed-app trust repair?",
           "argumentAccuracy" : 1,
           "bannedPhraseHits" : [
 
@@ -2311,7 +2311,7 @@
                 "createNextAction",
                 "markTaskDone"
               ],
-              "actualSpokenReply" : "Staged the new action and task completion. Tag Phone. What should change next for Vocal Review installed-app trust repair?",
+              "actualSpokenReply" : "Staged the new action and task completion. Tag Phone. What should change next for Pith installed-app trust repair?",
               "argumentAccuracy" : 1,
               "bannedPhraseHits" : [
 

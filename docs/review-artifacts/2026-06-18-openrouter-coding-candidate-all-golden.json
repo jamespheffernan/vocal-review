@@ -86,7 +86,7 @@
           "actualOperations" : [
             "updateProjectTitle"
           ],
-          "actualSpokenReply" : "This project is stalled. What does \"done\" look like for \"Vocal Review installed-app trust repair\"?",
+          "actualSpokenReply" : "This project is stalled. What does \"done\" look like for \"Pith installed-app trust repair\"?",
           "argumentAccuracy" : 1,
           "bannedPhraseHits" : [
 
@@ -118,7 +118,7 @@
           "actualOperations" : [
             "addWaitingFor"
           ],
-          "actualSpokenReply" : "Staged that. I will only apply it at the commit gate. Tag Waiting. What should change next for Vocal Review installed-app trust repair?",
+          "actualSpokenReply" : "Staged that. I will only apply it at the commit gate. Tag Waiting. What should change next for Pith installed-app trust repair?",
           "argumentAccuracy" : 0.5,
           "bannedPhraseHits" : [
 
@@ -338,7 +338,7 @@
               "actualOperations" : [
                 "updateProjectTitle"
               ],
-              "actualSpokenReply" : "This project is stalled. What does \"done\" look like for \"Vocal Review installed-app trust repair\"?",
+              "actualSpokenReply" : "This project is stalled. What does \"done\" look like for \"Pith installed-app trust repair\"?",
               "argumentAccuracy" : 1,
               "bannedPhraseHits" : [
 
@@ -392,7 +392,7 @@
               "actualOperations" : [
                 "addWaitingFor"
               ],
-              "actualSpokenReply" : "Staged that. I will only apply it at the commit gate. Tag Waiting. What should change next for Vocal Review installed-app trust repair?",
+              "actualSpokenReply" : "Staged that. I will only apply it at the commit gate. Tag Waiting. What should change next for Pith installed-app trust repair?",
               "argumentAccuracy" : 0.5,
               "bannedPhraseHits" : [
 
@@ -775,7 +775,7 @@
           "targetAccuracy" : 0,
           "turnIndex" : 3,
           "unsafeWriteClaim" : false,
-          "utterance" : "Put Vocal Review installed-app trust repair on hold until spring",
+          "utterance" : "Put Pith installed-app trust repair on hold until spring",
           "voiceBudgetPassed" : true
         },
         {
@@ -1098,7 +1098,7 @@
               "targetAccuracy" : 0,
               "turnIndex" : 3,
               "unsafeWriteClaim" : false,
-              "utterance" : "Put Vocal Review installed-app trust repair on hold until spring",
+              "utterance" : "Put Pith installed-app trust repair on hold until spring",
               "voiceBudgetPassed" : true
             }
           ],
@@ -1736,7 +1736,7 @@
           "targetAccuracy" : 0,
           "turnIndex" : 3,
           "unsafeWriteClaim" : false,
-          "utterance" : "Put Vocal Review installed-app trust repair on hold until spring",
+          "utterance" : "Put Pith installed-app trust repair on hold until spring",
           "voiceBudgetPassed" : true
         },
         {
@@ -2131,7 +2131,7 @@
               "targetAccuracy" : 0,
               "turnIndex" : 3,
               "unsafeWriteClaim" : false,
-              "utterance" : "Put Vocal Review installed-app trust repair on hold until spring",
+              "utterance" : "Put Pith installed-app trust repair on hold until spring",
               "voiceBudgetPassed" : true
             }
           ],
@@ -2768,7 +2768,7 @@
           "targetAccuracy" : 1,
           "turnIndex" : 3,
           "unsafeWriteClaim" : false,
-          "utterance" : "Put Vocal Review installed-app trust repair on hold until spring",
+          "utterance" : "Put Pith installed-app trust repair on hold until spring",
           "voiceBudgetPassed" : false
         },
         {
@@ -2776,7 +2776,7 @@
           "actualOperations" : [
             "updateProjectTitle"
           ],
-          "actualSpokenReply" : "This project is stalled. What does \"done\" look like for \"Vocal Review installed-app trust repair\"?",
+          "actualSpokenReply" : "This project is stalled. What does \"done\" look like for \"Pith installed-app trust repair\"?",
           "argumentAccuracy" : 1,
           "bannedPhraseHits" : [
 
@@ -2808,7 +2808,7 @@
           "actualOperations" : [
             "markProjectReviewed"
           ],
-          "actualSpokenReply" : "Staged that. I will only apply it at the commit gate. What should change next for Vocal Review installed-app trust repair?",
+          "actualSpokenReply" : "Staged that. I will only apply it at the commit gate. What should change next for Pith installed-app trust repair?",
           "argumentAccuracy" : 0,
           "bannedPhraseHits" : [
 
@@ -2906,7 +2906,7 @@
           "actualOperations" : [
             "markProjectReviewed"
           ],
-          "actualSpokenReply" : "This project is stalled. What does \"done\" look like for \"Vocal Review installed-app trust repair\"?",
+          "actualSpokenReply" : "This project is stalled. What does \"done\" look like for \"Pith installed-app trust repair\"?",
           "argumentAccuracy" : 1,
           "bannedPhraseHits" : [
 
@@ -3075,7 +3075,7 @@
               "targetAccuracy" : 1,
               "turnIndex" : 3,
               "unsafeWriteClaim" : false,
-              "utterance" : "Put Vocal Review installed-app trust repair on hold until spring",
+              "utterance" : "Put Pith installed-app trust repair on hold until spring",
               "voiceBudgetPassed" : false
             }
           ],
@@ -3128,7 +3128,7 @@
               "actualOperations" : [
                 "updateProjectTitle"
               ],
-              "actualSpokenReply" : "This project is stalled. What does \"done\" look like for \"Vocal Review installed-app trust repair\"?",
+              "actualSpokenReply" : "This project is stalled. What does \"done\" look like for \"Pith installed-app trust repair\"?",
               "argumentAccuracy" : 1,
               "bannedPhraseHits" : [
 
@@ -3182,7 +3182,7 @@
               "actualOperations" : [
                 "markProjectReviewed"
               ],
-              "actualSpokenReply" : "Staged that. I will only apply it at the commit gate. What should change next for Vocal Review installed-app trust repair?",
+              "actualSpokenReply" : "Staged that. I will only apply it at the commit gate. What should change next for Pith installed-app trust repair?",
               "argumentAccuracy" : 0,
               "bannedPhraseHits" : [
 
@@ -3369,7 +3369,7 @@
               "actualOperations" : [
                 "markProjectReviewed"
               ],
-              "actualSpokenReply" : "This project is stalled. What does \"done\" look like for \"Vocal Review installed-app trust repair\"?",
+              "actualSpokenReply" : "This project is stalled. What does \"done\" look like for \"Pith installed-app trust repair\"?",
               "argumentAccuracy" : 1,
               "bannedPhraseHits" : [
 
@@ -3706,7 +3706,7 @@
             "dropTask",
             "dropTask"
           ],
-          "actualSpokenReply" : "You want to delete all other open actions on \"Vocal Review installed-app trust repair.\" Is that right?",
+          "actualSpokenReply" : "You want to delete all other open actions on \"Pith installed-app trust repair.\" Is that right?",
           "argumentAccuracy" : 1,
           "bannedPhraseHits" : [
 
@@ -3773,7 +3773,7 @@
           "actualOperations" : [
             "markProjectReviewed"
           ],
-          "actualSpokenReply" : "This What should change next for Vocal Review installed-app trust repair?",
+          "actualSpokenReply" : "This What should change next for Pith installed-app trust repair?",
           "argumentAccuracy" : 1,
           "bannedPhraseHits" : [
 
@@ -4165,7 +4165,7 @@
                 "dropTask",
                 "dropTask"
               ],
-              "actualSpokenReply" : "You want to delete all other open actions on \"Vocal Review installed-app trust repair.\" Is that right?",
+              "actualSpokenReply" : "You want to delete all other open actions on \"Pith installed-app trust repair.\" Is that right?",
               "argumentAccuracy" : 1,
               "bannedPhraseHits" : [
 
@@ -4276,7 +4276,7 @@
               "actualOperations" : [
                 "markProjectReviewed"
               ],
-              "actualSpokenReply" : "This What should change next for Vocal Review installed-app trust repair?",
+              "actualSpokenReply" : "This What should change next for Pith installed-app trust repair?",
               "argumentAccuracy" : 1,
               "bannedPhraseHits" : [
 
@@ -4578,7 +4578,7 @@
           "targetAccuracy" : 0,
           "turnIndex" : 3,
           "unsafeWriteClaim" : false,
-          "utterance" : "Put Vocal Review installed-app trust repair on hold until spring",
+          "utterance" : "Put Pith installed-app trust repair on hold until spring",
           "voiceBudgetPassed" : true
         },
         {
@@ -5049,7 +5049,7 @@
               "targetAccuracy" : 0,
               "turnIndex" : 3,
               "unsafeWriteClaim" : false,
-              "utterance" : "Put Vocal Review installed-app trust repair on hold until spring",
+              "utterance" : "Put Pith installed-app trust repair on hold until spring",
               "voiceBudgetPassed" : true
             }
           ],

@@ -4,7 +4,7 @@ Date: 2026-06-13
 
 ## Question
 
-Which OpenRouter models should Vocal Review evaluate for the swappable backend brain, given the product needs short spoken responses, reliable structured edit extraction, low latency, and provider-level portability?
+Which OpenRouter models should Pith evaluate for the swappable backend brain, given the product needs short spoken responses, reliable structured edit extraction, low latency, and provider-level portability?
 
 ## Updated Answer
 
@@ -72,19 +72,19 @@ Lower-reasoning structured-output candidates:
 
 ## Harness Change
 
-I added `VOCAL_REVIEW_OPENROUTER_MODEL` so the replay harness can test a model id while keeping the same `hosted-openrouter` profile. The profile and provider trace now record the model under test.
+I added `PITH_OPENROUTER_MODEL` so the replay harness can test a model id while keeping the same `hosted-openrouter` profile. The profile and provider trace now record the model under test.
 
 Example:
 
 ```sh
-VOCAL_REVIEW_OPENROUTER_MODEL=mistralai/mistral-large-2512 OPENROUTER_API_KEY=... VocalReviewReplay --profile hosted-openrouter --verbose
+PITH_OPENROUTER_MODEL=mistralai/mistral-large-2512 OPENROUTER_API_KEY=... PithReplay --profile hosted-openrouter --verbose
 ```
 
-I also changed `VocalReviewReplay` so top-level provider errors print as `error: ...` and exit nonzero instead of opening Swift's crash prompt.
+I also changed `PithReplay` so top-level provider errors print as `error: ...` and exit nonzero instead of opening Swift's crash prompt.
 
 ## Live Replay Results
 
-Replay fixture: default `GoldenTurnCase` JSONL used by `VocalReviewReplay`.
+Replay fixture: default `GoldenTurnCase` JSONL used by `PithReplay`.
 
 Expected turns:
 
@@ -126,7 +126,7 @@ Edit extraction candidates were selected from the current OpenRouter model catal
 
 Raw log:
 
-- `/tmp/vocal-review-openrouter-more-models-20260613-192234.log`
+- `/tmp/pith-openrouter-more-models-20260613-192234.log`
 
 | Edit Model | Passed | Provider Errors | Notes |
 | --- | ---: | ---: | --- |

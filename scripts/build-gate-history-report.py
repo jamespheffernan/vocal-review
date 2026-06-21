@@ -13,8 +13,8 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_ARTIFACTS_DIR = ROOT / "docs/review-artifacts"
-DEFAULT_OUTPUT_JSON = DEFAULT_ARTIFACTS_DIR / "2026-06-18-vocal-review-gate-history-summary.json"
-DEFAULT_OUTPUT_MD = DEFAULT_ARTIFACTS_DIR / "2026-06-18-vocal-review-gate-history-report.md"
+DEFAULT_OUTPUT_JSON = DEFAULT_ARTIFACTS_DIR / "2026-06-18-pith-gate-history-summary.json"
+DEFAULT_OUTPUT_MD = DEFAULT_ARTIFACTS_DIR / "2026-06-18-pith-gate-history-report.md"
 DEFAULT_MANIFEST = ROOT / "Fixtures/golden-opsets/corpus-manifest.json"
 
 
@@ -63,7 +63,7 @@ def main() -> int:
 
 def parse_args() -> argparse.Namespace:
   parser = argparse.ArgumentParser(
-    description="Build a chronological gate-history report from Vocal Review replay matrix artifacts."
+    description="Build a chronological gate-history report from Pith replay matrix artifacts."
   )
   parser.add_argument("--artifacts-dir", default=str(DEFAULT_ARTIFACTS_DIR))
   parser.add_argument("--output-json", default=str(DEFAULT_OUTPUT_JSON))
@@ -699,7 +699,7 @@ def coverage_summary(runs: list[dict[str, Any]], manifest: dict[str, Any]) -> di
 def render_markdown(summary: dict[str, Any]) -> str:
   lines: list[str] = []
   coverage = summary["coverage"]
-  lines.append("# Vocal Review Gate-History Trend Report")
+  lines.append("# Pith Gate-History Trend Report")
   lines.append("")
   lines.append(f"Generated: {summary['generatedAt']}")
   lines.append("")

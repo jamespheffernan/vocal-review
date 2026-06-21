@@ -2,16 +2,16 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-PROJECT_PATH="$ROOT_DIR/VocalReview.xcodeproj"
-SCHEME="VocalReview"
+PROJECT_PATH="$ROOT_DIR/Pith.xcodeproj"
+SCHEME="Pith"
 CONFIGURATION="Release"
 DESTINATION="platform=macOS"
-PRODUCT_NAME="VocalReview.app"
-INSTALL_PATH="/Applications/Vocal Review.app"
-BUNDLE_ID="com.jamesheffernan.VocalReview"
+PRODUCT_NAME="Pith.app"
+INSTALL_PATH="/Applications/Pith.app"
+BUNDLE_ID="com.jamesheffernan.Pith"
 
-SIGN_IDENTITY="${VOCAL_REVIEW_CODE_SIGN_IDENTITY:-Apple Development: jamespheffernan@me.com (3MVGA7QVHM)}"
-DEVELOPMENT_TEAM="${VOCAL_REVIEW_DEVELOPMENT_TEAM:-SA42CTY6NM}"
+SIGN_IDENTITY="${PITH_CODE_SIGN_IDENTITY:-Apple Development: jamespheffernan@me.com (3MVGA7QVHM)}"
+DEVELOPMENT_TEAM="${PITH_DEVELOPMENT_TEAM:-SA42CTY6NM}"
 
 build_args=(
   -project "$PROJECT_PATH"
@@ -86,7 +86,7 @@ fi
 echo "Installing to $INSTALL_PATH..."
 osascript -e "tell application id \"$BUNDLE_ID\" to quit" 2>/dev/null || true
 sleep 1
-pkill -x VocalReview 2>/dev/null || true
+pkill -x Pith 2>/dev/null || true
 rm -rf "$INSTALL_PATH"
 ditto "$built_app" "$INSTALL_PATH"
 

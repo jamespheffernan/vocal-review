@@ -1,10 +1,10 @@
-# Vocal Review Coding-Model Harness Analysis
+# Pith Coding-Model Harness Analysis
 
 Generated: 2026-06-18
 
 ## Human Read
 
-Coding models are worth testing here, but not because they already win as a whole Vocal Review profile.
+Coding models are worth testing here, but not because they already win as a whole Pith profile.
 
 The current measured winner is still the Codex App Server profile. On the 13-turn expanded golden corpus, the fresh saved run scored 8/13 semantic, with no provider errors, 0.92 recall, 0.92 precision, 0.90 argument accuracy, and 0.92 target accuracy.
 
@@ -65,7 +65,7 @@ Primary artifacts:
 Commands run:
 
 ```bash
-VocalReviewReplay matrix \
+PithReplay matrix \
   --models-file docs/coach/eval-local/openrouter-coding-candidate-matrix.json \
   --all-golden \
   --trials 1 \
@@ -75,11 +75,11 @@ VocalReviewReplay matrix \
 ```
 
 ```bash
-VOCAL_REVIEW_ENABLE_DEV_PROFILES=1 VocalReviewReplay all-golden --profile dev-codex --verbose
+PITH_ENABLE_DEV_PROFILES=1 PithReplay all-golden --profile dev-codex --verbose
 ```
 
 Verification:
 
 - Focused replay/backend tests passed earlier in this session.
 - Offline fixture replay passed 13/13 earlier in this session.
-- Full `xcodebuild test -quiet -project VocalReview.xcodeproj -scheme VocalReview -destination 'platform=macOS,arch=arm64'` did not complete. It hung for 279 seconds waiting for the Xcode target runner after launching `VocalReview.app`, then I interrupted it. No leftover `xcodebuild` or `VocalReview.app` process remained afterward.
+- Full `xcodebuild test -quiet -project Pith.xcodeproj -scheme Pith -destination 'platform=macOS,arch=arm64'` did not complete. It hung for 279 seconds waiting for the Xcode target runner after launching `Pith.app`, then I interrupted it. No leftover `xcodebuild` or `Pith.app` process remained afterward.

@@ -1,26 +1,26 @@
-# Vocal Review Harness Subagent Goal Prompts
+# Pith Harness Subagent Goal Prompts
 
 Date: 2026-06-18
-Branch: `codex/vocal-review-native-rebuild`
-Repo: `/Users/jamesheffernan/GitHub/Vocal Review`
+Branch: `codex/pith-native-rebuild`
+Repo: `/Users/jamesheffernan/GitHub/Pith`
 
 ## Integration Goal
 
-Make the Vocal Review replay harness trustworthy enough to compare weaker hosted models against older successful behavior, not just the current Stage A sentinel.
+Make the Pith replay harness trustworthy enough to compare weaker hosted models against older successful behavior, not just the current Stage A sentinel.
 
 The harness now has named gates, provider traces, planner-eligible scoring, and opt-in `expectedSnapshot` checks. The next work should harden the corpus and measurement layer around those gates.
 
-Every subagent must assume other agents are editing the repo. Do not revert unrelated files. Read nearby code before editing. Keep changes inside your lane unless a shared helper clearly belongs in `VocalReviewCore/Eval/GoldenReplay.swift` or `VocalReviewReplay/VocalReviewReplay.swift`; if so, state the integration risk in your handoff.
+Every subagent must assume other agents are editing the repo. Do not revert unrelated files. Read nearby code before editing. Keep changes inside your lane unless a shared helper clearly belongs in `PithCore/Eval/GoldenReplay.swift` or `PithReplay/PithReplay.swift`; if so, state the integration risk in your handoff.
 
 Final integration should pass:
 
 ```bash
-xcodebuild test -scheme VocalReview -destination 'platform=macOS'
+xcodebuild test -scheme Pith -destination 'platform=macOS'
 ```
 
 ```bash
-xcodebuild -scheme VocalReview -destination 'platform=macOS' build
-/Users/jamesheffernan/Library/Developer/Xcode/DerivedData/VocalReview-bfvcxanrannmgkayojrqzzpxevre/Build/Products/Debug/VocalReviewReplay all-golden --profile fixture-offline
+xcodebuild -scheme Pith -destination 'platform=macOS' build
+/Users/jamesheffernan/Library/Developer/Xcode/DerivedData/Pith-bfvcxanrannmgkayojrqzzpxevre/Build/Products/Debug/PithReplay all-golden --profile fixture-offline
 ```
 
 ## Shared Context
@@ -29,18 +29,18 @@ Use these files first:
 
 - `docs/plans/2026-06-18-002-refactor-replay-harness-gates-plan.md`
 - `docs/review-artifacts/2026-06-18-older-successful-session-corpus-candidates.md`
-- `docs/review-artifacts/2026-06-18-vocal-review-harness-system-map.md`
+- `docs/review-artifacts/2026-06-18-pith-harness-system-map.md`
 - `Fixtures/golden-opsets/README.md`
 - `Fixtures/golden-opsets/stage-a-project-walk.jsonl`
-- `VocalReviewCore/Eval/GoldenReplay.swift`
-- `VocalReviewReplay/VocalReviewReplay.swift`
-- `VocalReviewBackend/Evaluation/ProviderEvaluationReport.swift`
+- `PithCore/Eval/GoldenReplay.swift`
+- `PithReplay/PithReplay.swift`
+- `PithBackend/Evaluation/ProviderEvaluationReport.swift`
 
 Keep `stage-a-project-walk.jsonl` as the fast sentinel. Do not let broad corpus work weaken it.
 
 ## Prompt 1: Older Successful Session Corpus
 
-You are the corpus expansion agent for Vocal Review.
+You are the corpus expansion agent for Pith.
 
 Goal: convert older successful sessions into a broader redacted replay corpus. The user has asked for this before, so treat it as the highest-priority lane.
 
@@ -59,7 +59,7 @@ Deliverables:
 - Add at least three P0 fixture files from the candidate list.
 - Each fixture must include source provenance, confidence, redaction notes, expected operation assertions, expected flow, and any forbidden operations.
 - Use deterministic staged-ref aliases when a later turn retracts or modifies an earlier staged operation.
-- Run `VocalReviewReplay all-golden --profile fixture-offline` and include the result.
+- Run `PithReplay all-golden --profile fixture-offline` and include the result.
 
 Acceptance:
 
@@ -69,7 +69,7 @@ Acceptance:
 
 ## Prompt 2: Final-State Assertion Retrofit
 
-You are the final-state assertion agent for Vocal Review.
+You are the final-state assertion agent for Pith.
 
 Goal: add `expectedSnapshot` coverage to the highest-signal existing fixtures, so replay proves state, not only emitted operations.
 
@@ -84,7 +84,7 @@ Start with:
 Own these files:
 
 - Existing `Fixtures/golden-opsets/*.jsonl`
-- `VocalReviewCoreTests/GoldenReplayTests.swift` only if a missing test would let bad snapshot behavior pass.
+- `PithCoreTests/GoldenReplayTests.swift` only if a missing test would let bad snapshot behavior pass.
 
 Deliverables:
 
@@ -101,7 +101,7 @@ Acceptance:
 
 ## Prompt 3: Repeat-Trial Model Matrix Runner
 
-You are the model measurement agent for Vocal Review.
+You are the model measurement agent for Pith.
 
 Goal: run repeat-trial matrices that use the new gate outputs, then summarize variance by model, fixture, gate, and provider error class.
 
@@ -135,7 +135,7 @@ Acceptance:
 
 ## Prompt 4: Gate Dashboard Artifact
 
-You are the harness visualization agent for Vocal Review.
+You are the harness visualization agent for Pith.
 
 Goal: build a local dashboard or report that shows what parts of the system do what and how often each part succeeds.
 
@@ -164,13 +164,13 @@ Acceptance:
 
 ## Prompt 5: Fast Stage A Regression Sentinel
 
-You are the regression-sentinel agent for Vocal Review.
+You are the regression-sentinel agent for Pith.
 
 Goal: make Stage A the fast harness health check that runs before broader expensive matrices.
 
 Own these files:
 
-- `VocalReviewReplay/VocalReviewReplay.swift`
+- `PithReplay/PithReplay.swift`
 - `docs/coach/eval-local/*stage-a*`
 - `scripts/*` if an existing script pattern fits
 - Tests only where needed
@@ -190,7 +190,7 @@ Acceptance:
 
 ## Prompt 6: Integration Agent
 
-You are the integration agent for the Vocal Review harness hardening swarm.
+You are the integration agent for the Pith harness hardening swarm.
 
 Goal: merge the subagent lanes into one coherent harness step.
 

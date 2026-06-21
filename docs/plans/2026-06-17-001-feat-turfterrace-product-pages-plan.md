@@ -1,4 +1,4 @@
-# Plan — turfterrace.com product pages (Vocal Review, Plume, Auto Improve Recorder)
+# Plan — turfterrace.com product pages (Pith, Plume, Auto Improve Recorder)
 
 **Goal:** Add three product pages to turfterrace.com + surface them on the home page (links + product mentions), in the existing pine-green studio design language.
 
@@ -17,7 +17,7 @@
 
 | Product | Repo | Platform | Status pill | One-liner (draft — confirm in Phase 1) |
 |---|---|---|---|---|
-| **Vocal Review** | `~/GitHub/Vocal Review` | macOS (native SwiftUI) | In development | Voice-led GTD weekly review over OmniFocus + Obsidian |
+| **Pith** | `~/GitHub/Pith` | macOS (native SwiftUI) | In development | Voice-led GTD weekly review over OmniFocus + Obsidian |
 | **Plume** | `~/GitHub/turfterrace-review/BreatheClock` (`PRODUCT_NAME=Plume`) | iOS 17+ (iPhone) | Coming soon | Haptic-guided breathwork / breathing clock |
 | **Auto Improve Recorder** | `~/GitHub/auto-improve-recorder` | macOS menu bar + iOS | Private beta | Hotkey → record → transcribe → AI-clean → paste |
 
@@ -29,16 +29,16 @@ All three CTA: **Join the waitlist** → `mailto`.
 
 Per product, read in-repo sources of truth + capture visuals. Output: one-paragraph positioning + 3–4 feature bullets + 1 hero line per product.
 
-- **Vocal Review:** `README.md`, `docs/plans/2026-06-04-feat-vocal-review-rebuild-ux-spec-plan.md`, `docs/design/`. Known: voice-led weekly review, swappable brain (OpenRouter/OpenAI), local Parakeet STT + Apple TTS.
+- **Pith:** `README.md`, `docs/plans/2026-06-04-feat-pith-rebuild-ux-spec-plan.md`, `docs/design/`. Known: voice-led weekly review, swappable brain (OpenRouter/OpenAI), local Parakeet STT + Apple TTS.
 - **Plume:** `docs/breathwork-expert-capsule.md`, `docs/content-revision-plan.md`, `docs/v-next-feedback.md`, `project.yml`, icon themes (Sage/Indigo/Plum/Ochre/Slate). Confirm tagline + what's distinct.
 - **Auto Improve Recorder:** `README.md`, `BUILD_BRIEF.md`, `Design/`, `Docs/`. Known: global hotkey Hyper-R, multi-engine transcription (Whisper/Parakeet/Apple/OpenAI) + multi-provider cleanup.
-- **Visuals:** recommend real screenshots — Plume + AIR-iOS via iOS Simulator (`xcrun simctl`), AIR-mac via built `.app` in `~/Downloads/AIR-macbook-20260611/`, Vocal Review via local build. Fast-follow fallback: tasteful CSS device mockups, swap real shots later.
+- **Visuals:** recommend real screenshots — Plume + AIR-iOS via iOS Simulator (`xcrun simctl`), AIR-mac via built `.app` in `~/Downloads/AIR-macbook-20260611/`, Pith via local build. Fast-follow fallback: tasteful CSS device mockups, swap real shots later.
 
 ---
 
 ## Phase 2 — Site architecture (recommended defaults)
 
-- **URLs:** clean folders — `turfterrace.com/vocal-review/`, `/plume/`, `/auto-improve-recorder/` (each its own `index.html`).
+- **URLs:** clean folders — `turfterrace.com/pith/`, `/plume/`, `/auto-improve-recorder/` (each its own `index.html`).
 - **Shared CSS:** extract design tokens + base styles into `/assets/site.css`; home + 3 product pages link it (kills 4× duplication).
 - **Version control:** `git init` turfterrace-home so site changes are tracked.
 - **Components:** hand-duplicated header/footer (static site, no build step) — keep it dumb.
@@ -67,7 +67,7 @@ Per product, read in-repo sources of truth + capture visuals. Output: one-paragr
 
 **Per-product content:**
 
-- **Vocal Review** — badge `macOS`; pill `In development`; CTA `mailto:…?subject=Vocal Review waitlist`. Features: voice weekly review, OmniFocus + Obsidian grounding, swappable AI brain, local-first voice (Parakeet + Apple).
+- **Pith** — badge `macOS`; pill `In development`; CTA `mailto:…?subject=Pith waitlist`. Features: voice weekly review, OmniFocus + Obsidian grounding, swappable AI brain, local-first voice (Parakeet + Apple).
 - **Plume** — badge `iOS`; pill `Coming soon`; CTA `…?subject=Plume waitlist`. Features: guided breathing patterns (down/up-regulation, coherence), haptic pacing (vibration optional), multiple icon themes, BOLT/CO2-style work. Use breathwork-capsule for credible copy.
 - **Auto Improve Recorder** — badge `macOS · iOS`; pill `Private beta`; CTA `…?subject=Auto Improve Recorder waitlist`. Features: global hotkey capture, multi-engine transcription, multi-provider AI cleanup, paste-in-place, local/offline options.
 
@@ -75,7 +75,7 @@ Per product, read in-repo sources of truth + capture visuals. Output: one-paragr
 
 ## Phase 5 — Build, verify, deploy
 
-1. Stage in `turfterrace-home/`: `assets/site.css`, `vocal-review/index.html`, `plume/index.html`, `auto-improve-recorder/index.html`, edited `index.html`.
+1. Stage in `turfterrace-home/`: `assets/site.css`, `pith/index.html`, `plume/index.html`, `auto-improve-recorder/index.html`, edited `index.html`.
 2. Local preview; check links, mailto subjects, responsive, dark backdrop, animations.
 3. Deploy: `cd ~/GitHub/turfterrace-home && wrangler pages deploy .` (confirm before deploying — outward-facing).
 4. Verify live URLs + home links.
@@ -84,7 +84,7 @@ Per product, read in-repo sources of truth + capture visuals. Output: one-paragr
 
 ## Items to review
 
-- [ ] URLs: clean folders `/vocal-review/` (recommended) vs flat `.html`
+- [ ] URLs: clean folders `/pith/` (recommended) vs flat `.html`
 - [ ] Extract shared `/assets/site.css` (recommended) vs self-contained pages
 - [ ] `git init` turfterrace-home for version control (recommended)
 - [ ] Visuals: capture real screenshots now (recommended) vs CSS mockups now + real shots later

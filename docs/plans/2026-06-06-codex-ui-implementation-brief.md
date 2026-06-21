@@ -1,4 +1,4 @@
-# Codex Brief — Vocal Review: Review Canvas UI (SwiftUI)
+# Codex Brief — Pith: Review Canvas UI (SwiftUI)
 
 *2026-06-06. Author: Claude (UX/design). Audience: Codex (architecture/build). This is a **UI/UX + interaction** spec only — app architecture, state, persistence, the OF/Obsidian sync engine, and STT/TTS plumbing are yours to design. Build idiomatic SwiftUI; the HTML mockups are the visual/interaction source of truth, not code to port.*
 
@@ -32,7 +32,7 @@
 ## Layout — the review canvas (one project at a time)
 Window = **toolbar** + **body**. Body = `[ dossier page (flex) | edits ledger (fixed) ]`. Voice floats bottom-center over the page.
 
-**Toolbar:** traffic lights · "Vocal Review" + "Get Current · N of M" · 4-segment progress bar (filled = reviewed) · spacer · Undo · appearance toggle · **Finish review** (accent button).
+**Toolbar:** traffic lights · "Pith" + "Get Current · N of M" · 4-segment progress bar (filled = reviewed) · spacer · Undo · appearance toggle · **Finish review** (accent button).
 
 **Dossier page:**
 - *Header* — eyebrow ("Get Current · Project i of M") · title (rounded) + **⚑ Flagged** chip · **meta-facts row** (Area folder path · Opened/age · Last touched · Last reviewed — real OF/Obsidian facts, dot-separated, faint) · reason line ("**Up for review** — …", accent lead-in).

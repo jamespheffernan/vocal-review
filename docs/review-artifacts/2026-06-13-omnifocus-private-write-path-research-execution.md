@@ -9,18 +9,18 @@ Source plan: `docs/plans/2026-06-13-002-research-omnifocus-private-write-paths-p
 This pass executed the safe, non-live parts of the research plan:
 
 - Validated the source plan path and read the plan.
-- Inventoried Vocal Review's current OmniFocus write surface.
+- Inventoried Pith's current OmniFocus write surface.
 - Ran the non-Hopper OmniFocus app inventory.
 - Sampled exported/private symbols and strings from OmniFocus 4.8.11.
 - Ran the existing fast OmniFocus adapter contract suite.
 
 No live OmniFocus write tests were run in this pass. No sacrificial OmniFocus objects were created.
 
-## Current Vocal Review Write Surface
+## Current Pith Write Surface
 
 Current implementation path:
 
-- `VocalReviewIntegrations/OmniFocus/AppleEventOmniRunner.swift` sends Apple Events to OmniFocus.
+- `PithIntegrations/OmniFocus/AppleEventOmniRunner.swift` sends Apple Events to OmniFocus.
 - Most writes use AppleScript `tell application "OmniFocus" -> tell default document -> evaluate javascript`.
 - Writes are serialized through a static `AppleEventOmniQueue` actor.
 - AppleScript is still used directly for `compact` after inbox-routing/project-from-inbox paths.
@@ -138,11 +138,11 @@ Result:
 
 - `OmniFocusAutomationContractTests`: 12 tests passed, 0 failures.
 - No live OmniFocus tests were run.
-- Xcode result bundle: `/Users/jamesheffernan/Library/Developer/Xcode/DerivedData/VocalReview-bfvcxanrannmgkayojrqzzpxevre/Logs/Test/Test-VocalReview-2026.06.13_17-10-04-+0100.xcresult`
+- Xcode result bundle: `/Users/jamesheffernan/Library/Developer/Xcode/DerivedData/Pith-bfvcxanrannmgkayojrqzzpxevre/Logs/Test/Test-Pith-2026.06.13_17-10-04-+0100.xcresult`
 
 ## Findings
 
-1. The current Vocal Review adapter is already more verified than the proposed plan implies. It has explicit operation classification, fast contract tests, and a live sacrificial suite.
+1. The current Pith adapter is already more verified than the proposed plan implies. It has explicit operation classification, fast contract tests, and a live sacrificial suite.
 2. The biggest immediate gap is not "find any write path"; it is batching and verification quality. Every current operation still runs as one or more Apple Event calls.
 3. Date verification is weak. `setDeferDate` and `setDueDate` verify presence, not equality to the requested date.
 4. `markProjectReviewed` semantics should be rechecked. The current code sets `lastReviewDate` via JavaScript and verifies it, but does not prove OmniFocus recalculates `nextReviewDate` the way older AppleScript guidance expected.

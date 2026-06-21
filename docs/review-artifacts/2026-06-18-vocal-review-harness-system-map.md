@@ -1,4 +1,4 @@
-# Vocal Review Harness System Map
+# Pith Harness System Map
 
 Generated: 2026-06-18
 
