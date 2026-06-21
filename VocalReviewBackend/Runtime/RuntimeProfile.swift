@@ -21,7 +21,7 @@ public struct RuntimeProfile: Codable, Equatable, Identifiable, Sendable {
     spokenBrain: BrainRuntimeComponent,
     editBrain: BrainRuntimeComponent,
     voice: VoiceRuntimeProfile = .textOnly,
-    promptVersion: String = "coach-system-prompt-v4",
+    promptVersion: String = "coach-system-prompt-v5",
     schemaVersion: String = "submit-turn-v1",
     timeoutSeconds: Double = 45,
     fallbackPolicy: RuntimeFallbackPolicy = .none,
@@ -62,7 +62,7 @@ public struct RuntimeProfile: Codable, Equatable, Identifiable, Sendable {
     spokenBrain = try container.decode(BrainRuntimeComponent.self, forKey: .spokenBrain)
     editBrain = try container.decode(BrainRuntimeComponent.self, forKey: .editBrain)
     voice = try container.decodeIfPresent(VoiceRuntimeProfile.self, forKey: .voice) ?? .textOnly
-    promptVersion = try container.decodeIfPresent(String.self, forKey: .promptVersion) ?? "coach-system-prompt-v4"
+    promptVersion = try container.decodeIfPresent(String.self, forKey: .promptVersion) ?? "coach-system-prompt-v5"
     schemaVersion = try container.decodeIfPresent(String.self, forKey: .schemaVersion) ?? "submit-turn-v1"
     timeoutSeconds = try container.decodeIfPresent(Double.self, forKey: .timeoutSeconds) ?? 45
     fallbackPolicy = try container.decodeIfPresent(RuntimeFallbackPolicy.self, forKey: .fallbackPolicy) ?? .none
@@ -102,6 +102,17 @@ public extension RuntimeProfile {
     }
     var profile = self
     profile.deterministicPolicyMode = mode
+    return profile
+  }
+
+  func applyingTimeoutSeconds(_ rawValue: String?) -> RuntimeProfile {
+    guard let rawValue,
+          let timeout = Double(rawValue.trimmingCharacters(in: .whitespacesAndNewlines)),
+          timeout > 0 else {
+      return self
+    }
+    var profile = self
+    profile.timeoutSeconds = timeout
     return profile
   }
 

@@ -90,13 +90,64 @@ final class RuntimeProfileTests: XCTestCase {
       credentialStore: DictionaryCredentialStore(values: ["OPENROUTER_API_KEY": "test-key"]),
       openRouterSpokenModelID: "google/gemini-2.5-flash",
       openRouterEditModelID: "google/gemini-2.5-flash",
-      openRouterEditRequestPolicy: OpenRouterRequestPolicy(id: .schemaNoReasoningParam)
+      openRouterEditRequestPolicy: OpenRouterRequestPolicy(id: .schemaNoReasoningParam),
+      openRouterModelCatalogSnapshot: Self.openRouterCatalogSnapshot()
     )
 
     XCTAssertEqual(runtime.profile.id, RuntimeProfile.hostedOpenRouter.id)
     XCTAssertEqual(runtime.profile.spokenBrain.modelID, "google/gemini-2.5-flash")
     XCTAssertEqual(runtime.profile.editBrain.modelID, "google/gemini-2.5-flash")
     XCTAssertNil(runtime.turnControllerProvider)
+  }
+
+  func testAppRuntimeAutoSelectsOpenRouterWhenCredentialExists() throws {
+    let runtime = try AppBackendFactory.makeRuntime(
+      profileID: nil,
+      useLocalVoice: false,
+      credentialStore: DictionaryCredentialStore(values: ["OPENROUTER_API_KEY": "test-key"]),
+      openRouterModelCatalogSnapshot: Self.openRouterCatalogSnapshot()
+    )
+
+    XCTAssertEqual(runtime.profile.id, RuntimeProfile.hostedOpenRouter.id)
+    XCTAssertEqual(runtime.profile.spokenBrain.providerID, ProviderID.openRouter)
+    XCTAssertEqual(runtime.profile.editBrain.providerID, ProviderID.openRouter)
+    XCTAssertNil(runtime.turnControllerProvider)
+  }
+
+  func testAppRuntimeRejectsStrictOpenRouterModelWithoutSchemaSupport() {
+    XCTAssertThrowsError(
+      try AppBackendFactory.makeRuntime(
+        profileID: RuntimeProfile.hostedOpenRouter.id,
+        useLocalVoice: false,
+        credentialStore: DictionaryCredentialStore(values: ["OPENROUTER_API_KEY": "test-key"]),
+        openRouterSpokenModelID: "test/no-schema",
+        openRouterEditModelID: "test/no-schema",
+        openRouterEditRequestPolicy: OpenRouterRequestPolicy(id: .strictExcludeReasoning),
+        openRouterModelCatalogSnapshot: Self.openRouterCatalogSnapshot()
+      )
+    ) { error in
+      XCTAssertEqual(
+        error as? AppBackendFactoryError,
+        .openRouterModelMissingRequiredParameter(modelID: "test/no-schema", parameter: "response_format")
+      )
+    }
+  }
+
+  private static func openRouterCatalogSnapshot() -> OpenRouterModelCatalogSnapshot {
+    OpenRouterModelCatalogSnapshot(data: [
+      OpenRouterModelMetadata(
+        id: "google/gemma-4-31b-it",
+        supportedParameters: ["max_tokens", "response_format", "temperature", "reasoning"]
+      ),
+      OpenRouterModelMetadata(
+        id: "google/gemini-2.5-flash",
+        supportedParameters: ["max_tokens", "response_format", "temperature", "reasoning"]
+      ),
+      OpenRouterModelMetadata(
+        id: "test/no-schema",
+        supportedParameters: ["max_tokens", "temperature"]
+      )
+    ])
   }
 }
 

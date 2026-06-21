@@ -11,8 +11,11 @@ public struct OpenRouterCoachBrain: CoachBrain {
     public var editInstructions: String
     public var timeoutSeconds: Double
     public var editRequestPolicy: OpenRouterRequestPolicy
+    public var spokenSupportedParameters: Set<String>?
     public var editSupportedParameters: Set<String>?
     public var editReasoningSupportedEfforts: Set<String>?
+    public var exemplarCount: Int
+    public var exemplarManifestURL: URL
 
     public init(
       apiKey: String = ProcessInfo.processInfo.environment["OPENROUTER_API_KEY"] ?? "",
@@ -23,8 +26,11 @@ public struct OpenRouterCoachBrain: CoachBrain {
       editInstructions: String = CoachPromptLoader.defaultEditInstructions,
       timeoutSeconds: Double = 45,
       editRequestPolicy: OpenRouterRequestPolicy = .named(ProcessInfo.processInfo.environment["VOCAL_REVIEW_OPENROUTER_EDIT_POLICY"]),
+      spokenSupportedParameters: Set<String>? = nil,
       editSupportedParameters: Set<String>? = nil,
-      editReasoningSupportedEfforts: Set<String>? = nil
+      editReasoningSupportedEfforts: Set<String>? = nil,
+      exemplarCount: Int = Configuration.environmentExemplarCount(),
+      exemplarManifestURL: URL = GoldenEditExemplarSelector.defaultManifestURL()
     ) {
       self.apiKey = apiKey
       self.spokenModel = spokenModel
@@ -34,8 +40,21 @@ public struct OpenRouterCoachBrain: CoachBrain {
       self.editInstructions = editInstructions
       self.timeoutSeconds = timeoutSeconds
       self.editRequestPolicy = editRequestPolicy
+      self.spokenSupportedParameters = spokenSupportedParameters
       self.editSupportedParameters = editSupportedParameters
       self.editReasoningSupportedEfforts = editReasoningSupportedEfforts
+      self.exemplarCount = GoldenEditExemplarSelector.clampedCount(exemplarCount)
+      self.exemplarManifestURL = exemplarManifestURL
+    }
+
+    public static func environmentExemplarCount(
+      _ environment: [String: String] = ProcessInfo.processInfo.environment
+    ) -> Int {
+      guard let rawValue = environment["VOCAL_REVIEW_OPENROUTER_EXEMPLAR_COUNT"],
+            let count = Int(rawValue) else {
+        return 0
+      }
+      return GoldenEditExemplarSelector.clampedCount(count)
     }
   }
 
@@ -93,52 +112,63 @@ public struct OpenRouterCoachBrain: CoachBrain {
   }
 
   func makeSpokenRequestData(context: TurnContextEnvelope) throws -> Data {
-    let body: [String: JSONValue] = [
+    var body: [String: JSONValue] = [
       "model": .string(configuration.spokenModel),
       "messages": .array([
         .object(["role": .string("system"), "content": .string(configuration.spokenInstructions)]),
         .object(["role": .string("user"), "content": .string(Self.contextPrompt(context))])
       ]),
-      "temperature": .number(0.4),
-      "max_tokens": .number(140),
-      "reasoning": Self.disabledReasoningPolicy
+      "max_tokens": .number(Double(Self.spokenMaxTokens))
     ]
+    if supportsSpoken("temperature") {
+      body["temperature"] = .number(0.4)
+    }
+    if supportsSpoken("reasoning") {
+      body["reasoning"] = Self.disabledReasoningPolicy
+    }
     return try JSONEncoder.vocalReview.encode(body)
   }
 
   func makeEditRequestData(context: TurnContextEnvelope, spokenTurn: SpokenCoachTurn) throws -> Data {
     let policy = configuration.editRequestPolicy
+    let exemplars = try GoldenEditExemplarSelector.select(
+      manifestURL: configuration.exemplarManifestURL,
+      count: configuration.exemplarCount
+    )
     var body: [String: JSONValue] = [
       "model": .string(configuration.editModel),
       "messages": .array([
         .object(["role": .string("system"), "content": .string(configuration.editInstructions)]),
-        .object(["role": .string("user"), "content": .string(Self.editPrompt(context: context, spokenTurn: spokenTurn))])
+        .object([
+          "role": .string("user"),
+          "content": .string(Self.editPrompt(context: context, spokenTurn: spokenTurn, exemplars: exemplars))
+        ])
       ]),
-      "max_tokens": .number(700)
+      "max_tokens": .number(Double(Self.editMaxTokens))
     ]
-    if supports("temperature") {
+    if supportsEdit("temperature") {
       body["temperature"] = .number(0)
     }
-    if supports("reasoning"), policy.sendsReasoning {
+    if supportsEdit("reasoning"), policy.sendsReasoning {
       body["reasoning"] = reasoningPolicy(for: policy)
     }
-    if policy.requireParameters {
-      body["provider"] = .object([
-        "require_parameters": .bool(true)
-      ])
-    }
-    if supports("response_format"), policy.strictSchema {
+    if supportsEdit("response_format"), policy.strictSchema {
       body["response_format"] = .object([
         "type": .string("json_schema"),
         "json_schema": .object([
           "name": .string("vocal_review_edit_extraction"),
           "strict": .bool(true),
-          "schema": SubmitTurnJSONSchema.openRouterEditExtractionSchema
+          "schema": SubmitTurnJSONSchema.openRouterEditExtractionSchema(for: context)
         ])
       ])
-    } else if supports("response_format") {
+    } else if supportsEdit("response_format") {
       body["response_format"] = .object([
         "type": .string("json_object")
+      ])
+    }
+    if canRequireEditParameters(for: body), policy.requireParameters {
+      body["provider"] = .object([
+        "require_parameters": .bool(true)
       ])
     }
     return try JSONEncoder.vocalReview.encode(body)
@@ -271,32 +301,73 @@ public struct OpenRouterCoachBrain: CoachBrain {
   }
 
   private static let disabledReasoningPolicy: JSONValue = .object([
+    "effort": .string("none"),
     "exclude": .bool(true)
   ])
 
+  private static let spokenMaxTokens = 500
+  private static let editMaxTokens = 1200
+
   public func effectiveEditRequestPolicy() -> OpenRouterEffectiveRequestPolicy {
     let policy = configuration.editRequestPolicy
-    let sendsResponseFormat = supports("response_format")
+    let sendsResponseFormat = supportsEdit("response_format")
     let responseFormat = sendsResponseFormat ? (policy.strictSchema ? "json_schema" : "json_object") : nil
+    let requiredParameters = policy.requireParameters && canRequireEditParameters(
+      forParameterNames: editParameterNames(
+        sendsTemperature: supportsEdit("temperature"),
+        sendsReasoning: supportsEdit("reasoning") && policy.sendsReasoning,
+        sendsResponseFormat: sendsResponseFormat
+      )
+    )
     return OpenRouterEffectiveRequestPolicy(
       modelID: configuration.editModel,
       policyID: policy.id.rawValue,
       responseFormat: responseFormat,
       strictSchema: policy.strictSchema && sendsResponseFormat,
-      reasoningMode: supports("reasoning") && policy.sendsReasoning ? (effectiveReasoningEffort(for: policy) ?? "exclude") : nil,
-      reasoningExcluded: supports("reasoning") && policy.sendsReasoning,
-      sentTemperature: supports("temperature"),
+      reasoningMode: supportsEdit("reasoning") && policy.sendsReasoning ? (effectiveReasoningEffort(for: policy) ?? "exclude") : nil,
+      reasoningExcluded: supportsEdit("reasoning") && policy.sendsReasoning,
+      sentTemperature: supportsEdit("temperature"),
       sentSeed: false,
-      requireParameters: policy.requireParameters,
-      maxTokens: 700
+      requireParameters: requiredParameters,
+      maxTokens: Self.editMaxTokens
     )
   }
 
-  private func supports(_ parameter: String) -> Bool {
+  private func supportsSpoken(_ parameter: String) -> Bool {
+    guard let spokenSupportedParameters = configuration.spokenSupportedParameters else {
+      return true
+    }
+    return spokenSupportedParameters.contains(parameter)
+  }
+
+  private func supportsEdit(_ parameter: String) -> Bool {
     guard let editSupportedParameters = configuration.editSupportedParameters else {
       return true
     }
     return editSupportedParameters.contains(parameter)
+  }
+
+  private func canRequireEditParameters(for body: [String: JSONValue]) -> Bool {
+    canRequireEditParameters(forParameterNames: Set(body.keys).subtracting(["model", "messages", "provider"]))
+  }
+
+  private func canRequireEditParameters(forParameterNames parameterNames: Set<String>) -> Bool {
+    guard let editSupportedParameters = configuration.editSupportedParameters else {
+      return true
+    }
+    return parameterNames.allSatisfy { editSupportedParameters.contains($0) }
+  }
+
+  private func editParameterNames(
+    sendsTemperature: Bool,
+    sendsReasoning: Bool,
+    sendsResponseFormat: Bool
+  ) -> Set<String> {
+    var names: Set<String> = ["max_tokens"]
+    if sendsTemperature { names.insert("temperature") }
+    if sendsReasoning { names.insert("reasoning") }
+    if sendsResponseFormat { names.insert("response_format") }
+    return names
   }
 
   private func reasoningPolicy(for policy: OpenRouterRequestPolicy) -> JSONValue {
@@ -329,8 +400,14 @@ public struct OpenRouterCoachBrain: CoachBrain {
     """
   }
 
-  private static func editPrompt(context: TurnContextEnvelope, spokenTurn: SpokenCoachTurn) -> String {
+  private static func editPrompt(
+    context: TurnContextEnvelope,
+    spokenTurn: SpokenCoachTurn,
+    exemplars: [GoldenEditExemplar]
+  ) -> String {
     let contextJSON = encodedContextJSON(context)
+    let exemplarText = GoldenEditExemplarSelector.renderPromptSection(exemplars)
+    let exemplarBlock = exemplarText.isEmpty ? "" : "\n\n\(exemplarText)"
     return """
     User utterance:
     \(context.utterance)
@@ -340,6 +417,7 @@ public struct OpenRouterCoachBrain: CoachBrain {
 
     Context JSON:
     \(contextJSON)
+    \(exemplarBlock)
 
     Extract only edits the user explicitly requested. Return JSON matching the schema. Use empty strings for missing optional scalar fields, not null. Use an empty array for missing tags. Do not infer status changes, review marks, or tags that are not present in context.
     """
@@ -487,8 +565,8 @@ private struct OpenRouterContentBlock: Decodable {
 public enum CoachPromptLoader {
   public static func defaultSpokenInstructions() -> String {
     let candidates = [
-      "docs/coach/coach-system-prompt-v4.txt",
-      FileManager.default.currentDirectoryPath + "/docs/coach/coach-system-prompt-v4.txt"
+      "docs/coach/coach-system-prompt-v5.txt",
+      FileManager.default.currentDirectoryPath + "/docs/coach/coach-system-prompt-v5.txt"
     ]
     for candidate in candidates {
       if
@@ -505,13 +583,16 @@ public enum CoachPromptLoader {
   public static let defaultEditInstructions = """
   You extract structured Vocal Review edits from one user utterance. Return only JSON matching the supplied schema.
   Ops use the app operation names: captureInbox, archiveReference, createNextAction, createProject, processInboxItem, markTaskDone, dropTask, updateTaskTitle, updateProjectTitle, applyTags, setProjectStatus, markProjectReviewed, setDeferDate, setDueDate, addWaitingFor, resolveWaitingFor, addNote, moveToSomeday, activateSomeday, retract.
-  Use only target refs, destination refs, and tags present in context. Prefer the user's verbatim wording. Do not emit markProjectReviewed or status changes unless the utterance explicitly asks for that status move.
+  Use CONTEXT.md language: an Inbox Item is a Captured Object until clarified; a Single-Action List holds standalone one-off actions; Reference Material leaves OmniFocus for Obsidian; a Waiting-For Item uses one known Waiting Tag. Prefer the user's verbatim wording.
+  The schema restricts target refs to visible or staged refs, destination refs to known routing destinations, and tags to availableTags.path. Do not emit markProjectReviewed or status changes unless the utterance explicitly asks for that status move.
+  confidence is parse certainty only, from 0 to 1. The app multiplies it by STT confidence before staging.
   For processInboxItem, targetRef is the current inbox task ref and destinationRef is a known routingDestinations ref for a project or single-action list.
-  For an inbox project where the user gives outcome and first action in the same utterance, return createProject first and createNextAction second. Leave createNextAction.targetRef null when it targets the project being created in the same turn; the engine will attach it to the staged project ref.
+  For an inbox project where the user gives outcome and first action in the same utterance, return createProject first and createNextAction second. Leave createNextAction.targetRef empty when it targets the project being created in the same turn; the engine will attach it to the staged project ref.
   General reference from Inbox is archiveReference. Obsidian is always the reference destination; do not ask which Obsidian note, Obsidian folder, or outside-OmniFocus location should hold it.
   Someday/Maybe from Inbox is moveToSomeday with the current inbox task ref. The app writes the Obsidian Someday item before it drops the inbox capture.
-  For addNote, targetRef is the current project ref or null; destinationRef must be null. Do not use routingDestinations refs for project-page notes.
-  Dates may be null when the user used relative language; the app resolves relative dates in code.
+  For addNote, targetRef is the current project ref or empty; destinationRef must be empty. Do not use routingDestinations refs for project-page notes.
+  Capture dates the user states. A stated date defaults to a due date. Use setDeferDate only when the phrasing means start/defer/not-before, such as "start Monday", "not until next week", "can't begin before the 10th", or "defer it to Friday". Do not invent dates.
+  Dates may be empty when the user used relative language; the app resolves relative dates in code. For createNextAction or processInboxItem, put the stated due date on that operation's date field. For existing tasks or projects, use setDueDate or setDeferDate.
   If a status change includes timing language such as "until spring", "until next week", or "after the launch", include setProjectStatus and the matching setDeferDate together. For bare seasons, use the next upcoming season start unless context gives a better date: spring March 1, summer June 1, autumn September 1, winter December 1.
   Example: "Put this on hold until spring" returns setProjectStatus onHold plus setDeferDate for the next spring start.
   """

@@ -239,10 +239,16 @@ public struct OmniFocusAutomationClient: OmniFocusClient, OperationApplier {
             const project = Project.byIdentifier(projectID);
             if (!project) { throw new Error("Project not found: " + projectID); }
             const task = new Task(op.summary, project);
+            if (op.date) {
+              task.dueDate = new Date(op.date);
+            }
             writeTags(task, op.appliedTags);
             id = task.id.primaryKey;
             const refreshed = Task.byIdentifier(id);
-            verified = refreshed !== null && hasTags(refreshed, op.appliedTags);
+            const dueDateMatches = !op.date || (
+              refreshed && refreshed.dueDate && Math.abs(refreshed.dueDate.getTime() - new Date(op.date).getTime()) <= 60 * 1000
+            );
+            verified = refreshed !== null && hasTags(refreshed, op.appliedTags) && dueDateMatches;
           } else if (op.kind === "updateTaskTitle") {
             const task = Task.byIdentifier(id);
             if (!task) { throw new Error("Task not found: " + id); }
@@ -404,6 +410,7 @@ public struct OmniFocusAutomationClient: OmniFocusClient, OperationApplier {
     let destinationID = try requireDestinationID(operation)
     let title = operation.summary
     let tagPaths = operation.appliedTags ?? []
+    let requestedDueDate = operation.date.map(ISO8601DateFormatter().string(from:))
     let stageScript = """
     (() => {
       const tagPath = tag => {
@@ -416,12 +423,16 @@ public struct OmniFocusAutomationClient: OmniFocusClient, OperationApplier {
         return names.join(" : ");
       };
       const desiredTagPaths = \(Self.jsStringArray(tagPaths));
+      const requestedDueDate = \(Self.optionalJSString(requestedDueDate));
       const task = Task.byIdentifier(\(Self.jsString(taskID)));
       if (!task) { throw new Error("Task not found: " + \(Self.jsString(taskID))); }
       const destination = Project.byIdentifier(\(Self.jsString(destinationID)));
       if (!destination) { throw new Error("Destination not found: " + \(Self.jsString(destinationID))); }
       task.name = \(Self.jsString(title));
       task.assignedContainer = destination;
+      if (requestedDueDate) {
+        task.dueDate = new Date(requestedDueDate);
+      }
       const tagsByPath = new Map(flattenedTags.map(tag => [tagPath(tag), tag]));
       const tagRefs = desiredTagPaths.map(path => {
         const tag = tagsByPath.get(path);
@@ -433,6 +444,9 @@ public struct OmniFocusAutomationClient: OmniFocusClient, OperationApplier {
       }
       const refreshed = Task.byIdentifier(\(Self.jsString(taskID)));
       const refreshedTagPaths = refreshed ? refreshed.tags.map(tagPath) : [];
+      const dueDateMatches = !requestedDueDate || (
+        refreshed && refreshed.dueDate && Math.abs(refreshed.dueDate.getTime() - new Date(requestedDueDate).getTime()) <= 60 * 1000
+      );
       const assignedContainerID = refreshed && refreshed.assignedContainer && refreshed.assignedContainer.id
         ? refreshed.assignedContainer.id.primaryKey
         : null;
@@ -442,7 +456,8 @@ public struct OmniFocusAutomationClient: OmniFocusClient, OperationApplier {
       const verified = refreshed !== null
         && refreshed.name === \(Self.jsString(title))
         && (assignedContainerID === \(Self.jsString(destinationID)) || containingProjectID === \(Self.jsString(destinationID)))
-        && desiredTagPaths.every(path => refreshedTagPaths.includes(path));
+        && desiredTagPaths.every(path => refreshedTagPaths.includes(path))
+        && dueDateMatches;
       return JSON.stringify({ id: \(Self.jsString(taskID)), verified });
     })()
     """
@@ -473,12 +488,16 @@ public struct OmniFocusAutomationClient: OmniFocusClient, OperationApplier {
         return names.join(" : ");
       };
       const desiredTagPaths = \(Self.jsStringArray(tagPaths));
+      const requestedDueDate = \(Self.optionalJSString(requestedDueDate));
       const task = Task.byIdentifier(\(Self.jsString(taskID)));
       const inboxContainsUnassignedTask = inbox.some(candidate => {
         if (candidate.id.primaryKey !== \(Self.jsString(taskID))) { return false; }
         return !candidate.assignedContainer && !candidate.containingProject;
       });
       const refreshedTagPaths = task ? task.tags.map(tagPath) : [];
+      const dueDateMatches = !requestedDueDate || (
+        task && task.dueDate && Math.abs(task.dueDate.getTime() - new Date(requestedDueDate).getTime()) <= 60 * 1000
+      );
       const assignedContainerID = task && task.assignedContainer && task.assignedContainer.id
         ? task.assignedContainer.id.primaryKey
         : null;
@@ -489,7 +508,8 @@ public struct OmniFocusAutomationClient: OmniFocusClient, OperationApplier {
         && task.name === \(Self.jsString(title))
         && inboxContainsUnassignedTask === false
         && (assignedContainerID === \(Self.jsString(destinationID)) || containingProjectID === \(Self.jsString(destinationID)))
-        && desiredTagPaths.every(path => refreshedTagPaths.includes(path));
+        && desiredTagPaths.every(path => refreshedTagPaths.includes(path))
+        && dueDateMatches;
       return JSON.stringify({ id: \(Self.jsString(taskID)), verified });
     })()
     """
@@ -506,6 +526,7 @@ public struct OmniFocusAutomationClient: OmniFocusClient, OperationApplier {
     let projectID = try requireTargetID(operation)
     let title = operation.summary
     let tagPaths = Self.deduplicated(forcedTagPaths + (operation.appliedTags ?? []))
+    let requestedDueDate = operation.date.map(ISO8601DateFormatter().string(from:))
     let script = """
     (() => {
       const tagPath = tag => {
@@ -518,10 +539,14 @@ public struct OmniFocusAutomationClient: OmniFocusClient, OperationApplier {
         return names.join(" : ");
       };
       const desiredTagPaths = \(Self.jsStringArray(tagPaths));
+      const requestedDueDate = \(Self.optionalJSString(requestedDueDate));
       const requiresWaitingTag = \(requiresWaitingTag ? "true" : "false");
       const project = Project.byIdentifier(\(Self.jsString(projectID)));
       if (!project) { throw new Error("Project not found: " + \(Self.jsString(projectID))); }
       const task = new Task(\(Self.jsString(title)), project);
+      if (requestedDueDate) {
+        task.dueDate = new Date(requestedDueDate);
+      }
       const tagsByPath = new Map(flattenedTags.map(tag => [tagPath(tag), tag]));
       if (requiresWaitingTag) {
         const normalize = value => value.trim().toLowerCase().replace(/[-_]+/g, " ");
@@ -571,7 +596,12 @@ public struct OmniFocusAutomationClient: OmniFocusClient, OperationApplier {
       }
       const refreshed = Task.byIdentifier(task.id.primaryKey);
       const refreshedTagPaths = refreshed ? refreshed.tags.map(tagPath) : [];
-      const verified = refreshed !== null && desiredTagPaths.every(path => refreshedTagPaths.includes(path));
+      const dueDateMatches = !requestedDueDate || (
+        refreshed && refreshed.dueDate && Math.abs(refreshed.dueDate.getTime() - new Date(requestedDueDate).getTime()) <= 60 * 1000
+      );
+      const verified = refreshed !== null
+        && desiredTagPaths.every(path => refreshedTagPaths.includes(path))
+        && dueDateMatches;
       return JSON.stringify({ id: task.id.primaryKey, verified });
     })()
     """

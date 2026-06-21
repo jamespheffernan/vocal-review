@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vocal Review OpenRouter Model Comparison</title>
+  <style>
+    :root {
+      --bg: #f6f7f4;
+      --panel: #ffffff;
+      --ink: #18201d;
+      --muted: #5f6b67;
+      --faint: #8b9691;
+      --line: #d9dfda;
+      --green: #1f7a4d;
+      --blue: #245fa8;
+      --red: #b94135;
+      --gold: #a86f18;
+      --teal: #167077;
+      --violet: #6656a6;
+      --shadow: 0 18px 45px rgba(22, 32, 29, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: 0;
+    }
+
+    a { color: var(--blue); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+    .page {
+      width: min(1440px, calc(100vw - 36px));
+      margin: 0 auto;
+      padding: 28px 0 44px;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 18px;
+      align-items: stretch;
+      margin-bottom: 18px;
+    }
+
+    .title-block,
+    .callout,
+    .panel,
+    .metric {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .title-block {
+      padding: 24px;
+    }
+
+    .eyebrow {
+      color: var(--teal);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: clamp(32px, 5vw, 58px);
+      line-height: 0.96;
+      margin: 0 0 16px;
+      max-width: 840px;
+    }
+
+    .lede {
+      margin: 0;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.5;
+      max-width: 860px;
+    }
+
+    .callout {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      border-left: 6px solid var(--green);
+    }
+
+    .callout h2,
+    .panel h2 {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.2;
+    }
+
+    .winner {
+      font-size: clamp(24px, 3vw, 38px);
+      line-height: 1;
+      font-weight: 800;
+      color: var(--green);
+    }
+
+    .callout p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .metric {
+      padding: 18px;
+      min-height: 118px;
+    }
+
+    .metric .value {
+      display: block;
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .metric .label {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 18px;
+      align-items: start;
+      margin-bottom: 18px;
+    }
+
+    .panel {
+      padding: 18px;
+      overflow: hidden;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .panel-note {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 9px;
+      border-radius: 5px;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+      background: #fbfcfb;
+    }
+
+    .bars {
+      display: grid;
+      gap: 11px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: minmax(150px, 240px) 1fr 70px;
+      gap: 12px;
+      align-items: center;
+      min-height: 34px;
+    }
+
+    .bar-label {
+      min-width: 0;
+    }
+
+    .model {
+      display: block;
+      font-size: 13px;
+      font-weight: 750;
+      overflow-wrap: anywhere;
+    }
+
+    .policy {
+      display: block;
+      color: var(--faint);
+      font-size: 11px;
+      margin-top: 2px;
+      overflow-wrap: anywhere;
+    }
+
+    .track {
+      height: 12px;
+      background: #edf0ec;
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid #dce2dd;
+    }
+
+    .fill {
+      height: 100%;
+      width: var(--w);
+      background: var(--green);
+    }
+
+    .fill.blue { background: var(--blue); }
+    .fill.gold { background: var(--gold); }
+    .fill.red { background: var(--red); }
+    .fill.violet { background: var(--violet); }
+
+    .bar-value {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    table {
+      width: 100%;
+      min-width: 980px;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th,
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: #f8faf8;
+      color: #46534e;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      height: 22px;
+      padding: 0 8px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .status.good { background: #e8f3ec; color: var(--green); }
+    .status.warn { background: #f8eddc; color: var(--gold); }
+    .status.bad { background: #f8e7e4; color: var(--red); }
+    .status.neutral { background: #eef1f3; color: var(--muted); }
+
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .verdicts {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .verdict {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      background: #fbfcfb;
+    }
+
+    .verdict h3 {
+      margin: 0 0 7px;
+      font-size: 14px;
+    }
+
+    .verdict p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .sources {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    footer {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 980px) {
+      header,
+      .grid,
+      .split {
+        grid-template-columns: 1fr;
+      }
+
+      .metrics,
+      .verdicts {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page { width: min(100vw - 20px, 1440px); padding-top: 10px; }
+      .metrics,
+      .verdicts {
+        grid-template-columns: 1fr;
+      }
+      .bar-row {
+        grid-template-columns: 1fr;
+        gap: 5px;
+      }
+      .bar-value { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <section class="title-block">
+        <div class="eyebrow">Vocal Review provider eval</div>
+        <h1>Model comparison for the edit brain</h1>
+        <p class="lede">
+          This page compares OpenRouter edit-extraction candidates on the three-turn
+          project-walk fixture. Current rows use the prompt-fixed OpenRouter contract.
+          Legacy rows remain visible because they show why the prompt and policy builder mattered.
+        </p>
+      </section>
+
+      <aside class="callout">
+        <div>
+          <h2>Current default candidate</h2>
+          <div class="winner">Gemini 2.5 Flash</div>
+          <p>
+            Best policy: <strong>schema-no-reasoning-param</strong>. It went 15/15 semantic
+            over five stability trials with perfect operation recall and precision.
+          </p>
+        </div>
+        <span class="tag">Updated after OpenRouter prompt fix</span>
+      </aside>
+    </header>
+
+    <section class="metrics">
+      <div class="metric">
+        <span class="value">15/15</span>
+        <span class="label">Gemini semantic pass rate across stability trials.</span>
+      </div>
+      <div class="metric">
+        <span class="value">11.0s</span>
+        <span class="label">Average Gemini stability-row time on the winning policy.</span>
+      </div>
+      <div class="metric">
+        <span class="value">0</span>
+        <span class="label">Provider errors for Gemini under the winning policy.</span>
+      </div>
+      <div class="metric">
+        <span class="value">1.00</span>
+        <span class="label">Average operation recall and precision for Gemini.</span>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Current candidate ranking</h2>
+            <p class="panel-note">Score favors current evidence, semantic correctness, operation recall, no provider errors, and lower latency.</p>
+          </div>
+          <span class="tag">Current only</span>
+        </div>
+        <div id="rankBars" class="bars"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Gemini policy stability</h2>
+            <p class="panel-note">Five repeated trials per policy after the prompt fix.</p>
+          </div>
+          <span class="tag">5 trials each</span>
+        </div>
+        <div id="stabilityBars" class="bars"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Verdicts</h2>
+          <p class="panel-note">Use this as the quick read before the tables.</p>
+        </div>
+      </div>
+      <div class="verdicts">
+        <div class="verdict">
+          <h3>Ship-trial default: Gemini</h3>
+          <p>Best repeated evidence. Use `schema-no-reasoning-param` for the app trial. Avoid medium reasoning for Gemini.</p>
+        </div>
+        <div class="verdict">
+          <h3>Premium fallback: GPT-5.5</h3>
+          <p>Clean exact and semantic rows across current policies, but slower than Gemini and pricier.</p>
+        </div>
+        <div class="verdict">
+          <h3>Fast fallback: GPT-5.4 mini</h3>
+          <p>Strong only under `strict-exclude-reasoning`. Medium reasoning caused missing content.</p>
+        </div>
+        <div class="verdict">
+          <h3>Backup: Mistral Large</h3>
+          <p>Improved after the prompt fix and is clean under two non-reasoning policies.</p>
+        </div>
+        <div class="verdict">
+          <h3>Slow backup: Grok 4.3</h3>
+          <p>Semantically clean, but slower than the practical candidates.</p>
+        </div>
+        <div class="verdict">
+          <h3>Do not rank from legacy rows</h3>
+          <p>Pre-fix rows remain useful for failure analysis, but the post-prompt scorecards decide current defaults.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="split">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Current policy rows</h2>
+            <p class="panel-note">All post-prompt candidate rows plus Gemini stability aggregates.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="currentTable"></table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Best row per model</h2>
+            <p class="panel-note">One best observed row per model. Current rows outrank legacy rows when both exist.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="bestTable"></table>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Source scorecards</h2>
+          <p class="panel-note">Use these links for raw rows and review provenance.</p>
+        </div>
+      </div>
+      <div class="sources">
+        <a class="tag" href="2026-06-13-openrouter-post-prompt-gemini-stability-scorecard.md">Gemini stability markdown</a>
+        <a class="tag" href="2026-06-13-openrouter-post-prompt-gemini-stability-scorecard.json">Gemini stability JSON</a>
+        <a class="tag" href="2026-06-13-openrouter-post-prompt-candidate-scorecard.md">Current candidate markdown</a>
+        <a class="tag" href="2026-06-13-openrouter-post-prompt-candidate-scorecard.json">Current candidate JSON</a>
+        <a class="tag" href="2026-06-13-openrouter-non-oai-scorecard.md">Legacy non-OpenAI markdown</a>
+        <a class="tag" href="2026-06-13-openrouter-oai-reasoning-scorecard.md">Legacy OpenAI markdown</a>
+      </div>
+    </section>
+
+    <footer>
+      Exact score preserves ordered operation-array matching. Semantic score treats order as irrelevant unless the fixture marks a turn order-sensitive.
+      Argument and target scoring remain neutral until replay exposes full staged-operation details.
+    </footer>
+  </main>
+
+  <script>
+    const currentRows = [
+      { model: "google/gemini-2.5-flash", policy: "schema-no-reasoning-param", source: "Gemini stability", runs: 5, semantic: 1.00, exact: 0.87, errors: 0, recall: 1.00, precision: 1.00, seconds: 11.0, verdict: "Lead" },
+      { model: "google/gemini-2.5-flash", policy: "strict-medium-reasoning", source: "Gemini stability", runs: 5, semantic: 0.87, exact: 0.73, errors: 0, recall: 0.93, precision: 1.00, seconds: 14.9, verdict: "Avoid for default" },
+      { model: "google/gemini-2.5-flash", policy: "schema-no-reasoning-param", source: "Candidate", runs: 1, semantic: 1.00, exact: 1.00, errors: 0, recall: 1.00, precision: 1.00, seconds: 13.7, verdict: "Lead" },
+      { model: "google/gemini-2.5-flash", policy: "strict-exclude-reasoning", source: "Candidate", runs: 1, semantic: 1.00, exact: 0.67, errors: 0, recall: 1.00, precision: 1.00, seconds: 6.7, verdict: "Fast option" },
+      { model: "google/gemini-2.5-flash", policy: "strict-medium-reasoning", source: "Candidate", runs: 1, semantic: 1.00, exact: 0.67, errors: 0, recall: 1.00, precision: 1.00, seconds: 19.7, verdict: "Volatile" },
+      { model: "openai/gpt-5.5", policy: "strict-medium-reasoning", source: "Candidate", runs: 1, semantic: 1.00, exact: 1.00, errors: 0, recall: 1.00, precision: 1.00, seconds: 20.4, verdict: "Premium" },
+      { model: "openai/gpt-5.5", policy: "schema-no-reasoning-param", source: "Candidate", runs: 1, semantic: 1.00, exact: 1.00, errors: 0, recall: 1.00, precision: 1.00, seconds: 30.8, verdict: "Premium" },
+      { model: "openai/gpt-5.5", policy: "strict-exclude-reasoning", source: "Candidate", runs: 1, semantic: 1.00, exact: 1.00, errors: 0, recall: 1.00, precision: 1.00, seconds: 33.5, verdict: "Premium" },
+      { model: "openai/gpt-5.4-mini", policy: "strict-exclude-reasoning", source: "Candidate", runs: 1, semantic: 1.00, exact: 0.67, errors: 0, recall: 1.00, precision: 1.00, seconds: 7.2, verdict: "Fast fallback" },
+      { model: "openai/gpt-5.4-mini", policy: "schema-no-reasoning-param", source: "Candidate", runs: 1, semantic: 0.67, exact: 0.33, errors: 0, recall: 0.83, precision: 1.00, seconds: 26.5, verdict: "Weak policy" },
+      { model: "openai/gpt-5.4-mini", policy: "strict-medium-reasoning", source: "Candidate", runs: 1, semantic: 0.33, exact: 0.33, errors: 1, recall: 0.33, precision: 0.33, seconds: 23.7, verdict: "Reject" },
+      { model: "openai/gpt-5.2", policy: "strict-medium-reasoning", source: "Candidate", runs: 1, semantic: 1.00, exact: 0.67, errors: 0, recall: 1.00, precision: 1.00, seconds: 14.3, verdict: "Policy-sensitive" },
+      { model: "openai/gpt-5.2", policy: "strict-exclude-reasoning", source: "Candidate", runs: 1, semantic: 0.67, exact: 0.67, errors: 0, recall: 0.83, precision: 0.83, seconds: 26.1, verdict: "Weak policy" },
+      { model: "openai/gpt-5.2", policy: "schema-no-reasoning-param", source: "Candidate", runs: 1, semantic: 0.67, exact: 0.67, errors: 0, recall: 0.83, precision: 0.83, seconds: 51.3, verdict: "Weak policy" },
+      { model: "mistralai/mistral-large-2512", policy: "strict-exclude-reasoning", source: "Candidate", runs: 1, semantic: 1.00, exact: 0.67, errors: 0, recall: 1.00, precision: 1.00, seconds: 11.2, verdict: "Backup" },
+      { model: "mistralai/mistral-large-2512", policy: "schema-no-reasoning-param", source: "Candidate", runs: 1, semantic: 1.00, exact: 0.67, errors: 0, recall: 1.00, precision: 1.00, seconds: 13.7, verdict: "Backup" },
+      { model: "mistralai/mistral-large-2512", policy: "strict-medium-reasoning", source: "Candidate", runs: 1, semantic: 0.67, exact: 0.67, errors: 0, recall: 0.83, precision: 0.83, seconds: 11.4, verdict: "Weak policy" },
+      { model: "x-ai/grok-4.3", policy: "strict-medium-reasoning", source: "Candidate", runs: 1, semantic: 1.00, exact: 1.00, errors: 0, recall: 1.00, precision: 1.00, seconds: 30.1, verdict: "Slow backup" },
+      { model: "x-ai/grok-4.3", policy: "schema-no-reasoning-param", source: "Candidate", runs: 1, semantic: 1.00, exact: 0.67, errors: 0, recall: 1.00, precision: 1.00, seconds: 20.6, verdict: "Slow backup" },
+      { model: "x-ai/grok-4.3", policy: "strict-exclude-reasoning", source: "Candidate", runs: 1, semantic: 1.00, exact: 0.67, errors: 0, recall: 1.00, precision: 1.00, seconds: 26.8, verdict: "Slow backup" },
+      { model: "anthropic/claude-sonnet-4.6", policy: "strict-exclude-reasoning", source: "Candidate", runs: 1, semantic: 0.67, exact: 0.67, errors: 0, recall: 0.83, precision: 1.00, seconds: 17.0, verdict: "Behind" },
+      { model: "anthropic/claude-sonnet-4.6", policy: "schema-no-reasoning-param", source: "Candidate", runs: 1, semantic: 0.67, exact: 0.67, errors: 0, recall: 0.83, precision: 0.83, seconds: 18.4, verdict: "Behind" },
+      { model: "anthropic/claude-sonnet-4.6", policy: "strict-medium-reasoning", source: "Candidate", runs: 1, semantic: 0.33, exact: 0.33, errors: 2, recall: 0.33, precision: 0.33, seconds: 104.6, verdict: "Reject" }
+    ];
+
+    const bestByModel = [
+      { model: "google/gemini-2.5-flash", policy: "schema-no-reasoning-param", semantic: "3/3", exact: "3/3", errors: 0, recall: 1.00, precision: 1.00, seconds: 13.7, freshness: "current", classes: "clean" },
+      { model: "openai/gpt-5.5", policy: "strict-medium-reasoning", semantic: "3/3", exact: "3/3", errors: 0, recall: 1.00, precision: 1.00, seconds: 20.4, freshness: "current", classes: "clean" },
+      { model: "openai/gpt-5.4-mini", policy: "strict-exclude-reasoning", semantic: "3/3", exact: "2/3", errors: 0, recall: 1.00, precision: 1.00, seconds: 7.2, freshness: "current", classes: "clean" },
+      { model: "mistralai/mistral-large-2512", policy: "strict-exclude-reasoning", semantic: "3/3", exact: "2/3", errors: 0, recall: 1.00, precision: 1.00, seconds: 11.2, freshness: "current", classes: "clean" },
+      { model: "openai/gpt-5.2", policy: "strict-medium-reasoning", semantic: "3/3", exact: "2/3", errors: 0, recall: 1.00, precision: 1.00, seconds: 14.3, freshness: "current", classes: "clean" },
+      { model: "x-ai/grok-4.3", policy: "strict-medium-reasoning", semantic: "3/3", exact: "3/3", errors: 0, recall: 1.00, precision: 1.00, seconds: 30.1, freshness: "current", classes: "clean" },
+      { model: "anthropic/claude-sonnet-4.6", policy: "strict-exclude-reasoning", semantic: "2/3", exact: "2/3", errors: 0, recall: 0.83, precision: 1.00, seconds: 17.0, freshness: "current", classes: "clean" },
+      { model: "openai/gpt-5.1", policy: "schema-no-reasoning-param", semantic: "3/3", exact: "2/3", errors: 0, recall: 1.00, precision: 1.00, seconds: 12.3, freshness: "legacy", classes: "clean" },
+      { model: "google/gemini-3.1-flash-lite", policy: "schema-no-reasoning-param", semantic: "2/3", exact: "1/3", errors: 0, recall: 0.83, precision: 1.00, seconds: 6.0, freshness: "legacy", classes: "clean" },
+      { model: "mistralai/devstral-2512", policy: "strict-exclude-reasoning", semantic: "2/3", exact: "2/3", errors: 0, recall: 0.83, precision: 1.00, seconds: 15.5, freshness: "legacy", classes: "clean" },
+      { model: "mistralai/mistral-small-3.2-24b-instruct", policy: "strict-exclude-reasoning", semantic: "2/3", exact: "2/3", errors: 0, recall: 0.83, precision: 1.00, seconds: 16.2, freshness: "legacy", classes: "clean" },
+      { model: "deepseek/deepseek-v3.2", policy: "strict-exclude-reasoning", semantic: "2/3", exact: "2/3", errors: 0, recall: 0.83, precision: 1.00, seconds: 21.3, freshness: "legacy", classes: "clean" },
+      { model: "x-ai/grok-build-0.1", policy: "schema-no-reasoning-param", semantic: "3/3", exact: "2/3", errors: 0, recall: 1.00, precision: 1.00, seconds: 80.2, freshness: "legacy", classes: "clean" },
+      { model: "google/gemma-4-31b-it", policy: "schema-no-reasoning-param", semantic: "1/3", exact: "0/3", errors: 1, recall: 0.50, precision: 0.67, seconds: 74.1, freshness: "legacy", classes: "providerError" },
+      { model: "qwen/qwen3-235b-a22b-2507", policy: "strict-exclude-reasoning", semantic: "1/3", exact: "1/3", errors: 0, recall: 0.67, precision: 1.00, seconds: 34.9, freshness: "legacy", classes: "clean" },
+      { model: "qwen/qwen3.7-plus", policy: "strict-exclude-reasoning", semantic: "0/3", exact: "0/3", errors: 3, recall: 0.00, precision: 0.00, seconds: 53.7, freshness: "legacy", classes: "invalidJSON" },
+      { model: "moonshotai/kimi-k2.7-code", policy: "strict-exclude-reasoning", semantic: "0/3", exact: "0/3", errors: 2, recall: 0.00, precision: 0.00, seconds: 33.5, freshness: "legacy", classes: "missingContent" },
+      { model: "minimax/minimax-m2.1", policy: "strict-exclude-reasoning", semantic: "0/3", exact: "0/3", errors: 1, recall: 0.17, precision: 0.33, seconds: 29.6, freshness: "legacy", classes: "invalidJSON" },
+      { model: "cohere/command-r-08-2024", policy: "schema-no-reasoning-param", semantic: "1/3", exact: "1/3", errors: 0, recall: 0.67, precision: 1.00, seconds: 14.1, freshness: "legacy", classes: "clean" },
+      { model: "meta-llama/llama-4-maverick", policy: "strict-exclude-reasoning", semantic: "1/3", exact: "0/3", errors: 0, recall: 0.50, precision: 0.67, seconds: 8.3, freshness: "legacy", classes: "clean" },
+      { model: "meta-llama/llama-3.3-70b-instruct", policy: "schema-no-reasoning-param", semantic: "1/3", exact: "0/3", errors: 0, recall: 0.50, precision: 0.67, seconds: 11.1, freshness: "legacy", classes: "clean" },
+      { model: "openai/gpt-4.1-nano", policy: "strict-medium-reasoning", semantic: "1/3", exact: "1/3", errors: 0, recall: 0.50, precision: 0.67, seconds: 5.7, freshness: "legacy", classes: "clean" },
+      { model: "openai/gpt-5.4-nano", policy: "strict-exclude-reasoning", semantic: "2/3", exact: "1/3", errors: 0, recall: 0.83, precision: 1.00, seconds: 7.9, freshness: "legacy", classes: "clean" },
+      { model: "z-ai/glm-5.1", policy: "strict-exclude-reasoning", semantic: "2/3", exact: "1/3", errors: 1, recall: 0.67, precision: 0.67, seconds: 60.5, freshness: "legacy", classes: "invalidJSON" }
+    ];
+
+    function score(row) {
+      return (row.semantic * 45) + (row.recall * 25) + (row.precision * 15) + (row.exact * 10) - Math.min(row.seconds, 60) * 0.2 - row.errors * 12;
+    }
+
+    function pct(value) {
+      return `${Math.round(value * 100)}%`;
+    }
+
+    function seconds(value) {
+      return `${value.toFixed(1)}s`;
+    }
+
+    function statusClass(row) {
+      if (row.errors > 0 || row.semantic < 0.5) return "bad";
+      if (row.semantic < 1 || row.recall < 1) return "warn";
+      return "good";
+    }
+
+    function renderBars(target, rows, metric, colorClass = "") {
+      const max = Math.max(...rows.map(r => metric(r)));
+      target.innerHTML = rows.map(row => {
+        const value = metric(row);
+        const width = max <= 0 ? 0 : Math.round((value / max) * 100);
+        return `
+          <div class="bar-row">
+            <div class="bar-label">
+              <span class="model">${row.model}</span>
+              <span class="policy">${row.policy}</span>
+            </div>
+            <div class="track"><div class="fill ${colorClass}" style="--w:${width}%"></div></div>
+            <div class="bar-value">${row.display}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    const ranked = currentRows
+      .filter(r => r.source === "Candidate")
+      .map(r => ({ ...r, display: `${pct(r.semantic)} sem, ${seconds(r.seconds)}` }))
+      .sort((a, b) => score(b) - score(a))
+      .slice(0, 10);
+    renderBars(document.getElementById("rankBars"), ranked, r => score(r), "blue");
+
+    const stability = currentRows
+      .filter(r => r.source === "Gemini stability")
+      .map(r => ({ ...r, display: `${pct(r.semantic)} sem, ${pct(r.exact)} exact` }));
+    renderBars(document.getElementById("stabilityBars"), stability, r => r.semantic, "green");
+
+    function renderCurrentTable() {
+      const rows = [...currentRows].sort((a, b) => score(b) - score(a));
+      document.getElementById("currentTable").innerHTML = `
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th>Policy</th>
+            <th>Source</th>
+            <th class="num">Runs</th>
+            <th class="num">Semantic</th>
+            <th class="num">Exact</th>
+            <th class="num">Recall</th>
+            <th class="num">Errors</th>
+            <th class="num">Avg seconds</th>
+            <th>Verdict</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.map(row => `
+            <tr>
+              <td><strong>${row.model}</strong></td>
+              <td>${row.policy}</td>
+              <td>${row.source}</td>
+              <td class="num">${row.runs}</td>
+              <td class="num">${pct(row.semantic)}</td>
+              <td class="num">${pct(row.exact)}</td>
+              <td class="num">${row.recall.toFixed(2)}</td>
+              <td class="num">${row.errors}</td>
+              <td class="num">${seconds(row.seconds)}</td>
+              <td><span class="status ${statusClass(row)}">${row.verdict}</span></td>
+            </tr>
+          `).join("")}
+        </tbody>
+      `;
+    }
+
+    function renderBestTable() {
+      document.getElementById("bestTable").innerHTML = `
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th>Best policy</th>
+            <th class="num">Semantic</th>
+            <th class="num">Exact</th>
+            <th class="num">Recall</th>
+            <th class="num">Errors</th>
+            <th class="num">Seconds</th>
+            <th>Freshness</th>
+            <th>Error class</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${bestByModel.map(row => {
+            const sem = Number(row.semantic.split("/")[0]) / Number(row.semantic.split("/")[1]);
+            const cls = row.errors > 0 || sem < 0.5 ? "bad" : sem < 1 ? "warn" : "good";
+            return `
+              <tr>
+                <td><strong>${row.model}</strong></td>
+                <td>${row.policy}</td>
+                <td class="num">${row.semantic}</td>
+                <td class="num">${row.exact}</td>
+                <td class="num">${row.recall.toFixed(2)}</td>
+                <td class="num">${row.errors}</td>
+                <td class="num">${seconds(row.seconds)}</td>
+                <td><span class="status ${row.freshness === "current" ? "good" : "neutral"}">${row.freshness}</span></td>
+                <td><span class="status ${cls}">${row.classes}</span></td>
+              </tr>
+            `;
+          }).join("")}
+        </tbody>
+      `;
+    }
+
+    renderCurrentTable();
+    renderBestTable();
+  </script>
+</body>
+</html>

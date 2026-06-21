@@ -1,0 +1,109 @@
+{
+  "corpus" : "single-fixture",
+  "deterministicPolicyMode" : "enabled",
+  "fixturePath" : "Fixtures\/golden-opsets\/june-12-complete-then-new-action-followup.jsonl",
+  "fixtures" : [
+    {
+      "behaviorTags" : [
+        "completion-followup",
+        "new-action-followup"
+      ],
+      "heldOut" : false,
+      "id" : "june-12-complete-then-new-action-followup",
+      "path" : "Fixtures\/golden-opsets\/june-12-complete-then-new-action-followup.jsonl",
+      "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-12-redacted-email-migration-project.json",
+      "turns" : 2
+    }
+  ],
+  "generatedAt" : "2026-06-19T13:49:23Z",
+  "profileID" : "hosted-openrouter",
+  "rows" : [
+    {
+      "averageArgumentAccuracy" : 1,
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 22,
+      "averageTargetAccuracy" : 1,
+      "elapsedSeconds" : 12.701231002807617,
+      "exactPassed" : 2,
+      "failedTurns" : [
+
+      ],
+      "finalStateFailures" : 0,
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 22,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "completion-followup",
+            "new-action-followup"
+          ],
+          "elapsedSeconds" : 12.701231002807617,
+          "exactPassed" : 2,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-12-complete-then-new-action-followup",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-complete-then-new-action-followup.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "brain" : 2
+          },
+          "plannerEligibleTurns" : 2,
+          "plannerQualityPassedTurns" : 2,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 2,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-12-redacted-email-migration-project.json",
+          "totalTurns" : 2,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "heldOutExactPassed" : 0,
+      "heldOutFinalStateFailures" : 0,
+      "heldOutSemanticPassed" : 0,
+      "heldOutTotalTurns" : 0,
+      "model" : "openai\/gpt-5.5",
+      "operationAttributionCounts" : {
+        "brain" : 2
+      },
+      "plannerEligibleTurns" : 2,
+      "plannerQualityPassedTurns" : 2,
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 2,
+      "totalTurns" : 2,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    }
+  ],
+  "semanticPassRateThreshold" : 0.8,
+  "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-12-redacted-email-migration-project.json",
+  "spokenModel" : "google\/gemini-2.5-flash",
+  "verdicts" : [
+    {
+      "brainOperationCount" : 2,
+      "deterministicOperationCount" : 0,
+      "finalStateCleanTrials" : 1,
+      "medianSemanticRate" : 1,
+      "model" : "openai\/gpt-5.5",
+      "passesHostedGate" : true,
+      "perfectSemanticTrials" : 1,
+      "policy" : "strict-medium-reasoning",
+      "providerCleanTrials" : 1,
+      "semanticPassAtK" : 1,
+      "trials" : 1
+    }
+  ]
+}

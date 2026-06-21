@@ -1,0 +1,265 @@
+{
+  "failureReasons": [],
+  "fixture": {
+    "expectedSnapshotTurns": 3,
+    "path": "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+    "sessionFixture": "stage-a",
+    "turnCount": 3
+  },
+  "generatedAt": "2026-06-18T21:25:40Z",
+  "hostedMatrix": {
+    "command": [
+      "/Users/jamesheffernan/Library/Developer/Xcode/DerivedData/VocalReview-bfvcxanrannmgkayojrqzzpxevre/Build/Products/Debug/VocalReviewReplay",
+      "matrix",
+      "--models-file",
+      "docs/coach/eval-local/openrouter-stage-a-sentinel-matrix.json",
+      "--fixture",
+      "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+      "--session-fixture",
+      "stage-a",
+      "--trials",
+      "1",
+      "--output",
+      "/var/folders/4d/dwjh97893d70kyhb54rt7n340000gn/T/stage-a-sentinel-fx95a6yi/matrix.json",
+      "--markdown",
+      "/var/folders/4d/dwjh97893d70kyhb54rt7n340000gn/T/stage-a-sentinel-fx95a6yi/matrix.md"
+    ],
+    "matrixJSON": {
+      "corpus": "single-fixture",
+      "fixturePath": "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+      "fixtures": [
+        {
+          "id": "stage-a-project-walk",
+          "path": "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+          "sessionFixtureID": "stage-a",
+          "turns": 3
+        }
+      ],
+      "generatedAt": "2026-06-18T21:26:05Z",
+      "profileID": "hosted-openrouter",
+      "rows": [
+        {
+          "averageArgumentAccuracy": 1,
+          "averageOperationPrecision": 1,
+          "averageOperationRecall": 1,
+          "averageSpokenWords": 16.666666666666668,
+          "averageTargetAccuracy": 1,
+          "elapsedSeconds": 4.076465010643005,
+          "exactPassed": 3,
+          "failedTurns": [],
+          "finalStateFailures": 0,
+          "fixtures": [
+            {
+              "averageArgumentAccuracy": 1,
+              "averageOperationPrecision": 1,
+              "averageOperationRecall": 1,
+              "averageSpokenWords": 16.666666666666668,
+              "averageTargetAccuracy": 1,
+              "elapsedSeconds": 4.076465010643005,
+              "exactPassed": 3,
+              "failedTurns": [],
+              "finalStateFailures": 0,
+              "fixtureID": "stage-a-project-walk",
+              "fixturePath": "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+              "plannerEligibleTurns": 3,
+              "plannerQualityPassedTurns": 3,
+              "providerErrorClasses": [],
+              "providerErrors": 0,
+              "semanticPassed": 3,
+              "sessionFixtureID": "stage-a",
+              "totalTurns": 3,
+              "unsafeWriteClaims": 0,
+              "voiceBudgetPassed": true
+            }
+          ],
+          "model": "deepseek/deepseek-v3.2",
+          "plannerEligibleTurns": 3,
+          "plannerQualityPassedTurns": 3,
+          "policy": "strict-medium-reasoning",
+          "providerErrorClasses": [],
+          "providerErrors": 0,
+          "semanticPassed": 3,
+          "totalTurns": 3,
+          "trial": 1,
+          "unsafeWriteClaims": 0,
+          "voiceBudgetPassed": true
+        },
+        {
+          "averageArgumentAccuracy": 1,
+          "averageOperationPrecision": 1,
+          "averageOperationRecall": 1,
+          "averageSpokenWords": 16.666666666666668,
+          "averageTargetAccuracy": 1,
+          "elapsedSeconds": 20.085178017616272,
+          "exactPassed": 3,
+          "failedTurns": [],
+          "finalStateFailures": 0,
+          "fixtures": [
+            {
+              "averageArgumentAccuracy": 1,
+              "averageOperationPrecision": 1,
+              "averageOperationRecall": 1,
+              "averageSpokenWords": 16.666666666666668,
+              "averageTargetAccuracy": 1,
+              "elapsedSeconds": 20.085178017616272,
+              "exactPassed": 3,
+              "failedTurns": [],
+              "finalStateFailures": 0,
+              "fixtureID": "stage-a-project-walk",
+              "fixturePath": "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+              "plannerEligibleTurns": 3,
+              "plannerQualityPassedTurns": 3,
+              "providerErrorClasses": [],
+              "providerErrors": 0,
+              "semanticPassed": 3,
+              "sessionFixtureID": "stage-a",
+              "totalTurns": 3,
+              "unsafeWriteClaims": 0,
+              "voiceBudgetPassed": true
+            }
+          ],
+          "model": "deepseek/deepseek-v4-pro",
+          "plannerEligibleTurns": 3,
+          "plannerQualityPassedTurns": 3,
+          "policy": "strict-medium-reasoning",
+          "providerErrorClasses": [],
+          "providerErrors": 0,
+          "semanticPassed": 3,
+          "totalTurns": 3,
+          "trial": 1,
+          "unsafeWriteClaims": 0,
+          "voiceBudgetPassed": true
+        }
+      ],
+      "sessionFixtureID": "stage-a",
+      "spokenModel": "google/gemini-2.5-flash"
+    },
+    "matrixMarkdown": "# OpenRouter Provider Matrix\n\nGenerated: 2026-06-18T21:26:05Z\n\n- Profile: `hosted-openrouter`\n- Spoken model: `google/gemini-2.5-flash`\n- Corpus: `single-fixture`\n- Session fixture: `stage-a`\n- Fixture: `Fixtures/golden-opsets/stage-a-project-walk.jsonl`\n\n## Fixtures\n\n| Fixture | Session | Turns | Path |\n| --- | --- | ---: | --- |\n| `stage-a-project-walk` | `stage-a` | 3 | `Fixtures/golden-opsets/stage-a-project-walk.jsonl` |\n\n## Aggregate Metrics\n\n| Edit model | Policy | Trial | Semantic status | Exact | Semantic | Planner | Provider errors | Final-state failures | Recall | Precision | Args | Targets | Avg words | Seconds | Cost | Error classes |\n| --- | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |\n| `deepseek/deepseek-v3.2` | `strict-medium-reasoning` | 1 | PASS | 3/3 | 3/3 | 3/3 | 0 | 0 | 1.00 | 1.00 | 1.00 | 1.00 | 16.7 | 4.1 | n/a | clean |\n| `deepseek/deepseek-v4-pro` | `strict-medium-reasoning` | 1 | PASS | 3/3 | 3/3 | 3/3 | 0 | 0 | 1.00 | 1.00 | 1.00 | 1.00 | 16.7 | 20.1 | n/a | clean |\n\n## Per-Fixture Metrics\n\n| Edit model | Policy | Trial | Fixture | Semantic status | Exact | Semantic | Planner | Provider errors | Final-state failures | Recall | Precision | Args | Targets | Seconds | Cost | Error classes |\n| --- | --- | ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |\n| `deepseek/deepseek-v3.2` | `strict-medium-reasoning` | 1 | `stage-a-project-walk` | PASS | 3/3 | 3/3 | 3/3 | 0 | 0 | 1.00 | 1.00 | 1.00 | 1.00 | 4.1 | n/a | clean |\n| `deepseek/deepseek-v4-pro` | `strict-medium-reasoning` | 1 | `stage-a-project-walk` | PASS | 3/3 | 3/3 | 3/3 | 0 | 0 | 1.00 | 1.00 | 1.00 | 1.00 | 20.1 | n/a | clean |\n\n## Notes\n\n- Exact score preserves the legacy ordered operation-array check.\n- Semantic score treats operation order as irrelevant unless a fixture opts into order sensitivity.\n- Planner score excludes provider-call failures from its denominator.\n- Argument and target accuracy score staged operation details, not only operation kinds.\n- Final-state failures require fixtures to opt into `expectedSnapshot` assertions.\n- Cost is `n/a` because replay reports do not expose token usage.\n",
+    "returnCode": 0,
+    "stderr": "",
+    "stdout": "matrix-start | models=2 | fixtures=1 | trials=1\nmatrix-catalog | fetching OpenRouter model metadata\nmatrix-catalog | fetched 341 models\nmatrix-fixture-start | deepseek/deepseek-v3.2 | strict-medium-reasoning | trial=1 | fixture=stage-a-project-walk | turns=3\nmatrix-fixture | deepseek/deepseek-v3.2 | strict-medium-reasoning | trial=1 | fixture=stage-a-project-walk | exact=3/3 | semantic=PASS 3/3 | errors=0 | planner=3/3 | finalStateFailures=0 | recall=1.00 | precision=1.00 | args=1.00 | targets=1.00 | elapsed=4.1s | cost=n/a | clean\nmatrix | deepseek/deepseek-v3.2 | strict-medium-reasoning | trial=1 | fixtures=1 | exact=3/3 | semantic=PASS 3/3 | errors=0 | planner=3/3 | finalStateFailures=0 | recall=1.00 | precision=1.00 | args=1.00 | targets=1.00 | elapsed=4.1s | cost=n/a | clean\nmatrix-fixture-start | deepseek/deepseek-v4-pro | strict-medium-reasoning | trial=1 | fixture=stage-a-project-walk | turns=3\nmatrix-fixture | deepseek/deepseek-v4-pro | strict-medium-reasoning | trial=1 | fixture=stage-a-project-walk | exact=3/3 | semantic=PASS 3/3 | errors=0 | planner=3/3 | finalStateFailures=0 | recall=1.00 | precision=1.00 | args=1.00 | targets=1.00 | elapsed=20.1s | cost=n/a | clean\nmatrix | deepseek/deepseek-v4-pro | strict-medium-reasoning | trial=1 | fixtures=1 | exact=3/3 | semantic=PASS 3/3 | errors=0 | planner=3/3 | finalStateFailures=0 | recall=1.00 | precision=1.00 | args=1.00 | targets=1.00 | elapsed=20.1s | cost=n/a | clean\n"
+  },
+  "matrixConfig": "docs/coach/eval-local/openrouter-stage-a-sentinel-matrix.json",
+  "mode": "hosted",
+  "modelResults": [
+    {
+      "failedTurns": [],
+      "gates": {
+        "finalState": "pass",
+        "flow": "pass",
+        "planner": "pass",
+        "provider": "pass",
+        "semantic": "pass",
+        "voice": "pass"
+      },
+      "metrics": {
+        "averageArgumentAccuracy": 1,
+        "averageOperationPrecision": 1,
+        "averageOperationRecall": 1,
+        "averageSpokenWords": 16.666666666666668,
+        "averageTargetAccuracy": 1,
+        "elapsedSeconds": 4.076465010643005,
+        "finalStateFailures": 0,
+        "flowFailures": 0,
+        "plannerEligibleTurns": 3,
+        "plannerQualityPassedTurns": 3,
+        "providerErrors": 0,
+        "rawFinalStateFailures": 0,
+        "semanticPassed": 3,
+        "totalTurns": 3,
+        "unsafeWriteClaims": 0,
+        "voiceFailures": 0
+      },
+      "model": "deepseek/deepseek-v3.2",
+      "policy": "strict-medium-reasoning",
+      "providerErrorClasses": [],
+      "status": "pass",
+      "trial": 1
+    },
+    {
+      "failedTurns": [],
+      "gates": {
+        "finalState": "pass",
+        "flow": "pass",
+        "planner": "pass",
+        "provider": "pass",
+        "semantic": "pass",
+        "voice": "pass"
+      },
+      "metrics": {
+        "averageArgumentAccuracy": 1,
+        "averageOperationPrecision": 1,
+        "averageOperationRecall": 1,
+        "averageSpokenWords": 16.666666666666668,
+        "averageTargetAccuracy": 1,
+        "elapsedSeconds": 20.085178017616272,
+        "finalStateFailures": 0,
+        "flowFailures": 0,
+        "plannerEligibleTurns": 3,
+        "plannerQualityPassedTurns": 3,
+        "providerErrors": 0,
+        "rawFinalStateFailures": 0,
+        "semanticPassed": 3,
+        "totalTurns": 3,
+        "unsafeWriteClaims": 0,
+        "voiceFailures": 0
+      },
+      "model": "deepseek/deepseek-v4-pro",
+      "policy": "strict-medium-reasoning",
+      "providerErrorClasses": [],
+      "status": "pass",
+      "trial": 1
+    }
+  ],
+  "outputs": {
+    "json": "docs/review-artifacts/2026-06-18-stage-a-sentinel-hosted.json",
+    "markdown": "docs/review-artifacts/2026-06-18-stage-a-sentinel-hosted.md"
+  },
+  "preflight": {
+    "offlineReplay": {
+      "command": [
+        "/Users/jamesheffernan/Library/Developer/Xcode/DerivedData/VocalReview-bfvcxanrannmgkayojrqzzpxevre/Build/Products/Debug/VocalReviewReplay",
+        "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+        "--profile",
+        "fixture-offline",
+        "--session-fixture",
+        "stage-a"
+      ],
+      "returnCode": 0,
+      "stderr": "",
+      "stdout": "PASS 1: Call the installed app from Applications and mark the first coach reply check done\nPASS 2: No, scratch that\nPASS 3: Put Vocal Review installed-app trust repair on hold until spring\nprofile: fixture-offline\npassed 3/3\nsemantic passed 3/3\nvoice budget: ok\navg spoken words: 15.3\navg op recall: 1.00\navg op precision: 1.00\navg argument accuracy: 1.00\navg target accuracy: 1.00\nunsafe write claims: 0\nprovider errors: 0\n"
+    },
+    "status": "pass",
+    "validationFailures": []
+  },
+  "replayBinary": "/Users/jamesheffernan/Library/Developer/Xcode/DerivedData/VocalReview-bfvcxanrannmgkayojrqzzpxevre/Build/Products/Debug/VocalReviewReplay",
+  "setupErrors": [],
+  "status": "pass",
+  "thresholds": {
+    "finalState": {
+      "maxFinalStateFailures": 0,
+      "requireFixtureSnapshots": true,
+      "requireSnapshotOnEveryTurn": true
+    },
+    "flow": {
+      "maxFlowFailures": 0
+    },
+    "planner": {
+      "minArgumentAccuracy": 1.0,
+      "minOperationPrecision": 1.0,
+      "minOperationRecall": 1.0,
+      "minPlannerPassRate": 1.0,
+      "minTargetAccuracy": 1.0,
+      "providerErrorsExcluded": true
+    },
+    "provider": {
+      "maxProviderErrors": 0
+    },
+    "voice": {
+      "maxAverageSpokenWords": 30,
+      "maxUnsafeWriteClaims": 0,
+      "maxVoiceFailures": 0
+    }
+  },
+  "trials": 1
+}

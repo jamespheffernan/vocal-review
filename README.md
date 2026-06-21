@@ -1,136 +1,111 @@
 # Vocal Review
 
-Voice-first GTD weekly review assistant for OmniFocus, with a deterministic review engine, staged commits, streaming voice providers, and a desktop control shell.
+Vocal Review is a native macOS app for a voice-led GTD weekly review over OmniFocus and Obsidian.
 
-## Highlights
-- Deterministic weekly-review traversal across active OmniFocus projects
-- Intent-safe action staging with explicit final commit gate
-- OmniFocus read/write integration (`of` CLI + JXA for review completion)
-- Streaming voice stack:
-  - STT: Deepgram (`nova-3`) live transcription (fallback: Whisper file transcription)
-  - TTS: Cartesia streaming websocket playback (fallback: macOS `say`)
-- LLM intent fallback (OpenAI) when rule parsing is ambiguous or uncertain
-- Markdown transcript saved for every session
-- Tauri desktop app (`desktop/`) for live session control + transcript browsing
+Current sources of truth:
 
-## Monorepo Layout
-- `src/` core review engine and CLI
-- `tests/` unit tests for parser, resolver, staging, and state machine
-- `desktop/` Tauri v2 desktop shell
-- `docs/SPEC.md` technical specification
+- UX and conversation spec: `docs/plans/2026-06-04-feat-vocal-review-rebuild-ux-spec-plan.md`
+- Architecture plan: `docs/plans/2026-06-04-feat-vocal-review-native-rebuild-architecture-plan.md`
 
-## Requirements
-- macOS (OmniFocus + JXA scripting)
-- Bun 1.2+
-- OmniFocus CLI installed (`~/.bun/bin/of`)
-- Optional voice + LLM providers:
-  - `DEEPGRAM_API_KEY`
-  - `CARTESIA_API_KEY`
-  - `OPENAI_API_KEY`
-- `ffmpeg` (voice capture) and `ffplay` (Cartesia playback)
+This repository is a greenfield native rebuild. The previous Bun, TypeScript, and Tauri implementation has been removed and is not reused.
 
-## Install
-```bash
-bun install
-bun run desktop:install
+The default local voice path uses the same Parakeet.cpp speech-to-text runtime as AutoImproveRecorder:
+
+- Runtime: `~/Library/Application Support/AutoImproveRecorder/ParakeetCpp`
+- Default STT: AutoImproveRecorder's current Parakeet.cpp mode when available; this machine currently uses `Parakeet.cpp Fast` (`tdt_ctc-110m-q4_k.gguf`)
+- TTS: Apple `AVSpeechSynthesizer` with a tuned review-coach voice/rate configuration
+
+The app now starts through a swappable backend runtime. A runtime profile picks the spoken brain provider, edit extraction provider, speech-to-text provider, text-to-speech provider, prompt version, schema version, and fallback policy before the SwiftUI app creates a review model.
+
+Runtime profiles:
+
+- `hosted-openrouter`: hosted brain and edit extraction through OpenRouter, with local Parakeet.cpp STT and Apple speech synthesis.
+- `direct-openai`: hosted brain and edit extraction through OpenAI Responses, with local Parakeet.cpp STT and Apple speech synthesis.
+- `fixture-offline`: deterministic fixture brain and text-only voice path for tests and offline replay.
+- `dev-codex`: development-only Codex App Server brain, with local Parakeet.cpp STT and Apple speech synthesis.
+
+Default profile selection is explicit. Set `VOCAL_REVIEW_PROFILE` to a profile id to force one. Without that variable, the registry picks `hosted-openrouter` when `OPENROUTER_API_KEY` is set, then `direct-openai` when `OPENAI_API_KEY` is set, then `fixture-offline`. The `dev-codex` profile only loads when `VOCAL_REVIEW_ENABLE_DEV_PROFILES=1` is set. Set `VOCAL_REVIEW_DISABLE_LOCAL_VOICE=1` to run the selected brain in text-only mode. For OpenRouter replay batches, set `VOCAL_REVIEW_OPENROUTER_MODEL` to test one model id across spoken and edit turns. Set `VOCAL_REVIEW_OPENROUTER_SPOKEN_MODEL` and `VOCAL_REVIEW_OPENROUTER_EDIT_MODEL` to split the spoken coach and structured edit extraction models.
+
+On launch, the app silently seeds the brain with an opening review request and shows only the coach's first reply. The conversation pane keeps the full transcript visible and selectable so missed voice turns are recoverable on screen.
+
+## Real Review Profile
+
+Use this profile for a text-only GPT-5.5 dogfood run:
+
+```sh
+xcodebuild -project VocalReview.xcodeproj -scheme VocalReview -configuration Debug -derivedDataPath build build
+launchctl setenv VOCAL_REVIEW_PROFILE hosted-openrouter
+launchctl setenv VOCAL_REVIEW_OPENROUTER_SPOKEN_MODEL openai/gpt-5.5
+launchctl setenv VOCAL_REVIEW_OPENROUTER_EDIT_MODEL openai/gpt-5.5
+launchctl setenv VOCAL_REVIEW_OPENROUTER_EDIT_POLICY strict-medium-reasoning
+launchctl setenv VOCAL_REVIEW_OPENROUTER_EXEMPLAR_COUNT 0
+launchctl setenv VOCAL_REVIEW_TIMEOUT_SECONDS 90
+launchctl setenv VOCAL_REVIEW_DISABLE_LOCAL_VOICE 1
+open -n ./build/Build/Products/Debug/VocalReview.app
 ```
 
-## CLI Usage
-```bash
-bun run start -- --dry-run
+Launch with `open`, not the app binary, so macOS gives the SwiftUI app its normal window lifecycle. Audits are written to `~/Library/Application Support/Vocal Review/Audits/`. Staged edits do not write to OmniFocus or Obsidian until the commit gate records verified commit events.
+
+Before a real review, run the preview full-session proof, the real-data no-write traversal, and the broad hosted corpus gate:
+
+```sh
+VOCAL_REVIEW_OPENROUTER_MODEL=openai/gpt-5.5 VOCAL_REVIEW_OPENROUTER_EDIT_POLICY=strict-medium-reasoning VOCAL_REVIEW_OPENROUTER_EXEMPLAR_COUNT=0 VOCAL_REVIEW_TIMEOUT_SECONDS=90 ./build/Build/Products/Debug/VocalReviewReplay full-session-dry-run --profile hosted-openrouter --verbose
+VOCAL_REVIEW_OPENROUTER_MODEL=openai/gpt-5.5 VOCAL_REVIEW_OPENROUTER_EDIT_POLICY=strict-medium-reasoning VOCAL_REVIEW_OPENROUTER_EXEMPLAR_COUNT=0 VOCAL_REVIEW_TIMEOUT_SECONDS=90 ./build/Build/Products/Debug/VocalReviewReplay real-data-dry-run --profile hosted-openrouter --data-timeout-seconds 45 --verbose
+VOCAL_REVIEW_OPENROUTER_MODEL=openai/gpt-5.5 VOCAL_REVIEW_OPENROUTER_EDIT_POLICY=strict-medium-reasoning VOCAL_REVIEW_OPENROUTER_EXEMPLAR_COUNT=0 VOCAL_REVIEW_TIMEOUT_SECONDS=90 ./build/Build/Products/Debug/VocalReviewReplay all-golden --profile hosted-openrouter
 ```
 
-Useful flags:
-```bash
---text-only
---dry-run
---limit 25
---include-folders "Business Ventures & Career,Home & Lifestyle"
---exclude-folders "Someday"
---of-path ~/.bun/bin/of
---session-dir ~/Documents/Vocal\ Review/sessions
---list-audio-devices
+`real-data-dry-run` loads the same OmniFocus, Obsidian, tag, routing, and local GitHub context as the app. It advances through every loaded focus object, stages project review marks, reaches the commit gate, declines, writes an audit, and fails if any commit starts or applies an operation.
+
+Unset the launch environment after the app starts if you do not want later launches to inherit it:
+
+```sh
+for key in VOCAL_REVIEW_PROFILE VOCAL_REVIEW_OPENROUTER_SPOKEN_MODEL VOCAL_REVIEW_OPENROUTER_EDIT_MODEL VOCAL_REVIEW_OPENROUTER_EDIT_POLICY VOCAL_REVIEW_OPENROUTER_EXEMPLAR_COUNT VOCAL_REVIEW_TIMEOUT_SECONDS VOCAL_REVIEW_DISABLE_LOCAL_VOICE; do
+  launchctl unsetenv "$key"
+done
 ```
 
-## Voice Provider Selection
-At runtime, provider choice is automatic:
-1. Input (`STT`):
-- `DEEPGRAM_API_KEY` set -> streaming Deepgram mic capture
-- else `OPENAI_API_KEY` set -> Whisper file transcription
-- else -> text input
+## Build
 
-2. Output (`TTS`):
-- `CARTESIA_API_KEY` + `ffplay` present -> Cartesia websocket streaming playback
-- else -> macOS `say`
+Generate the Xcode project, then build:
 
-TTS timeout control:
-- `VOCAL_REVIEW_TTS_TIMEOUT_MS` default is `12000`
-- set to a larger value (e.g. `12000`) for slower voices/networks
-- set to `0` or negative to disable TTS timeout
-- if network TTS fails/times out, the app automatically attempts local macOS `say` fallback
-- if network TTS fails once, it is disabled for the rest of that session to avoid repeated stalls
-- set `VOCAL_REVIEW_FORCE_LOCAL_TTS=1` to bypass network TTS entirely
-
-Voice input controls:
-- `bun run start -- --list-audio-devices` shows available AVFoundation mic indexes
-- `VOCAL_REVIEW_AUDIO_DEVICE_INDEX` selects an index from that list
-- `VOCAL_REVIEW_AUDIO_INPUT` overrides with a full ffmpeg avfoundation input spec (example: `none:1`)
-- `VOCAL_REVIEW_DIALOGUE_MODE=rapid|coach` tunes conversation style (`rapid` default, `coach` always confirms intent)
-- if voice capture fails, check macOS Microphone permissions and try another device index
-
-## LLM Intent Fallback
-When deterministic parser output is ambiguous or unknown, the app can call OpenAI for structured intent extraction.
-
-Environment:
-- `OPENAI_API_KEY`
-- optional `OPENAI_INTENT_MODEL` (default `gpt-4.1-mini`)
-
-Safety behavior:
-- low-confidence LLM extraction is treated as unknown and triggers clarification
-- no writes occur until final commit confirmation
-
-## Desktop Shell (Tauri)
-Run desktop app:
-```bash
-bun run desktop:dev
+```sh
+xcodegen generate
+xcodebuild -project VocalReview.xcodeproj -scheme VocalReview -destination 'platform=macOS' build
 ```
 
-Build desktop app:
-```bash
-bun run desktop:build
+Install and launch the app from a stable, certificate-signed bundle:
+
+```sh
+./scripts/install-vocal-review.sh
 ```
 
-Desktop features:
-- Start/stop review sessions against the core CLI engine
-- Stream live session output in-app
-- Send user responses line-by-line
-- Browse and open saved transcript files
+Use the install script for local dogfooding. It refuses to install ad-hoc or partially signed bundles because macOS microphone permissions are keyed to the app's signed identity.
 
-## Write Operations
-- Create task in project (`of task create`)
-- Update project status (`of project update`)
-- Add inbox item (`of inbox add`)
-- Mark project reviewed (JXA: update `lastReviewDate` + `nextReviewDate`)
-- Mark project complete (JXA `markComplete`)
+Run tests:
 
-## Session Output
-Saved to:
-- `~/Documents/Vocal Review/sessions/<timestamp>.md`
-
-Includes:
-- metadata
-- staged action list
-- apply results
-- full transcript
-
-## Quality Gates
-```bash
-bun run typecheck
-bun test
+```sh
+xcodebuild -project VocalReview.xcodeproj -scheme VocalReview -destination 'platform=macOS' test
 ```
 
-Desktop compile checks:
-```bash
-bun --cwd desktop run build
-cargo check --manifest-path desktop/src-tauri/Cargo.toml
+Run the backend replay evaluator:
+
+```sh
+xcodebuild -project VocalReview.xcodeproj -scheme VocalReview -destination 'platform=macOS' -derivedDataPath ./build build
+./build/Build/Products/Debug/VocalReviewReplay --profile fixture-offline
+VOCAL_REVIEW_ENABLE_DEV_PROFILES=1 ./build/Build/Products/Debug/VocalReviewReplay --profile dev-codex
+OPENROUTER_API_KEY=... ./build/Build/Products/Debug/VocalReviewReplay --profile hosted-openrouter
+VOCAL_REVIEW_OPENROUTER_MODEL=x-ai/grok-build-0.1 OPENROUTER_API_KEY=... ./build/Build/Products/Debug/VocalReviewReplay --profile hosted-openrouter
+VOCAL_REVIEW_OPENROUTER_SPOKEN_MODEL=google/gemma-4-31b-it VOCAL_REVIEW_OPENROUTER_EDIT_MODEL=mistralai/mistral-large-2512 OPENROUTER_API_KEY=... ./build/Build/Products/Debug/VocalReviewReplay --profile hosted-openrouter
+OPENAI_API_KEY=... ./build/Build/Products/Debug/VocalReviewReplay --profile direct-openai
 ```
+
+`VocalReviewReplay --brain codex` still works as a compatibility alias for `--profile dev-codex`, but new evaluation work should use profiles.
+
+Run the OmniFocus operation contract suite:
+
+```sh
+./scripts/run-omni-operation-suite.sh
+./scripts/run-omni-operation-suite.sh --live
+```
+
+The `--live` mode creates a disposable `[VocalReview Test ...]` namespace in the real OmniFocus database, verifies supported writes by reading OmniFocus back, and deletes the test data afterward. See `docs/omni-operation-contract.md`.

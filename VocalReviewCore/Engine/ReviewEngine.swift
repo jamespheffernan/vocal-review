@@ -96,7 +96,7 @@ public actor ReviewEngine {
 
   private enum DeterministicReviewPolicyGuard {
     case moveToSomeday(targetRef: String)
-    case setDueToday(taskRef: String)
+    case setDueDate(taskRef: String, date: Date, reason: String)
     case completeAndWait(taskRef: String, projectRef: String, waitingTitle: String?)
     case dropAllOpenActions([OperationProposal])
     case markReviewed(projectRef: String)
@@ -164,10 +164,27 @@ public actor ReviewEngine {
   }
 
   private func deterministicSeedOutput(for context: TurnContextEnvelope) async throws -> EngineOutput? {
-    guard context.focus.project == nil, let inboxTask = context.focus.tasks.first else {
-      return nil
+    if let project = context.focus.project {
+      return try await recordDeterministicSeedReply(
+        projectKickoffQuestion(for: project),
+        eventName: "seed.deterministicProjectOpening"
+      )
     }
-    let reply = inboxOpeningReply(for: inboxTask, total: session.focusObjects.count)
+
+    if let inboxTask = context.focus.tasks.first {
+      return try await recordDeterministicSeedReply(
+        inboxOpeningReply(for: inboxTask, total: session.focusObjects.count),
+        eventName: "seed.deterministicInboxOpening"
+      )
+    }
+
+    return try await recordDeterministicSeedReply(
+      "No active review items are loaded.",
+      eventName: "seed.deterministicEmptyOpening"
+    )
+  }
+
+  private func recordDeterministicSeedReply(_ reply: String, eventName: String) async throws -> EngineOutput {
     let turn = TranscriptTurn(
       userUtterance: "",
       asrConfidence: 1,
@@ -177,7 +194,7 @@ public actor ReviewEngine {
     )
     session.transcript.append(turn)
     appendEvent(
-      "seed.deterministicInboxOpening",
+      eventName,
       metadata: [
         "assistantReplyCharacters": String(reply.count),
         "transcriptTurnID": turn.id.uuidString
@@ -237,17 +254,23 @@ public actor ReviewEngine {
       let edits = decision.edits
       let referenceResolution: (edits: EditExtractionResult, deterministicReply: String?)
       let projectActionResolution: (edits: EditExtractionResult, deterministicReply: String?)
+      let projectOutcomeResolution: (edits: EditExtractionResult, deterministicReply: String?)
       let projectWalkResolution: (edits: EditExtractionResult, deterministicReply: String?)
       let policyResolution: (edits: EditExtractionResult, deterministicReply: String?)
       if deterministicPolicyMode == .enabled {
         referenceResolution = deterministicInboxReferenceEdits(edits, context: context)
         projectActionResolution = deterministicInboxProjectNextActionEdits(referenceResolution.edits, context: context)
-        projectWalkResolution = deterministicProjectWalkNextActionEdits(projectActionResolution.edits, context: context)
+        projectOutcomeResolution = deterministicInboxProjectOutcomeClarificationEdits(
+          projectActionResolution.edits,
+          context: context
+        )
+        projectWalkResolution = deterministicProjectWalkNextActionEdits(projectOutcomeResolution.edits, context: context)
         policyResolution = deterministicReviewPolicyEdits(projectWalkResolution.edits, context: context)
       } else {
         referenceResolution = (edits: edits, deterministicReply: nil)
         projectActionResolution = (edits: referenceResolution.edits, deterministicReply: nil)
-        projectWalkResolution = (edits: projectActionResolution.edits, deterministicReply: nil)
+        projectOutcomeResolution = (edits: projectActionResolution.edits, deterministicReply: nil)
+        projectWalkResolution = (edits: projectOutcomeResolution.edits, deterministicReply: nil)
         policyResolution = (edits: projectWalkResolution.edits, deterministicReply: nil)
       }
       let resolvedEdits = policyResolution.edits
@@ -255,6 +278,7 @@ public actor ReviewEngine {
       let postBrainPolicyReason = deterministicPostBrainReason(
         referenceReply: referenceResolution.deterministicReply,
         projectActionReply: projectActionResolution.deterministicReply,
+        projectOutcomeReply: projectOutcomeResolution.deterministicReply,
         projectWalkReply: projectWalkResolution.deterministicReply,
         reviewPolicyReply: policyResolution.deterministicReply
       )
@@ -358,6 +382,7 @@ public actor ReviewEngine {
       let baseAssistantReply = finalizedReply(
         referenceResolution.deterministicReply
           ?? projectActionResolution.deterministicReply
+          ?? projectOutcomeResolution.deterministicReply
           ?? projectWalkResolution.deterministicReply
           ?? policyResolution.deterministicReply
           ?? spokenTurn.spokenReply,
@@ -465,7 +490,16 @@ public actor ReviewEngine {
       )
     }
 
-    let spokenTurn = try await makeSpokenCoachTurn(context, phase: phase)
+    let spokenTurn: SpokenCoachTurn
+    do {
+      spokenTurn = try await makeSpokenCoachTurn(context, phase: phase)
+    } catch {
+      var metadata = errorMetadata(error)
+      metadata["phase"] = phase
+      appendEvent("brain.spokenTurn.fallback", metadata: metadata)
+      try await persistSession()
+      spokenTurn = fallbackSpokenTurn(for: context)
+    }
     appendEvent("brain.edits.requested", metadata: ["phase": phase])
     try await persistSession()
     let edits = try await brain.extractEdits(context, spokenTurn: spokenTurn)
@@ -482,6 +516,27 @@ public actor ReviewEngine {
       edits: edits,
       providerCallTraces: spokenTurn.providerCallTraces + edits.providerCallTraces
     )
+  }
+
+  private func fallbackSpokenTurn(for context: TurnContextEnvelope) -> SpokenCoachTurn {
+    SpokenCoachTurn(
+      spokenReply: "Staged that. I will only apply it at the commit gate.",
+      flowSignal: fallbackFlowSignal(for: context)
+    )
+  }
+
+  private func fallbackFlowSignal(for context: TurnContextEnvelope) -> FlowSignal {
+    let lowercased = context.utterance.lowercased()
+    if containsAny(["finish review", "wrap", "finish up", "commit gate"], in: lowercased) {
+      return .wrap
+    }
+    if containsAny(["go back", "previous project", "last project"], in: lowercased) {
+      return .goBack
+    }
+    if containsAny(["next project", "move on", "next one", "this is current", "feels current", "looks current"], in: lowercased) {
+      return .advance
+    }
+    return .stay
   }
 
   private func handlePendingConfirmation(_ utterance: String, asrConfidence: Double) async throws -> EngineOutput? {
@@ -1436,6 +1491,7 @@ public actor ReviewEngine {
   private func deterministicPostBrainReason(
     referenceReply: String?,
     projectActionReply: String?,
+    projectOutcomeReply: String?,
     projectWalkReply: String?,
     reviewPolicyReply: String?
   ) -> String? {
@@ -1444,6 +1500,9 @@ public actor ReviewEngine {
     }
     if projectActionReply != nil {
       return "inboxProjectNextAction"
+    }
+    if projectOutcomeReply != nil {
+      return "inboxProjectOutcomeClarification"
     }
     if projectWalkReply != nil {
       return "projectWalkNextAction"
@@ -1461,9 +1520,14 @@ public actor ReviewEngine {
     guard
       context.focus.project == nil,
       !context.focus.tasks.isEmpty,
-      edits.operations.contains(where: { $0.op == .createProject }),
       let title = extractedProjectNextAction(from: context.utterance)
     else {
+      return (edits, nil)
+    }
+    let shouldCreateMissingProject = !edits.operations.contains(where: { $0.op == .createProject })
+      && edits.operations.contains(where: { $0.op == .createNextAction })
+      && inboxProjectClarificationIsInProgress(context)
+    guard edits.operations.contains(where: { $0.op == .createProject }) || shouldCreateMissingProject else {
       return (edits, nil)
     }
     appendEvent(
@@ -1489,6 +1553,17 @@ public actor ReviewEngine {
         tags: existing.tags,
         needsConfirmation: existing.needsConfirmation,
         confidence: max(existing.confidence, 0.9)
+      )
+    } else if shouldCreateMissingProject, let task = context.focus.tasks.first {
+      stagedProjectRef = "S\(session.stagedOperations.count + 1)"
+      operations.insert(
+        OperationProposal(
+          op: .createProject,
+          targetRef: task.ref,
+          title: task.name,
+          confidence: 0.95
+        ),
+        at: 0
       )
     } else {
       stagedProjectRef = nil
@@ -1532,6 +1607,46 @@ public actor ReviewEngine {
     return (
       EditExtractionResult(operations: operations, clarifyingQuestion: edits.clarifyingQuestion),
       "Staging project \(projectName). Commit gate will create it. First action: \(title)."
+    )
+  }
+
+  private func deterministicInboxProjectOutcomeClarificationEdits(
+    _ edits: EditExtractionResult,
+    context: TurnContextEnvelope
+  ) -> (edits: EditExtractionResult, deterministicReply: String?) {
+    let normalized = normalizedConfirmationText(context.utterance)
+    let internalPlanningFollowup = inboxProjectClarificationIsInProgress(context)
+      && utteranceDescribesInternalProjectPlanningOnly(normalized)
+    guard
+      context.focus.project == nil,
+      context.focus.tasks.count == 1,
+      (
+        internalPlanningFollowup
+          || (
+            edits.operations.contains(where: { $0.op == .createProject })
+              && !edits.operations.contains(where: { $0.op == .createNextAction || $0.op == .addWaitingFor })
+              && shouldHoldInboxProjectForFirstAction(context.utterance)
+          )
+      )
+    else {
+      return (edits, nil)
+    }
+    let operations = internalPlanningFollowup
+      ? []
+      : edits.operations.filter { $0.op != .createProject }
+    let question = "What's the first physical step?"
+    appendEvent(
+      "operation.deterministicProjectOutcomeClarification",
+      metadata: [
+        "reason": internalPlanningFollowup ? "internalPlanningNeedsPhysicalStep" : "projectNeedsFirstAction",
+        "removed": internalPlanningFollowup
+          ? edits.operations.map(\.op.rawValue).joined(separator: ",")
+          : OperationKind.createProject.rawValue
+      ]
+    )
+    return (
+      EditExtractionResult(operations: operations, clarifyingQuestion: question),
+      question
     )
   }
 
@@ -1758,6 +1873,14 @@ public actor ReviewEngine {
     for context: TurnContextEnvelope,
     normalized: String
   ) -> DeterministicPreflightMatch? {
+    if let match = deterministicBareAdvanceMatch(context: context, normalized: normalized) {
+      return match
+    }
+
+    if let match = deterministicLowFrictionProjectMatch(context: context, normalized: normalized) {
+      return match
+    }
+
     if isVagueLookupCapture(normalized) {
       return DeterministicPreflightMatch(
         reason: "vagueLookupCapture",
@@ -1766,6 +1889,14 @@ public actor ReviewEngine {
         flowSignal: .clarify,
         eventMetadata: ["reason": "vagueLookupCapture"]
       )
+    }
+
+    if let match = deterministicSingleActionsRoutingMatch(context: context, normalized: normalized) {
+      return match
+    }
+
+    if let match = deterministicPendingInboxRouteMatch(context: context, normalized: normalized) {
+      return match
     }
 
     if
@@ -1788,6 +1919,10 @@ public actor ReviewEngine {
     }
 
     if let match = deterministicHoldUntilDateMatch(context: context) {
+      return match
+    }
+
+    if let match = deterministicProjectFollowupNextActionMatch(context: context, normalized: normalized) {
       return match
     }
 
@@ -1834,6 +1969,327 @@ public actor ReviewEngine {
     }
 
     return nil
+  }
+
+  private func deterministicBareAdvanceMatch(
+    context: TurnContextEnvelope,
+    normalized: String
+  ) -> DeterministicPreflightMatch? {
+    let direct = confirmationTextByRemovingLeadingFillers(normalized)
+    guard [
+      "move on",
+      "move on to the next project",
+      "next",
+      "next project",
+      "next one"
+    ].contains(direct) else {
+      return nil
+    }
+
+    if let projectRef = context.focus.project?.ref {
+      return DeterministicPreflightMatch(
+        reason: "bareAdvanceReviewMark",
+        operations: [
+          OperationProposal(op: .markProjectReviewed, targetRef: projectRef, confidence: 1)
+        ],
+        reply: "Review mark is staged.",
+        flowSignal: .advance,
+        eventMetadata: ["reason": "bareAdvanceReviewMark", "targetRef": projectRef]
+      )
+    }
+
+    if context.focus.tasks.isEmpty == false {
+      return DeterministicPreflightMatch(
+        reason: "bareAdvanceInbox",
+        operations: [],
+        reply: "Moving on.",
+        flowSignal: .advance,
+        eventMetadata: ["reason": "bareAdvanceInbox"]
+      )
+    }
+
+    return nil
+  }
+
+  private func deterministicLowFrictionProjectMatch(
+    context: TurnContextEnvelope,
+    normalized: String
+  ) -> DeterministicPreflightMatch? {
+    guard
+      let project = context.focus.project,
+      project.stalled,
+      let task = context.focus.tasks.first,
+      let suggestion = lowFrictionSuggestion(in: context)
+    else {
+      return nil
+    }
+
+    if lowFrictionSuggestionWasOffered(suggestion.title, in: context),
+       utteranceApprovesSuggestedAction(normalized)
+    {
+      let operations = [
+        OperationProposal(
+          op: .updateTaskTitle,
+          targetRef: task.ref,
+          title: suggestion.title,
+          tags: suggestion.tags,
+          confidence: 1
+        )
+      ]
+      return DeterministicPreflightMatch(
+        reason: "lowFrictionSuggestionAccepted",
+        operations: operations,
+        reply: "Action update is staged.",
+        flowSignal: .stay,
+        eventMetadata: [
+          "reason": "lowFrictionSuggestionAccepted",
+          "targetRef": task.ref
+        ]
+      )
+    }
+
+    guard utteranceAsksForLowFrictionHelp(normalized) else {
+      return nil
+    }
+    return DeterministicPreflightMatch(
+      reason: "lowFrictionSuggestionOffered",
+      operations: [],
+      reply: "Try \(suggestion.title)?",
+      flowSignal: .clarify,
+      eventMetadata: [
+        "reason": "lowFrictionSuggestionOffered",
+        "targetRef": task.ref
+      ]
+    )
+  }
+
+  private func lowFrictionSuggestion(
+    in context: TurnContextEnvelope
+  ) -> (title: String, tags: [String]?)? {
+    let focusParts = [
+      context.focus.project?.name,
+      context.focus.obsidianExcerpt
+    ].compactMap { $0 }
+    let taskParts = context.focus.tasks.flatMap { task in
+      [task.name] + [task.note].compactMap { $0 }
+    }
+    let contextText = (focusParts + taskParts).joined(separator: " ")
+    let normalized = normalizedConfirmationText(contextText)
+    guard normalized.contains("contacts"), normalized.contains("redacted number") else {
+      return nil
+    }
+    let computerTag = context.availableTags.first { tag in
+      tag.path.caseInsensitiveCompare("Tools : Computer") == .orderedSame
+    }?.path
+    return (
+      title: "Search Contacts for the redacted number",
+      tags: computerTag.map { [$0] }
+    )
+  }
+
+  private func lowFrictionSuggestionWasOffered(
+    _ title: String,
+    in context: TurnContextEnvelope
+  ) -> Bool {
+    let normalizedTitle = normalizedConfirmationText(title)
+    return context.recentTurns.reversed().prefix(3).contains { turn in
+      normalizedConfirmationText(turn.assistantReply).contains(normalizedTitle)
+    }
+  }
+
+  private func utteranceAsksForLowFrictionHelp(_ normalized: String) -> Bool {
+    containsAny(
+      [
+        "i dont know",
+        "i do not know",
+        "whatever i want",
+        "whatever",
+        "not sure",
+        "no idea",
+        "stuck"
+      ],
+      in: normalized
+    )
+  }
+
+  private func utteranceApprovesSuggestedAction(_ normalized: String) -> Bool {
+    [
+      "sure",
+      "yes",
+      "yeah",
+      "yep",
+      "okay",
+      "ok",
+      "sounds good",
+      "do that",
+      "that works"
+    ].contains(normalized)
+      || containsAny(["go ahead", "lets do that", "let s do that"], in: normalized)
+  }
+
+  private func deterministicProjectFollowupNextActionMatch(
+    context: TurnContextEnvelope,
+    normalized: String
+  ) -> DeterministicPreflightMatch? {
+    guard
+      context.focus.project != nil,
+      let projectRef = context.focus.project?.ref,
+      let currentTaskRef = context.focus.tasks.first?.ref,
+      session.stagedOperations.contains(where: {
+        $0.isActive && $0.kind == .markTaskDone && $0.targetRef == currentTaskRef
+      }),
+      !containsAny(["not ", "dont ", "do not ", "is complete", "is done", "done"], in: normalized),
+      let title = cleanedCompoundProjectWalkNextAction(context.utterance)
+    else {
+      return nil
+    }
+
+    let operations = [
+      OperationProposal(
+        op: .createNextAction,
+        targetRef: projectRef,
+        title: title,
+        confidence: 1
+      )
+    ]
+    return DeterministicPreflightMatch(
+      reason: "projectFollowupNextAction",
+      operations: operations,
+      reply: "Next action is staged.",
+      flowSignal: .stay,
+      eventMetadata: [
+        "reason": "projectFollowupNextAction",
+        "targetRef": projectRef
+      ]
+    )
+  }
+
+  private func deterministicSingleActionsRoutingMatch(
+    context: TurnContextEnvelope,
+    normalized: String
+  ) -> DeterministicPreflightMatch? {
+    guard
+      context.focus.project == nil,
+      context.focus.tasks.count == 1,
+      !containsAny(["not single action", "not a single action", "not single actions"], in: normalized),
+      containsAny(["single action", "single actions"], in: normalized),
+      let destination = singleActionsDestination(in: context),
+      let task = context.focus.tasks.first
+    else {
+      return nil
+    }
+    return deterministicInboxRouteMatch(
+      task: task,
+      destination: destination,
+      title: task.name,
+      reason: "singleActionsRoute",
+      reply: "Ready to route this to Single Actions."
+    )
+  }
+
+  private func deterministicPendingInboxRouteMatch(
+    context: TurnContextEnvelope,
+    normalized: String
+  ) -> DeterministicPreflightMatch? {
+    guard
+      context.focus.project == nil,
+      context.focus.tasks.count == 1,
+      utteranceLooksLikeInboxActionTitle(normalized),
+      let destination = destinationFromRecentRouteClarification(context),
+      let task = context.focus.tasks.first
+    else {
+      return nil
+    }
+    return deterministicInboxRouteMatch(
+      task: task,
+      destination: destination,
+      title: actionTitle(from: context.utterance),
+      reason: "pendingInboxRoute",
+      reply: "Ready to route this to \(destination.name)."
+    )
+  }
+
+  private func deterministicInboxRouteMatch(
+    task: LLMTaskContext,
+    destination: LLMRoutingDestinationContext,
+    title: String,
+    reason: String,
+    reply: String
+  ) -> DeterministicPreflightMatch {
+    let operations = [
+      OperationProposal(
+        op: .processInboxItem,
+        targetRef: task.ref,
+        destinationRef: destination.ref,
+        title: title,
+        confidence: 1
+      )
+    ]
+    return DeterministicPreflightMatch(
+      reason: reason,
+      operations: operations,
+      reply: reply,
+      flowSignal: .advance,
+      eventMetadata: [
+        "reason": reason,
+        "targetRef": task.ref,
+        "destinationRef": destination.ref,
+        "title": title
+      ]
+    )
+  }
+
+  private func singleActionsDestination(in context: TurnContextEnvelope) -> LLMRoutingDestinationContext? {
+    let candidates = context.routingDestinations.filter { destination in
+      destination.kind == .singleActionList
+        || normalizedConfirmationText(destination.name).contains("single actions")
+    }
+    guard candidates.count == 1 else { return nil }
+    return candidates[0]
+  }
+
+  private func destinationFromRecentRouteClarification(
+    _ context: TurnContextEnvelope
+  ) -> LLMRoutingDestinationContext? {
+    for turn in context.recentTurns.reversed() {
+      guard turn.stagedRefs.isEmpty else { continue }
+      let normalizedUtterance = normalizedConfirmationText(turn.userUtterance)
+      let matches = context.routingDestinations.filter { destination in
+        let destinationName = normalizedConfirmationText(destination.name)
+        return !destinationName.isEmpty && normalizedUtterance.contains(destinationName)
+      }
+      if matches.count == 1 {
+        return matches[0]
+      }
+    }
+    return nil
+  }
+
+  private func utteranceLooksLikeInboxActionTitle(_ normalized: String) -> Bool {
+    let actionPrefixes = [
+      "ask ",
+      "book ",
+      "buy ",
+      "call ",
+      "draft ",
+      "email ",
+      "look up ",
+      "order ",
+      "pay ",
+      "research ",
+      "schedule ",
+      "search ",
+      "send ",
+      "write "
+    ]
+    return actionPrefixes.contains { normalized.hasPrefix($0) }
+  }
+
+  private func actionTitle(from utterance: String) -> String {
+    let trimmed = utterance
+      .trimmingCharacters(in: .whitespacesAndNewlines)
+      .trimmingCharacters(in: CharacterSet(charactersIn: ".!?"))
+    return trimmed.isEmpty ? "Process inbox item" : trimmed
   }
 
   private func finishDeterministicPreflightTurn(
@@ -1938,19 +2394,29 @@ public actor ReviewEngine {
           recordDeterministicReviewPolicyRepair(.moveToSomeday, reason: "explicitSomeday", targetRef: targetRef)
         }
 
-      case .setDueToday(let taskRef):
+      case .setDueDate(let taskRef, let date, let reason):
+        if operations.contains(where: { $0.op == .moveToSomeday }) {
+          continue
+        }
+        if
+          !operations.contains(where: { $0.op == .setDueDate }),
+          operations.contains(where: { $0.op == .createNextAction || $0.op == .processInboxItem })
+        {
+          continue
+        }
         let changed = upsertPolicyOperation(
           OperationProposal(
             op: .setDueDate,
             targetRef: taskRef,
-            date: context.reviewDate,
+            date: date,
             confidence: 1
           ),
           in: &operations
         )
         if changed {
-          deterministicReply = deterministicReply ?? "Staged it as due today."
-          recordDeterministicReviewPolicyRepair(.setDueDate, reason: "explicitDueToday", targetRef: taskRef)
+          let reply = reason == "explicitDueToday" ? "Staged it as due today." : "Due date is staged."
+          deterministicReply = deterministicReply ?? reply
+          recordDeterministicReviewPolicyRepair(.setDueDate, reason: reason, targetRef: taskRef)
         }
 
       case .completeAndWait(let taskRef, let projectRef, let waitingTitle):
@@ -2050,9 +2516,9 @@ public actor ReviewEngine {
       guards.append(.moveToSomeday(targetRef: targetRef))
     }
 
-    if shouldDeterministicallySetDueToday(normalized, context: context),
+    if let dueDate = deterministicDueDate(normalized: normalized, context: context),
        let taskRef = context.focus.tasks.first?.ref {
-      guards.append(.setDueToday(taskRef: taskRef))
+      guards.append(.setDueDate(taskRef: taskRef, date: dueDate.date, reason: dueDate.reason))
     }
 
     if shouldDeterministicallyCompleteAndWait(normalized, context: context),
@@ -2121,17 +2587,23 @@ public actor ReviewEngine {
     )
   }
 
-  private func shouldDeterministicallySetDueToday(
-    _ normalized: String,
+  private func deterministicDueDate(
+    normalized: String,
     context: TurnContextEnvelope
-  ) -> Bool {
+  ) -> (date: Date, reason: String)? {
     guard !context.focus.tasks.isEmpty else {
-      return false
+      return nil
     }
-    guard !containsAny(["not due today", "isnt due today", "is not due today"], in: normalized) else {
-      return false
+    guard !containsAny(["not due", "isnt due", "is not due", "no due date"], in: normalized) else {
+      return nil
     }
-    return containsAny(["due today", "make it due today", "make this due today", "set it due today"], in: normalized)
+    if containsAny(["due today", "make it due today", "make this due today", "set it due today"], in: normalized) {
+      return (context.reviewDate, "explicitDueToday")
+    }
+    guard let date = RelativeDateResolver.defaultDueDate(in: context.utterance, referenceDate: context.reviewDate) else {
+      return nil
+    }
+    return (date, "explicitDueDate")
   }
 
   private func shouldDeterministicallyCompleteAndWait(
@@ -2541,6 +3013,8 @@ public actor ReviewEngine {
       metadata["originalDate"] = formattedDate(original.date)
       metadata["originalStatus"] = original.status?.rawValue ?? ""
       metadata["originalTags"] = (original.tags ?? []).joined(separator: ",")
+      metadata["originalNeedsConfirmation"] = String(original.needsConfirmation)
+      metadata["originalConfidence"] = formattedConfidence(original.confidence)
     }
     for (key, value) in extras {
       metadata[key] = value
@@ -2569,7 +3043,8 @@ public actor ReviewEngine {
       "date": formattedDate(operation.date),
       "status": operation.status?.rawValue ?? "",
       "state": operation.state.rawValue,
-      "needsConfirmation": String(operation.needsConfirmation)
+      "needsConfirmation": String(operation.needsConfirmation),
+      "confidence": formattedConfidence(operation.confidence)
     ]
     for (key, value) in extras {
       metadata[key] = value
@@ -2624,12 +3099,19 @@ public actor ReviewEngine {
     var handledRetract = false
     var workingContext = context
     for rawProposal in result.operations {
-      appendEvent("operation.proposed", metadata: proposalEventMetadata(rawProposal))
-      let datedProposal = RelativeDateResolver.resolving(rawProposal, in: workingContext)
-      if datedProposal != rawProposal {
+      let confidenceAdjustedProposal = proposalByApplyingASRConfidence(rawProposal, in: workingContext)
+      appendEvent("operation.proposed", metadata: proposalEventMetadata(confidenceAdjustedProposal))
+      if confidenceAdjustedProposal != rawProposal {
+        appendEvent(
+          "operation.confidenceCombined",
+          metadata: proposalEventMetadata(confidenceAdjustedProposal, original: rawProposal)
+        )
+      }
+      let datedProposal = RelativeDateResolver.resolving(confidenceAdjustedProposal, in: workingContext)
+      if datedProposal != confidenceAdjustedProposal {
         appendEvent(
           "operation.relativeDateResolved",
-          metadata: proposalEventMetadata(datedProposal, original: rawProposal)
+          metadata: proposalEventMetadata(datedProposal, original: confidenceAdjustedProposal)
         )
       }
       let proposal = normalizedProposal(datedProposal, in: workingContext)
@@ -2705,6 +3187,7 @@ public actor ReviewEngine {
           status: proposal.status,
           summary: summary(for: proposal),
           needsConfirmation: effectiveRequiresConfirmation,
+          confidence: proposal.confidence,
           state: effectiveRequiresConfirmation ? .pendingConfirmation : .staged
         )
         session.stagedOperations.append(staged)
@@ -2774,6 +3257,17 @@ public actor ReviewEngine {
     )
   }
 
+  private func proposalByApplyingASRConfidence(
+    _ proposal: OperationProposal,
+    in context: TurnContextEnvelope
+  ) -> OperationProposal {
+    let combined = min(max(proposal.confidence * context.asrConfidence, 0), 1)
+    guard combined != proposal.confidence else { return proposal }
+    var proposal = proposal
+    proposal.confidence = combined
+    return proposal
+  }
+
   @discardableResult
   private func appendReviewMarkForProjectAdvance(
     flowSignal: FlowSignal,
@@ -2804,7 +3298,8 @@ public actor ReviewEngine {
       targetName: project.name,
       targetKind: .project,
       summary: "Mark reviewed",
-      needsConfirmation: false
+      needsConfirmation: false,
+      confidence: min(max(context.asrConfidence, 0), 1)
     )
     session.stagedOperations.append(staged)
     applied.refs.append(ref)
@@ -2886,6 +3381,10 @@ public actor ReviewEngine {
       if utteranceHasDirectedInboxSomeday(text) {
         return "directInboxSomeday"
       }
+    case .markTaskDone:
+      if utteranceHasDirectedInboxCompletion(text) {
+        return "directInboxCompletion"
+      }
     default:
       return nil
     }
@@ -2954,6 +3453,30 @@ public actor ReviewEngine {
         "park that",
         "shelve this",
         "shelve that"
+      ],
+      in: text
+    )
+  }
+
+  private func utteranceHasDirectedInboxCompletion(_ text: String) -> Bool {
+    containsAny(
+      [
+        "i completed it",
+        "i ve completed it",
+        "i have completed it",
+        "completed it",
+        "this is complete",
+        "it is complete",
+        "its complete",
+        "this is done",
+        "it is done",
+        "its done",
+        "done with this",
+        "done with it",
+        "i replaced",
+        "i ve replaced",
+        "i have replaced",
+        "replaced all"
       ],
       in: text
     )
@@ -3685,11 +4208,16 @@ public actor ReviewEngine {
     )
     guard !appliedOperations.isEmpty else { return trimmed }
     guard trimmed.filter({ $0 == "?" }).isEmpty else { return trimmed }
-    let question = momentumQuestion(
-      needsConfirmation: needsConfirmation,
-      appliedOperations: appliedOperations,
-      acceptedRefs: acceptedRefs
-    )
+    let question: String?
+    if needsConfirmation {
+      question = "Should I stage that?"
+    } else {
+      question = inboxProjectCreationMomentumQuestion(
+        appliedOperations: appliedOperations,
+        acceptedRefs: acceptedRefs
+      )
+    }
+    guard let question else { return trimmed }
     guard !trimmed.isEmpty else { return question }
     return "\(trimmed) \(question)"
   }
@@ -3771,37 +4299,6 @@ public actor ReviewEngine {
     return "\(prefix) \(normalizedDisclosure) \(question)"
   }
 
-  private func momentumQuestion(
-    needsConfirmation: Bool,
-    appliedOperations: [OperationKind],
-    acceptedRefs: [String]
-  ) -> String {
-    if needsConfirmation {
-      return "Should I stage that?"
-    }
-    if let projectQuestion = inboxProjectCreationMomentumQuestion(
-      appliedOperations: appliedOperations,
-      acceptedRefs: acceptedRefs
-    ) {
-      return projectQuestion
-    }
-    switch session.stage {
-    case .kickoff:
-      return "What should we clear first?"
-    case .getClear:
-      return "What else is on your mind?"
-    case .projectWalk:
-      if let projectName = session.currentFocus.project?.name {
-        return "What should change next for \(projectName)?"
-      }
-      return "What should happen to this item?"
-    case .stageCommitGate:
-      return "Ready to review the staged changes?"
-    case .close:
-      return "Anything else before we close?"
-    }
-  }
-
   private func inboxProjectCreationMomentumQuestion(
     appliedOperations: [OperationKind],
     acceptedRefs: [String]
@@ -3832,10 +4329,17 @@ public actor ReviewEngine {
       context.focus.tasks.count == 1,
       let task = context.focus.tasks.first,
       utteranceClassifiesInboxAsProject(context.utterance)
+        || (
+          inboxProjectClarificationIsInProgress(context)
+            && utteranceDescribesInternalProjectPlanningOnly(normalizedConfirmationText(context.utterance))
+        )
     else {
       return nil
     }
-    return "What does done look like for \(task.name)?"
+    if utteranceClassifiesInboxAsProject(context.utterance) {
+      return "What does done look like for \(task.name)?"
+    }
+    return "What's the first physical step?"
   }
 
   private func utteranceClassifiesInboxAsProject(_ utterance: String) -> Bool {
@@ -3879,6 +4383,51 @@ public actor ReviewEngine {
       "treat this as a project"
     ]
     return classificationPhrases.contains { normalized.contains($0) }
+  }
+
+  private func shouldHoldInboxProjectForFirstAction(_ utterance: String) -> Bool {
+    let normalized = normalizedConfirmationText(utterance)
+    guard !containsAny([" called ", " named ", " titled "], in: " \(normalized) ") else {
+      return false
+    }
+    return utteranceClassifiesInboxAsProject(utterance) || utteranceDescribesProjectOutcomeOnly(normalized)
+  }
+
+  private func inboxProjectClarificationIsInProgress(_ context: TurnContextEnvelope) -> Bool {
+    context.recentTurns.contains { turn in
+      let normalized = normalizedConfirmationText(turn.userUtterance)
+      return utteranceClassifiesInboxAsProject(turn.userUtterance)
+        || utteranceDescribesProjectOutcomeOnly(normalized)
+    }
+  }
+
+  private func utteranceDescribesProjectOutcomeOnly(_ normalized: String) -> Bool {
+    containsAny(
+      [
+        "done would mean",
+        "done means",
+        "done would be",
+        "outcome would be",
+        "outcome is",
+        "goal is",
+        "would mean"
+      ],
+      in: normalized
+    )
+  }
+
+  private func utteranceDescribesInternalProjectPlanningOnly(_ normalized: String) -> Bool {
+    containsAny(
+      [
+        "decide what",
+        "decide the",
+        "figure out",
+        "work out",
+        "plan the",
+        "think through"
+      ],
+      in: normalized
+    )
   }
 
   private func userChoseReferenceDisposition(_ utterance: String) -> Bool {

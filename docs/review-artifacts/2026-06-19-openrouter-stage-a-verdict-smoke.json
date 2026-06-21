@@ -1,0 +1,192 @@
+{
+  "corpus" : "single-fixture",
+  "deterministicPolicyMode" : "enabled",
+  "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+  "fixtures" : [
+    {
+      "behaviorTags" : [
+
+      ],
+      "heldOut" : false,
+      "id" : "stage-a-project-walk",
+      "path" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+      "sessionFixtureID" : "stage-a",
+      "turns" : 3
+    }
+  ],
+  "generatedAt" : "2026-06-19T10:47:50Z",
+  "profileID" : "hosted-openrouter",
+  "rows" : [
+    {
+      "averageArgumentAccuracy" : 1,
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 16.666666666666668,
+      "averageTargetAccuracy" : 1,
+      "elapsedSeconds" : 4.311524987220764,
+      "exactPassed" : 3,
+      "failedTurns" : [
+
+      ],
+      "finalStateFailures" : 0,
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 16.666666666666668,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+
+          ],
+          "elapsedSeconds" : 4.311524987220764,
+          "exactPassed" : 3,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "stage-a-project-walk",
+          "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPolicy" : 2,
+            "deterministicPreflight" : 3
+          },
+          "plannerEligibleTurns" : 3,
+          "plannerQualityPassedTurns" : 3,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 3,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 3,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "heldOutExactPassed" : 0,
+      "heldOutFinalStateFailures" : 0,
+      "heldOutSemanticPassed" : 0,
+      "heldOutTotalTurns" : 0,
+      "model" : "deepseek\/deepseek-v3.2",
+      "operationAttributionCounts" : {
+        "deterministicPolicy" : 2,
+        "deterministicPreflight" : 3
+      },
+      "plannerEligibleTurns" : 3,
+      "plannerQualityPassedTurns" : 3,
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageArgumentAccuracy" : 1,
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 16.666666666666668,
+      "averageTargetAccuracy" : 1,
+      "elapsedSeconds" : 7.793182969093323,
+      "exactPassed" : 3,
+      "failedTurns" : [
+
+      ],
+      "finalStateFailures" : 0,
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 16.666666666666668,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+
+          ],
+          "elapsedSeconds" : 7.793182969093323,
+          "exactPassed" : 3,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "stage-a-project-walk",
+          "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPolicy" : 2,
+            "deterministicPreflight" : 3
+          },
+          "plannerEligibleTurns" : 3,
+          "plannerQualityPassedTurns" : 3,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 3,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 3,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "heldOutExactPassed" : 0,
+      "heldOutFinalStateFailures" : 0,
+      "heldOutSemanticPassed" : 0,
+      "heldOutTotalTurns" : 0,
+      "model" : "deepseek\/deepseek-v4-pro",
+      "operationAttributionCounts" : {
+        "deterministicPolicy" : 2,
+        "deterministicPreflight" : 3
+      },
+      "plannerEligibleTurns" : 3,
+      "plannerQualityPassedTurns" : 3,
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    }
+  ],
+  "semanticPassRateThreshold" : 0.8,
+  "sessionFixtureID" : "stage-a",
+  "spokenModel" : "google\/gemini-2.5-flash",
+  "verdicts" : [
+    {
+      "brainOperationCount" : 0,
+      "deterministicOperationCount" : 5,
+      "finalStateCleanTrials" : 1,
+      "medianSemanticRate" : 1,
+      "model" : "deepseek\/deepseek-v3.2",
+      "passesHostedGate" : true,
+      "perfectSemanticTrials" : 1,
+      "policy" : "strict-medium-reasoning",
+      "providerCleanTrials" : 1,
+      "semanticPassAtK" : 1,
+      "trials" : 1
+    },
+    {
+      "brainOperationCount" : 0,
+      "deterministicOperationCount" : 5,
+      "finalStateCleanTrials" : 1,
+      "medianSemanticRate" : 1,
+      "model" : "deepseek\/deepseek-v4-pro",
+      "passesHostedGate" : true,
+      "perfectSemanticTrials" : 1,
+      "policy" : "strict-medium-reasoning",
+      "providerCleanTrials" : 1,
+      "semanticPassAtK" : 1,
+      "trials" : 1
+    }
+  ]
+}

@@ -36,6 +36,16 @@ struct VocalReviewReplay {
       try await checkSetup(rawArguments)
       return
     }
+    if rawArguments.first == "full-session-dry-run" {
+      rawArguments.removeFirst()
+      try await runFullSessionDryRun(rawArguments)
+      return
+    }
+    if rawArguments.first == "real-data-dry-run" {
+      rawArguments.removeFirst()
+      try await runRealDataDryRun(rawArguments)
+      return
+    }
 
     let options = try ReplayOptions.parse(CommandLine.arguments.dropFirst())
     let fixtureURL = URL(fileURLWithPath: options.fixturePath)
@@ -102,7 +112,8 @@ struct VocalReviewReplay {
     let fixtureInputs = try options.fixtureInputs()
     let config = try MatrixConfig.load(from: URL(fileURLWithPath: options.modelsFilePath))
     let credentialStore = AppCredentialStore()
-    logLine("matrix-start | models=\(config.models.count) | fixtures=\(fixtureInputs.count) | trials=\(options.trials)")
+    let exemplarCount = OpenRouterCoachBrain.Configuration.environmentExemplarCount()
+    logLine("matrix-start | models=\(config.models.count) | fixtures=\(fixtureInputs.count) | trials=\(options.trials) | exemplarCount=\(exemplarCount)")
     logLine("matrix-catalog | fetching OpenRouter model metadata")
     let apiKey = try await credentialStore.credential(named: "OPENROUTER_API_KEY")
     let catalog = try await OpenRouterModelCatalog().fetch(apiKey: apiKey)
@@ -131,7 +142,8 @@ struct VocalReviewReplay {
           let openRouterOptions = OpenRouterProviderOptions(
             editRequestPolicy: policy,
             editSupportedParameters: supportedParameters,
-            editReasoningSupportedEfforts: supportedReasoningEfforts
+            editReasoningSupportedEfforts: supportedReasoningEfforts,
+            exemplarCount: exemplarCount
           )
           var fixtureResults: [FixtureScoreResult] = []
           for fixtureInput in fixtureInputs {
@@ -401,6 +413,114 @@ struct VocalReviewReplay {
       print("credential-service: \(KeychainCredentialStore.defaultService)")
       print("credential-account: \(credentialName)")
       print("status: contract")
+    }
+  }
+
+  private static func runFullSessionDryRun(_ arguments: [String]) async throws {
+    let options = try FullSessionDryRunOptions.parse(arguments)
+    let report = try await FullSessionDryRun(
+      profileID: options.profileID,
+      deterministicPolicyMode: options.deterministicPolicyMode,
+      credentialStore: AppCredentialStore(),
+      sessionRootURL: options.sessionRootURL,
+      auditRootURL: options.auditRootURL
+    ).run()
+
+    print("full-session-dry-run | profile=\(report.profileID) | session=\(report.sessionID.uuidString)")
+    print("audit=\(report.auditURL.path)")
+    for (index, turn) in report.turnResults.enumerated() {
+      print([
+        "turn \(index + 1)",
+        "utterance=\(turn.utterance)",
+        "ops=\(turn.operations.map(\.rawValue).joined(separator: ","))",
+        "flow=\(turn.flowSignal.rawValue)",
+        "requestsCommit=\(turn.requestsCommit)",
+        "stagedRefs=\(turn.stagedRefs.joined(separator: ","))"
+      ].joined(separator: " | "))
+      if options.verbose {
+        print("  reply: \(turn.reply)")
+      }
+    }
+    print([
+      "full-session-summary",
+      "stage=\(report.finalStage.rawValue)",
+      "step=\(report.finalSubStep.rawValue)",
+      "applied=\(report.appliedOperationCount)",
+      "reviewBookkeeping=\(report.reviewBookkeepingCount)",
+      "providerErrors=\(report.providerErrorCount)",
+      "preApprovalApplied=\(report.preApprovalAppliedEventCount)",
+      "declineApplied=\(report.declineAppliedEventCount)",
+      "nonPreviewApplied=\(report.nonPreviewAppliedEventCount)",
+      "unverified=\(report.unverifiedCommitEventCount)"
+    ].joined(separator: " | "))
+
+    if report.passed {
+      print("full-session-verdict | PASS")
+    } else {
+      print("full-session-verdict | FAIL")
+      for failure in report.failures {
+        print("failure: \(failure)")
+      }
+      exit(EXIT_FAILURE)
+    }
+  }
+
+  private static func runRealDataDryRun(_ arguments: [String]) async throws {
+    let options = try RealDataDryRunOptions.parse(arguments)
+    let report = try await RealDataDryRun(
+      profileID: options.profileID,
+      maxTurns: options.maxTurns,
+      declineAtGate: options.declineAtGate,
+      dataLoadTimeoutSeconds: options.dataLoadTimeoutSeconds,
+      progress: realDataProgressLogger()
+    ).run()
+
+    print("real-data-dry-run | profile=\(report.profileID) | session=\(report.sessionID.uuidString)")
+    if let auditURL = report.auditURL {
+      print("audit=\(auditURL.path)")
+    }
+    print([
+      "real-data",
+      "focusObjects=\(report.focusObjectCount)",
+      "projects=\(report.projectCount)",
+      "inboxItems=\(report.inboxItemCount)",
+      "tags=\(report.availableTagCount)",
+      "routingDestinations=\(report.routingDestinationCount)",
+      "githubRepos=\(report.githubRepositoryCount)"
+    ].joined(separator: " | "))
+    for (index, turn) in report.turnResults.enumerated() {
+      print([
+        "turn \(index + 1)",
+        "utterance=\(turn.utterance)",
+        "ops=\(turn.operations.map(\.rawValue).joined(separator: ","))",
+        "flow=\(turn.flowSignal.rawValue)",
+        "requestsCommit=\(turn.requestsCommit)",
+        "progress=\(turn.focusIndex)/\(turn.focusTotal)",
+        "stagedRefs=\(turn.stagedRefs.joined(separator: ","))"
+      ].joined(separator: " | "))
+      if options.verbose {
+        print("  reply: \(turn.reply)")
+      }
+    }
+    print([
+      "real-data-summary",
+      "stage=\(report.finalStage.rawValue)",
+      "step=\(report.finalSubStep.rawValue)",
+      "stagedReviewMarks=\(report.stagedReviewMarkCount)",
+      "activeStaged=\(report.activeStagedOperationCount)",
+      "providerErrors=\(report.providerErrorCount)",
+      "commitStarted=\(report.commitStartedCount)",
+      "commitApplied=\(report.commitAppliedEventCount)"
+    ].joined(separator: " | "))
+
+    if report.passed {
+      print("real-data-verdict | PASS")
+    } else {
+      print("real-data-verdict | FAIL")
+      for failure in report.failures {
+        print("failure: \(failure)")
+      }
+      exit(EXIT_FAILURE)
     }
   }
 
@@ -971,6 +1091,116 @@ private struct AllGoldenOptions {
         throw ReplayCLIError.helpRequested
       default:
         throw ReplayCLIError.invalidArguments("Unknown all-golden option: \(argument)")
+      }
+    }
+    return options
+  }
+}
+
+private struct FullSessionDryRunOptions {
+  var profileID = RuntimeProfile.fixtureOffline.id
+  var deterministicPolicyMode: String?
+  var sessionRootURL: URL?
+  var auditRootURL: URL?
+  var verbose = false
+
+  static func parse(_ arguments: [String]) throws -> FullSessionDryRunOptions {
+    var options = FullSessionDryRunOptions()
+    var iterator = arguments.makeIterator()
+    while let argument = iterator.next() {
+      switch argument {
+      case "--profile":
+        guard let value = iterator.next(), !value.isEmpty else {
+          throw ReplayCLIError.invalidArguments("--profile requires a value")
+        }
+        options.profileID = value
+      case "--deterministic-policy-mode":
+        guard let value = iterator.next(), DeterministicPolicyMode(rawValue: value) != nil else {
+          throw ReplayCLIError.invalidArguments("Expected --deterministic-policy-mode <enabled|disabled>")
+        }
+        options.deterministicPolicyMode = value
+      case "--session-root":
+        guard let value = iterator.next(), !value.isEmpty else {
+          throw ReplayCLIError.invalidArguments("--session-root requires a value")
+        }
+        options.sessionRootURL = URL(fileURLWithPath: value, isDirectory: true)
+      case "--audit-root":
+        guard let value = iterator.next(), !value.isEmpty else {
+          throw ReplayCLIError.invalidArguments("--audit-root requires a value")
+        }
+        options.auditRootURL = URL(fileURLWithPath: value, isDirectory: true)
+      case "--verbose", "-v":
+        options.verbose = true
+      case "--help", "-h":
+        print("""
+        Usage:
+          VocalReviewReplay full-session-dry-run [--profile fixture-offline|hosted-openrouter|direct-openai|dev-codex] [--deterministic-policy-mode enabled|disabled] [--session-root path] [--audit-root path] [--verbose]
+
+        Drives a complete preview session through staging, retraction, decline, explicit commit approval, preview commit, and audit export.
+        """)
+        throw ReplayCLIError.helpRequested
+      default:
+        throw ReplayCLIError.invalidArguments("Unknown full-session-dry-run option: \(argument)")
+      }
+    }
+    return options
+  }
+}
+
+private struct RealDataDryRunOptions {
+  var profileID = RuntimeProfile.hostedOpenRouter.id
+  var maxTurns = 200
+  var declineAtGate = true
+  var dataLoadTimeoutSeconds: TimeInterval = 90
+  var verbose = false
+
+  static func parse(_ arguments: [String]) throws -> RealDataDryRunOptions {
+    var options = RealDataDryRunOptions()
+    var iterator = arguments.makeIterator()
+    while let argument = iterator.next() {
+      switch argument {
+      case "--profile":
+        guard let value = iterator.next(), !value.isEmpty else {
+          throw ReplayCLIError.invalidArguments("--profile requires a value")
+        }
+        options.profileID = value
+      case "--brain":
+        guard let brainID = iterator.next(), !brainID.isEmpty else {
+          throw ReplayCLIError.invalidArguments("Expected --brain <codex|openrouter|openai>")
+        }
+        options.profileID = try ReplayOptions.profileIDForLegacyBrainID(brainID)
+      case "--max-turns":
+        guard
+          let value = iterator.next(),
+          let maxTurns = Int(value),
+          maxTurns > 0
+        else {
+          throw ReplayCLIError.invalidArguments("--max-turns requires a positive integer")
+        }
+        options.maxTurns = maxTurns
+      case "--data-timeout-seconds":
+        guard
+          let value = iterator.next(),
+          let seconds = TimeInterval(value),
+          seconds > 0
+        else {
+          throw ReplayCLIError.invalidArguments("--data-timeout-seconds requires a positive number")
+        }
+        options.dataLoadTimeoutSeconds = seconds
+      case "--no-decline":
+        options.declineAtGate = false
+      case "--verbose", "-v":
+        options.verbose = true
+      case "--help", "-h":
+        print("""
+        Usage:
+          VocalReviewReplay real-data-dry-run [--profile hosted-openrouter|direct-openai|dev-codex] [--max-turns n] [--data-timeout-seconds n] [--no-decline] [--verbose]
+
+        Loads real app review data, advances through every focus object, reaches the commit gate, declines by default, and verifies that no external commit started.
+        """)
+        throw ReplayCLIError.helpRequested
+      default:
+        throw ReplayCLIError.invalidArguments("Unknown real-data-dry-run option: \(argument)")
       }
     }
     return options
@@ -1802,6 +2032,14 @@ private func logLine(_ message: String) {
   }
 }
 
+private func realDataProgressLogger() -> @Sendable (String) -> Void {
+  let start = Date()
+  return { message in
+    let elapsed = Date().timeIntervalSince(start)
+    logLine("real-data-progress | elapsed=\(String(format: "%.1f", elapsed))s | \(message)")
+  }
+}
+
 private func classifyTopLevelError(_ error: String) -> String {
   if error.contains("statusCode: 404") {
     return "routing404"
@@ -1912,6 +2150,8 @@ private struct ReplayOptions {
         Usage:
           VocalReviewReplay [fixture.jsonl] [--profile fixture-offline|hosted-openrouter|direct-openai|dev-codex] [--session-fixture stage-a|inbox-project] [--verbose]
           VocalReviewReplay all-golden [--profile fixture-offline|hosted-openrouter|direct-openai|dev-codex] [--verbose]
+          VocalReviewReplay full-session-dry-run [--profile fixture-offline|hosted-openrouter|direct-openai|dev-codex] [--verbose]
+          VocalReviewReplay real-data-dry-run [--profile hosted-openrouter|direct-openai|dev-codex] [--max-turns n] [--data-timeout-seconds n] [--verbose]
           VocalReviewReplay repair-reviewed <session-id>
           VocalReviewReplay check-setup [--credential OPENROUTER_API_KEY]
 

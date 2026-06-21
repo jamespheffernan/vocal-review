@@ -132,12 +132,16 @@ public actor InProcessReviewBackend: ReviewBackend {
         "displayName": profile.displayName,
         "developmentOnly": String(profile.developmentOnly),
         "spokenProviderID": profile.spokenBrain.providerID,
+        "spokenModelID": profile.spokenBrain.modelID ?? "",
         "editProviderID": profile.editBrain.providerID,
+        "editModelID": profile.editBrain.modelID ?? "",
         "transcriptionProviderID": profile.voice.transcriptionProviderID ?? "",
         "synthesisProviderID": profile.voice.synthesisProviderID ?? "",
         "turnModeID": profile.voice.turnModeID ?? "",
         "promptVersion": profile.promptVersion,
         "schemaVersion": profile.schemaVersion,
+        "timeoutSeconds": String(format: "%.1f", profile.timeoutSeconds),
+        "fallbackPolicy": profile.fallbackPolicy.rawValue,
         "deterministicPolicyMode": profile.deterministicPolicyMode.rawValue
       ]
     )
@@ -184,24 +188,57 @@ private struct TracingLLMBrain: LLMBrain {
       let result = try await withProviderTimeout(seconds: profile.timeoutSeconds) {
         try await base.submitTurn(context)
       }
-      await record(
-        component: .submitTurn,
-        start: start,
-        outcome: .success,
-        outputCharacters: result.spokenReply.count,
-        error: nil
-      )
+      if result.providerCallTraces.isEmpty {
+        await record(
+          component: .submitTurn,
+          start: start,
+          outcome: .success,
+          outputCharacters: result.spokenReply.count,
+          error: nil
+        )
+      } else {
+        await record(result.providerCallTraces)
+      }
       return result
     } catch {
-      await record(
-        component: .submitTurn,
-        start: start,
-        outcome: .failure,
-        outputCharacters: nil,
-        error: error
-      )
+      if await recordTraceErrorIfPresent(error) == false {
+        await record(
+          component: .submitTurn,
+          start: start,
+          outcome: .failure,
+          outputCharacters: nil,
+          error: error
+        )
+      }
       throw error
     }
+  }
+
+  private func record(_ traces: [ProviderCallTrace]) async {
+    for trace in traces {
+      await recorder.record(
+        ProviderTrace(
+          providerCallTrace: trace,
+          profile: profile,
+          fallbackComponent: .submitTurn
+        )
+      )
+    }
+  }
+
+  private func recordTraceErrorIfPresent(_ error: Error) async -> Bool {
+    guard let traceError = error as? ProviderCallTraceError else {
+      return false
+    }
+    await recorder.record(
+      ProviderTrace(
+        providerCallTrace: traceError.trace,
+        profile: profile,
+        fallbackComponent: .submitTurn,
+        errorDescription: traceError.underlyingDescription
+      )
+    )
+    return true
   }
 
   private func record(
@@ -239,24 +276,30 @@ private struct TracingCoachBrain: CoachBrain {
       let turn = try await withProviderTimeout(seconds: profile.timeoutSeconds) {
         try await base.makeSpokenTurn(context)
       }
-      await record(
-        component: .spokenTurn,
-        componentProfile: profile.spokenBrain,
-        start: start,
-        outcome: .success,
-        outputCharacters: turn.spokenReply.count,
-        error: nil
-      )
+      if turn.providerCallTraces.isEmpty {
+        await record(
+          component: .spokenTurn,
+          componentProfile: profile.spokenBrain,
+          start: start,
+          outcome: .success,
+          outputCharacters: turn.spokenReply.count,
+          error: nil
+        )
+      } else {
+        await record(turn.providerCallTraces, fallbackComponent: .spokenTurn)
+      }
       return turn
     } catch {
-      await record(
-        component: .spokenTurn,
-        componentProfile: profile.spokenBrain,
-        start: start,
-        outcome: .failure,
-        outputCharacters: nil,
-        error: error
-      )
+      if await recordTraceErrorIfPresent(error, fallbackComponent: .spokenTurn) == false {
+        await record(
+          component: .spokenTurn,
+          componentProfile: profile.spokenBrain,
+          start: start,
+          outcome: .failure,
+          outputCharacters: nil,
+          error: error
+        )
+      }
       throw error
     }
   }
@@ -267,26 +310,59 @@ private struct TracingCoachBrain: CoachBrain {
       let edits = try await withProviderTimeout(seconds: profile.timeoutSeconds) {
         try await base.extractEdits(context, spokenTurn: spokenTurn)
       }
-      await record(
-        component: .editExtraction,
-        componentProfile: profile.editBrain,
-        start: start,
-        outcome: .success,
-        outputCharacters: edits.operations.count,
-        error: nil
-      )
+      if edits.providerCallTraces.isEmpty {
+        await record(
+          component: .editExtraction,
+          componentProfile: profile.editBrain,
+          start: start,
+          outcome: .success,
+          outputCharacters: edits.operations.count,
+          error: nil
+        )
+      } else {
+        await record(edits.providerCallTraces, fallbackComponent: .editExtraction)
+      }
       return edits
     } catch {
-      await record(
-        component: .editExtraction,
-        componentProfile: profile.editBrain,
-        start: start,
-        outcome: .failure,
-        outputCharacters: nil,
-        error: error
-      )
+      if await recordTraceErrorIfPresent(error, fallbackComponent: .editExtraction) == false {
+        await record(
+          component: .editExtraction,
+          componentProfile: profile.editBrain,
+          start: start,
+          outcome: .failure,
+          outputCharacters: nil,
+          error: error
+        )
+      }
       throw error
     }
+  }
+
+  private func record(_ traces: [ProviderCallTrace], fallbackComponent: ProviderTraceComponent) async {
+    for trace in traces {
+      await recorder.record(
+        ProviderTrace(
+          providerCallTrace: trace,
+          profile: profile,
+          fallbackComponent: fallbackComponent
+        )
+      )
+    }
+  }
+
+  private func recordTraceErrorIfPresent(_ error: Error, fallbackComponent: ProviderTraceComponent) async -> Bool {
+    guard let traceError = error as? ProviderCallTraceError else {
+      return false
+    }
+    await recorder.record(
+      ProviderTrace(
+        providerCallTrace: traceError.trace,
+        profile: profile,
+        fallbackComponent: fallbackComponent,
+        errorDescription: traceError.underlyingDescription
+      )
+    )
+    return true
   }
 
   private func record(
@@ -337,6 +413,58 @@ private func withProviderTimeout<T: Sendable>(
     }
     group.cancelAll()
     return result
+  }
+}
+
+private extension ProviderTrace {
+  init(
+    providerCallTrace trace: ProviderCallTrace,
+    profile: RuntimeProfile,
+    fallbackComponent: ProviderTraceComponent,
+    errorDescription: String? = nil
+  ) {
+    self.init(
+      profileID: profile.id,
+      providerID: trace.providerID,
+      component: ProviderTraceComponent(lane: trace.lane) ?? fallbackComponent,
+      modelID: trace.modelID,
+      promptVersion: profile.promptVersion,
+      schemaVersion: profile.schemaVersion,
+      requestPolicyID: trace.requestPolicyID,
+      statusCode: trace.statusCode,
+      errorClass: trace.errorClass,
+      latencyMilliseconds: trace.latencyMilliseconds ?? 0,
+      outcome: ProviderTraceOutcome(callOutcome: trace.outcome),
+      outputCharacters: trace.outputCharacters,
+      responseExcerpt: trace.responseExcerpt,
+      errorDescription: errorDescription
+    )
+  }
+}
+
+private extension ProviderTraceComponent {
+  init?(lane: ProviderCallLane) {
+    switch lane {
+    case .submitTurn:
+      self = .submitTurn
+    case .spokenTurn:
+      self = .spokenTurn
+    case .editExtraction:
+      self = .editExtraction
+    case .unknown:
+      return nil
+    }
+  }
+}
+
+private extension ProviderTraceOutcome {
+  init(callOutcome: ProviderCallOutcome) {
+    switch callOutcome {
+    case .success:
+      self = .success
+    case .failure:
+      self = .failure
+    }
   }
 }
 

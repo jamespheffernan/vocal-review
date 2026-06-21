@@ -42,6 +42,7 @@ public struct StagedOperation: Codable, Equatable, Identifiable, Sendable {
   public var status: ProjectStatus?
   public var summary: String
   public var needsConfirmation: Bool
+  public var confidence: Double
   public var state: StagedOperationState
   public var createdAt: Date
 
@@ -64,6 +65,7 @@ public struct StagedOperation: Codable, Equatable, Identifiable, Sendable {
     status: ProjectStatus? = nil,
     summary: String,
     needsConfirmation: Bool,
+    confidence: Double = 1.0,
     state: StagedOperationState = .staged,
     createdAt: Date = Date()
   ) {
@@ -85,8 +87,62 @@ public struct StagedOperation: Codable, Equatable, Identifiable, Sendable {
     self.status = status
     self.summary = summary
     self.needsConfirmation = needsConfirmation
+    self.confidence = Self.clampedConfidence(confidence)
     self.state = state
     self.createdAt = createdAt
+  }
+
+  private enum CodingKeys: String, CodingKey {
+    case id
+    case ref
+    case kind
+    case targetRef
+    case targetID
+    case targetName
+    case targetKind
+    case targetTags
+    case destinationRef
+    case destinationID
+    case destinationName
+    case destinationKind
+    case appliedTags
+    case text
+    case date
+    case status
+    case summary
+    case needsConfirmation
+    case confidence
+    case state
+    case createdAt
+  }
+
+  public init(from decoder: Decoder) throws {
+    let container = try decoder.container(keyedBy: CodingKeys.self)
+    id = try container.decode(UUID.self, forKey: .id)
+    ref = try container.decode(String.self, forKey: .ref)
+    kind = try container.decode(OperationKind.self, forKey: .kind)
+    targetRef = try container.decodeIfPresent(String.self, forKey: .targetRef)
+    targetID = try container.decodeIfPresent(String.self, forKey: .targetID)
+    targetName = try container.decodeIfPresent(String.self, forKey: .targetName)
+    targetKind = try container.decodeIfPresent(StagedOperationTargetKind.self, forKey: .targetKind)
+    targetTags = try container.decodeIfPresent([String].self, forKey: .targetTags)
+    destinationRef = try container.decodeIfPresent(String.self, forKey: .destinationRef)
+    destinationID = try container.decodeIfPresent(String.self, forKey: .destinationID)
+    destinationName = try container.decodeIfPresent(String.self, forKey: .destinationName)
+    destinationKind = try container.decodeIfPresent(RoutingDestinationKind.self, forKey: .destinationKind)
+    appliedTags = try container.decodeIfPresent([String].self, forKey: .appliedTags)
+    text = try container.decodeIfPresent(String.self, forKey: .text)
+    date = try container.decodeIfPresent(Date.self, forKey: .date)
+    status = try container.decodeIfPresent(ProjectStatus.self, forKey: .status)
+    summary = try container.decode(String.self, forKey: .summary)
+    needsConfirmation = try container.decode(Bool.self, forKey: .needsConfirmation)
+    confidence = Self.clampedConfidence(try container.decodeIfPresent(Double.self, forKey: .confidence) ?? 1.0)
+    state = try container.decode(StagedOperationState.self, forKey: .state)
+    createdAt = try container.decode(Date.self, forKey: .createdAt)
+  }
+
+  private static func clampedConfidence(_ value: Double) -> Double {
+    min(max(value, 0), 1)
   }
 }
 
@@ -114,7 +170,8 @@ public extension StagedOperation {
   var exactDetailRows: [StagedOperationDetail] {
     var rows: [StagedOperationDetail] = [
       .init(label: "Stage ref", value: ref),
-      .init(label: "Target", value: targetDescription)
+      .init(label: "Target", value: targetDescription),
+      .init(label: "Confidence", value: formattedConfidence)
     ]
 
     switch kind {
@@ -132,7 +189,7 @@ public extension StagedOperation {
       rows.append(.init(label: "New action title", value: summary))
       rows.append(.init(label: "Tags applied", value: appliedTagsDescription))
       rows.append(.init(label: "Defer date", value: "none"))
-      rows.append(.init(label: "Due date", value: "none"))
+      rows.append(.init(label: "Due date", value: formattedDate ?? "none"))
     case .createProject:
       rows.append(.init(label: "OmniFocus action", value: "Create new project at commit"))
       rows.append(.init(label: "New project name", value: summary))
@@ -150,7 +207,7 @@ public extension StagedOperation {
       rows.append(.init(label: "Destination", value: destinationDescription))
       rows.append(.init(label: "Target tags", value: existingTagsDescription))
       rows.append(.init(label: "Tags applied", value: appliedTagsDescription))
-      rows.append(.init(label: "Dates changed", value: "none"))
+      rows.append(.init(label: "Dates changed", value: formattedDate.map { "due date \($0)" } ?? "none"))
     case .markTaskDone:
       rows.append(.init(label: "OmniFocus action", value: "Mark task complete"))
       rows.append(.init(label: "Task title", value: targetName ?? summary))
@@ -270,5 +327,9 @@ public extension StagedOperation {
     formatter.timeZone = TimeZone(secondsFromGMT: 0)
     formatter.dateFormat = "yyyy-MM-dd"
     return formatter.string(from: date)
+  }
+
+  private var formattedConfidence: String {
+    String(format: "%.3f", confidence)
   }
 }

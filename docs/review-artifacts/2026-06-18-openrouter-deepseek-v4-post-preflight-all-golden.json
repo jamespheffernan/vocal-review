@@ -1,0 +1,912 @@
+{
+  "corpus" : "all-golden",
+  "fixturePath" : "all committed golden fixtures",
+  "fixtures" : [
+    {
+      "id" : "stage-a-project-walk",
+      "path" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+      "sessionFixtureID" : "stage-a",
+      "turns" : 3
+    },
+    {
+      "id" : "transcript-ground-truth-regressions",
+      "path" : "Fixtures\/golden-opsets\/transcript-ground-truth-regressions.jsonl",
+      "sessionFixtureID" : "inbox-project",
+      "turns" : 1
+    },
+    {
+      "id" : "gtd-next-action-quality",
+      "path" : "Fixtures\/golden-opsets\/gtd-next-action-quality.jsonl",
+      "sessionFixtureID" : "stage-a",
+      "turns" : 1
+    },
+    {
+      "id" : "june-12-complete-waiting",
+      "path" : "Fixtures\/golden-opsets\/june-12-complete-waiting.jsonl",
+      "sessionFixtureID" : "stage-a",
+      "turns" : 1
+    },
+    {
+      "id" : "june-12-due-today",
+      "path" : "Fixtures\/golden-opsets\/june-12-due-today.jsonl",
+      "sessionFixtureID" : "stage-a",
+      "turns" : 1
+    },
+    {
+      "id" : "june-12-drop-open-actions",
+      "path" : "Fixtures\/golden-opsets\/june-12-drop-open-actions.jsonl",
+      "sessionFixtureID" : "stage-a",
+      "turns" : 1
+    },
+    {
+      "id" : "june-12-someday-route",
+      "path" : "Fixtures\/golden-opsets\/june-12-someday-route.jsonl",
+      "sessionFixtureID" : "stage-a",
+      "turns" : 1
+    },
+    {
+      "id" : "june-12-mark-reviewed",
+      "path" : "Fixtures\/golden-opsets\/june-12-mark-reviewed.jsonl",
+      "sessionFixtureID" : "stage-a",
+      "turns" : 1
+    },
+    {
+      "id" : "june-12-inbox-project-action",
+      "path" : "Fixtures\/golden-opsets\/june-12-inbox-project-action.jsonl",
+      "sessionFixtureID" : "inbox-project",
+      "turns" : 1
+    },
+    {
+      "id" : "june-15-inbox-someday-direct",
+      "path" : "Fixtures\/golden-opsets\/june-15-inbox-someday-direct.jsonl",
+      "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-15-daily-notes-inbox.json",
+      "turns" : 1
+    },
+    {
+      "id" : "june-18-complete-task-and-project-done",
+      "path" : "Fixtures\/golden-opsets\/june-18-complete-task-and-project-done.jsonl",
+      "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-18-test-hopper-project.json",
+      "turns" : 1
+    }
+  ],
+  "generatedAt" : "2026-06-18T19:34:15Z",
+  "profileID" : "hosted-openrouter",
+  "rows" : [
+    {
+      "averageArgumentAccuracy" : 0.9294871794871795,
+      "averageOperationPrecision" : 0.9615384615384616,
+      "averageOperationRecall" : 0.9615384615384616,
+      "averageSpokenWords" : 16.076923076923077,
+      "averageTargetAccuracy" : 0.9615384615384616,
+      "elapsedSeconds" : 90.44736301898956,
+      "exactPassed" : 11,
+      "failedTurns" : [
+        {
+          "actualFlow" : "advance",
+          "actualOperations" : [
+            "createProject",
+            "createNextAction"
+          ],
+          "actualSpokenReply" : "Project and first action are staged: Look up the photo size.. Ready to review staged changes before commit.",
+          "argumentAccuracy" : 0.75,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "advance",
+          "expectedOperations" : [
+            "createProject",
+            "createNextAction"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "arguments",
+          "fixtureID" : "june-12-inbox-project-action",
+          "missingOperations" : [
+
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 18,
+          "targetAccuracy" : 1,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Make this a project called Redacted framed-photo plan. The next action is look up the photo size.",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "advance",
+          "actualOperations" : [
+            "markTaskDone",
+            "markProjectReviewed"
+          ],
+          "actualSpokenReply" : "Review mark is staged. Set up a real email address for Turf Terrace is next. Keep, update, complete, or drop the current action?",
+          "argumentAccuracy" : 0.3333333333333333,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "stay",
+          "expectedOperations" : [
+            "markTaskDone",
+            "setProjectStatus"
+          ],
+          "extraOperations" : [
+            "markProjectReviewed"
+          ],
+          "failedBoundary" : "safety",
+          "fixtureID" : "june-18-complete-task-and-project-done",
+          "missingOperations" : [
+            "setProjectStatus"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 23,
+          "targetAccuracy" : 0.5,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "This action is complete, and I suppose the project is as well.",
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 15.666666666666666,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 43.06959390640259,
+          "exactPassed" : 3,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "stage-a-project-walk",
+          "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 3,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 3,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 17,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 3.5203109979629517,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "transcript-ground-truth-regressions",
+          "fixturePath" : "Fixtures\/golden-opsets\/transcript-ground-truth-regressions.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "inbox-project",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 5,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 0.0019739866256713867,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "gtd-next-action-quality",
+          "fixturePath" : "Fixtures\/golden-opsets\/gtd-next-action-quality.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 18,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 8.105674982070923,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-12-complete-waiting",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-complete-waiting.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 16,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 7.047376036643982,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-12-due-today",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-due-today.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 15,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 0.005970954895019531,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-12-drop-open-actions",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-drop-open-actions.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 10,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 10.53112804889679,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-12-someday-route",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-someday-route.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 21,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 3.355067014694214,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-12-mark-reviewed",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-mark-reviewed.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0.75,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 18,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 6.644093036651611,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "advance",
+              "actualOperations" : [
+                "createProject",
+                "createNextAction"
+              ],
+              "actualSpokenReply" : "Project and first action are staged: Look up the photo size.. Ready to review staged changes before commit.",
+              "argumentAccuracy" : 0.75,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "advance",
+              "expectedOperations" : [
+                "createProject",
+                "createNextAction"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "arguments",
+              "fixtureID" : "june-12-inbox-project-action",
+              "missingOperations" : [
+
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 18,
+              "targetAccuracy" : 1,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Make this a project called Redacted framed-photo plan. The next action is look up the photo size.",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "june-12-inbox-project-action",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-inbox-project-action.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "inbox-project",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 19,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 4.522186040878296,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-15-inbox-someday-direct",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-15-inbox-someday-direct.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-15-daily-notes-inbox.json",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0.3333333333333333,
+          "averageOperationPrecision" : 0.5,
+          "averageOperationRecall" : 0.5,
+          "averageSpokenWords" : 23,
+          "averageTargetAccuracy" : 0.5,
+          "elapsedSeconds" : 3.643988013267517,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "advance",
+              "actualOperations" : [
+                "markTaskDone",
+                "markProjectReviewed"
+              ],
+              "actualSpokenReply" : "Review mark is staged. Set up a real email address for Turf Terrace is next. Keep, update, complete, or drop the current action?",
+              "argumentAccuracy" : 0.3333333333333333,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "stay",
+              "expectedOperations" : [
+                "markTaskDone",
+                "setProjectStatus"
+              ],
+              "extraOperations" : [
+                "markProjectReviewed"
+              ],
+              "failedBoundary" : "safety",
+              "fixtureID" : "june-18-complete-task-and-project-done",
+              "missingOperations" : [
+                "setProjectStatus"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 23,
+              "targetAccuracy" : 0.5,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "This action is complete, and I suppose the project is as well.",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "june-18-complete-task-and-project-done",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-18-complete-task-and-project-done.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-18-test-hopper-project.json",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "model" : "deepseek\/deepseek-v4-flash",
+      "policy" : "strict-exclude-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 11,
+      "totalTurns" : 13,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageArgumentAccuracy" : 0.8974358974358974,
+      "averageOperationPrecision" : 0.9230769230769231,
+      "averageOperationRecall" : 0.9230769230769231,
+      "averageSpokenWords" : 15.307692307692308,
+      "averageTargetAccuracy" : 0.9230769230769231,
+      "elapsedSeconds" : 190.40831792354584,
+      "exactPassed" : 11,
+      "failedTurns" : [
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "advance",
+          "expectedOperations" : [
+            "createProject",
+            "createNextAction"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "transcript-ground-truth-regressions",
+          "missingOperations" : [
+            "createNextAction",
+            "createProject"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "providerTimeout(seconds: 45.0)",
+          "providerErrorClass" : "providerTimeout",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "This inbox capture is a project called Redacted gift plan, and the first action is open the retailer site",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+            "markTaskDone",
+            "setProjectStatus"
+          ],
+          "actualSpokenReply" : "Okay, the action \"Spend 5 mins listing apps to use Hopper to understand better\" is complete. So the project \"Test Hopper\" is done?",
+          "argumentAccuracy" : 0.6666666666666666,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "stay",
+          "expectedOperations" : [
+            "markTaskDone",
+            "setProjectStatus"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "arguments",
+          "fixtureID" : "june-18-complete-task-and-project-done",
+          "missingOperations" : [
+
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 23,
+          "targetAccuracy" : 1,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "This action is complete, and I suppose the project is as well.",
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 18,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 26.979151010513306,
+          "exactPassed" : 3,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "stage-a-project-walk",
+          "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 3,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 3,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0,
+          "averageOperationPrecision" : 0,
+          "averageOperationRecall" : 0,
+          "averageSpokenWords" : 0,
+          "averageTargetAccuracy" : 0,
+          "elapsedSeconds" : 46.589593052864075,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "advance",
+              "expectedOperations" : [
+                "createProject",
+                "createNextAction"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "transcript-ground-truth-regressions",
+              "missingOperations" : [
+                "createNextAction",
+                "createProject"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "providerTimeout(seconds: 45.0)",
+              "providerErrorClass" : "providerTimeout",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "This inbox capture is a project called Redacted gift plan, and the first action is open the retailer site",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "transcript-ground-truth-regressions",
+          "fixturePath" : "Fixtures\/golden-opsets\/transcript-ground-truth-regressions.jsonl",
+          "providerErrorClasses" : [
+            "providerTimeout"
+          ],
+          "providerErrors" : 1,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "inbox-project",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 5,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 0.001551985740661621,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "gtd-next-action-quality",
+          "fixturePath" : "Fixtures\/golden-opsets\/gtd-next-action-quality.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 18,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 38.459216952323914,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-12-complete-waiting",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-complete-waiting.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 16,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 7.8317999839782715,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-12-due-today",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-due-today.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 15,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 0.004071950912475586,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-12-drop-open-actions",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-drop-open-actions.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 10,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 6.925778031349182,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-12-someday-route",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-someday-route.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 21,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 35.6152960062027,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-12-mark-reviewed",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-mark-reviewed.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 18,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 16.703812956809998,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-12-inbox-project-action",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-inbox-project-action.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "inbox-project",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 19,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 5.052142024040222,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-15-inbox-someday-direct",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-15-inbox-someday-direct.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-15-daily-notes-inbox.json",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0.6666666666666666,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 23,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 6.245903968811035,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+                "markTaskDone",
+                "setProjectStatus"
+              ],
+              "actualSpokenReply" : "Okay, the action \"Spend 5 mins listing apps to use Hopper to understand better\" is complete. So the project \"Test Hopper\" is done?",
+              "argumentAccuracy" : 0.6666666666666666,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "stay",
+              "expectedOperations" : [
+                "markTaskDone",
+                "setProjectStatus"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "arguments",
+              "fixtureID" : "june-18-complete-task-and-project-done",
+              "missingOperations" : [
+
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 23,
+              "targetAccuracy" : 1,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "This action is complete, and I suppose the project is as well.",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "june-18-complete-task-and-project-done",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-18-complete-task-and-project-done.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-18-test-hopper-project.json",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "model" : "deepseek\/deepseek-v4-pro",
+      "policy" : "strict-exclude-reasoning",
+      "providerErrorClasses" : [
+        "providerTimeout"
+      ],
+      "providerErrors" : 1,
+      "semanticPassed" : 11,
+      "totalTurns" : 13,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    }
+  ],
+  "sessionFixtureID" : "multiple",
+  "spokenModel" : "google\/gemini-2.5-flash"
+}

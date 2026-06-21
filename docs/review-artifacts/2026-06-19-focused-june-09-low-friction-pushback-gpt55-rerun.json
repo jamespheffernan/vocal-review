@@ -1,0 +1,371 @@
+{
+  "corpus" : "single-fixture",
+  "deterministicPolicyMode" : "enabled",
+  "fixturePath" : "Fixtures\/golden-opsets\/june-09-low-friction-pushback.jsonl",
+  "fixtures" : [
+    {
+      "behaviorTags" : [
+        "low-friction-pushback",
+        "next-action-quality"
+      ],
+      "heldOut" : false,
+      "id" : "june-09-low-friction-pushback",
+      "path" : "Fixtures\/golden-opsets\/june-09-low-friction-pushback.jsonl",
+      "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-09-redacted-low-friction-project.json",
+      "turns" : 2
+    }
+  ],
+  "generatedAt" : "2026-06-19T13:49:36Z",
+  "profileID" : "hosted-openrouter",
+  "rows" : [
+    {
+      "averageArgumentAccuracy" : 0.5,
+      "averageOperationPrecision" : 0.5,
+      "averageOperationRecall" : 0.5,
+      "averageSpokenWords" : 9.5,
+      "averageTargetAccuracy" : 0.5,
+      "elapsedSeconds" : 12.870329976081848,
+      "exactPassed" : 0,
+      "failedTurns" : [
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "This project has stalled. What does \"done\" look like here?",
+          "argumentAccuracy" : 1,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "clarify",
+          "expectedOperations" : [
+
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "final-state",
+          "failedGates" : [
+            "finalState",
+            "flow",
+            "voice"
+          ],
+          "finalStateFailures" : [
+            "subStep expected clarifying actual awaitingDecision"
+          ],
+          "fixtureID" : "june-09-low-friction-pushback",
+          "missingOperations" : [
+
+          ],
+          "missingRequiredSpokenPhrases" : [
+            "search contacts"
+          ],
+          "operationAttributions" : [
+
+          ],
+          "providerCallTraces" : [
+            {
+              "lane" : "spokenTurn",
+              "latencyMilliseconds" : 792.1210527420044,
+              "modelID" : "google\/gemini-2.5-flash",
+              "outcome" : "success",
+              "outputCharacters" : 58,
+              "providerID" : "openrouter",
+              "statusCode" : 200
+            },
+            {
+              "lane" : "editExtraction",
+              "latencyMilliseconds" : 5768.596053123474,
+              "modelID" : "openai\/gpt-5.5",
+              "outcome" : "success",
+              "outputCharacters" : 41,
+              "providerID" : "openrouter",
+              "requestPolicyID" : "strict-medium-reasoning",
+              "statusCode" : 200
+            }
+          ],
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 10,
+          "targetAccuracy" : 1,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Yeah, I don't know, man. Whatever I want.",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "What does \"done\" look like for \"Redacted stalled project\"?",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "stay",
+          "expectedOperations" : [
+            "updateTaskTitle"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "edit-plan",
+          "failedGates" : [
+            "toolPlan",
+            "argumentSlots",
+            "targetBinding",
+            "finalState"
+          ],
+          "finalStateFailures" : [
+            "stagedOperationCount expected 1 actual 0",
+            "activeStagedRefs missing S1"
+          ],
+          "fixtureID" : "june-09-low-friction-pushback",
+          "missingOperations" : [
+            "updateTaskTitle"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "operationAttributions" : [
+
+          ],
+          "providerCallTraces" : [
+            {
+              "lane" : "spokenTurn",
+              "latencyMilliseconds" : 2637.4919414520264,
+              "modelID" : "google\/gemini-2.5-flash",
+              "outcome" : "success",
+              "outputCharacters" : 58,
+              "providerID" : "openrouter",
+              "statusCode" : 200
+            },
+            {
+              "lane" : "editExtraction",
+              "latencyMilliseconds" : 3653.636932373047,
+              "modelID" : "openai\/gpt-5.5",
+              "outcome" : "success",
+              "outputCharacters" : 41,
+              "providerID" : "openrouter",
+              "requestPolicyID" : "strict-medium-reasoning",
+              "statusCode" : 200
+            }
+          ],
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 9,
+          "targetAccuracy" : 0,
+          "turnIndex" : 2,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Sure.",
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "finalStateFailures" : 2,
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 0.5,
+          "averageOperationPrecision" : 0.5,
+          "averageOperationRecall" : 0.5,
+          "averageSpokenWords" : 9.5,
+          "averageTargetAccuracy" : 0.5,
+          "behaviorTags" : [
+            "low-friction-pushback",
+            "next-action-quality"
+          ],
+          "elapsedSeconds" : 12.870329976081848,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "This project has stalled. What does \"done\" look like here?",
+              "argumentAccuracy" : 1,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "clarify",
+              "expectedOperations" : [
+
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "final-state",
+              "failedGates" : [
+                "finalState",
+                "flow",
+                "voice"
+              ],
+              "finalStateFailures" : [
+                "subStep expected clarifying actual awaitingDecision"
+              ],
+              "fixtureID" : "june-09-low-friction-pushback",
+              "missingOperations" : [
+
+              ],
+              "missingRequiredSpokenPhrases" : [
+                "search contacts"
+              ],
+              "operationAttributions" : [
+
+              ],
+              "providerCallTraces" : [
+                {
+                  "lane" : "spokenTurn",
+                  "latencyMilliseconds" : 792.1210527420044,
+                  "modelID" : "google\/gemini-2.5-flash",
+                  "outcome" : "success",
+                  "outputCharacters" : 58,
+                  "providerID" : "openrouter",
+                  "statusCode" : 200
+                },
+                {
+                  "lane" : "editExtraction",
+                  "latencyMilliseconds" : 5768.596053123474,
+                  "modelID" : "openai\/gpt-5.5",
+                  "outcome" : "success",
+                  "outputCharacters" : 41,
+                  "providerID" : "openrouter",
+                  "requestPolicyID" : "strict-medium-reasoning",
+                  "statusCode" : 200
+                }
+              ],
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 10,
+              "targetAccuracy" : 1,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Yeah, I don't know, man. Whatever I want.",
+              "voiceBudgetPassed" : true
+            },
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "What does \"done\" look like for \"Redacted stalled project\"?",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "stay",
+              "expectedOperations" : [
+                "updateTaskTitle"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "edit-plan",
+              "failedGates" : [
+                "toolPlan",
+                "argumentSlots",
+                "targetBinding",
+                "finalState"
+              ],
+              "finalStateFailures" : [
+                "stagedOperationCount expected 1 actual 0",
+                "activeStagedRefs missing S1"
+              ],
+              "fixtureID" : "june-09-low-friction-pushback",
+              "missingOperations" : [
+                "updateTaskTitle"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "operationAttributions" : [
+
+              ],
+              "providerCallTraces" : [
+                {
+                  "lane" : "spokenTurn",
+                  "latencyMilliseconds" : 2637.4919414520264,
+                  "modelID" : "google\/gemini-2.5-flash",
+                  "outcome" : "success",
+                  "outputCharacters" : 58,
+                  "providerID" : "openrouter",
+                  "statusCode" : 200
+                },
+                {
+                  "lane" : "editExtraction",
+                  "latencyMilliseconds" : 3653.636932373047,
+                  "modelID" : "openai\/gpt-5.5",
+                  "outcome" : "success",
+                  "outputCharacters" : 41,
+                  "providerID" : "openrouter",
+                  "requestPolicyID" : "strict-medium-reasoning",
+                  "statusCode" : 200
+                }
+              ],
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 9,
+              "targetAccuracy" : 0,
+              "turnIndex" : 2,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Sure.",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "finalStateFailures" : 2,
+          "fixtureID" : "june-09-low-friction-pushback",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-09-low-friction-pushback.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+
+          },
+          "plannerEligibleTurns" : 2,
+          "plannerQualityPassedTurns" : 1,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-09-redacted-low-friction-project.json",
+          "totalTurns" : 2,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "heldOutExactPassed" : 0,
+      "heldOutFinalStateFailures" : 0,
+      "heldOutSemanticPassed" : 0,
+      "heldOutTotalTurns" : 0,
+      "model" : "openai\/gpt-5.5",
+      "operationAttributionCounts" : {
+
+      },
+      "plannerEligibleTurns" : 2,
+      "plannerQualityPassedTurns" : 1,
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 0,
+      "totalTurns" : 2,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    }
+  ],
+  "semanticPassRateThreshold" : 0.8,
+  "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-09-redacted-low-friction-project.json",
+  "spokenModel" : "google\/gemini-2.5-flash",
+  "verdicts" : [
+    {
+      "brainOperationCount" : 0,
+      "deterministicOperationCount" : 0,
+      "finalStateCleanTrials" : 0,
+      "medianSemanticRate" : 0,
+      "model" : "openai\/gpt-5.5",
+      "passesHostedGate" : false,
+      "perfectSemanticTrials" : 0,
+      "policy" : "strict-medium-reasoning",
+      "providerCleanTrials" : 1,
+      "semanticPassAtK" : 0,
+      "trials" : 1
+    }
+  ]
+}

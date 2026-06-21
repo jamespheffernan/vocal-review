@@ -1,0 +1,241 @@
+{
+  "corpus" : "single-fixture",
+  "deterministicPolicyMode" : "enabled",
+  "fixturePath" : "Fixtures\/golden-opsets\/june-12-complete-then-ongoing-verification.jsonl",
+  "fixtures" : [
+    {
+      "behaviorTags" : [
+        "completion-followup",
+        "ongoing-verification"
+      ],
+      "heldOut" : false,
+      "id" : "june-12-complete-then-ongoing-verification",
+      "path" : "Fixtures\/golden-opsets\/june-12-complete-then-ongoing-verification.jsonl",
+      "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-12-redacted-followup-project.json",
+      "turns" : 2
+    }
+  ],
+  "generatedAt" : "2026-06-19T13:41:12Z",
+  "profileID" : "hosted-openrouter",
+  "rows" : [
+    {
+      "averageArgumentAccuracy" : 1,
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 17,
+      "averageTargetAccuracy" : 1,
+      "elapsedSeconds" : 8.92547595500946,
+      "exactPassed" : 1,
+      "failedTurns" : [
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+            "markTaskDone"
+          ],
+          "actualSpokenReply" : "You're saying \"Finish the redacted export setup\" is complete. What's the next action for \"Redacted export automation\"?",
+          "argumentAccuracy" : 1,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "stay",
+          "expectedOperations" : [
+            "markTaskDone"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "spoken-content",
+          "failedGates" : [
+            "voice"
+          ],
+          "finalStateFailures" : [
+
+          ],
+          "fixtureID" : "june-12-complete-then-ongoing-verification",
+          "missingOperations" : [
+
+          ],
+          "missingRequiredSpokenPhrases" : [
+            "verification action"
+          ],
+          "operationAttributions" : [
+            {
+              "op" : "markTaskDone",
+              "source" : "brain",
+              "stagedRef" : "S1"
+            }
+          ],
+          "providerCallTraces" : [
+            {
+              "lane" : "spokenTurn",
+              "latencyMilliseconds" : 565.2130842208862,
+              "modelID" : "google\/gemini-2.5-flash",
+              "outcome" : "success",
+              "outputCharacters" : 118,
+              "providerID" : "openrouter",
+              "statusCode" : 200
+            },
+            {
+              "lane" : "editExtraction",
+              "latencyMilliseconds" : 2397.5629806518555,
+              "modelID" : "openai\/gpt-5.5",
+              "outcome" : "success",
+              "outputCharacters" : 193,
+              "providerID" : "openrouter",
+              "requestPolicyID" : "strict-medium-reasoning",
+              "statusCode" : 200
+            }
+          ],
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 17,
+          "targetAccuracy" : 1,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "This export setup task is complete.",
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "finalStateFailures" : 0,
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 17,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "completion-followup",
+            "ongoing-verification"
+          ],
+          "elapsedSeconds" : 8.92547595500946,
+          "exactPassed" : 1,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+                "markTaskDone"
+              ],
+              "actualSpokenReply" : "You're saying \"Finish the redacted export setup\" is complete. What's the next action for \"Redacted export automation\"?",
+              "argumentAccuracy" : 1,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "stay",
+              "expectedOperations" : [
+                "markTaskDone"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "spoken-content",
+              "failedGates" : [
+                "voice"
+              ],
+              "finalStateFailures" : [
+
+              ],
+              "fixtureID" : "june-12-complete-then-ongoing-verification",
+              "missingOperations" : [
+
+              ],
+              "missingRequiredSpokenPhrases" : [
+                "verification action"
+              ],
+              "operationAttributions" : [
+                {
+                  "op" : "markTaskDone",
+                  "source" : "brain",
+                  "stagedRef" : "S1"
+                }
+              ],
+              "providerCallTraces" : [
+                {
+                  "lane" : "spokenTurn",
+                  "latencyMilliseconds" : 565.2130842208862,
+                  "modelID" : "google\/gemini-2.5-flash",
+                  "outcome" : "success",
+                  "outputCharacters" : 118,
+                  "providerID" : "openrouter",
+                  "statusCode" : 200
+                },
+                {
+                  "lane" : "editExtraction",
+                  "latencyMilliseconds" : 2397.5629806518555,
+                  "modelID" : "openai\/gpt-5.5",
+                  "outcome" : "success",
+                  "outputCharacters" : 193,
+                  "providerID" : "openrouter",
+                  "requestPolicyID" : "strict-medium-reasoning",
+                  "statusCode" : 200
+                }
+              ],
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 17,
+              "targetAccuracy" : 1,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "This export setup task is complete.",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-12-complete-then-ongoing-verification",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-complete-then-ongoing-verification.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "brain" : 2
+          },
+          "plannerEligibleTurns" : 2,
+          "plannerQualityPassedTurns" : 2,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-12-redacted-followup-project.json",
+          "totalTurns" : 2,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "heldOutExactPassed" : 0,
+      "heldOutFinalStateFailures" : 0,
+      "heldOutSemanticPassed" : 0,
+      "heldOutTotalTurns" : 0,
+      "model" : "openai\/gpt-5.5",
+      "operationAttributionCounts" : {
+        "brain" : 2
+      },
+      "plannerEligibleTurns" : 2,
+      "plannerQualityPassedTurns" : 2,
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 1,
+      "totalTurns" : 2,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    }
+  ],
+  "semanticPassRateThreshold" : 0.8,
+  "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-12-redacted-followup-project.json",
+  "spokenModel" : "google\/gemini-2.5-flash",
+  "verdicts" : [
+    {
+      "brainOperationCount" : 2,
+      "deterministicOperationCount" : 0,
+      "finalStateCleanTrials" : 1,
+      "medianSemanticRate" : 0.5,
+      "model" : "openai\/gpt-5.5",
+      "passesHostedGate" : false,
+      "perfectSemanticTrials" : 0,
+      "policy" : "strict-medium-reasoning",
+      "providerCleanTrials" : 1,
+      "semanticPassAtK" : 0,
+      "trials" : 1
+    }
+  ]
+}

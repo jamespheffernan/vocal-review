@@ -34,6 +34,10 @@ public struct OpenRouterModelCatalog: Sendable {
 public struct OpenRouterModelCatalogSnapshot: Decodable, Equatable, Sendable {
   public var data: [OpenRouterModelMetadata]
 
+  public init(data: [OpenRouterModelMetadata]) {
+    self.data = data
+  }
+
   public func model(id: String) -> OpenRouterModelMetadata? {
     data.first { $0.id == id }
   }
@@ -48,6 +52,20 @@ public struct OpenRouterModelMetadata: Decodable, Equatable, Sendable {
 
   public var supportedParameterSet: Set<String> {
     Set(supportedParameters)
+  }
+
+  public init(
+    id: String,
+    name: String? = nil,
+    supportedParameters: [String],
+    pricing: OpenRouterModelPricing? = nil,
+    reasoning: OpenRouterModelReasoning? = nil
+  ) {
+    self.id = id
+    self.name = name
+    self.supportedParameters = supportedParameters
+    self.pricing = pricing
+    self.reasoning = reasoning
   }
 
   private enum CodingKeys: String, CodingKey {
@@ -78,6 +96,18 @@ public struct OpenRouterModelReasoning: Decodable, Equatable, Sendable {
     Set(supportedEfforts)
   }
 
+  public init(
+    mandatory: Bool? = nil,
+    defaultEnabled: Bool? = nil,
+    supportedEfforts: [String] = [],
+    defaultEffort: String? = nil
+  ) {
+    self.mandatory = mandatory
+    self.defaultEnabled = defaultEnabled
+    self.supportedEfforts = supportedEfforts
+    self.defaultEffort = defaultEffort
+  }
+
   private enum CodingKeys: String, CodingKey {
     case mandatory
     case defaultEnabled = "default_enabled"
@@ -97,6 +127,11 @@ public struct OpenRouterModelReasoning: Decodable, Equatable, Sendable {
 public struct OpenRouterModelPricing: Decodable, Equatable, Sendable {
   public var prompt: String?
   public var completion: String?
+
+  public init(prompt: String? = nil, completion: String? = nil) {
+    self.prompt = prompt
+    self.completion = completion
+  }
 }
 
 public enum OpenRouterModelCatalogError: Error, Equatable, LocalizedError {

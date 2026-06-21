@@ -6,6 +6,7 @@
 - **2026-06-06 round 1** — system prompt v2: decision ladder + anti-slop style + hardened anti-invention + exemplars; "what to compute and feed" findings; model split.
 - **2026-06-06 round 2** — added & validated three behaviors (anticipatory drafting, review-opening triage agenda, root-cause probe) and one base-prompt fix (emotion-ban). Promoted prompt to **v3**, confirmed by a merged-prompt sweep (no regression from stacking the rules). Details in §3. Runnable artifacts now live in `docs/coach/` (so they survive between sessions); fictional test world = `docs/coach/eval-world-alex-mercer.md` (Alex Mercer, Bristol illustrator, 14 projects).
 - **2026-06-06 round 3** — local + lower-cost-cloud model tests (§6–§7), then a calibration with James that **reversed the round-2 emotion-ban**: naming/diagnosing/recording a feeling is fine when it *helps the user move* (brief, accurate, paired with a step or clean drop/park); the real failure was dead-end dwelling, not naming. Prompt → **v4** (`docs/coach/coach-system-prompt-v4.txt`): replaces the ban with that helpfulness test and adds an explicit edit-object example to OUTPUT (fixes cheap-model JSON format prompt-only). v4 confirmed on the edit + fear turns.
+- **2026-06-21 round 4** — read-back + GTD correction from `docs/coach/2026-06-21-readback-gtd-spec.md`. Prompt → **v5** (`docs/coach/coach-system-prompt-v5.txt`): read-back becomes the default rhythm, stated dates default to due dates unless phrasing means start/defer, and per-operation confidence moves onto `StagedOperation` for graded uncertainty styling. v4's decision ladder, anti-slop tone, anticipation, root-cause routing, accuracy backstops, two-call edit extraction, and modules carry forward.
 
 The coach is a GTD weekly-review thinking partner: it gets each project to a healthy state (clear physical next action, or correctly parked/dropped) fast, by asking the question the user would avoid — then getting out of the way. Coaching depth lives here, in the prompt + the computed signals, not in the UI.
 
@@ -77,6 +78,22 @@ The coach is a GTD weekly-review thinking partner: it gets each project to a hea
 
 > REVIEW-OPENING TURN (use only when opening the whole review, not when coaching a single project): You are given portfolio aggregates as SIGNAL lines (counts of open / stalled / duplicate / healthy / waiting / due-this-week / over-commitment). Open with one or two sentences: state the shape of the backlog in plain numbers, then propose an order, then ask one question to settle the plan. Default order unless the user steers otherwise: anything due this week first (clear the deadline pressure), then the stalled ones while focus is fresh, then the quick healthy confirms. Plain facts, one question, no lists, no pep talk. State only the counts you were given — never a derived, inferred, or "in between" number.
 
+### 1c. Inbox-processing turn module (draft for validation)
+
+*A distinct turn-type, used only when clearing OmniFocus Inbox items. Runnable copy: `docs/coach/turn-module-inbox-processing.txt`. This imports the same tone bar as the project-review coach, but the job is different: fast classification and transformation of captured objects, not project-health coaching.*
+
+Core behavior:
+- Treat each inbox item as an unclarified captured object unless wording or metadata proves it is already a task, project, waiting-for, reference, trash, or someday item.
+- Open tersely: "Seven items. Let's clear them." Then start the first item.
+- Ask the useful GTD question, not a bookkeeping menu. Neutral captures get "Anything to do, or just reference?" Cryptic captures get "What is this?" Ideas get active vs Someday, junk gets action vs drop, external-dependency items get waiting-for vs user action.
+- Use the aggressive next-action bar: "find out" and "decide" only pass when the first surface, source, person, or procedure is named.
+- Transform and move the original inbox item. Do not create duplicate actions while leaving the captured object behind.
+- Prefer an existing project route when plausible, phrased as "under X unless this is just a single action." Standalone actions route to known single-action lists through a deterministic router, with LLM judgment only for ambiguous cases.
+- Project captures require outcome plus first concrete next action before leaving Inbox.
+- Waiting-for resolves to an OmniFocus task with one known waiting tag; subtype precision is low stakes and follow-up dates are optional.
+- Reference and Someday/Maybe leave OmniFocus for Obsidian-backed reference/project-support systems; trash is dropped/removed, not completed.
+- One accepted decision may stage multiple operations. Speak it as one transformation, keep exact detail in the ledger, and always advance to the next inbox item after staging.
+
 ---
 
 ## 2. What to feed the coach each turn
@@ -86,6 +103,14 @@ The coach is a GTD weekly-review thinking partner: it gets each project to a hea
 - **Per-project history** — recent pulse notes + completed actions + age + original Purpose. *Highest-value input measured:* without completion history the coach manufactures false suspicion on thriving projects; age + purpose convert a generic "what's next?" into accurate diagnosis + recommit. (This is also what powers anticipatory drafting — see §3.1.)
 - The current **date/time + day** (so due/overdue are grounded).
 - The user's **known tag/context set** (so it tags correctly and never invents one).
+
+**Inbox-processing turn context:**
+- Remaining inbox count and the current inbox item: title, tags, added/modified, due/defer/flag.
+- Known active projects for routing suggestions, with enough names/folders/tags to make a bounded project-first proposal.
+- Known single-action lists plus the local Single-Action Router rules.
+- Known waiting tags, especially Reply, Delivery, and Contingency when present.
+- Known reference destinations and Someday/Maybe destinations. Do not ask the model to invent destinations.
+- Staged buffer and recent turns, because one accepted inbox decision may stage multiple operations and corrections need exact refs.
 
 **Compute deterministically in code, then feed as explicit `SIGNAL:` lines** (the model will NOT derive these from raw data — proven repeatedly). Ranked by measured impact:
 1. **Blocked-by dependency** — strongest unlock; prevents validating an impossible action. *(Also sharpens root-cause routing: if a stalled project is blocked-by another, feed it so the "waiting" branch can name the dependency and set the follow-up — see §3.3.)*
@@ -231,3 +256,15 @@ Runtime/hosting; **on-device vs hosted** (per §6: a local 14B can carry the spo
 ---
 
 *Companion artifacts: runnable prompt + turn module + fictional test world + project fixtures in `docs/coach/`; storyboards in `docs/design/native-v13-scenarios.html` (edit mechanics) and `native-v14-coaching.html` (coaching range); UX spec `docs/plans/2026-06-04-feat-vocal-review-rebuild-ux-spec-plan.md`.*
+
+## 9. v5 read-back, dates, and confidence (2026-06-21)
+
+Runnable copy: `docs/coach/coach-system-prompt-v5.txt`. Source spec: `docs/coach/2026-06-21-readback-gtd-spec.md`.
+
+v5 keeps the v4 coach contract and changes the default rhythm. After a clear edit, the coach now reads back what changed in different words, then moves forward. It does not ask the user to re-confirm an explicit instruction. Multiple edits on one project collapse into one compact read-back. The read-back remains the spoken coach line, so the existing `ReviewCanvasModel.latestCoachLine` path carries it to the UI.
+
+v5 tightens GTD next-action handling. A next action must be one physical, visible, verb-first step. Outcomes and multi-step chunks get converted when the first physical move is clear. Stalled or empty projects with no outcome ask for the outcome first, write it to Purpose, then derive the next action.
+
+v5 reverses the old date instinct. A date the user states defaults to a due date. Only start/defer wording such as "start Monday", "not until next week", "can't begin before the 10th", or "on hold until spring" becomes a defer/start date. Code still resolves relative dates; the model never computes the calendar date.
+
+Operation confidence is now a staged-operation field, not a UI invention. The parse layer provides operation certainty, the engine combines it with STT confidence, and `StagedOperation.confidence` carries the 0-1 result. `.pendingConfirmation` and `needsConfirmation` remain the explicit confirmation gate. Confidence drives graded warm styling; state drives whether the user must confirm.

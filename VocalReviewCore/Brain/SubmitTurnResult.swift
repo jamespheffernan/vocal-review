@@ -147,7 +147,11 @@ public struct ProviderCallTraceError: Error, CustomStringConvertible, Sendable {
     let model = trace.modelID ?? "unknownModel"
     let errorClass = trace.errorClass ?? "providerError"
     let status = trace.statusCode.map { " statusCode: \($0)" } ?? ""
-    return "ProviderCallTraceError(lane: \(lane), model: \(model), errorClass: \(errorClass)\(status), underlying: \(underlyingDescription))"
+    let excerpt = trace.responseExcerpt.map {
+      let prefix = String($0.prefix(800))
+      return ", excerpt: \(prefix)"
+    } ?? ""
+    return "ProviderCallTraceError(lane: \(lane), model: \(model), errorClass: \(errorClass)\(status), underlying: \(underlyingDescription)\(excerpt))"
   }
 }
 

@@ -1,0 +1,109 @@
+{
+  "corpus" : "single-fixture",
+  "deterministicPolicyMode" : "enabled",
+  "fixturePath" : "Fixtures\/golden-opsets\/june-09-low-friction-pushback.jsonl",
+  "fixtures" : [
+    {
+      "behaviorTags" : [
+        "low-friction-pushback",
+        "next-action-quality"
+      ],
+      "heldOut" : false,
+      "id" : "june-09-low-friction-pushback",
+      "path" : "Fixtures\/golden-opsets\/june-09-low-friction-pushback.jsonl",
+      "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-09-redacted-low-friction-project.json",
+      "turns" : 2
+    }
+  ],
+  "generatedAt" : "2026-06-19T13:54:51Z",
+  "profileID" : "hosted-openrouter",
+  "rows" : [
+    {
+      "averageArgumentAccuracy" : 1,
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 11,
+      "averageTargetAccuracy" : 1,
+      "elapsedSeconds" : 0.010944008827209473,
+      "exactPassed" : 2,
+      "failedTurns" : [
+
+      ],
+      "finalStateFailures" : 0,
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 11,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "low-friction-pushback",
+            "next-action-quality"
+          ],
+          "elapsedSeconds" : 0.010944008827209473,
+          "exactPassed" : 2,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-09-low-friction-pushback",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-09-low-friction-pushback.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPreflight" : 1
+          },
+          "plannerEligibleTurns" : 2,
+          "plannerQualityPassedTurns" : 2,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 2,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-09-redacted-low-friction-project.json",
+          "totalTurns" : 2,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "heldOutExactPassed" : 0,
+      "heldOutFinalStateFailures" : 0,
+      "heldOutSemanticPassed" : 0,
+      "heldOutTotalTurns" : 0,
+      "model" : "openai\/gpt-5.5",
+      "operationAttributionCounts" : {
+        "deterministicPreflight" : 1
+      },
+      "plannerEligibleTurns" : 2,
+      "plannerQualityPassedTurns" : 2,
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 2,
+      "totalTurns" : 2,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    }
+  ],
+  "semanticPassRateThreshold" : 0.8,
+  "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-09-redacted-low-friction-project.json",
+  "spokenModel" : "google\/gemini-2.5-flash",
+  "verdicts" : [
+    {
+      "brainOperationCount" : 0,
+      "deterministicOperationCount" : 1,
+      "finalStateCleanTrials" : 1,
+      "medianSemanticRate" : 1,
+      "model" : "openai\/gpt-5.5",
+      "passesHostedGate" : true,
+      "perfectSemanticTrials" : 1,
+      "policy" : "strict-medium-reasoning",
+      "providerCleanTrials" : 1,
+      "semanticPassAtK" : 1,
+      "trials" : 1
+    }
+  ]
+}

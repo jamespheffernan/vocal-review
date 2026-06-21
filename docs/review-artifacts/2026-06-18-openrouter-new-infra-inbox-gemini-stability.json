@@ -1,0 +1,49 @@
+{
+  "fixturePath" : "Fixtures\/golden-opsets\/transcript-ground-truth-regressions.jsonl",
+  "generatedAt" : "2026-06-18T11:43:28Z",
+  "profileID" : "hosted-openrouter",
+  "rows" : [
+    {
+      "averageArgumentAccuracy" : 1,
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 42,
+      "averageTargetAccuracy" : 1,
+      "elapsedSeconds" : 6.651974081993103,
+      "exactPassed" : 1,
+      "model" : "google\/gemini-2.5-flash",
+      "policy" : "schema-no-reasoning-param",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 1,
+      "totalTurns" : 1,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : false
+    },
+    {
+      "averageArgumentAccuracy" : 1,
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 37,
+      "averageTargetAccuracy" : 1,
+      "elapsedSeconds" : 4.563619017601013,
+      "exactPassed" : 1,
+      "model" : "google\/gemini-2.5-flash",
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 1,
+      "totalTurns" : 1,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : false
+    }
+  ],
+  "sessionFixtureID" : "inbox-project",
+  "spokenModel" : "google\/gemma-4-31b-it"
+}

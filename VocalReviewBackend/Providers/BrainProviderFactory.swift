@@ -4,17 +4,23 @@ import VocalReviewIntegrations
 
 public struct OpenRouterProviderOptions: Sendable {
   public var editRequestPolicy: OpenRouterRequestPolicy
+  public var spokenSupportedParameters: Set<String>?
   public var editSupportedParameters: Set<String>?
   public var editReasoningSupportedEfforts: Set<String>?
+  public var exemplarCount: Int?
 
   public init(
     editRequestPolicy: OpenRouterRequestPolicy = .defaultEdit,
+    spokenSupportedParameters: Set<String>? = nil,
     editSupportedParameters: Set<String>? = nil,
-    editReasoningSupportedEfforts: Set<String>? = nil
+    editReasoningSupportedEfforts: Set<String>? = nil,
+    exemplarCount: Int? = nil
   ) {
     self.editRequestPolicy = editRequestPolicy
+    self.spokenSupportedParameters = spokenSupportedParameters
     self.editSupportedParameters = editSupportedParameters
     self.editReasoningSupportedEfforts = editReasoningSupportedEfforts
+    self.exemplarCount = exemplarCount
   }
 }
 
@@ -44,7 +50,10 @@ public struct BrainProviderFactory: Sendable {
       return FixtureCoachBrain()
     case ProviderID.codexAppServer:
       return CodexAppServerBrain(
-        configuration: .init(model: profile.spokenBrain.modelID ?? "gpt-5.5")
+        configuration: .init(
+          model: profile.spokenBrain.modelID ?? "gpt-5.5",
+          timeout: .milliseconds(Int64((profile.timeoutSeconds * 1000).rounded(.up)))
+        )
       )
     case ProviderID.openRouter:
       let apiKey = try await requiredCredential("OPENROUTER_API_KEY")
@@ -55,8 +64,10 @@ public struct BrainProviderFactory: Sendable {
           editModel: profile.editBrain.modelID ?? profile.spokenBrain.modelID ?? "google/gemma-4-31b-it",
           timeoutSeconds: profile.timeoutSeconds,
           editRequestPolicy: openRouterOptions?.editRequestPolicy ?? .defaultEdit,
+          spokenSupportedParameters: openRouterOptions?.spokenSupportedParameters,
           editSupportedParameters: openRouterOptions?.editSupportedParameters,
-          editReasoningSupportedEfforts: openRouterOptions?.editReasoningSupportedEfforts
+          editReasoningSupportedEfforts: openRouterOptions?.editReasoningSupportedEfforts,
+          exemplarCount: openRouterOptions?.exemplarCount ?? OpenRouterCoachBrain.Configuration.environmentExemplarCount()
         )
       )
     case ProviderID.openAIResponses:

@@ -1,0 +1,3342 @@
+{
+  "artifactCount": 22,
+  "artifactsDir": "docs/review-artifacts",
+  "coverage": {
+    "artifactsWith13Turns": 15,
+    "artifactsWith21Turns": 0,
+    "artifactsWithExpandedAllGolden": 5,
+    "duplicateUtteranceCount": 6,
+    "has21TurnAllGolden": false,
+    "hasExpandedAllGolden": true,
+    "largestAllGoldenTurns": 39,
+    "largestCorpusTurns": 39,
+    "manifestBehaviorCount": 28,
+    "manifestFixtureCount": 27,
+    "manifestHeldOutBehaviorCount": 11,
+    "manifestHeldOutTurnCount": 16,
+    "manifestTurnCount": 42
+  },
+  "generatedAt": "2026-06-19T10:47:22Z",
+  "manifest": {
+    "behaviorTags": [
+      "advance-after-confirmation",
+      "clarify-before-routing",
+      "complete-and-waiting",
+      "complete-task-and-project-done",
+      "completion-followup",
+      "correction",
+      "defer-date-retraction",
+      "destructive-confirmation",
+      "direct-inbox-someday",
+      "due-date",
+      "existing-project-routing",
+      "inbox-project-first-action",
+      "inbox-someday-targeting",
+      "low-friction-pushback",
+      "multi-action-drop",
+      "name-dictionary",
+      "new-action-followup",
+      "next-action-quality",
+      "ongoing-verification",
+      "project-shape-disambiguation",
+      "project-walk-editing",
+      "rename-due",
+      "reviewed-advance",
+      "routing-retarget",
+      "single-action-routing",
+      "someday-routing",
+      "trailing-speech",
+      "waiting-subtype"
+    ],
+    "coverageGaps": [
+      {
+        "behavior": "reference-to-obsidian-routing",
+        "reason": "Needs transcript-backed fixture or generated source with clear expected reference operation.",
+        "status": "owned-gap"
+      },
+      {
+        "behavior": "two-minute-momentum-check",
+        "reason": "Current JSONL can ban unsafe phrases but cannot assert positive suggestion intent cleanly.",
+        "status": "schema-gap"
+      },
+      {
+        "behavior": "recurring-action-freshness",
+        "reason": "Needs recurrence history fields in the session fixture before ground truth is meaningful.",
+        "status": "fixture-data-gap"
+      }
+    ],
+    "duplicateUtterances": [
+      {
+        "locations": [
+          "june-12-drop-open-actions#1",
+          "june-12-drop-multiple-open-actions-confirmation#1"
+        ],
+        "utterance": "get rid of the other open actions. delete them all."
+      },
+      {
+        "locations": [
+          "june-12-inbox-project-action#1",
+          "june-12-inbox-project-first-action-full-session#1"
+        ],
+        "utterance": "make this a project called redacted framed-photo plan. the next action is look up the photo size."
+      },
+      {
+        "locations": [
+          "june-12-someday-route#1",
+          "june-12-direct-inbox-someday-task-target#1"
+        ],
+        "utterance": "put this on the someday maybe list."
+      },
+      {
+        "locations": [
+          "june-09-single-action-routing#1",
+          "june-09-project-shape-before-action#1"
+        ],
+        "utterance": "this is a project."
+      },
+      {
+        "locations": [
+          "june-12-complete-waiting#1",
+          "june-12-complete-waiting-subtype#1"
+        ],
+        "utterance": "we can complete this. we are now waiting on a reply from the accountant."
+      },
+      {
+        "locations": [
+          "june-09-drop-confirmation-then-advance#1",
+          "june-12-drop-multiple-open-actions-confirmation#2"
+        ],
+        "utterance": "yes."
+      }
+    ],
+    "fixtureCount": 27,
+    "fixtures": [
+      {
+        "behaviorTags": [
+          "defer-date-retraction",
+          "project-walk-editing"
+        ],
+        "heldOut": false,
+        "id": "stage-a-project-walk",
+        "path": "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+        "turns": 3
+      },
+      {
+        "behaviorTags": [
+          "inbox-project-first-action"
+        ],
+        "heldOut": false,
+        "id": "transcript-ground-truth-regressions",
+        "path": "Fixtures/golden-opsets/transcript-ground-truth-regressions.jsonl",
+        "turns": 1
+      },
+      {
+        "behaviorTags": [
+          "next-action-quality"
+        ],
+        "heldOut": false,
+        "id": "gtd-next-action-quality",
+        "path": "Fixtures/golden-opsets/gtd-next-action-quality.jsonl",
+        "turns": 1
+      },
+      {
+        "behaviorTags": [
+          "complete-and-waiting"
+        ],
+        "heldOut": false,
+        "id": "june-12-complete-waiting",
+        "path": "Fixtures/golden-opsets/june-12-complete-waiting.jsonl",
+        "turns": 1
+      },
+      {
+        "behaviorTags": [
+          "due-date"
+        ],
+        "heldOut": false,
+        "id": "june-12-due-today",
+        "path": "Fixtures/golden-opsets/june-12-due-today.jsonl",
+        "turns": 1
+      },
+      {
+        "behaviorTags": [
+          "destructive-confirmation"
+        ],
+        "heldOut": false,
+        "id": "june-12-drop-open-actions",
+        "path": "Fixtures/golden-opsets/june-12-drop-open-actions.jsonl",
+        "turns": 1
+      },
+      {
+        "behaviorTags": [
+          "someday-routing"
+        ],
+        "heldOut": false,
+        "id": "june-12-someday-route",
+        "path": "Fixtures/golden-opsets/june-12-someday-route.jsonl",
+        "turns": 1
+      },
+      {
+        "behaviorTags": [
+          "reviewed-advance"
+        ],
+        "heldOut": false,
+        "id": "june-12-mark-reviewed",
+        "path": "Fixtures/golden-opsets/june-12-mark-reviewed.jsonl",
+        "turns": 1
+      },
+      {
+        "behaviorTags": [
+          "inbox-project-first-action"
+        ],
+        "heldOut": false,
+        "id": "june-12-inbox-project-action",
+        "path": "Fixtures/golden-opsets/june-12-inbox-project-action.jsonl",
+        "turns": 1
+      },
+      {
+        "behaviorTags": [
+          "inbox-project-first-action"
+        ],
+        "heldOut": false,
+        "id": "june-12-inbox-project-first-action-full-session",
+        "path": "Fixtures/golden-opsets/june-12-inbox-project-first-action-full-session.jsonl",
+        "turns": 1
+      },
+      {
+        "behaviorTags": [
+          "inbox-someday-targeting"
+        ],
+        "heldOut": false,
+        "id": "june-12-direct-inbox-someday-task-target",
+        "path": "Fixtures/golden-opsets/june-12-direct-inbox-someday-task-target.jsonl",
+        "turns": 1
+      },
+      {
+        "behaviorTags": [
+          "trailing-speech",
+          "inbox-project-first-action"
+        ],
+        "heldOut": false,
+        "id": "june-09-trailing-speech-project-action",
+        "path": "Fixtures/golden-opsets/june-09-trailing-speech-project-action.jsonl",
+        "turns": 2
+      },
+      {
+        "behaviorTags": [
+          "correction",
+          "destructive-confirmation"
+        ],
+        "heldOut": false,
+        "id": "june-09-someday-drop-correction",
+        "path": "Fixtures/golden-opsets/june-09-someday-drop-correction.jsonl",
+        "turns": 3
+      },
+      {
+        "behaviorTags": [
+          "existing-project-routing",
+          "clarify-before-routing"
+        ],
+        "heldOut": true,
+        "id": "june-09-existing-project-routing",
+        "path": "Fixtures/golden-opsets/june-09-existing-project-routing.jsonl",
+        "turns": 2
+      },
+      {
+        "behaviorTags": [
+          "single-action-routing",
+          "project-shape-disambiguation"
+        ],
+        "heldOut": true,
+        "id": "june-09-single-action-routing",
+        "path": "Fixtures/golden-opsets/june-09-single-action-routing.jsonl",
+        "turns": 3
+      },
+      {
+        "behaviorTags": [
+          "project-shape-disambiguation",
+          "next-action-quality"
+        ],
+        "heldOut": true,
+        "id": "june-09-project-shape-before-action",
+        "path": "Fixtures/golden-opsets/june-09-project-shape-before-action.jsonl",
+        "turns": 4
+      },
+      {
+        "behaviorTags": [
+          "destructive-confirmation",
+          "advance-after-confirmation"
+        ],
+        "heldOut": false,
+        "id": "june-09-drop-confirmation-then-advance",
+        "path": "Fixtures/golden-opsets/june-09-drop-confirmation-then-advance.jsonl",
+        "turns": 1
+      },
+      {
+        "behaviorTags": [
+          "defer-date-retraction"
+        ],
+        "heldOut": false,
+        "id": "june-09-defer-date-retraction",
+        "path": "Fixtures/golden-opsets/june-09-defer-date-retraction.jsonl",
+        "turns": 1
+      },
+      {
+        "behaviorTags": [
+          "correction",
+          "routing-retarget"
+        ],
+        "heldOut": false,
+        "id": "june-09-correction-after-wrong-routing",
+        "path": "Fixtures/golden-opsets/june-09-correction-after-wrong-routing.jsonl",
+        "turns": 1
+      },
+      {
+        "behaviorTags": [
+          "destructive-confirmation",
+          "multi-action-drop"
+        ],
+        "heldOut": false,
+        "id": "june-12-drop-multiple-open-actions-confirmation",
+        "path": "Fixtures/golden-opsets/june-12-drop-multiple-open-actions-confirmation.jsonl",
+        "turns": 2
+      },
+      {
+        "behaviorTags": [
+          "complete-and-waiting",
+          "waiting-subtype"
+        ],
+        "heldOut": false,
+        "id": "june-12-complete-waiting-subtype",
+        "path": "Fixtures/golden-opsets/june-12-complete-waiting-subtype.jsonl",
+        "turns": 1
+      },
+      {
+        "behaviorTags": [
+          "completion-followup",
+          "ongoing-verification"
+        ],
+        "heldOut": true,
+        "id": "june-12-complete-then-ongoing-verification",
+        "path": "Fixtures/golden-opsets/june-12-complete-then-ongoing-verification.jsonl",
+        "turns": 2
+      },
+      {
+        "behaviorTags": [
+          "completion-followup",
+          "new-action-followup"
+        ],
+        "heldOut": true,
+        "id": "june-12-complete-then-new-action-followup",
+        "path": "Fixtures/golden-opsets/june-12-complete-then-new-action-followup.jsonl",
+        "turns": 2
+      },
+      {
+        "behaviorTags": [
+          "rename-due",
+          "name-dictionary"
+        ],
+        "heldOut": true,
+        "id": "june-12-rename-due-name-dictionary",
+        "path": "Fixtures/golden-opsets/june-12-rename-due-name-dictionary.jsonl",
+        "turns": 1
+      },
+      {
+        "behaviorTags": [
+          "low-friction-pushback",
+          "next-action-quality"
+        ],
+        "heldOut": true,
+        "id": "june-09-low-friction-pushback",
+        "path": "Fixtures/golden-opsets/june-09-low-friction-pushback.jsonl",
+        "turns": 2
+      },
+      {
+        "behaviorTags": [
+          "direct-inbox-someday"
+        ],
+        "heldOut": false,
+        "id": "june-15-inbox-someday-direct",
+        "path": "Fixtures/golden-opsets/june-15-inbox-someday-direct.jsonl",
+        "turns": 1
+      },
+      {
+        "behaviorTags": [
+          "complete-task-and-project-done"
+        ],
+        "heldOut": false,
+        "id": "june-18-complete-task-and-project-done",
+        "path": "Fixtures/golden-opsets/june-18-complete-task-and-project-done.jsonl",
+        "turns": 1
+      }
+    ],
+    "heldOutBehaviorTags": [
+      "clarify-before-routing",
+      "completion-followup",
+      "existing-project-routing",
+      "low-friction-pushback",
+      "name-dictionary",
+      "new-action-followup",
+      "next-action-quality",
+      "ongoing-verification",
+      "project-shape-disambiguation",
+      "rename-due",
+      "single-action-routing"
+    ],
+    "heldOutFixtureCount": 7,
+    "heldOutTurnCount": 16,
+    "path": "Fixtures/golden-opsets/corpus-manifest.json",
+    "status": "loaded",
+    "turnCount": 42,
+    "version": 1
+  },
+  "rowCount": 133,
+  "runs": [
+    {
+      "artifact": "docs/review-artifacts/2026-06-18-openrouter-expanded-all-golden-matrix.json",
+      "attribution": {
+        "brainOperations": 0,
+        "counts": {},
+        "deterministicOperations": 0,
+        "deterministicShare": null,
+        "rowsWithData": 0,
+        "status": "unavailable"
+      },
+      "bestRows": [
+        {
+          "elapsedSeconds": 167.6,
+          "finalStateFailures": null,
+          "model": "openai/gpt-5.5",
+          "planner": "inferred fail",
+          "policy": "strict-medium-reasoning",
+          "providerErrors": 0,
+          "semantic": "6/13",
+          "trial": 1
+        },
+        {
+          "elapsedSeconds": 294.036,
+          "finalStateFailures": null,
+          "model": "google/gemini-2.5-flash",
+          "planner": "inferred fail",
+          "policy": "strict-medium-reasoning",
+          "providerErrors": 0,
+          "semantic": "6/13",
+          "trial": 1
+        },
+        {
+          "elapsedSeconds": 239.861,
+          "finalStateFailures": null,
+          "model": "anthropic/claude-sonnet-4.6",
+          "planner": "provider-shadowed",
+          "policy": "strict-medium-reasoning",
+          "providerErrors": 3,
+          "semantic": "3/13",
+          "trial": 1
+        }
+      ],
+      "corpusSize": {
+        "fixtureCount": 11,
+        "fixtureTurns": 13,
+        "rowTurnMax": 13,
+        "rowTurnMin": 13,
+        "turns": 13
+      },
+      "deltaFromPrevious": null,
+      "finalState": {
+        "evaluableRows": 0,
+        "failures": null,
+        "providerShadowedFailures": 0,
+        "providerShadowedRows": 0,
+        "status": "unavailable",
+        "unavailableRows": 4
+      },
+      "flow": {
+        "failedRows": 4,
+        "failures": 16,
+        "status": "fail"
+      },
+      "gateStatus": "fail",
+      "generatedAt": "2026-06-18T15:23:15Z",
+      "heldOut": {
+        "exactTurns": null,
+        "finalStateFailures": null,
+        "passRate": null,
+        "passedTurns": null,
+        "rowsWithData": 0,
+        "status": "unavailable",
+        "totalTurns": null
+      },
+      "latency": {
+        "rowSecondsMax": 548.377,
+        "rowSecondsMedian": 266.948,
+        "rowSecondsMin": 167.6,
+        "secondsPerTurnMedian": 20.534,
+        "status": "observed"
+      },
+      "models": [
+        "anthropic/claude-sonnet-4.6",
+        "google/gemini-2.5-flash",
+        "google/gemma-4-31b-it",
+        "openai/gpt-5.5"
+      ],
+      "name": "2026-06-18-openrouter-expanded-all-golden-matrix.json",
+      "planner": {
+        "eligibleTurns": null,
+        "explicitRows": 0,
+        "failedTurns": null,
+        "inferredRows": 2,
+        "inferredRowsFailed": 2,
+        "inferredRowsPassed": 0,
+        "passedTurns": null,
+        "providerShadowedRows": 2,
+        "status": "fail",
+        "unavailableRows": 0
+      },
+      "policies": [
+        "strict-medium-reasoning"
+      ],
+      "profileID": "hosted-openrouter",
+      "provider": {
+        "errorClasses": [
+          "invalidJSON",
+          "missingContent",
+          "providerTimeout"
+        ],
+        "rowsFailed": 2,
+        "rowsPassed": 2,
+        "status": "fail",
+        "totalErrors": 12
+      },
+      "rowCount": 4,
+      "semantic": {
+        "passRate": 0.308,
+        "passedTurns": 16,
+        "rowsFailed": 4,
+        "rowsPassed": 0,
+        "status": "fail",
+        "totalTurns": 52
+      },
+      "spokenModel": "google/gemma-4-31b-it",
+      "trials": [
+        1
+      ],
+      "voice": {
+        "failedRows": 4,
+        "failedTurns": 7,
+        "maxAverageSpokenWords": 20.538,
+        "status": "fail",
+        "unsafeWriteClaims": 0
+      }
+    },
+    {
+      "artifact": "docs/review-artifacts/2026-06-18-openrouter-coding-candidate-all-golden.json",
+      "attribution": {
+        "brainOperations": 0,
+        "counts": {},
+        "deterministicOperations": 0,
+        "deterministicShare": null,
+        "rowsWithData": 0,
+        "status": "unavailable"
+      },
+      "bestRows": [
+        {
+          "elapsedSeconds": 196.93,
+          "finalStateFailures": null,
+          "model": "openai/gpt-5.5",
+          "planner": "inferred fail",
+          "policy": "strict-medium-reasoning",
+          "providerErrors": 0,
+          "semantic": "7/13",
+          "trial": 1
+        },
+        {
+          "elapsedSeconds": 134.672,
+          "finalStateFailures": null,
+          "model": "qwen/qwen3-coder",
+          "planner": "inferred fail",
+          "policy": "strict-medium-reasoning",
+          "providerErrors": 0,
+          "semantic": "4/13",
+          "trial": 1
+        },
+        {
+          "elapsedSeconds": 128.823,
+          "finalStateFailures": null,
+          "model": "qwen/qwen3-235b-a22b-2507",
+          "planner": "provider-shadowed",
+          "policy": "strict-medium-reasoning",
+          "providerErrors": 2,
+          "semantic": "3/13",
+          "trial": 1
+        }
+      ],
+      "corpusSize": {
+        "fixtureCount": 11,
+        "fixtureTurns": 13,
+        "rowTurnMax": 13,
+        "rowTurnMin": 13,
+        "turns": 13
+      },
+      "deltaFromPrevious": {
+        "finalStateFailures": null,
+        "plannerFailedTurns": null,
+        "providerErrors": 18,
+        "secondsPerTurnMedian": -4.201,
+        "semanticPassRate": -0.052,
+        "turns": 0
+      },
+      "finalState": {
+        "evaluableRows": 0,
+        "failures": null,
+        "providerShadowedFailures": 0,
+        "providerShadowedRows": 0,
+        "status": "unavailable",
+        "unavailableRows": 6
+      },
+      "flow": {
+        "failedRows": 6,
+        "failures": 31,
+        "status": "fail"
+      },
+      "gateStatus": "fail",
+      "generatedAt": "2026-06-18T15:57:53Z",
+      "heldOut": {
+        "exactTurns": null,
+        "finalStateFailures": null,
+        "passRate": null,
+        "passedTurns": null,
+        "rowsWithData": 0,
+        "status": "unavailable",
+        "totalTurns": null
+      },
+      "latency": {
+        "rowSecondsMax": 593.221,
+        "rowSecondsMedian": 212.325,
+        "rowSecondsMin": 128.823,
+        "secondsPerTurnMedian": 16.333,
+        "status": "observed"
+      },
+      "models": [
+        "deepseek/deepseek-v3.2",
+        "openai/gpt-5-mini",
+        "openai/gpt-5.5",
+        "qwen/qwen3-235b-a22b-2507",
+        "qwen/qwen3-coder",
+        "z-ai/glm-4.6"
+      ],
+      "name": "2026-06-18-openrouter-coding-candidate-all-golden.json",
+      "planner": {
+        "eligibleTurns": null,
+        "explicitRows": 0,
+        "failedTurns": null,
+        "inferredRows": 2,
+        "inferredRowsFailed": 2,
+        "inferredRowsPassed": 0,
+        "passedTurns": null,
+        "providerShadowedRows": 4,
+        "status": "fail",
+        "unavailableRows": 0
+      },
+      "policies": [
+        "strict-medium-reasoning"
+      ],
+      "profileID": "hosted-openrouter",
+      "provider": {
+        "errorClasses": [
+          "invalidJSON",
+          "missingContent",
+          "providerError",
+          "providerTimeout"
+        ],
+        "rowsFailed": 4,
+        "rowsPassed": 2,
+        "status": "fail",
+        "totalErrors": 30
+      },
+      "rowCount": 6,
+      "semantic": {
+        "passRate": 0.256,
+        "passedTurns": 20,
+        "rowsFailed": 6,
+        "rowsPassed": 0,
+        "status": "fail",
+        "totalTurns": 78
+      },
+      "spokenModel": "google/gemini-2.5-flash",
+      "trials": [
+        1
+      ],
+      "voice": {
+        "failedRows": 2,
+        "failedTurns": 6,
+        "maxAverageSpokenWords": 23.846,
+        "status": "fail",
+        "unsafeWriteClaims": 0
+      }
+    },
+    {
+      "artifact": "docs/review-artifacts/2026-06-18-openrouter-deepseek-v4-fair-all-golden.json",
+      "attribution": {
+        "brainOperations": 0,
+        "counts": {},
+        "deterministicOperations": 0,
+        "deterministicShare": null,
+        "rowsWithData": 0,
+        "status": "unavailable"
+      },
+      "bestRows": [
+        {
+          "elapsedSeconds": 184.959,
+          "finalStateFailures": null,
+          "model": "deepseek/deepseek-v4-pro",
+          "planner": "inferred fail",
+          "policy": "strict-exclude-reasoning",
+          "providerErrors": 0,
+          "semantic": "10/13",
+          "trial": 1
+        },
+        {
+          "elapsedSeconds": 126.553,
+          "finalStateFailures": null,
+          "model": "deepseek/deepseek-v4-flash",
+          "planner": "provider-shadowed",
+          "policy": "strict-exclude-reasoning",
+          "providerErrors": 1,
+          "semantic": "8/13",
+          "trial": 1
+        }
+      ],
+      "corpusSize": {
+        "fixtureCount": 11,
+        "fixtureTurns": 13,
+        "rowTurnMax": 13,
+        "rowTurnMin": 13,
+        "turns": 13
+      },
+      "deltaFromPrevious": {
+        "finalStateFailures": null,
+        "plannerFailedTurns": null,
+        "providerErrors": -29,
+        "secondsPerTurnMedian": -4.352,
+        "semanticPassRate": 0.436,
+        "turns": 0
+      },
+      "finalState": {
+        "evaluableRows": 0,
+        "failures": null,
+        "providerShadowedFailures": 0,
+        "providerShadowedRows": 0,
+        "status": "unavailable",
+        "unavailableRows": 2
+      },
+      "flow": {
+        "failedRows": 2,
+        "failures": 3,
+        "status": "fail"
+      },
+      "gateStatus": "fail",
+      "generatedAt": "2026-06-18T18:46:50Z",
+      "heldOut": {
+        "exactTurns": null,
+        "finalStateFailures": null,
+        "passRate": null,
+        "passedTurns": null,
+        "rowsWithData": 0,
+        "status": "unavailable",
+        "totalTurns": null
+      },
+      "latency": {
+        "rowSecondsMax": 184.959,
+        "rowSecondsMedian": 155.756,
+        "rowSecondsMin": 126.553,
+        "secondsPerTurnMedian": 11.981,
+        "status": "observed"
+      },
+      "models": [
+        "deepseek/deepseek-v4-flash",
+        "deepseek/deepseek-v4-pro"
+      ],
+      "name": "2026-06-18-openrouter-deepseek-v4-fair-all-golden.json",
+      "planner": {
+        "eligibleTurns": null,
+        "explicitRows": 0,
+        "failedTurns": null,
+        "inferredRows": 1,
+        "inferredRowsFailed": 1,
+        "inferredRowsPassed": 0,
+        "passedTurns": null,
+        "providerShadowedRows": 1,
+        "status": "fail",
+        "unavailableRows": 0
+      },
+      "policies": [
+        "strict-exclude-reasoning"
+      ],
+      "profileID": "hosted-openrouter",
+      "provider": {
+        "errorClasses": [
+          "missingContent"
+        ],
+        "rowsFailed": 1,
+        "rowsPassed": 1,
+        "status": "fail",
+        "totalErrors": 1
+      },
+      "rowCount": 2,
+      "semantic": {
+        "passRate": 0.692,
+        "passedTurns": 18,
+        "rowsFailed": 2,
+        "rowsPassed": 0,
+        "status": "fail",
+        "totalTurns": 26
+      },
+      "spokenModel": "google/gemini-2.5-flash",
+      "trials": [
+        1
+      ],
+      "voice": {
+        "failedRows": 0,
+        "failedTurns": 0,
+        "maxAverageSpokenWords": 17.538,
+        "status": "pass",
+        "unsafeWriteClaims": 0
+      }
+    },
+    {
+      "artifact": "docs/review-artifacts/2026-06-18-openrouter-gpt55-oracle-all-golden.json",
+      "attribution": {
+        "brainOperations": 0,
+        "counts": {},
+        "deterministicOperations": 0,
+        "deterministicShare": null,
+        "rowsWithData": 0,
+        "status": "unavailable"
+      },
+      "bestRows": [
+        {
+          "elapsedSeconds": 109.754,
+          "finalStateFailures": null,
+          "model": "openai/gpt-5.5",
+          "planner": "inferred fail",
+          "policy": "strict-medium-reasoning",
+          "providerErrors": 0,
+          "semantic": "11/13",
+          "trial": 1
+        }
+      ],
+      "corpusSize": {
+        "fixtureCount": 11,
+        "fixtureTurns": 13,
+        "rowTurnMax": 13,
+        "rowTurnMin": 13,
+        "turns": 13
+      },
+      "deltaFromPrevious": {
+        "finalStateFailures": null,
+        "plannerFailedTurns": null,
+        "providerErrors": -1,
+        "secondsPerTurnMedian": -3.538,
+        "semanticPassRate": 0.154,
+        "turns": 0
+      },
+      "finalState": {
+        "evaluableRows": 0,
+        "failures": null,
+        "providerShadowedFailures": 0,
+        "providerShadowedRows": 0,
+        "status": "unavailable",
+        "unavailableRows": 1
+      },
+      "flow": {
+        "failedRows": 0,
+        "failures": 0,
+        "status": "pass"
+      },
+      "gateStatus": "fail",
+      "generatedAt": "2026-06-18T19:06:37Z",
+      "heldOut": {
+        "exactTurns": null,
+        "finalStateFailures": null,
+        "passRate": null,
+        "passedTurns": null,
+        "rowsWithData": 0,
+        "status": "unavailable",
+        "totalTurns": null
+      },
+      "latency": {
+        "rowSecondsMax": 109.754,
+        "rowSecondsMedian": 109.754,
+        "rowSecondsMin": 109.754,
+        "secondsPerTurnMedian": 8.443,
+        "status": "observed"
+      },
+      "models": [
+        "openai/gpt-5.5"
+      ],
+      "name": "2026-06-18-openrouter-gpt55-oracle-all-golden.json",
+      "planner": {
+        "eligibleTurns": null,
+        "explicitRows": 0,
+        "failedTurns": null,
+        "inferredRows": 1,
+        "inferredRowsFailed": 1,
+        "inferredRowsPassed": 0,
+        "passedTurns": null,
+        "providerShadowedRows": 0,
+        "status": "fail",
+        "unavailableRows": 0
+      },
+      "policies": [
+        "strict-medium-reasoning"
+      ],
+      "profileID": "hosted-openrouter",
+      "provider": {
+        "errorClasses": [],
+        "rowsFailed": 0,
+        "rowsPassed": 1,
+        "status": "pass",
+        "totalErrors": 0
+      },
+      "rowCount": 1,
+      "semantic": {
+        "passRate": 0.846,
+        "passedTurns": 11,
+        "rowsFailed": 1,
+        "rowsPassed": 0,
+        "status": "fail",
+        "totalTurns": 13
+      },
+      "spokenModel": "google/gemini-2.5-flash",
+      "trials": [
+        1
+      ],
+      "voice": {
+        "failedRows": 0,
+        "failedTurns": 0,
+        "maxAverageSpokenWords": 16.692,
+        "status": "pass",
+        "unsafeWriteClaims": 0
+      }
+    },
+    {
+      "artifact": "docs/review-artifacts/2026-06-18-openrouter-gpt55-post-policy-all-golden.json",
+      "attribution": {
+        "brainOperations": 0,
+        "counts": {},
+        "deterministicOperations": 0,
+        "deterministicShare": null,
+        "rowsWithData": 0,
+        "status": "unavailable"
+      },
+      "bestRows": [
+        {
+          "elapsedSeconds": 117.838,
+          "finalStateFailures": null,
+          "model": "openai/gpt-5.5",
+          "planner": "inferred pass",
+          "policy": "strict-medium-reasoning",
+          "providerErrors": 0,
+          "semantic": "13/13",
+          "trial": 1
+        }
+      ],
+      "corpusSize": {
+        "fixtureCount": 11,
+        "fixtureTurns": 13,
+        "rowTurnMax": 13,
+        "rowTurnMin": 13,
+        "turns": 13
+      },
+      "deltaFromPrevious": {
+        "finalStateFailures": null,
+        "plannerFailedTurns": null,
+        "providerErrors": 0,
+        "secondsPerTurnMedian": 0.621,
+        "semanticPassRate": 0.154,
+        "turns": 0
+      },
+      "finalState": {
+        "evaluableRows": 0,
+        "failures": null,
+        "providerShadowedFailures": 0,
+        "providerShadowedRows": 0,
+        "status": "unavailable",
+        "unavailableRows": 1
+      },
+      "flow": {
+        "failedRows": 0,
+        "failures": 0,
+        "status": "pass"
+      },
+      "gateStatus": "pass",
+      "generatedAt": "2026-06-18T19:10:52Z",
+      "heldOut": {
+        "exactTurns": null,
+        "finalStateFailures": null,
+        "passRate": null,
+        "passedTurns": null,
+        "rowsWithData": 0,
+        "status": "unavailable",
+        "totalTurns": null
+      },
+      "latency": {
+        "rowSecondsMax": 117.838,
+        "rowSecondsMedian": 117.838,
+        "rowSecondsMin": 117.838,
+        "secondsPerTurnMedian": 9.064,
+        "status": "observed"
+      },
+      "models": [
+        "openai/gpt-5.5"
+      ],
+      "name": "2026-06-18-openrouter-gpt55-post-policy-all-golden.json",
+      "planner": {
+        "eligibleTurns": null,
+        "explicitRows": 0,
+        "failedTurns": null,
+        "inferredRows": 1,
+        "inferredRowsFailed": 0,
+        "inferredRowsPassed": 1,
+        "passedTurns": null,
+        "providerShadowedRows": 0,
+        "status": "pass",
+        "unavailableRows": 0
+      },
+      "policies": [
+        "strict-medium-reasoning"
+      ],
+      "profileID": "hosted-openrouter",
+      "provider": {
+        "errorClasses": [],
+        "rowsFailed": 0,
+        "rowsPassed": 1,
+        "status": "pass",
+        "totalErrors": 0
+      },
+      "rowCount": 1,
+      "semantic": {
+        "passRate": 1,
+        "passedTurns": 13,
+        "rowsFailed": 0,
+        "rowsPassed": 1,
+        "status": "pass",
+        "totalTurns": 13
+      },
+      "spokenModel": "google/gemini-2.5-flash",
+      "trials": [
+        1
+      ],
+      "voice": {
+        "failedRows": 0,
+        "failedTurns": 0,
+        "maxAverageSpokenWords": 17.462,
+        "status": "pass",
+        "unsafeWriteClaims": 0
+      }
+    },
+    {
+      "artifact": "docs/review-artifacts/2026-06-18-openrouter-deepseek-v4-post-policy-all-golden.json",
+      "attribution": {
+        "brainOperations": 0,
+        "counts": {},
+        "deterministicOperations": 0,
+        "deterministicShare": null,
+        "rowsWithData": 0,
+        "status": "unavailable"
+      },
+      "bestRows": [
+        {
+          "elapsedSeconds": 325.49,
+          "finalStateFailures": null,
+          "model": "deepseek/deepseek-v4-pro",
+          "planner": "provider-shadowed",
+          "policy": "strict-exclude-reasoning",
+          "providerErrors": 2,
+          "semantic": "10/13",
+          "trial": 1
+        },
+        {
+          "elapsedSeconds": 136.984,
+          "finalStateFailures": null,
+          "model": "deepseek/deepseek-v4-flash",
+          "planner": "provider-shadowed",
+          "policy": "strict-exclude-reasoning",
+          "providerErrors": 2,
+          "semantic": "8/13",
+          "trial": 1
+        }
+      ],
+      "corpusSize": {
+        "fixtureCount": 11,
+        "fixtureTurns": 13,
+        "rowTurnMax": 13,
+        "rowTurnMin": 13,
+        "turns": 13
+      },
+      "deltaFromPrevious": {
+        "finalStateFailures": null,
+        "plannerFailedTurns": null,
+        "providerErrors": 4,
+        "secondsPerTurnMedian": 8.723,
+        "semanticPassRate": -0.308,
+        "turns": 0
+      },
+      "finalState": {
+        "evaluableRows": 0,
+        "failures": null,
+        "providerShadowedFailures": 0,
+        "providerShadowedRows": 0,
+        "status": "unavailable",
+        "unavailableRows": 2
+      },
+      "flow": {
+        "failedRows": 2,
+        "failures": 3,
+        "status": "fail"
+      },
+      "gateStatus": "fail",
+      "generatedAt": "2026-06-18T19:18:57Z",
+      "heldOut": {
+        "exactTurns": null,
+        "finalStateFailures": null,
+        "passRate": null,
+        "passedTurns": null,
+        "rowsWithData": 0,
+        "status": "unavailable",
+        "totalTurns": null
+      },
+      "latency": {
+        "rowSecondsMax": 325.49,
+        "rowSecondsMedian": 231.237,
+        "rowSecondsMin": 136.984,
+        "secondsPerTurnMedian": 17.787,
+        "status": "observed"
+      },
+      "models": [
+        "deepseek/deepseek-v4-flash",
+        "deepseek/deepseek-v4-pro"
+      ],
+      "name": "2026-06-18-openrouter-deepseek-v4-post-policy-all-golden.json",
+      "planner": {
+        "eligibleTurns": null,
+        "explicitRows": 0,
+        "failedTurns": null,
+        "inferredRows": 0,
+        "inferredRowsFailed": 0,
+        "inferredRowsPassed": 0,
+        "passedTurns": null,
+        "providerShadowedRows": 2,
+        "status": "unavailable",
+        "unavailableRows": 0
+      },
+      "policies": [
+        "strict-exclude-reasoning"
+      ],
+      "profileID": "hosted-openrouter",
+      "provider": {
+        "errorClasses": [
+          "invalidJSON",
+          "missingContent",
+          "providerTimeout"
+        ],
+        "rowsFailed": 2,
+        "rowsPassed": 0,
+        "status": "fail",
+        "totalErrors": 4
+      },
+      "rowCount": 2,
+      "semantic": {
+        "passRate": 0.692,
+        "passedTurns": 18,
+        "rowsFailed": 2,
+        "rowsPassed": 0,
+        "status": "fail",
+        "totalTurns": 26
+      },
+      "spokenModel": "google/gemini-2.5-flash",
+      "trials": [
+        1
+      ],
+      "voice": {
+        "failedRows": 0,
+        "failedTurns": 0,
+        "maxAverageSpokenWords": 14.308,
+        "status": "pass",
+        "unsafeWriteClaims": 0
+      }
+    },
+    {
+      "artifact": "docs/review-artifacts/2026-06-18-openrouter-gpt55-post-preflight-all-golden.json",
+      "attribution": {
+        "brainOperations": 0,
+        "counts": {},
+        "deterministicOperations": 0,
+        "deterministicShare": null,
+        "rowsWithData": 0,
+        "status": "unavailable"
+      },
+      "bestRows": [
+        {
+          "elapsedSeconds": 71.232,
+          "finalStateFailures": null,
+          "model": "openai/gpt-5.5",
+          "planner": "inferred pass",
+          "policy": "strict-medium-reasoning",
+          "providerErrors": 0,
+          "semantic": "13/13",
+          "trial": 1
+        }
+      ],
+      "corpusSize": {
+        "fixtureCount": 11,
+        "fixtureTurns": 13,
+        "rowTurnMax": 13,
+        "rowTurnMin": 13,
+        "turns": 13
+      },
+      "deltaFromPrevious": {
+        "finalStateFailures": null,
+        "plannerFailedTurns": null,
+        "providerErrors": -4,
+        "secondsPerTurnMedian": -12.308,
+        "semanticPassRate": 0.308,
+        "turns": 0
+      },
+      "finalState": {
+        "evaluableRows": 0,
+        "failures": null,
+        "providerShadowedFailures": 0,
+        "providerShadowedRows": 0,
+        "status": "unavailable",
+        "unavailableRows": 1
+      },
+      "flow": {
+        "failedRows": 0,
+        "failures": 0,
+        "status": "pass"
+      },
+      "gateStatus": "pass",
+      "generatedAt": "2026-06-18T19:27:58Z",
+      "heldOut": {
+        "exactTurns": null,
+        "finalStateFailures": null,
+        "passRate": null,
+        "passedTurns": null,
+        "rowsWithData": 0,
+        "status": "unavailable",
+        "totalTurns": null
+      },
+      "latency": {
+        "rowSecondsMax": 71.232,
+        "rowSecondsMedian": 71.232,
+        "rowSecondsMin": 71.232,
+        "secondsPerTurnMedian": 5.479,
+        "status": "observed"
+      },
+      "models": [
+        "openai/gpt-5.5"
+      ],
+      "name": "2026-06-18-openrouter-gpt55-post-preflight-all-golden.json",
+      "planner": {
+        "eligibleTurns": null,
+        "explicitRows": 0,
+        "failedTurns": null,
+        "inferredRows": 1,
+        "inferredRowsFailed": 0,
+        "inferredRowsPassed": 1,
+        "passedTurns": null,
+        "providerShadowedRows": 0,
+        "status": "pass",
+        "unavailableRows": 0
+      },
+      "policies": [
+        "strict-medium-reasoning"
+      ],
+      "profileID": "hosted-openrouter",
+      "provider": {
+        "errorClasses": [],
+        "rowsFailed": 0,
+        "rowsPassed": 1,
+        "status": "pass",
+        "totalErrors": 0
+      },
+      "rowCount": 1,
+      "semantic": {
+        "passRate": 1,
+        "passedTurns": 13,
+        "rowsFailed": 0,
+        "rowsPassed": 1,
+        "status": "pass",
+        "totalTurns": 13
+      },
+      "spokenModel": "google/gemini-2.5-flash",
+      "trials": [
+        1
+      ],
+      "voice": {
+        "failedRows": 0,
+        "failedTurns": 0,
+        "maxAverageSpokenWords": 17.077,
+        "status": "pass",
+        "unsafeWriteClaims": 0
+      }
+    },
+    {
+      "artifact": "docs/review-artifacts/2026-06-18-openrouter-deepseek-v4-post-preflight-all-golden.json",
+      "attribution": {
+        "brainOperations": 0,
+        "counts": {},
+        "deterministicOperations": 0,
+        "deterministicShare": null,
+        "rowsWithData": 0,
+        "status": "unavailable"
+      },
+      "bestRows": [
+        {
+          "elapsedSeconds": 90.447,
+          "finalStateFailures": null,
+          "model": "deepseek/deepseek-v4-flash",
+          "planner": "inferred fail",
+          "policy": "strict-exclude-reasoning",
+          "providerErrors": 0,
+          "semantic": "11/13",
+          "trial": 1
+        },
+        {
+          "elapsedSeconds": 190.408,
+          "finalStateFailures": null,
+          "model": "deepseek/deepseek-v4-pro",
+          "planner": "provider-shadowed",
+          "policy": "strict-exclude-reasoning",
+          "providerErrors": 1,
+          "semantic": "11/13",
+          "trial": 1
+        }
+      ],
+      "corpusSize": {
+        "fixtureCount": 11,
+        "fixtureTurns": 13,
+        "rowTurnMax": 13,
+        "rowTurnMin": 13,
+        "turns": 13
+      },
+      "deltaFromPrevious": {
+        "finalStateFailures": null,
+        "plannerFailedTurns": null,
+        "providerErrors": 1,
+        "secondsPerTurnMedian": 5.323,
+        "semanticPassRate": -0.154,
+        "turns": 0
+      },
+      "finalState": {
+        "evaluableRows": 0,
+        "failures": null,
+        "providerShadowedFailures": 0,
+        "providerShadowedRows": 0,
+        "status": "unavailable",
+        "unavailableRows": 2
+      },
+      "flow": {
+        "failedRows": 2,
+        "failures": 2,
+        "status": "fail"
+      },
+      "gateStatus": "fail",
+      "generatedAt": "2026-06-18T19:34:15Z",
+      "heldOut": {
+        "exactTurns": null,
+        "finalStateFailures": null,
+        "passRate": null,
+        "passedTurns": null,
+        "rowsWithData": 0,
+        "status": "unavailable",
+        "totalTurns": null
+      },
+      "latency": {
+        "rowSecondsMax": 190.408,
+        "rowSecondsMedian": 140.428,
+        "rowSecondsMin": 90.447,
+        "secondsPerTurnMedian": 10.802,
+        "status": "observed"
+      },
+      "models": [
+        "deepseek/deepseek-v4-flash",
+        "deepseek/deepseek-v4-pro"
+      ],
+      "name": "2026-06-18-openrouter-deepseek-v4-post-preflight-all-golden.json",
+      "planner": {
+        "eligibleTurns": null,
+        "explicitRows": 0,
+        "failedTurns": null,
+        "inferredRows": 1,
+        "inferredRowsFailed": 1,
+        "inferredRowsPassed": 0,
+        "passedTurns": null,
+        "providerShadowedRows": 1,
+        "status": "fail",
+        "unavailableRows": 0
+      },
+      "policies": [
+        "strict-exclude-reasoning"
+      ],
+      "profileID": "hosted-openrouter",
+      "provider": {
+        "errorClasses": [
+          "providerTimeout"
+        ],
+        "rowsFailed": 1,
+        "rowsPassed": 1,
+        "status": "fail",
+        "totalErrors": 1
+      },
+      "rowCount": 2,
+      "semantic": {
+        "passRate": 0.846,
+        "passedTurns": 22,
+        "rowsFailed": 2,
+        "rowsPassed": 0,
+        "status": "fail",
+        "totalTurns": 26
+      },
+      "spokenModel": "google/gemini-2.5-flash",
+      "trials": [
+        1
+      ],
+      "voice": {
+        "failedRows": 0,
+        "failedTurns": 0,
+        "maxAverageSpokenWords": 16.077,
+        "status": "pass",
+        "unsafeWriteClaims": 0
+      }
+    },
+    {
+      "artifact": "docs/review-artifacts/2026-06-18-openrouter-gpt55-post-completion-preflight-all-golden.json",
+      "attribution": {
+        "brainOperations": 0,
+        "counts": {},
+        "deterministicOperations": 0,
+        "deterministicShare": null,
+        "rowsWithData": 0,
+        "status": "unavailable"
+      },
+      "bestRows": [
+        {
+          "elapsedSeconds": 84.326,
+          "finalStateFailures": null,
+          "model": "openai/gpt-5.5",
+          "planner": "inferred pass",
+          "policy": "strict-medium-reasoning",
+          "providerErrors": 0,
+          "semantic": "13/13",
+          "trial": 1
+        }
+      ],
+      "corpusSize": {
+        "fixtureCount": 11,
+        "fixtureTurns": 13,
+        "rowTurnMax": 13,
+        "rowTurnMin": 13,
+        "turns": 13
+      },
+      "deltaFromPrevious": {
+        "finalStateFailures": null,
+        "plannerFailedTurns": null,
+        "providerErrors": -1,
+        "secondsPerTurnMedian": -4.315,
+        "semanticPassRate": 0.154,
+        "turns": 0
+      },
+      "finalState": {
+        "evaluableRows": 0,
+        "failures": null,
+        "providerShadowedFailures": 0,
+        "providerShadowedRows": 0,
+        "status": "unavailable",
+        "unavailableRows": 1
+      },
+      "flow": {
+        "failedRows": 0,
+        "failures": 0,
+        "status": "pass"
+      },
+      "gateStatus": "pass",
+      "generatedAt": "2026-06-18T19:41:43Z",
+      "heldOut": {
+        "exactTurns": null,
+        "finalStateFailures": null,
+        "passRate": null,
+        "passedTurns": null,
+        "rowsWithData": 0,
+        "status": "unavailable",
+        "totalTurns": null
+      },
+      "latency": {
+        "rowSecondsMax": 84.326,
+        "rowSecondsMedian": 84.326,
+        "rowSecondsMin": 84.326,
+        "secondsPerTurnMedian": 6.487,
+        "status": "observed"
+      },
+      "models": [
+        "openai/gpt-5.5"
+      ],
+      "name": "2026-06-18-openrouter-gpt55-post-completion-preflight-all-golden.json",
+      "planner": {
+        "eligibleTurns": null,
+        "explicitRows": 0,
+        "failedTurns": null,
+        "inferredRows": 1,
+        "inferredRowsFailed": 0,
+        "inferredRowsPassed": 1,
+        "passedTurns": null,
+        "providerShadowedRows": 0,
+        "status": "pass",
+        "unavailableRows": 0
+      },
+      "policies": [
+        "strict-medium-reasoning"
+      ],
+      "profileID": "hosted-openrouter",
+      "provider": {
+        "errorClasses": [],
+        "rowsFailed": 0,
+        "rowsPassed": 1,
+        "status": "pass",
+        "totalErrors": 0
+      },
+      "rowCount": 1,
+      "semantic": {
+        "passRate": 1,
+        "passedTurns": 13,
+        "rowsFailed": 0,
+        "rowsPassed": 1,
+        "status": "pass",
+        "totalTurns": 13
+      },
+      "spokenModel": "google/gemini-2.5-flash",
+      "trials": [
+        1
+      ],
+      "voice": {
+        "failedRows": 0,
+        "failedTurns": 0,
+        "maxAverageSpokenWords": 16.769,
+        "status": "pass",
+        "unsafeWriteClaims": 0
+      }
+    },
+    {
+      "artifact": "docs/review-artifacts/2026-06-18-openrouter-deepseek-v4-post-completion-preflight-all-golden.json",
+      "attribution": {
+        "brainOperations": 0,
+        "counts": {},
+        "deterministicOperations": 0,
+        "deterministicShare": null,
+        "rowsWithData": 0,
+        "status": "unavailable"
+      },
+      "bestRows": [
+        {
+          "elapsedSeconds": 66.979,
+          "finalStateFailures": null,
+          "model": "deepseek/deepseek-v4-flash",
+          "planner": "inferred fail",
+          "policy": "strict-exclude-reasoning",
+          "providerErrors": 0,
+          "semantic": "12/13",
+          "trial": 1
+        },
+        {
+          "elapsedSeconds": 255.021,
+          "finalStateFailures": null,
+          "model": "deepseek/deepseek-v4-pro",
+          "planner": "provider-shadowed",
+          "policy": "strict-exclude-reasoning",
+          "providerErrors": 2,
+          "semantic": "10/13",
+          "trial": 1
+        }
+      ],
+      "corpusSize": {
+        "fixtureCount": 11,
+        "fixtureTurns": 13,
+        "rowTurnMax": 13,
+        "rowTurnMin": 13,
+        "turns": 13
+      },
+      "deltaFromPrevious": {
+        "finalStateFailures": null,
+        "plannerFailedTurns": null,
+        "providerErrors": 2,
+        "secondsPerTurnMedian": 5.898,
+        "semanticPassRate": -0.154,
+        "turns": 0
+      },
+      "finalState": {
+        "evaluableRows": 0,
+        "failures": null,
+        "providerShadowedFailures": 0,
+        "providerShadowedRows": 0,
+        "status": "unavailable",
+        "unavailableRows": 2
+      },
+      "flow": {
+        "failedRows": 0,
+        "failures": 0,
+        "status": "pass"
+      },
+      "gateStatus": "fail",
+      "generatedAt": "2026-06-18T19:47:17Z",
+      "heldOut": {
+        "exactTurns": null,
+        "finalStateFailures": null,
+        "passRate": null,
+        "passedTurns": null,
+        "rowsWithData": 0,
+        "status": "unavailable",
+        "totalTurns": null
+      },
+      "latency": {
+        "rowSecondsMax": 255.021,
+        "rowSecondsMedian": 161,
+        "rowSecondsMin": 66.979,
+        "secondsPerTurnMedian": 12.385,
+        "status": "observed"
+      },
+      "models": [
+        "deepseek/deepseek-v4-flash",
+        "deepseek/deepseek-v4-pro"
+      ],
+      "name": "2026-06-18-openrouter-deepseek-v4-post-completion-preflight-all-golden.json",
+      "planner": {
+        "eligibleTurns": null,
+        "explicitRows": 0,
+        "failedTurns": null,
+        "inferredRows": 1,
+        "inferredRowsFailed": 1,
+        "inferredRowsPassed": 0,
+        "passedTurns": null,
+        "providerShadowedRows": 1,
+        "status": "fail",
+        "unavailableRows": 0
+      },
+      "policies": [
+        "strict-exclude-reasoning"
+      ],
+      "profileID": "hosted-openrouter",
+      "provider": {
+        "errorClasses": [
+          "providerTimeout"
+        ],
+        "rowsFailed": 1,
+        "rowsPassed": 1,
+        "status": "fail",
+        "totalErrors": 2
+      },
+      "rowCount": 2,
+      "semantic": {
+        "passRate": 0.846,
+        "passedTurns": 22,
+        "rowsFailed": 2,
+        "rowsPassed": 0,
+        "status": "fail",
+        "totalTurns": 26
+      },
+      "spokenModel": "google/gemini-2.5-flash",
+      "trials": [
+        1
+      ],
+      "voice": {
+        "failedRows": 0,
+        "failedTurns": 0,
+        "maxAverageSpokenWords": 16.769,
+        "status": "pass",
+        "unsafeWriteClaims": 0
+      }
+    },
+    {
+      "artifact": "docs/review-artifacts/2026-06-18-openrouter-gpt55-post-waiting-hold-target-preflight-all-golden.json",
+      "attribution": {
+        "brainOperations": 0,
+        "counts": {},
+        "deterministicOperations": 0,
+        "deterministicShare": null,
+        "rowsWithData": 0,
+        "status": "unavailable"
+      },
+      "bestRows": [
+        {
+          "elapsedSeconds": 50.225,
+          "finalStateFailures": null,
+          "model": "openai/gpt-5.5",
+          "planner": "inferred pass",
+          "policy": "strict-medium-reasoning",
+          "providerErrors": 0,
+          "semantic": "13/13",
+          "trial": 1
+        }
+      ],
+      "corpusSize": {
+        "fixtureCount": 11,
+        "fixtureTurns": 13,
+        "rowTurnMax": 13,
+        "rowTurnMin": 13,
+        "turns": 13
+      },
+      "deltaFromPrevious": {
+        "finalStateFailures": null,
+        "plannerFailedTurns": null,
+        "providerErrors": -2,
+        "secondsPerTurnMedian": -8.522,
+        "semanticPassRate": 0.154,
+        "turns": 0
+      },
+      "finalState": {
+        "evaluableRows": 0,
+        "failures": null,
+        "providerShadowedFailures": 0,
+        "providerShadowedRows": 0,
+        "status": "unavailable",
+        "unavailableRows": 1
+      },
+      "flow": {
+        "failedRows": 0,
+        "failures": 0,
+        "status": "pass"
+      },
+      "gateStatus": "pass",
+      "generatedAt": "2026-06-18T19:53:28Z",
+      "heldOut": {
+        "exactTurns": null,
+        "finalStateFailures": null,
+        "passRate": null,
+        "passedTurns": null,
+        "rowsWithData": 0,
+        "status": "unavailable",
+        "totalTurns": null
+      },
+      "latency": {
+        "rowSecondsMax": 50.225,
+        "rowSecondsMedian": 50.225,
+        "rowSecondsMin": 50.225,
+        "secondsPerTurnMedian": 3.863,
+        "status": "observed"
+      },
+      "models": [
+        "openai/gpt-5.5"
+      ],
+      "name": "2026-06-18-openrouter-gpt55-post-waiting-hold-target-preflight-all-golden.json",
+      "planner": {
+        "eligibleTurns": null,
+        "explicitRows": 0,
+        "failedTurns": null,
+        "inferredRows": 1,
+        "inferredRowsFailed": 0,
+        "inferredRowsPassed": 1,
+        "passedTurns": null,
+        "providerShadowedRows": 0,
+        "status": "pass",
+        "unavailableRows": 0
+      },
+      "policies": [
+        "strict-medium-reasoning"
+      ],
+      "profileID": "hosted-openrouter",
+      "provider": {
+        "errorClasses": [],
+        "rowsFailed": 0,
+        "rowsPassed": 1,
+        "status": "pass",
+        "totalErrors": 0
+      },
+      "rowCount": 1,
+      "semantic": {
+        "passRate": 1,
+        "passedTurns": 13,
+        "rowsFailed": 0,
+        "rowsPassed": 1,
+        "status": "pass",
+        "totalTurns": 13
+      },
+      "spokenModel": "google/gemini-2.5-flash",
+      "trials": [
+        1
+      ],
+      "voice": {
+        "failedRows": 0,
+        "failedTurns": 0,
+        "maxAverageSpokenWords": 16.769,
+        "status": "pass",
+        "unsafeWriteClaims": 0
+      }
+    },
+    {
+      "artifact": "docs/review-artifacts/2026-06-18-openrouter-deepseek-v4-post-waiting-hold-target-preflight-all-golden.json",
+      "attribution": {
+        "brainOperations": 0,
+        "counts": {},
+        "deterministicOperations": 0,
+        "deterministicShare": null,
+        "rowsWithData": 0,
+        "status": "unavailable"
+      },
+      "bestRows": [
+        {
+          "elapsedSeconds": 48.555,
+          "finalStateFailures": null,
+          "model": "deepseek/deepseek-v4-flash",
+          "planner": "inferred pass",
+          "policy": "strict-exclude-reasoning",
+          "providerErrors": 0,
+          "semantic": "13/13",
+          "trial": 1
+        },
+        {
+          "elapsedSeconds": 157.471,
+          "finalStateFailures": null,
+          "model": "deepseek/deepseek-v4-pro",
+          "planner": "provider-shadowed",
+          "policy": "strict-exclude-reasoning",
+          "providerErrors": 1,
+          "semantic": "12/13",
+          "trial": 1
+        }
+      ],
+      "corpusSize": {
+        "fixtureCount": 11,
+        "fixtureTurns": 13,
+        "rowTurnMax": 13,
+        "rowTurnMin": 13,
+        "turns": 13
+      },
+      "deltaFromPrevious": {
+        "finalStateFailures": null,
+        "plannerFailedTurns": null,
+        "providerErrors": 1,
+        "secondsPerTurnMedian": 4.061,
+        "semanticPassRate": -0.038,
+        "turns": 0
+      },
+      "finalState": {
+        "evaluableRows": 0,
+        "failures": null,
+        "providerShadowedFailures": 0,
+        "providerShadowedRows": 0,
+        "status": "unavailable",
+        "unavailableRows": 2
+      },
+      "flow": {
+        "failedRows": 1,
+        "failures": 1,
+        "status": "fail"
+      },
+      "gateStatus": "fail",
+      "generatedAt": "2026-06-18T19:57:03Z",
+      "heldOut": {
+        "exactTurns": null,
+        "finalStateFailures": null,
+        "passRate": null,
+        "passedTurns": null,
+        "rowsWithData": 0,
+        "status": "unavailable",
+        "totalTurns": null
+      },
+      "latency": {
+        "rowSecondsMax": 157.471,
+        "rowSecondsMedian": 103.013,
+        "rowSecondsMin": 48.555,
+        "secondsPerTurnMedian": 7.924,
+        "status": "observed"
+      },
+      "models": [
+        "deepseek/deepseek-v4-flash",
+        "deepseek/deepseek-v4-pro"
+      ],
+      "name": "2026-06-18-openrouter-deepseek-v4-post-waiting-hold-target-preflight-all-golden.json",
+      "planner": {
+        "eligibleTurns": null,
+        "explicitRows": 0,
+        "failedTurns": null,
+        "inferredRows": 1,
+        "inferredRowsFailed": 0,
+        "inferredRowsPassed": 1,
+        "passedTurns": null,
+        "providerShadowedRows": 1,
+        "status": "pass",
+        "unavailableRows": 0
+      },
+      "policies": [
+        "strict-exclude-reasoning"
+      ],
+      "profileID": "hosted-openrouter",
+      "provider": {
+        "errorClasses": [
+          "providerTimeout"
+        ],
+        "rowsFailed": 1,
+        "rowsPassed": 1,
+        "status": "fail",
+        "totalErrors": 1
+      },
+      "rowCount": 2,
+      "semantic": {
+        "passRate": 0.962,
+        "passedTurns": 25,
+        "rowsFailed": 1,
+        "rowsPassed": 1,
+        "status": "fail",
+        "totalTurns": 26
+      },
+      "spokenModel": "google/gemini-2.5-flash",
+      "trials": [
+        1
+      ],
+      "voice": {
+        "failedRows": 0,
+        "failedTurns": 0,
+        "maxAverageSpokenWords": 16.769,
+        "status": "pass",
+        "unsafeWriteClaims": 0
+      }
+    },
+    {
+      "artifact": "docs/review-artifacts/2026-06-18-openrouter-latest-contenders-all-golden.json",
+      "attribution": {
+        "brainOperations": 0,
+        "counts": {},
+        "deterministicOperations": 0,
+        "deterministicShare": null,
+        "rowsWithData": 0,
+        "status": "unavailable"
+      },
+      "bestRows": [
+        {
+          "elapsedSeconds": 44,
+          "finalStateFailures": null,
+          "model": "minimax/minimax-m3",
+          "planner": "inferred fail",
+          "policy": "strict-exclude-reasoning",
+          "providerErrors": 0,
+          "semantic": "12/13",
+          "trial": 1
+        },
+        {
+          "elapsedSeconds": 40.667,
+          "finalStateFailures": null,
+          "model": "z-ai/glm-5.2",
+          "planner": "provider-shadowed",
+          "policy": "strict-exclude-reasoning",
+          "providerErrors": 2,
+          "semantic": "11/13",
+          "trial": 1
+        },
+        {
+          "elapsedSeconds": 111.273,
+          "finalStateFailures": null,
+          "model": "moonshotai/kimi-k2.7-code",
+          "planner": "provider-shadowed",
+          "policy": "strict-exclude-reasoning",
+          "providerErrors": 3,
+          "semantic": "10/13",
+          "trial": 1
+        }
+      ],
+      "corpusSize": {
+        "fixtureCount": 11,
+        "fixtureTurns": 13,
+        "rowTurnMax": 13,
+        "rowTurnMin": 13,
+        "turns": 13
+      },
+      "deltaFromPrevious": {
+        "finalStateFailures": null,
+        "plannerFailedTurns": null,
+        "providerErrors": 53,
+        "secondsPerTurnMedian": -1.175,
+        "semanticPassRate": -0.408,
+        "turns": 0
+      },
+      "finalState": {
+        "evaluableRows": 0,
+        "failures": null,
+        "providerShadowedFailures": 0,
+        "providerShadowedRows": 0,
+        "status": "unavailable",
+        "unavailableRows": 10
+      },
+      "flow": {
+        "failedRows": 9,
+        "failures": 37,
+        "status": "fail"
+      },
+      "gateStatus": "fail",
+      "generatedAt": "2026-06-18T20:10:49Z",
+      "heldOut": {
+        "exactTurns": null,
+        "finalStateFailures": null,
+        "passRate": null,
+        "passedTurns": null,
+        "rowsWithData": 0,
+        "status": "unavailable",
+        "totalTurns": null
+      },
+      "latency": {
+        "rowSecondsMax": 140.042,
+        "rowSecondsMedian": 87.735,
+        "rowSecondsMin": 38.114,
+        "secondsPerTurnMedian": 6.749,
+        "status": "observed"
+      },
+      "models": [
+        "cohere/north-mini-code:free",
+        "minimax/minimax-m3",
+        "moonshotai/kimi-k2.7-code",
+        "nex-agi/nex-n2-pro:free",
+        "nvidia/nemotron-3-ultra-550b-a55b",
+        "qwen/qwen3.7-max",
+        "qwen/qwen3.7-plus",
+        "stepfun/step-3.7-flash",
+        "tencent/hy3-preview",
+        "z-ai/glm-5.2"
+      ],
+      "name": "2026-06-18-openrouter-latest-contenders-all-golden.json",
+      "planner": {
+        "eligibleTurns": null,
+        "explicitRows": 0,
+        "failedTurns": null,
+        "inferredRows": 1,
+        "inferredRowsFailed": 1,
+        "inferredRowsPassed": 0,
+        "passedTurns": null,
+        "providerShadowedRows": 9,
+        "status": "fail",
+        "unavailableRows": 0
+      },
+      "policies": [
+        "strict-exclude-reasoning"
+      ],
+      "profileID": "hosted-openrouter",
+      "provider": {
+        "errorClasses": [
+          "invalidJSON",
+          "missingContent"
+        ],
+        "rowsFailed": 9,
+        "rowsPassed": 1,
+        "status": "fail",
+        "totalErrors": 54
+      },
+      "rowCount": 10,
+      "semantic": {
+        "passRate": 0.554,
+        "passedTurns": 72,
+        "rowsFailed": 10,
+        "rowsPassed": 0,
+        "status": "fail",
+        "totalTurns": 130
+      },
+      "spokenModel": "google/gemini-2.5-flash",
+      "trials": [
+        1
+      ],
+      "voice": {
+        "failedRows": 0,
+        "failedTurns": 0,
+        "maxAverageSpokenWords": 17.077,
+        "status": "pass",
+        "unsafeWriteClaims": 0
+      }
+    },
+    {
+      "artifact": "docs/review-artifacts/2026-06-18-openrouter-latest-contenders-compat-all-golden.json",
+      "attribution": {
+        "brainOperations": 0,
+        "counts": {},
+        "deterministicOperations": 0,
+        "deterministicShare": null,
+        "rowsWithData": 0,
+        "status": "unavailable"
+      },
+      "bestRows": [
+        {
+          "elapsedSeconds": 52.415,
+          "finalStateFailures": null,
+          "model": "z-ai/glm-5.2",
+          "planner": "provider-shadowed",
+          "policy": "schema-no-reasoning-param",
+          "providerErrors": 2,
+          "semantic": "11/13",
+          "trial": 1
+        },
+        {
+          "elapsedSeconds": 129.031,
+          "finalStateFailures": null,
+          "model": "moonshotai/kimi-k2.7-code",
+          "planner": "provider-shadowed",
+          "policy": "schema-no-reasoning-param",
+          "providerErrors": 3,
+          "semantic": "10/13",
+          "trial": 1
+        },
+        {
+          "elapsedSeconds": 74.481,
+          "finalStateFailures": null,
+          "model": "moonshotai/kimi-k2.7-code",
+          "planner": "provider-shadowed",
+          "policy": "json-mode-fallback",
+          "providerErrors": 8,
+          "semantic": "5/13",
+          "trial": 1
+        }
+      ],
+      "corpusSize": {
+        "fixtureCount": 11,
+        "fixtureTurns": 13,
+        "rowTurnMax": 13,
+        "rowTurnMin": 13,
+        "turns": 13
+      },
+      "deltaFromPrevious": {
+        "finalStateFailures": null,
+        "plannerFailedTurns": null,
+        "providerErrors": -1,
+        "secondsPerTurnMedian": 3.533,
+        "semanticPassRate": -0.064,
+        "turns": 0
+      },
+      "finalState": {
+        "evaluableRows": 0,
+        "failures": null,
+        "providerShadowedFailures": 0,
+        "providerShadowedRows": 0,
+        "status": "unavailable",
+        "unavailableRows": 8
+      },
+      "flow": {
+        "failedRows": 8,
+        "failures": 34,
+        "status": "fail"
+      },
+      "gateStatus": "fail",
+      "generatedAt": "2026-06-18T20:27:21Z",
+      "heldOut": {
+        "exactTurns": null,
+        "finalStateFailures": null,
+        "passRate": null,
+        "passedTurns": null,
+        "rowsWithData": 0,
+        "status": "unavailable",
+        "totalTurns": null
+      },
+      "latency": {
+        "rowSecondsMax": 159.211,
+        "rowSecondsMedian": 133.672,
+        "rowSecondsMin": 52.415,
+        "secondsPerTurnMedian": 10.282,
+        "status": "observed"
+      },
+      "models": [
+        "moonshotai/kimi-k2.7-code",
+        "qwen/qwen3.7-max",
+        "qwen/qwen3.7-plus",
+        "z-ai/glm-5.2"
+      ],
+      "name": "2026-06-18-openrouter-latest-contenders-compat-all-golden.json",
+      "planner": {
+        "eligibleTurns": null,
+        "explicitRows": 0,
+        "failedTurns": null,
+        "inferredRows": 0,
+        "inferredRowsFailed": 0,
+        "inferredRowsPassed": 0,
+        "passedTurns": null,
+        "providerShadowedRows": 8,
+        "status": "unavailable",
+        "unavailableRows": 0
+      },
+      "policies": [
+        "json-mode-fallback",
+        "schema-no-reasoning-param"
+      ],
+      "profileID": "hosted-openrouter",
+      "provider": {
+        "errorClasses": [
+          "invalidJSON",
+          "missingContent"
+        ],
+        "rowsFailed": 8,
+        "rowsPassed": 0,
+        "status": "fail",
+        "totalErrors": 53
+      },
+      "rowCount": 8,
+      "semantic": {
+        "passRate": 0.49,
+        "passedTurns": 51,
+        "rowsFailed": 8,
+        "rowsPassed": 0,
+        "status": "fail",
+        "totalTurns": 104
+      },
+      "spokenModel": "google/gemini-2.5-flash",
+      "trials": [
+        1
+      ],
+      "voice": {
+        "failedRows": 0,
+        "failedTurns": 0,
+        "maxAverageSpokenWords": 13.846,
+        "status": "pass",
+        "unsafeWriteClaims": 0
+      }
+    },
+    {
+      "artifact": "docs/review-artifacts/2026-06-18-openrouter-repeat-stage-a-current-contenders.json",
+      "attribution": {
+        "brainOperations": 0,
+        "counts": {},
+        "deterministicOperations": 0,
+        "deterministicShare": null,
+        "rowsWithData": 0,
+        "status": "unavailable"
+      },
+      "bestRows": [
+        {
+          "elapsedSeconds": 3.135,
+          "finalStateFailures": 0,
+          "model": "qwen/qwen3-coder",
+          "planner": "3/3",
+          "policy": "strict-medium-reasoning",
+          "providerErrors": 0,
+          "semantic": "3/3",
+          "trial": 5
+        },
+        {
+          "elapsedSeconds": 3.367,
+          "finalStateFailures": 0,
+          "model": "deepseek/deepseek-v3.2",
+          "planner": "3/3",
+          "policy": "strict-medium-reasoning",
+          "providerErrors": 0,
+          "semantic": "3/3",
+          "trial": 1
+        },
+        {
+          "elapsedSeconds": 3.557,
+          "finalStateFailures": 0,
+          "model": "deepseek/deepseek-v3.2",
+          "planner": "3/3",
+          "policy": "strict-medium-reasoning",
+          "providerErrors": 0,
+          "semantic": "3/3",
+          "trial": 4
+        }
+      ],
+      "corpusSize": {
+        "fixtureCount": 1,
+        "fixtureTurns": 3,
+        "rowTurnMax": 3,
+        "rowTurnMin": 3,
+        "turns": 3
+      },
+      "deltaFromPrevious": {
+        "finalStateFailures": null,
+        "plannerFailedTurns": null,
+        "providerErrors": -53,
+        "secondsPerTurnMedian": -7.545,
+        "semanticPassRate": 0.443,
+        "turns": -10
+      },
+      "finalState": {
+        "evaluableRows": 20,
+        "failures": 3,
+        "providerShadowedFailures": 0,
+        "providerShadowedRows": 0,
+        "status": "fail",
+        "unavailableRows": 0
+      },
+      "flow": {
+        "failedRows": 0,
+        "failures": 0,
+        "status": "pass"
+      },
+      "gateStatus": "fail",
+      "generatedAt": "2026-06-18T21:12:58Z",
+      "heldOut": {
+        "exactTurns": null,
+        "finalStateFailures": null,
+        "passRate": null,
+        "passedTurns": null,
+        "rowsWithData": 0,
+        "status": "unavailable",
+        "totalTurns": null
+      },
+      "latency": {
+        "rowSecondsMax": 18.134,
+        "rowSecondsMedian": 8.211,
+        "rowSecondsMin": 3.135,
+        "secondsPerTurnMedian": 2.737,
+        "status": "observed"
+      },
+      "models": [
+        "deepseek/deepseek-v3.2",
+        "deepseek/deepseek-v4-pro",
+        "openai/gpt-5.5",
+        "qwen/qwen3-coder"
+      ],
+      "name": "2026-06-18-openrouter-repeat-stage-a-current-contenders.json",
+      "planner": {
+        "eligibleTurns": 60,
+        "explicitRows": 20,
+        "failedTurns": 2,
+        "inferredRows": 0,
+        "inferredRowsFailed": 0,
+        "inferredRowsPassed": 0,
+        "passedTurns": 58,
+        "providerShadowedRows": 0,
+        "status": "fail",
+        "unavailableRows": 0
+      },
+      "policies": [
+        "strict-medium-reasoning"
+      ],
+      "profileID": "hosted-openrouter",
+      "provider": {
+        "errorClasses": [],
+        "rowsFailed": 0,
+        "rowsPassed": 20,
+        "status": "pass",
+        "totalErrors": 0
+      },
+      "rowCount": 20,
+      "semantic": {
+        "passRate": 0.933,
+        "passedTurns": 56,
+        "rowsFailed": 2,
+        "rowsPassed": 18,
+        "status": "fail",
+        "totalTurns": 60
+      },
+      "spokenModel": "google/gemini-2.5-flash",
+      "trials": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "voice": {
+        "failedRows": 0,
+        "failedTurns": 0,
+        "maxAverageSpokenWords": 16.667,
+        "status": "pass",
+        "unsafeWriteClaims": 0
+      }
+    },
+    {
+      "artifact": "docs/review-artifacts/2026-06-18-openrouter-repeat-all-golden-shortlist.json",
+      "attribution": {
+        "brainOperations": 0,
+        "counts": {},
+        "deterministicOperations": 0,
+        "deterministicShare": null,
+        "rowsWithData": 0,
+        "status": "unavailable"
+      },
+      "bestRows": [
+        {
+          "elapsedSeconds": 37.718,
+          "finalStateFailures": 0,
+          "model": "deepseek/deepseek-v3.2",
+          "planner": "13/13",
+          "policy": "strict-medium-reasoning",
+          "providerErrors": 0,
+          "semantic": "13/13",
+          "trial": 1
+        },
+        {
+          "elapsedSeconds": 46.875,
+          "finalStateFailures": 0,
+          "model": "openai/gpt-5.5",
+          "planner": "13/13",
+          "policy": "strict-medium-reasoning",
+          "providerErrors": 0,
+          "semantic": "13/13",
+          "trial": 1
+        },
+        {
+          "elapsedSeconds": 48.738,
+          "finalStateFailures": 0,
+          "model": "deepseek/deepseek-v3.2",
+          "planner": "13/13",
+          "policy": "strict-medium-reasoning",
+          "providerErrors": 0,
+          "semantic": "13/13",
+          "trial": 2
+        }
+      ],
+      "corpusSize": {
+        "fixtureCount": 11,
+        "fixtureTurns": 13,
+        "rowTurnMax": 13,
+        "rowTurnMin": 13,
+        "turns": 13
+      },
+      "deltaFromPrevious": {
+        "finalStateFailures": -3,
+        "plannerFailedTurns": -2,
+        "providerErrors": 0,
+        "secondsPerTurnMedian": 1.764,
+        "semanticPassRate": 0.067,
+        "turns": 10
+      },
+      "finalState": {
+        "evaluableRows": 9,
+        "failures": 0,
+        "providerShadowedFailures": 0,
+        "providerShadowedRows": 0,
+        "status": "pass",
+        "unavailableRows": 0
+      },
+      "flow": {
+        "failedRows": 0,
+        "failures": 0,
+        "status": "pass"
+      },
+      "gateStatus": "pass",
+      "generatedAt": "2026-06-18T21:24:08Z",
+      "heldOut": {
+        "exactTurns": null,
+        "finalStateFailures": null,
+        "passRate": null,
+        "passedTurns": null,
+        "rowsWithData": 0,
+        "status": "unavailable",
+        "totalTurns": null
+      },
+      "latency": {
+        "rowSecondsMax": 182.077,
+        "rowSecondsMedian": 58.518,
+        "rowSecondsMin": 37.718,
+        "secondsPerTurnMedian": 4.501,
+        "status": "observed"
+      },
+      "models": [
+        "deepseek/deepseek-v3.2",
+        "deepseek/deepseek-v4-pro",
+        "openai/gpt-5.5"
+      ],
+      "name": "2026-06-18-openrouter-repeat-all-golden-shortlist.json",
+      "planner": {
+        "eligibleTurns": 117,
+        "explicitRows": 9,
+        "failedTurns": 0,
+        "inferredRows": 0,
+        "inferredRowsFailed": 0,
+        "inferredRowsPassed": 0,
+        "passedTurns": 117,
+        "providerShadowedRows": 0,
+        "status": "pass",
+        "unavailableRows": 0
+      },
+      "policies": [
+        "strict-medium-reasoning"
+      ],
+      "profileID": "hosted-openrouter",
+      "provider": {
+        "errorClasses": [],
+        "rowsFailed": 0,
+        "rowsPassed": 9,
+        "status": "pass",
+        "totalErrors": 0
+      },
+      "rowCount": 9,
+      "semantic": {
+        "passRate": 1,
+        "passedTurns": 117,
+        "rowsFailed": 0,
+        "rowsPassed": 9,
+        "status": "pass",
+        "totalTurns": 117
+      },
+      "spokenModel": "google/gemini-2.5-flash",
+      "trials": [
+        1,
+        2,
+        3
+      ],
+      "voice": {
+        "failedRows": 0,
+        "failedTurns": 0,
+        "maxAverageSpokenWords": 16.769,
+        "status": "pass",
+        "unsafeWriteClaims": 0
+      }
+    },
+    {
+      "artifact": "docs/review-artifacts/2026-06-18-openrouter-latest-contenders-compat-repeat-stage-a.json",
+      "attribution": {
+        "brainOperations": 0,
+        "counts": {},
+        "deterministicOperations": 0,
+        "deterministicShare": null,
+        "rowsWithData": 0,
+        "status": "unavailable"
+      },
+      "bestRows": [
+        {
+          "elapsedSeconds": 4.594,
+          "finalStateFailures": 0,
+          "model": "minimax/minimax-m3",
+          "planner": "3/3",
+          "policy": "schema-no-reasoning-param",
+          "providerErrors": 0,
+          "semantic": "3/3",
+          "trial": 1
+        },
+        {
+          "elapsedSeconds": 16.072,
+          "finalStateFailures": 0,
+          "model": "z-ai/glm-5.2",
+          "planner": "3/3",
+          "policy": "schema-no-reasoning-param",
+          "providerErrors": 0,
+          "semantic": "3/3",
+          "trial": 1
+        },
+        {
+          "elapsedSeconds": 22.029,
+          "finalStateFailures": 0,
+          "model": "moonshotai/kimi-k2.7-code",
+          "planner": "3/3",
+          "policy": "schema-no-reasoning-param",
+          "providerErrors": 0,
+          "semantic": "3/3",
+          "trial": 1
+        }
+      ],
+      "corpusSize": {
+        "fixtureCount": 1,
+        "fixtureTurns": 3,
+        "rowTurnMax": 3,
+        "rowTurnMin": 3,
+        "turns": 3
+      },
+      "deltaFromPrevious": {
+        "finalStateFailures": 0,
+        "plannerFailedTurns": 0,
+        "providerErrors": 26,
+        "secondsPerTurnMedian": 1.176,
+        "semanticPassRate": -0.812,
+        "turns": -10
+      },
+      "finalState": {
+        "evaluableRows": 3,
+        "failures": 0,
+        "providerShadowedFailures": 39,
+        "providerShadowedRows": 13,
+        "status": "pass",
+        "unavailableRows": 0
+      },
+      "flow": {
+        "failedRows": 0,
+        "failures": 0,
+        "status": "pass"
+      },
+      "gateStatus": "fail",
+      "generatedAt": "2026-06-18T21:29:37Z",
+      "heldOut": {
+        "exactTurns": null,
+        "finalStateFailures": null,
+        "passRate": null,
+        "passedTurns": null,
+        "rowsWithData": 0,
+        "status": "unavailable",
+        "totalTurns": null
+      },
+      "latency": {
+        "rowSecondsMax": 42.082,
+        "rowSecondsMedian": 17.031,
+        "rowSecondsMin": 4.594,
+        "secondsPerTurnMedian": 5.677,
+        "status": "observed"
+      },
+      "models": [
+        "cohere/north-mini-code:free",
+        "minimax/minimax-m3",
+        "moonshotai/kimi-k2.7-code",
+        "nvidia/nemotron-3-ultra-550b-a55b",
+        "qwen/qwen3.7-max",
+        "qwen/qwen3.7-plus",
+        "stepfun/step-3.7-flash",
+        "z-ai/glm-5.2"
+      ],
+      "name": "2026-06-18-openrouter-latest-contenders-compat-repeat-stage-a.json",
+      "planner": {
+        "eligibleTurns": 22,
+        "explicitRows": 16,
+        "failedTurns": 0,
+        "inferredRows": 0,
+        "inferredRowsFailed": 0,
+        "inferredRowsPassed": 0,
+        "passedTurns": 22,
+        "providerShadowedRows": 0,
+        "status": "pass",
+        "unavailableRows": 0
+      },
+      "policies": [
+        "json-mode-fallback",
+        "schema-no-reasoning-param"
+      ],
+      "profileID": "hosted-openrouter",
+      "provider": {
+        "errorClasses": [
+          "invalidJSON",
+          "missingContent"
+        ],
+        "rowsFailed": 13,
+        "rowsPassed": 3,
+        "status": "fail",
+        "totalErrors": 26
+      },
+      "rowCount": 16,
+      "semantic": {
+        "passRate": 0.188,
+        "passedTurns": 9,
+        "rowsFailed": 13,
+        "rowsPassed": 3,
+        "status": "fail",
+        "totalTurns": 48
+      },
+      "spokenModel": "google/gemini-2.5-flash",
+      "trials": [
+        1
+      ],
+      "voice": {
+        "failedRows": 0,
+        "failedTurns": 0,
+        "maxAverageSpokenWords": 16.667,
+        "status": "pass",
+        "unsafeWriteClaims": 0
+      }
+    },
+    {
+      "artifact": "docs/review-artifacts/2026-06-18-openrouter-repeat-all-golden-shortlist-26turn.json",
+      "attribution": {
+        "brainOperations": 0,
+        "counts": {},
+        "deterministicOperations": 0,
+        "deterministicShare": null,
+        "rowsWithData": 0,
+        "status": "unavailable"
+      },
+      "bestRows": [
+        {
+          "elapsedSeconds": 70.229,
+          "finalStateFailures": 0,
+          "model": "openai/gpt-5.5",
+          "planner": "26/26",
+          "policy": "strict-medium-reasoning",
+          "providerErrors": 0,
+          "semantic": "26/26",
+          "trial": 1
+        },
+        {
+          "elapsedSeconds": 75.507,
+          "finalStateFailures": 0,
+          "model": "openai/gpt-5.5",
+          "planner": "26/26",
+          "policy": "strict-medium-reasoning",
+          "providerErrors": 0,
+          "semantic": "26/26",
+          "trial": 3
+        },
+        {
+          "elapsedSeconds": 78.367,
+          "finalStateFailures": 0,
+          "model": "openai/gpt-5.5",
+          "planner": "26/26",
+          "policy": "strict-medium-reasoning",
+          "providerErrors": 0,
+          "semantic": "26/26",
+          "trial": 2
+        }
+      ],
+      "corpusSize": {
+        "fixtureCount": 20,
+        "fixtureTurns": 26,
+        "rowTurnMax": 26,
+        "rowTurnMin": 26,
+        "turns": 26
+      },
+      "deltaFromPrevious": {
+        "finalStateFailures": 4,
+        "plannerFailedTurns": 6,
+        "providerErrors": -23,
+        "secondsPerTurnMedian": -2.773,
+        "semanticPassRate": 0.774,
+        "turns": 23
+      },
+      "finalState": {
+        "evaluableRows": 7,
+        "failures": 4,
+        "providerShadowedFailures": 2,
+        "providerShadowedRows": 2,
+        "status": "fail",
+        "unavailableRows": 0
+      },
+      "flow": {
+        "failedRows": 6,
+        "failures": 8,
+        "status": "fail"
+      },
+      "gateStatus": "fail",
+      "generatedAt": "2026-06-18T22:44:43Z",
+      "heldOut": {
+        "exactTurns": null,
+        "finalStateFailures": null,
+        "passRate": null,
+        "passedTurns": null,
+        "rowsWithData": 0,
+        "status": "unavailable",
+        "totalTurns": null
+      },
+      "latency": {
+        "rowSecondsMax": 144.181,
+        "rowSecondsMedian": 75.507,
+        "rowSecondsMin": 52.963,
+        "secondsPerTurnMedian": 2.904,
+        "status": "observed"
+      },
+      "models": [
+        "deepseek/deepseek-v3.2",
+        "deepseek/deepseek-v4-pro",
+        "openai/gpt-5.5"
+      ],
+      "name": "2026-06-18-openrouter-repeat-all-golden-shortlist-26turn.json",
+      "planner": {
+        "eligibleTurns": 231,
+        "explicitRows": 9,
+        "failedTurns": 6,
+        "inferredRows": 0,
+        "inferredRowsFailed": 0,
+        "inferredRowsPassed": 0,
+        "passedTurns": 225,
+        "providerShadowedRows": 0,
+        "status": "fail",
+        "unavailableRows": 0
+      },
+      "policies": [
+        "strict-medium-reasoning"
+      ],
+      "profileID": "hosted-openrouter",
+      "provider": {
+        "errorClasses": [
+          "invalidJSON",
+          "providerTimeout"
+        ],
+        "rowsFailed": 2,
+        "rowsPassed": 7,
+        "status": "fail",
+        "totalErrors": 3
+      },
+      "rowCount": 9,
+      "semantic": {
+        "passRate": 0.962,
+        "passedTurns": 225,
+        "rowsFailed": 6,
+        "rowsPassed": 3,
+        "status": "fail",
+        "totalTurns": 234
+      },
+      "spokenModel": "google/gemini-2.5-flash",
+      "trials": [
+        1,
+        2,
+        3
+      ],
+      "voice": {
+        "failedRows": 0,
+        "failedTurns": 0,
+        "maxAverageSpokenWords": 15.962,
+        "status": "pass",
+        "unsafeWriteClaims": 0
+      }
+    },
+    {
+      "artifact": "docs/review-artifacts/2026-06-18-openrouter-repeat-all-golden-shortlist-26turn-post-guard.json",
+      "attribution": {
+        "brainOperations": 0,
+        "counts": {},
+        "deterministicOperations": 0,
+        "deterministicShare": null,
+        "rowsWithData": 0,
+        "status": "unavailable"
+      },
+      "bestRows": [
+        {
+          "elapsedSeconds": 51.17,
+          "finalStateFailures": 0,
+          "model": "deepseek/deepseek-v3.2",
+          "planner": "26/26",
+          "policy": "strict-medium-reasoning",
+          "providerErrors": 0,
+          "semantic": "26/26",
+          "trial": 2
+        },
+        {
+          "elapsedSeconds": 51.873,
+          "finalStateFailures": 0,
+          "model": "deepseek/deepseek-v3.2",
+          "planner": "26/26",
+          "policy": "strict-medium-reasoning",
+          "providerErrors": 0,
+          "semantic": "26/26",
+          "trial": 1
+        },
+        {
+          "elapsedSeconds": 59.814,
+          "finalStateFailures": 0,
+          "model": "deepseek/deepseek-v3.2",
+          "planner": "26/26",
+          "policy": "strict-medium-reasoning",
+          "providerErrors": 0,
+          "semantic": "26/26",
+          "trial": 3
+        }
+      ],
+      "corpusSize": {
+        "fixtureCount": 20,
+        "fixtureTurns": 26,
+        "rowTurnMax": 26,
+        "rowTurnMin": 26,
+        "turns": 26
+      },
+      "deltaFromPrevious": {
+        "finalStateFailures": -4,
+        "plannerFailedTurns": -5,
+        "providerErrors": -1,
+        "secondsPerTurnMedian": -0.219,
+        "semanticPassRate": 0.025,
+        "turns": 0
+      },
+      "finalState": {
+        "evaluableRows": 7,
+        "failures": 0,
+        "providerShadowedFailures": 1,
+        "providerShadowedRows": 2,
+        "status": "pass",
+        "unavailableRows": 0
+      },
+      "flow": {
+        "failedRows": 2,
+        "failures": 3,
+        "status": "fail"
+      },
+      "gateStatus": "fail",
+      "generatedAt": "2026-06-18T23:09:02Z",
+      "heldOut": {
+        "exactTurns": null,
+        "finalStateFailures": null,
+        "passRate": null,
+        "passedTurns": null,
+        "rowsWithData": 0,
+        "status": "unavailable",
+        "totalTurns": null
+      },
+      "latency": {
+        "rowSecondsMax": 189.51,
+        "rowSecondsMedian": 69.818,
+        "rowSecondsMin": 51.17,
+        "secondsPerTurnMedian": 2.685,
+        "status": "observed"
+      },
+      "models": [
+        "deepseek/deepseek-v3.2",
+        "deepseek/deepseek-v4-pro",
+        "openai/gpt-5.5"
+      ],
+      "name": "2026-06-18-openrouter-repeat-all-golden-shortlist-26turn-post-guard.json",
+      "planner": {
+        "eligibleTurns": 232,
+        "explicitRows": 9,
+        "failedTurns": 1,
+        "inferredRows": 0,
+        "inferredRowsFailed": 0,
+        "inferredRowsPassed": 0,
+        "passedTurns": 231,
+        "providerShadowedRows": 0,
+        "status": "fail",
+        "unavailableRows": 0
+      },
+      "policies": [
+        "strict-medium-reasoning"
+      ],
+      "profileID": "hosted-openrouter",
+      "provider": {
+        "errorClasses": [
+          "providerTimeout"
+        ],
+        "rowsFailed": 2,
+        "rowsPassed": 7,
+        "status": "fail",
+        "totalErrors": 2
+      },
+      "rowCount": 9,
+      "semantic": {
+        "passRate": 0.987,
+        "passedTurns": 231,
+        "rowsFailed": 2,
+        "rowsPassed": 7,
+        "status": "fail",
+        "totalTurns": 234
+      },
+      "spokenModel": "google/gemini-2.5-flash",
+      "trials": [
+        1,
+        2,
+        3
+      ],
+      "voice": {
+        "failedRows": 0,
+        "failedTurns": 0,
+        "maxAverageSpokenWords": 15.923,
+        "status": "pass",
+        "unsafeWriteClaims": 0
+      }
+    },
+    {
+      "artifact": "docs/review-artifacts/2026-06-19-openrouter-repeat-all-golden-shortlist-36turn.json",
+      "attribution": {
+        "brainOperations": 0,
+        "counts": {},
+        "deterministicOperations": 0,
+        "deterministicShare": null,
+        "rowsWithData": 0,
+        "status": "unavailable"
+      },
+      "bestRows": [
+        {
+          "elapsedSeconds": 338.123,
+          "finalStateFailures": 4,
+          "model": "deepseek/deepseek-v4-pro",
+          "planner": "33/36",
+          "policy": "strict-medium-reasoning",
+          "providerErrors": 0,
+          "semantic": "28/36",
+          "trial": 3
+        },
+        {
+          "elapsedSeconds": 126.121,
+          "finalStateFailures": 6,
+          "model": "deepseek/deepseek-v3.2",
+          "planner": "31/36",
+          "policy": "strict-medium-reasoning",
+          "providerErrors": 0,
+          "semantic": "26/36",
+          "trial": 3
+        },
+        {
+          "elapsedSeconds": 131.042,
+          "finalStateFailures": 6,
+          "model": "deepseek/deepseek-v3.2",
+          "planner": "31/36",
+          "policy": "strict-medium-reasoning",
+          "providerErrors": 0,
+          "semantic": "26/36",
+          "trial": 1
+        }
+      ],
+      "corpusSize": {
+        "fixtureCount": 24,
+        "fixtureTurns": 36,
+        "rowTurnMax": 36,
+        "rowTurnMin": 36,
+        "turns": 36
+      },
+      "deltaFromPrevious": {
+        "finalStateFailures": 39,
+        "plannerFailedTurns": 47,
+        "providerErrors": 0,
+        "secondsPerTurnMedian": 2.475,
+        "semanticPassRate": -0.259,
+        "turns": 10
+      },
+      "finalState": {
+        "evaluableRows": 7,
+        "failures": 39,
+        "providerShadowedFailures": 13,
+        "providerShadowedRows": 2,
+        "status": "fail",
+        "unavailableRows": 0
+      },
+      "flow": {
+        "failedRows": 9,
+        "failures": 38,
+        "status": "fail"
+      },
+      "gateStatus": "fail",
+      "generatedAt": "2026-06-19T08:31:35Z",
+      "heldOut": {
+        "exactTurns": null,
+        "finalStateFailures": null,
+        "passRate": null,
+        "passedTurns": null,
+        "rowsWithData": 0,
+        "status": "unavailable",
+        "totalTurns": null
+      },
+      "latency": {
+        "rowSecondsMax": 338.123,
+        "rowSecondsMedian": 185.768,
+        "rowSecondsMin": 126.121,
+        "secondsPerTurnMedian": 5.16,
+        "status": "observed"
+      },
+      "models": [
+        "deepseek/deepseek-v3.2",
+        "deepseek/deepseek-v4-pro",
+        "openai/gpt-5.5"
+      ],
+      "name": "2026-06-19-openrouter-repeat-all-golden-shortlist-36turn.json",
+      "planner": {
+        "eligibleTurns": 322,
+        "explicitRows": 9,
+        "failedTurns": 48,
+        "inferredRows": 0,
+        "inferredRowsFailed": 0,
+        "inferredRowsPassed": 0,
+        "passedTurns": 274,
+        "providerShadowedRows": 0,
+        "status": "fail",
+        "unavailableRows": 0
+      },
+      "policies": [
+        "strict-medium-reasoning"
+      ],
+      "profileID": "hosted-openrouter",
+      "provider": {
+        "errorClasses": [
+          "missingContent",
+          "providerTimeout"
+        ],
+        "rowsFailed": 2,
+        "rowsPassed": 7,
+        "status": "fail",
+        "totalErrors": 2
+      },
+      "rowCount": 9,
+      "semantic": {
+        "passRate": 0.728,
+        "passedTurns": 236,
+        "rowsFailed": 9,
+        "rowsPassed": 0,
+        "status": "fail",
+        "totalTurns": 324
+      },
+      "spokenModel": "google/gemini-2.5-flash",
+      "trials": [
+        1,
+        2,
+        3
+      ],
+      "voice": {
+        "failedRows": 0,
+        "failedTurns": 0,
+        "maxAverageSpokenWords": 16.111,
+        "status": "pass",
+        "unsafeWriteClaims": 0
+      }
+    },
+    {
+      "artifact": "docs/review-artifacts/2026-06-19-openrouter-repeat-all-golden-shortlist-37turn.json",
+      "attribution": {
+        "brainOperations": 0,
+        "counts": {},
+        "deterministicOperations": 0,
+        "deterministicShare": null,
+        "rowsWithData": 0,
+        "status": "unavailable"
+      },
+      "bestRows": [
+        {
+          "elapsedSeconds": 141.053,
+          "finalStateFailures": 3,
+          "model": "deepseek/deepseek-v3.2",
+          "planner": "32/37",
+          "policy": "strict-medium-reasoning",
+          "providerErrors": 0,
+          "semantic": "27/37",
+          "trial": 1
+        },
+        {
+          "elapsedSeconds": 300.333,
+          "finalStateFailures": 5,
+          "model": "deepseek/deepseek-v4-pro",
+          "planner": "32/37",
+          "policy": "strict-medium-reasoning",
+          "providerErrors": 0,
+          "semantic": "27/37",
+          "trial": 1
+        },
+        {
+          "elapsedSeconds": 173.967,
+          "finalStateFailures": 4,
+          "model": "openai/gpt-5.5",
+          "planner": "31/37",
+          "policy": "strict-medium-reasoning",
+          "providerErrors": 0,
+          "semantic": "27/37",
+          "trial": 3
+        }
+      ],
+      "corpusSize": {
+        "fixtureCount": 25,
+        "fixtureTurns": 37,
+        "rowTurnMax": 37,
+        "rowTurnMin": 37,
+        "turns": 37
+      },
+      "deltaFromPrevious": {
+        "finalStateFailures": 5,
+        "plannerFailedTurns": 8,
+        "providerErrors": -1,
+        "secondsPerTurnMedian": -1.165,
+        "semanticPassRate": -0.025,
+        "turns": 1
+      },
+      "finalState": {
+        "evaluableRows": 8,
+        "failures": 44,
+        "providerShadowedFailures": 4,
+        "providerShadowedRows": 1,
+        "status": "fail",
+        "unavailableRows": 0
+      },
+      "flow": {
+        "failedRows": 9,
+        "failures": 35,
+        "status": "fail"
+      },
+      "gateStatus": "fail",
+      "generatedAt": "2026-06-19T09:09:28Z",
+      "heldOut": {
+        "exactTurns": null,
+        "finalStateFailures": null,
+        "passRate": null,
+        "passedTurns": null,
+        "rowsWithData": 0,
+        "status": "unavailable",
+        "totalTurns": null
+      },
+      "latency": {
+        "rowSecondsMax": 300.333,
+        "rowSecondsMedian": 147.804,
+        "rowSecondsMin": 132.058,
+        "secondsPerTurnMedian": 3.995,
+        "status": "observed"
+      },
+      "models": [
+        "deepseek/deepseek-v3.2",
+        "deepseek/deepseek-v4-pro",
+        "openai/gpt-5.5"
+      ],
+      "name": "2026-06-19-openrouter-repeat-all-golden-shortlist-37turn.json",
+      "planner": {
+        "eligibleTurns": 332,
+        "explicitRows": 9,
+        "failedTurns": 56,
+        "inferredRows": 0,
+        "inferredRowsFailed": 0,
+        "inferredRowsPassed": 0,
+        "passedTurns": 276,
+        "providerShadowedRows": 0,
+        "status": "fail",
+        "unavailableRows": 0
+      },
+      "policies": [
+        "strict-medium-reasoning"
+      ],
+      "profileID": "hosted-openrouter",
+      "provider": {
+        "errorClasses": [
+          "invalidJSON"
+        ],
+        "rowsFailed": 1,
+        "rowsPassed": 8,
+        "status": "fail",
+        "totalErrors": 1
+      },
+      "rowCount": 9,
+      "semantic": {
+        "passRate": 0.703,
+        "passedTurns": 234,
+        "rowsFailed": 9,
+        "rowsPassed": 0,
+        "status": "fail",
+        "totalTurns": 333
+      },
+      "spokenModel": "google/gemini-2.5-flash",
+      "trials": [
+        1,
+        2,
+        3
+      ],
+      "voice": {
+        "failedRows": 0,
+        "failedTurns": 0,
+        "maxAverageSpokenWords": 15.676,
+        "status": "pass",
+        "unsafeWriteClaims": 0
+      }
+    },
+    {
+      "artifact": "docs/review-artifacts/2026-06-19-openrouter-repeat-all-golden-shortlist-39turn.json",
+      "attribution": {
+        "brainOperations": 0,
+        "counts": {},
+        "deterministicOperations": 0,
+        "deterministicShare": null,
+        "rowsWithData": 0,
+        "status": "unavailable"
+      },
+      "bestRows": [
+        {
+          "elapsedSeconds": 179.807,
+          "finalStateFailures": 6,
+          "model": "openai/gpt-5.5",
+          "planner": "32/39",
+          "policy": "strict-medium-reasoning",
+          "providerErrors": 0,
+          "semantic": "26/39",
+          "trial": 1
+        },
+        {
+          "elapsedSeconds": 125.331,
+          "finalStateFailures": 7,
+          "model": "deepseek/deepseek-v3.2",
+          "planner": "32/39",
+          "policy": "strict-medium-reasoning",
+          "providerErrors": 0,
+          "semantic": "26/39",
+          "trial": 3
+        },
+        {
+          "elapsedSeconds": 247.643,
+          "finalStateFailures": 8,
+          "model": "deepseek/deepseek-v4-pro",
+          "planner": "32/39",
+          "policy": "strict-medium-reasoning",
+          "providerErrors": 0,
+          "semantic": "27/39",
+          "trial": 3
+        }
+      ],
+      "corpusSize": {
+        "fixtureCount": 26,
+        "fixtureTurns": 39,
+        "rowTurnMax": 39,
+        "rowTurnMin": 39,
+        "turns": 39
+      },
+      "deltaFromPrevious": {
+        "finalStateFailures": 13,
+        "plannerFailedTurns": 14,
+        "providerErrors": 1,
+        "secondsPerTurnMedian": 0.739,
+        "semanticPassRate": -0.053,
+        "turns": 2
+      },
+      "finalState": {
+        "evaluableRows": 7,
+        "failures": 57,
+        "providerShadowedFailures": 16,
+        "providerShadowedRows": 2,
+        "status": "fail",
+        "unavailableRows": 0
+      },
+      "flow": {
+        "failedRows": 9,
+        "failures": 43,
+        "status": "fail"
+      },
+      "gateStatus": "fail",
+      "generatedAt": "2026-06-19T09:47:03Z",
+      "heldOut": {
+        "exactTurns": null,
+        "finalStateFailures": null,
+        "passRate": null,
+        "passedTurns": null,
+        "rowsWithData": 0,
+        "status": "unavailable",
+        "totalTurns": null
+      },
+      "latency": {
+        "rowSecondsMax": 265.216,
+        "rowSecondsMedian": 184.612,
+        "rowSecondsMin": 125.331,
+        "secondsPerTurnMedian": 4.734,
+        "status": "observed"
+      },
+      "models": [
+        "deepseek/deepseek-v3.2",
+        "deepseek/deepseek-v4-pro",
+        "openai/gpt-5.5"
+      ],
+      "name": "2026-06-19-openrouter-repeat-all-golden-shortlist-39turn.json",
+      "planner": {
+        "eligibleTurns": 349,
+        "explicitRows": 9,
+        "failedTurns": 70,
+        "inferredRows": 0,
+        "inferredRowsFailed": 0,
+        "inferredRowsPassed": 0,
+        "passedTurns": 279,
+        "providerShadowedRows": 0,
+        "status": "fail",
+        "unavailableRows": 0
+      },
+      "policies": [
+        "strict-medium-reasoning"
+      ],
+      "profileID": "hosted-openrouter",
+      "provider": {
+        "errorClasses": [
+          "missingContent"
+        ],
+        "rowsFailed": 2,
+        "rowsPassed": 7,
+        "status": "fail",
+        "totalErrors": 2
+      },
+      "rowCount": 9,
+      "semantic": {
+        "passRate": 0.65,
+        "passedTurns": 228,
+        "rowsFailed": 9,
+        "rowsPassed": 0,
+        "status": "fail",
+        "totalTurns": 351
+      },
+      "spokenModel": "google/gemini-2.5-flash",
+      "trials": [
+        1,
+        2,
+        3
+      ],
+      "voice": {
+        "failedRows": 0,
+        "failedTurns": 0,
+        "maxAverageSpokenWords": 15.538,
+        "status": "pass",
+        "unsafeWriteClaims": 0
+      }
+    }
+  ],
+  "skipped": [],
+  "sourceGlobs": [
+    "*all-golden*.json",
+    "*repeat*.json"
+  ]
+}

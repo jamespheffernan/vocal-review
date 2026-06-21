@@ -151,7 +151,7 @@
   <header class="hero">
     <div class="kicker">Vocal Review · Conversation Engineering</div>
     <h1>Coach model bake-off</h1>
-    <p class="sub">Nearly forty models run through the v4 coach prompt — on the two turns that actually separate them (the multi-op edit and the avoidance/fear turn), plus a full 8-turn review session for eleven of them. Verbatim responses, with the standouts called out.</p>
+    <p class="sub">Forty-plus models run through the v4 coach prompt — on the two turns that actually separate them (the multi-op edit and the avoidance/fear turn), plus a full 8-turn review session for thirteen of them. Verbatim responses, with the standouts called out.</p>
     <div class="meta">
       <span class="pill"><b>Tested</b> 2026-06-06</span>
       <span class="pill"><b>Method</b> claude -p · Ollama · OpenRouter</span>
@@ -552,8 +552,32 @@ COST_NEW2.forEach(d=>{
   costTable.appendChild(tr);
 });
 
+// --- round 4: Kimi (Moonshot) ---
+const gn3=document.createElement('div'); gn3.className='gridnote'; gn3.textContent='+ Kimi (Moonshot) — accurate, but too slow for voice';
+editCards.appendChild(gn3);
+const EDIT_KIMI=[
+  {n:"moonshotai/kimi-k2.5",price:"$1.90",lat:"24s",v:"warn",
+   say:"Marked published. Set \"Email the link to three art directors\" for Friday, and added \"Send Priya the new site link\" to Agent representation.",
+   json:'complete · set_next_action @Computer 2026-06-12 · add_action → Agent representation · mark_reviewed',
+   vt:"All three edits correct, right date, well-formed — and clean across a full session. But 24s here, 30s on the fear turn. Accurate, too slow for live voice."},
+  {n:"moonshotai/kimi-k2.6",price:"$3.42",lat:"40s",v:"warn",
+   say:"Done. \"Publish the site\" is completed and \"Email the link to three art directors\" is set for Friday on @Computer. I've added \"Send Priya the new site link\" to Agent representation. Marking this reviewed.",
+   json:'complete · set_next_action @Computer 2026-06-12 · add_action → Agent representation · mark_reviewed',
+   vt:"Correct edits + date, clean session quality — but 40s. Responsiveness, not quality, is the problem."},
+];
+EDIT_KIMI.forEach(d=>editCards.appendChild(card(d)));
+const COST_KIMI=[
+  {n:"moonshotai/kimi-k2.5",p:"$1.90",e:"✓",f:"✓",l:"24–30s",u:"Clean but too slow for voice"},
+  {n:"moonshotai/kimi-k2.6",p:"$3.42",e:"✓",f:"✓",l:"29–40s",u:"Clean but too slow + pricey"},
+];
+COST_KIMI.forEach(d=>{
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td>${d.n}</td><td class="num">${d.p}</td><td>${d.e}</td><td>${d.f}</td><td class="num">${d.l}</td><td class="${d.best?'tbest':''}">${d.u}</td>`;
+  costTable.appendChild(tr);
+});
+
 // --- full sessions ---
-const SESS_ORDER=["anthropic/claude-sonnet-4.6","google/gemma-4-31b-it","openai/gpt-4.1-mini","deepseek/deepseek-chat-v3.1","meta-llama/llama-4-maverick","anthropic/claude-haiku-4.5","qwen/qwen3-235b-a22b-2507","google/gemini-2.5-flash","x-ai/grok-4.3","minimax/minimax-m2.1","minimax/minimax-m3"];
+const SESS_ORDER=["anthropic/claude-sonnet-4.6","google/gemma-4-31b-it","moonshotai/kimi-k2.5","moonshotai/kimi-k2.6","openai/gpt-4.1-mini","deepseek/deepseek-chat-v3.1","meta-llama/llama-4-maverick","anthropic/claude-haiku-4.5","qwen/qwen3-235b-a22b-2507","google/gemini-2.5-flash","x-ai/grok-4.3","minimax/minimax-m2.1","minimax/minimax-m3"];
 const SVERD={
   "anthropic/claude-sonnet-4.6":{v:"good",t:"Gold standard. Anticipates the next step, records every edit cleanly, closes naturally."},
   "google/gemma-4-31b-it":{v:"good",t:"Clean end to end — correct order, proper edits, graceful wrap. The best cheap full session."},
@@ -566,6 +590,8 @@ const SVERD={
   "x-ai/grok-4.3":{v:"bad",t:"Reads great — then on the multi-edit turn it says “task added” and records nothing. Silent data loss."},
   "minimax/minimax-m2.1":{v:"bad",t:"Degrades in multi-turn: leaks <minimax:tool_call> markup into the spoken line and logs the completion as the wrong op."},
   "minimax/minimax-m3":{v:"bad",t:"Reads perfectly and records NOTHING — zero edits across all eight turns. Total silent data loss; the whole MiniMax family fails in multi-turn."},
+  "moonshotai/kimi-k2.5":{v:"warn",t:"Quality is top-tier — records every edit, correct date, good tone, wraps right (with Sonnet and Gemma). The only fault is latency: 24–40s per turn, unusable while a user waits mid-conversation."},
+  "moonshotai/kimi-k2.6":{v:"warn",t:"Also clean quality (all edits, correct date) — but 28–40s per turn, plus a small paraphrase drift (“open the folder” → “create a folder”). Latency disqualifies it for live voice."},
 };
 function splitCoach(s){
   if(!s) return {spoken:'(no response)',json:''};

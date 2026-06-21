@@ -26,8 +26,10 @@ DEFAULT_THRESHOLD = 0.8
 DEFAULT_TRIALS = 5
 
 PROMPT_AND_SCHEMA_DEPS = [
-  ROOT / "docs/coach/coach-system-prompt-v4.txt",
+  ROOT / "docs/coach/coach-system-prompt-v5.txt",
+  ROOT / "docs/coach/turn-module-review-opening.txt",
   ROOT / "docs/coach/turn-module-inbox-processing.txt",
+  ROOT / "VocalReviewIntegrations/LLM/GoldenEditExemplarSelector.swift",
   ROOT / "VocalReviewIntegrations/LLM/OpenRouterCoachBrain.swift",
   ROOT / "VocalReviewIntegrations/LLM/OpenRouterRequestPolicy.swift",
   ROOT / "VocalReviewIntegrations/LLM/SubmitTurnJSONSchema.swift",
@@ -61,6 +63,7 @@ def main() -> int:
       trials=trials,
       threshold=args.semantic_pass_rate_threshold,
       deterministic_policy_mode=args.deterministic_policy_mode,
+      exemplar_count=args.exemplar_count,
       replay_binary=replay_binary,
     )
   except Exception as error:
@@ -94,6 +97,7 @@ def main() -> int:
     print(f"manifest: {path_for_report(manifest_path)}")
     print(f"trials: {trials}")
     print(f"deterministic-policy-mode: {args.deterministic_policy_mode}")
+    print(f"openrouter-exemplar-count: {args.exemplar_count}")
     print(f"replay-binary: {replay_binary['path']}")
     print(f"replay-binary-sha256: {replay_binary['sha256']}")
     print(f"credential-source: {credential_source}")
@@ -160,11 +164,14 @@ def main() -> int:
     print(f"cache-key: {cache_key}")
     print(f"trials: {trials}")
     print(f"deterministic-policy-mode: {args.deterministic_policy_mode}")
+    print(f"openrouter-exemplar-count: {args.exemplar_count}")
     print(f"replay-binary: {replay_binary['path']}")
     print(f"replay-binary-sha256: {replay_binary['sha256']}")
     print(f"credential-source: {credential_source}")
     print("command: " + " ".join(command))
-    result = run_command(command, args.timeout_seconds, credential_environment)
+    replay_environment = dict(credential_environment or {})
+    replay_environment["VOCAL_REVIEW_OPENROUTER_EXEMPLAR_COUNT"] = str(args.exemplar_count)
+    result = run_command(command, args.timeout_seconds, replay_environment)
 
     artifacts_exist = tmp_json.exists() and tmp_md.exists()
     if artifacts_exist:
@@ -206,6 +213,7 @@ def main() -> int:
           "trials": trials,
           "semanticPassRateThreshold": args.semantic_pass_rate_threshold,
           "deterministicPolicyMode": args.deterministic_policy_mode,
+          "openRouterExemplarCount": args.exemplar_count,
           "credentialSource": credential_source,
           "replayBinary": replay_binary,
           "dependencies": cache_payload["dependencies"],
@@ -244,12 +252,23 @@ def parse_args() -> argparse.Namespace:
   parser.add_argument("--print-cache-key", action="store_true")
   parser.add_argument("--dry-run", "--setup-check", dest="dry_run", action="store_true")
   parser.add_argument(
+    "--exemplar-count",
+    type=int,
+    default=None,
+    help="Number of non-held-out golden edit examples to inject into the OpenRouter edit lane. Use 0 to disable.",
+  )
+  parser.add_argument(
     "--reuse-failure-cache",
     action="store_true",
     help="Allow cached provider-error or unclassified failed artifacts to satisfy the gate.",
   )
   parser.add_argument("--timeout-seconds", type=int, default=3600)
-  return parser.parse_args()
+  args = parser.parse_args()
+  if args.exemplar_count is None:
+    args.exemplar_count = environment_int("VOCAL_REVIEW_OPENROUTER_EXEMPLAR_COUNT", 0)
+  if args.exemplar_count < 0:
+    parser.error("--exemplar-count must be zero or a positive integer")
+  return args
 
 
 def resolve_path(value: str | Path) -> Path:
@@ -272,11 +291,12 @@ def build_cache_key(
   trials: int,
   threshold: float,
   deterministic_policy_mode: str,
+  exemplar_count: int,
   replay_binary: dict[str, Any],
 ) -> tuple[str, dict[str, Any]]:
   dependencies = dependency_hashes(matrix_path, manifest_path, manifest)
   key_payload = {
-    "version": 2,
+    "version": 3,
     "matrix": canonical_json(matrix_config),
     "models": matrix_config.get("models", []),
     "policies": matrix_config.get("policies", []),
@@ -284,6 +304,7 @@ def build_cache_key(
     "trials": trials,
     "semanticPassRateThreshold": threshold,
     "deterministicPolicyMode": deterministic_policy_mode,
+    "openRouterExemplarCount": exemplar_count,
     "replayBinary": {
       "sha256": replay_binary["sha256"],
     },
@@ -526,6 +547,13 @@ def safe_int(value: Any, default: int) -> int:
     return int(value)
   except (TypeError, ValueError):
     return default
+
+
+def environment_int(name: str, default: int) -> int:
+  raw_value = os.environ.get(name)
+  if raw_value is None or raw_value == "":
+    return default
+  return safe_int(raw_value, default)
 
 
 def append_stderr(existing: str, message: str) -> str:

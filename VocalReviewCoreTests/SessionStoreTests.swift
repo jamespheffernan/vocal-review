@@ -73,9 +73,14 @@ final class SessionStoreTests: XCTestCase {
         "displayName": "Fixture Offline",
         "developmentOnly": "false",
         "spokenProviderID": "fixture",
+        "spokenModelID": "fixture",
         "editProviderID": "fixture",
+        "editModelID": "fixture",
         "promptVersion": "coach-system-prompt-v4",
-        "schemaVersion": "submit-turn-v1"
+        "schemaVersion": "submit-turn-v1",
+        "timeoutSeconds": "45.0",
+        "fallbackPolicy": "none",
+        "deterministicPolicyMode": "enabled"
       ]
     )
     session.recordEvent(
@@ -108,6 +113,9 @@ final class SessionStoreTests: XCTestCase {
     XCTAssertTrue(audit.contains("## Event Timeline"))
     XCTAssertTrue(audit.contains("## Provider Profile"))
     XCTAssertTrue(audit.contains("fixture-offline"))
+    XCTAssertTrue(audit.contains("Spoken brain: `fixture` / `fixture`"))
+    XCTAssertTrue(audit.contains("Edit brain: `fixture` / `fixture`"))
+    XCTAssertTrue(audit.contains("Deterministic policy: `enabled`"))
     XCTAssertTrue(audit.contains("## Provider Trace Summary"))
     XCTAssertTrue(audit.contains("Trace count: 1"))
     XCTAssertTrue(audit.contains("submitTurn"))

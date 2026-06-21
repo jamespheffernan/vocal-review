@@ -9,9 +9,13 @@ public struct ProviderTrace: Codable, Equatable, Identifiable, Sendable {
   public var modelID: String?
   public var promptVersion: String
   public var schemaVersion: String
+  public var requestPolicyID: String?
+  public var statusCode: Int?
+  public var errorClass: String?
   public var latencyMilliseconds: Double
   public var outcome: ProviderTraceOutcome
   public var outputCharacters: Int?
+  public var responseExcerpt: String?
   public var errorDescription: String?
 
   public init(
@@ -23,9 +27,13 @@ public struct ProviderTrace: Codable, Equatable, Identifiable, Sendable {
     modelID: String?,
     promptVersion: String,
     schemaVersion: String,
+    requestPolicyID: String? = nil,
+    statusCode: Int? = nil,
+    errorClass: String? = nil,
     latencyMilliseconds: Double,
     outcome: ProviderTraceOutcome,
     outputCharacters: Int? = nil,
+    responseExcerpt: String? = nil,
     errorDescription: String? = nil
   ) {
     self.id = id
@@ -36,9 +44,13 @@ public struct ProviderTrace: Codable, Equatable, Identifiable, Sendable {
     self.modelID = modelID
     self.promptVersion = promptVersion
     self.schemaVersion = schemaVersion
+    self.requestPolicyID = requestPolicyID
+    self.statusCode = statusCode
+    self.errorClass = errorClass
     self.latencyMilliseconds = latencyMilliseconds
     self.outcome = outcome
     self.outputCharacters = outputCharacters
+    self.responseExcerpt = responseExcerpt
     self.errorDescription = errorDescription
   }
 
@@ -48,11 +60,15 @@ public struct ProviderTrace: Codable, Equatable, Identifiable, Sendable {
       "providerID": providerID,
       "component": component.rawValue,
       "modelID": modelID ?? "",
+      "requestPolicyID": requestPolicyID ?? "",
       "promptVersion": promptVersion,
       "schemaVersion": schemaVersion,
+      "statusCode": statusCode.map(String.init) ?? "",
+      "errorClass": errorClass ?? "",
       "latencyMilliseconds": String(format: "%.1f", latencyMilliseconds),
       "outcome": outcome.rawValue,
       "outputCharacters": outputCharacters.map(String.init) ?? "",
+      "responseExcerpt": responseExcerpt ?? "",
       "error": errorDescription ?? ""
     ]
   }

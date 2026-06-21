@@ -22,7 +22,7 @@ public struct OperationProposal: Codable, Equatable, Sendable {
     status: ProjectStatus? = nil,
     tags: [String]? = nil,
     needsConfirmation: Bool = false,
-    confidence: Double
+    confidence: Double = 1.0
   ) {
     self.op = op
     self.targetRef = targetRef
@@ -33,7 +33,7 @@ public struct OperationProposal: Codable, Equatable, Sendable {
     self.status = status
     self.tags = tags
     self.needsConfirmation = needsConfirmation
-    self.confidence = confidence
+    self.confidence = Self.clampedConfidence(confidence)
   }
 
   enum CodingKeys: String, CodingKey {
@@ -60,7 +60,11 @@ public struct OperationProposal: Codable, Equatable, Sendable {
     status = try container.decodeOptionalProjectStatusOrBlank(forKey: .status)
     tags = try container.decodeIfPresent([String].self, forKey: .tags)
     needsConfirmation = try container.decodeIfPresent(Bool.self, forKey: .needsConfirmation) ?? false
-    confidence = try container.decode(Double.self, forKey: .confidence)
+    confidence = Self.clampedConfidence(try container.decodeIfPresent(Double.self, forKey: .confidence) ?? 1.0)
+  }
+
+  private static func clampedConfidence(_ value: Double) -> Double {
+    min(max(value, 0), 1)
   }
 }
 

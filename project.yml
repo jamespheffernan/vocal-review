@@ -78,6 +78,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.jamesheffernan.VocalReviewReplay
+        CODE_SIGN_ENTITLEMENTS: VocalReview/VocalReview.entitlements
         LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path"
   VocalReviewTests:
     type: bundle.unit-test

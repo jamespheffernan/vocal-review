@@ -12,7 +12,7 @@ enum SubmitTurnJSONSchema {
     "properties": .object([
       "operations": .object([
         "type": .string("array"),
-        "items": openRouterOperationSchema
+        "items": openRouterOperationSchema()
       ]),
       "clarifyingQuestion": .object([
         "type": .string("string"),
@@ -20,6 +20,34 @@ enum SubmitTurnJSONSchema {
       ])
     ])
   ])
+
+  static func openRouterEditExtractionSchema(for context: TurnContextEnvelope) -> JSONValue {
+    let targetRefs = Array(context.knownRefs).sorted()
+    let destinationRefs = Array(context.knownDestinationRefs).sorted()
+    let tagValues = context.availableTags.map(\.path).sorted()
+    return .object([
+      "type": .string("object"),
+      "additionalProperties": .bool(false),
+      "required": .array([
+        .string("operations"),
+        .string("clarifyingQuestion")
+      ]),
+      "properties": .object([
+        "operations": .object([
+          "type": .string("array"),
+          "items": openRouterOperationSchema(
+            targetRefs: targetRefs,
+            destinationRefs: destinationRefs,
+            tagValues: tagValues
+          )
+        ]),
+        "clarifyingQuestion": .object([
+          "type": .string("string"),
+          "description": .string("Clarifying question to ask, or an empty string when no question is needed.")
+        ])
+      ])
+    ])
+  }
 
   static let editExtractionSchema: JSONValue = .object([
     "type": .string("object"),
@@ -98,59 +126,106 @@ enum SubmitTurnJSONSchema {
     ])
   ])
 
-  private static let openRouterOperationSchema: JSONValue = .object([
-    "type": .string("object"),
-    "additionalProperties": .bool(false),
-    "required": .array([
-      .string("op"),
-      .string("targetRef"),
-      .string("destinationRef"),
-      .string("title"),
-      .string("text"),
-      .string("date"),
-      .string("status"),
-      .string("tags"),
-      .string("needsConfirmation"),
-      .string("confidence")
-    ]),
-    "properties": .object([
-      "op": .object([
-        "type": .string("string"),
-        "enum": .array(OperationKind.allCases.map { .string($0.rawValue) })
+  private static func openRouterOperationSchema(
+    targetRefs: [String]? = nil,
+    destinationRefs: [String]? = nil,
+    tagValues: [String]? = nil
+  ) -> JSONValue {
+    .object([
+      "type": .string("object"),
+      "additionalProperties": .bool(false),
+      "required": .array([
+        .string("op"),
+        .string("targetRef"),
+        .string("destinationRef"),
+        .string("title"),
+        .string("text"),
+        .string("date"),
+        .string("status"),
+        .string("tags"),
+        .string("needsConfirmation"),
+        .string("confidence")
       ]),
-      "targetRef": .object([
-        "type": .string("string"),
-        "description": .string("Known target ref, or an empty string when absent.")
-      ]),
-      "destinationRef": .object([
-        "type": .string("string"),
-        "description": .string("Known destination ref, or an empty string when absent.")
-      ]),
-      "title": .object([
-        "type": .string("string"),
-        "description": .string("Title text, or an empty string when absent.")
-      ]),
-      "text": .object([
-        "type": .string("string"),
-        "description": .string("Note or body text, or an empty string when absent.")
-      ]),
-      "date": .object([
-        "type": .string("string"),
-        "description": .string("ISO-8601 date string, or an empty string when absent.")
-      ]),
-      "status": .object([
-        "type": .string("string"),
-        "enum": .array(ProjectStatus.allCases.map { .string($0.rawValue) } + [.string("")]),
-        "description": .string("Project status, or an empty string when absent.")
-      ]),
-      "tags": .object([
-        "type": .string("array"),
-        "items": .object(["type": .string("string")])
-      ]),
-      "needsConfirmation": .object(["type": .string("boolean")]),
-      "confidence": .object(["type": .string("number")])
+      "properties": .object([
+        "op": .object([
+          "type": .string("string"),
+          "enum": .array(OperationKind.allCases.map { .string($0.rawValue) })
+        ]),
+        "targetRef": stringSchema(
+          description: "Known target ref, or an empty string when absent.",
+          enumValues: targetRefs.map { enumWithEmpty($0) }
+        ),
+        "destinationRef": stringSchema(
+          description: "Known destination ref, or an empty string when absent.",
+          enumValues: destinationRefs.map { enumWithEmpty($0) }
+        ),
+        "title": .object([
+          "type": .string("string"),
+          "description": .string("Title text, or an empty string when absent.")
+        ]),
+        "text": .object([
+          "type": .string("string"),
+          "description": .string("Note or body text, or an empty string when absent.")
+        ]),
+        "date": .object([
+          "type": .string("string"),
+          "description": .string("ISO-8601 date string, or an empty string when absent.")
+        ]),
+        "status": .object([
+          "type": .string("string"),
+          "enum": .array(ProjectStatus.allCases.map { .string($0.rawValue) } + [.string("")]),
+          "description": .string("Project status, or an empty string when absent.")
+        ]),
+        "tags": tagArraySchema(enumValues: tagValues),
+        "needsConfirmation": .object(["type": .string("boolean")]),
+        "confidence": .object([
+          "type": .string("number"),
+          "minimum": .number(0),
+          "maximum": .number(1),
+          "description": .string("Parse certainty for this operation before STT confidence is applied.")
+        ])
+      ])
     ])
-  ])
+  }
+
+  private static func stringSchema(description: String, enumValues: [String]?) -> JSONValue {
+    var values: [String: JSONValue] = [
+      "type": .string("string"),
+      "description": .string(description)
+    ]
+    if let enumValues {
+      values["enum"] = .array(enumValues.map { .string($0) })
+    }
+    return .object(values)
+  }
+
+  private static func tagArraySchema(enumValues: [String]?) -> JSONValue {
+    var values: [String: JSONValue] = [
+      "type": .string("array")
+    ]
+    if let enumValues {
+      if enumValues.isEmpty {
+        values["maxItems"] = .number(0)
+        values["items"] = .object(["type": .string("string")])
+      } else {
+        values["items"] = .object([
+          "type": .string("string"),
+          "enum": .array(enumValues.map { .string($0) })
+        ])
+      }
+    } else {
+      values["items"] = .object(["type": .string("string")])
+    }
+    return .object(values)
+  }
+
+  private static func enumWithEmpty(_ values: [String]) -> [String] {
+    var deduplicated: [String] = [""]
+    for value in values where !value.isEmpty && !deduplicated.contains(value) {
+      deduplicated.append(value)
+    }
+    return deduplicated
+  }
 }
 
 enum JSONValue: Encodable, Sendable {

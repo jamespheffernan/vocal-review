@@ -1,0 +1,111 @@
+{
+  "corpus" : "single-fixture",
+  "deterministicPolicyMode" : "enabled",
+  "fixturePath" : "Fixtures\/golden-opsets\/june-09-single-action-routing.jsonl",
+  "fixtures" : [
+    {
+      "behaviorTags" : [
+        "single-action-routing",
+        "project-shape-disambiguation"
+      ],
+      "heldOut" : false,
+      "id" : "june-09-single-action-routing",
+      "path" : "Fixtures\/golden-opsets\/june-09-single-action-routing.jsonl",
+      "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-09-redacted-single-action-routing.json",
+      "turns" : 3
+    }
+  ],
+  "generatedAt" : "2026-06-19T13:46:19Z",
+  "profileID" : "hosted-openrouter",
+  "rows" : [
+    {
+      "averageArgumentAccuracy" : 1,
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 14,
+      "averageTargetAccuracy" : 1,
+      "elapsedSeconds" : 31.111618995666504,
+      "exactPassed" : 3,
+      "failedTurns" : [
+
+      ],
+      "finalStateFailures" : 0,
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 14,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "single-action-routing",
+            "project-shape-disambiguation"
+          ],
+          "elapsedSeconds" : 31.111618995666504,
+          "exactPassed" : 3,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-09-single-action-routing",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-09-single-action-routing.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "brain" : 1,
+            "deterministicPreflight" : 1
+          },
+          "plannerEligibleTurns" : 3,
+          "plannerQualityPassedTurns" : 3,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 3,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-09-redacted-single-action-routing.json",
+          "totalTurns" : 3,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "heldOutExactPassed" : 0,
+      "heldOutFinalStateFailures" : 0,
+      "heldOutSemanticPassed" : 0,
+      "heldOutTotalTurns" : 0,
+      "model" : "openai\/gpt-5.5",
+      "operationAttributionCounts" : {
+        "brain" : 1,
+        "deterministicPreflight" : 1
+      },
+      "plannerEligibleTurns" : 3,
+      "plannerQualityPassedTurns" : 3,
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    }
+  ],
+  "semanticPassRateThreshold" : 0.8,
+  "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-09-redacted-single-action-routing.json",
+  "spokenModel" : "google\/gemini-2.5-flash",
+  "verdicts" : [
+    {
+      "brainOperationCount" : 1,
+      "deterministicOperationCount" : 1,
+      "finalStateCleanTrials" : 1,
+      "medianSemanticRate" : 1,
+      "model" : "openai\/gpt-5.5",
+      "passesHostedGate" : true,
+      "perfectSemanticTrials" : 1,
+      "policy" : "strict-medium-reasoning",
+      "providerCleanTrials" : 1,
+      "semanticPassAtK" : 1,
+      "trials" : 1
+    }
+  ]
+}

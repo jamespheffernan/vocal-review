@@ -29,15 +29,15 @@ public struct OpenRouterRequestPolicy: Codable, Equatable, Sendable {
     return OpenRouterRequestPolicy(id: id)
   }
 
-  var strictSchema: Bool {
+  public var strictSchema: Bool {
     id != .jsonModeFallback
   }
 
-  var requireParameters: Bool {
+  public var requireParameters: Bool {
     id != .jsonModeFallback
   }
 
-  var reasoningEffort: String? {
+  public var reasoningEffort: String? {
     switch id {
     case .strictLowReasoning:
       "low"
@@ -48,7 +48,7 @@ public struct OpenRouterRequestPolicy: Codable, Equatable, Sendable {
     }
   }
 
-  var sendsReasoning: Bool {
+  public var sendsReasoning: Bool {
     switch id {
     case .schemaNoReasoningParam, .jsonModeFallback:
       false

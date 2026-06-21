@@ -1,9 +1,20 @@
-node_modules/
+.DS_Store
 .env
 .env.*
-!.env.example
 *.log
-dist/
-coverage/
+
+# Xcode
+DerivedData/
+*.xcuserstate
+xcuserdata/
+
+# Generated/local data
 .sessions/
-.DS_Store
+__pycache__/
+.cache/
+build/
+dist/
+
+# Local tooling artifacts
+.claude/
+.playwright-mcp/

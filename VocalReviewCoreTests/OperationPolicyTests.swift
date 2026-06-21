@@ -762,7 +762,7 @@ final class OperationPolicyTests: XCTestCase {
     )
   }
 
-  func testNewNextActionWithDateClarifiesBecauseDateTypeIsAmbiguous() {
+  func testNewNextActionWithDateIsValidBecauseDatesDefaultDue() {
     let session = ReviewSession.previewStageA()
     let context = TurnContextEnvelope(
       stage: .projectWalk,
@@ -782,10 +782,7 @@ final class OperationPolicyTests: XCTestCase {
       confidence: 0.9
     )
 
-    XCTAssertEqual(
-      OperationPolicy.validate(proposal, in: context),
-      .clarify("Should that be a due date or a defer date?")
-    )
+    XCTAssertEqual(OperationPolicy.validate(proposal, in: context), .valid(requiresConfirmation: false))
   }
 
   func testDateOperationsRequireExplicitDate() {

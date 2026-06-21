@@ -62,9 +62,6 @@ public enum OperationPolicy {
     guard operationIsAllowed(proposal.op, in: context) else {
       return .invalid("Operation is not legal in \(context.stage.displayName).")
     }
-    guard proposal.confidence >= 0.6 else {
-      return .clarify("Low confidence operation.")
-    }
     if let ref = proposal.targetRef, !context.knownRefs.contains(ref) {
       return .clarify("Unknown reference \(ref).")
     }
@@ -92,9 +89,6 @@ public enum OperationPolicy {
       if replacementLanguage(in: context.utterance) {
         return .clarify("Which existing action should I replace?")
       }
-      if proposal.date != nil {
-        return .clarify("Should that be a due date or a defer date?")
-      }
       if let clarification = vagueLookupClarification(for: nextActionText) {
         return .clarify(clarification)
       }
@@ -118,9 +112,6 @@ public enum OperationPolicy {
       }
       guard destinationKind == .project || destinationKind == .singleActionList else {
         return .clarify("Inbox task routing needs a project or single-action-list destination.")
-      }
-      if proposal.date != nil {
-        return .clarify("Should that be a due date or a defer date?")
       }
       if let clarification = vagueLookupClarification(for: nextActionText) {
         return .clarify(clarification)

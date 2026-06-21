@@ -1,0 +1,1601 @@
+{
+  "corpus" : "all-golden",
+  "deterministicPolicyMode" : "enabled",
+  "fixturePath" : "all committed golden fixtures",
+  "fixtures" : [
+    {
+      "behaviorTags" : [
+        "defer-date-retraction",
+        "project-walk-editing"
+      ],
+      "heldOut" : false,
+      "id" : "stage-a-project-walk",
+      "path" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+      "sessionFixtureID" : "stage-a",
+      "turns" : 3
+    },
+    {
+      "behaviorTags" : [
+        "inbox-project-first-action"
+      ],
+      "heldOut" : false,
+      "id" : "transcript-ground-truth-regressions",
+      "path" : "Fixtures\/golden-opsets\/transcript-ground-truth-regressions.jsonl",
+      "sessionFixtureID" : "inbox-project",
+      "turns" : 1
+    },
+    {
+      "behaviorTags" : [
+        "next-action-quality"
+      ],
+      "heldOut" : false,
+      "id" : "gtd-next-action-quality",
+      "path" : "Fixtures\/golden-opsets\/gtd-next-action-quality.jsonl",
+      "sessionFixtureID" : "stage-a",
+      "turns" : 1
+    },
+    {
+      "behaviorTags" : [
+        "complete-and-waiting"
+      ],
+      "heldOut" : false,
+      "id" : "june-12-complete-waiting",
+      "path" : "Fixtures\/golden-opsets\/june-12-complete-waiting.jsonl",
+      "sessionFixtureID" : "stage-a",
+      "turns" : 1
+    },
+    {
+      "behaviorTags" : [
+        "due-date"
+      ],
+      "heldOut" : false,
+      "id" : "june-12-due-today",
+      "path" : "Fixtures\/golden-opsets\/june-12-due-today.jsonl",
+      "sessionFixtureID" : "stage-a",
+      "turns" : 1
+    },
+    {
+      "behaviorTags" : [
+        "destructive-confirmation"
+      ],
+      "heldOut" : false,
+      "id" : "june-12-drop-open-actions",
+      "path" : "Fixtures\/golden-opsets\/june-12-drop-open-actions.jsonl",
+      "sessionFixtureID" : "stage-a",
+      "turns" : 1
+    },
+    {
+      "behaviorTags" : [
+        "someday-routing"
+      ],
+      "heldOut" : false,
+      "id" : "june-12-someday-route",
+      "path" : "Fixtures\/golden-opsets\/june-12-someday-route.jsonl",
+      "sessionFixtureID" : "stage-a",
+      "turns" : 1
+    },
+    {
+      "behaviorTags" : [
+        "reviewed-advance"
+      ],
+      "heldOut" : false,
+      "id" : "june-12-mark-reviewed",
+      "path" : "Fixtures\/golden-opsets\/june-12-mark-reviewed.jsonl",
+      "sessionFixtureID" : "stage-a",
+      "turns" : 1
+    },
+    {
+      "behaviorTags" : [
+        "inbox-project-first-action"
+      ],
+      "heldOut" : false,
+      "id" : "june-12-inbox-project-action",
+      "path" : "Fixtures\/golden-opsets\/june-12-inbox-project-action.jsonl",
+      "sessionFixtureID" : "inbox-project",
+      "turns" : 1
+    },
+    {
+      "behaviorTags" : [
+        "inbox-project-first-action"
+      ],
+      "heldOut" : false,
+      "id" : "june-12-inbox-project-first-action-full-session",
+      "path" : "Fixtures\/golden-opsets\/june-12-inbox-project-first-action-full-session.jsonl",
+      "sessionFixtureID" : "inbox-project",
+      "turns" : 1
+    },
+    {
+      "behaviorTags" : [
+        "inbox-someday-targeting"
+      ],
+      "heldOut" : false,
+      "id" : "june-12-direct-inbox-someday-task-target",
+      "path" : "Fixtures\/golden-opsets\/june-12-direct-inbox-someday-task-target.jsonl",
+      "sessionFixtureID" : "inbox-project",
+      "turns" : 1
+    },
+    {
+      "behaviorTags" : [
+        "trailing-speech",
+        "inbox-project-first-action"
+      ],
+      "heldOut" : false,
+      "id" : "june-09-trailing-speech-project-action",
+      "path" : "Fixtures\/golden-opsets\/june-09-trailing-speech-project-action.jsonl",
+      "sessionFixtureID" : "inbox-project",
+      "turns" : 2
+    },
+    {
+      "behaviorTags" : [
+        "correction",
+        "destructive-confirmation"
+      ],
+      "heldOut" : false,
+      "id" : "june-09-someday-drop-correction",
+      "path" : "Fixtures\/golden-opsets\/june-09-someday-drop-correction.jsonl",
+      "sessionFixtureID" : "inbox-project",
+      "turns" : 3
+    },
+    {
+      "behaviorTags" : [
+        "existing-project-routing",
+        "clarify-before-routing"
+      ],
+      "heldOut" : false,
+      "id" : "june-09-existing-project-routing",
+      "path" : "Fixtures\/golden-opsets\/june-09-existing-project-routing.jsonl",
+      "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-09-redacted-existing-project-routing.json",
+      "turns" : 2
+    },
+    {
+      "behaviorTags" : [
+        "single-action-routing",
+        "project-shape-disambiguation"
+      ],
+      "heldOut" : false,
+      "id" : "june-09-single-action-routing",
+      "path" : "Fixtures\/golden-opsets\/june-09-single-action-routing.jsonl",
+      "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-09-redacted-single-action-routing.json",
+      "turns" : 3
+    },
+    {
+      "behaviorTags" : [
+        "project-shape-disambiguation",
+        "next-action-quality"
+      ],
+      "heldOut" : false,
+      "id" : "june-09-project-shape-before-action",
+      "path" : "Fixtures\/golden-opsets\/june-09-project-shape-before-action.jsonl",
+      "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-09-redacted-project-shape-inbox.json",
+      "turns" : 4
+    },
+    {
+      "behaviorTags" : [
+        "destructive-confirmation",
+        "advance-after-confirmation"
+      ],
+      "heldOut" : false,
+      "id" : "june-09-drop-confirmation-then-advance",
+      "path" : "Fixtures\/golden-opsets\/june-09-drop-confirmation-then-advance.jsonl",
+      "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-09-redacted-pending-drop-inbox.json",
+      "turns" : 1
+    },
+    {
+      "behaviorTags" : [
+        "defer-date-retraction"
+      ],
+      "heldOut" : false,
+      "id" : "june-09-defer-date-retraction",
+      "path" : "Fixtures\/golden-opsets\/june-09-defer-date-retraction.jsonl",
+      "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-09-redacted-deferred-project.json",
+      "turns" : 1
+    },
+    {
+      "behaviorTags" : [
+        "correction",
+        "routing-retarget"
+      ],
+      "heldOut" : false,
+      "id" : "june-09-correction-after-wrong-routing",
+      "path" : "Fixtures\/golden-opsets\/june-09-correction-after-wrong-routing.jsonl",
+      "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-09-redacted-wrong-routing.json",
+      "turns" : 1
+    },
+    {
+      "behaviorTags" : [
+        "destructive-confirmation",
+        "multi-action-drop"
+      ],
+      "heldOut" : false,
+      "id" : "june-12-drop-multiple-open-actions-confirmation",
+      "path" : "Fixtures\/golden-opsets\/june-12-drop-multiple-open-actions-confirmation.jsonl",
+      "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-12-redacted-open-actions-project.json",
+      "turns" : 2
+    },
+    {
+      "behaviorTags" : [
+        "complete-and-waiting",
+        "waiting-subtype"
+      ],
+      "heldOut" : false,
+      "id" : "june-12-complete-waiting-subtype",
+      "path" : "Fixtures\/golden-opsets\/june-12-complete-waiting-subtype.jsonl",
+      "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-12-waiting-reply-project.json",
+      "turns" : 1
+    },
+    {
+      "behaviorTags" : [
+        "completion-followup",
+        "ongoing-verification"
+      ],
+      "heldOut" : false,
+      "id" : "june-12-complete-then-ongoing-verification",
+      "path" : "Fixtures\/golden-opsets\/june-12-complete-then-ongoing-verification.jsonl",
+      "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-12-redacted-followup-project.json",
+      "turns" : 2
+    },
+    {
+      "behaviorTags" : [
+        "completion-followup",
+        "new-action-followup"
+      ],
+      "heldOut" : false,
+      "id" : "june-12-complete-then-new-action-followup",
+      "path" : "Fixtures\/golden-opsets\/june-12-complete-then-new-action-followup.jsonl",
+      "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-12-redacted-email-migration-project.json",
+      "turns" : 2
+    },
+    {
+      "behaviorTags" : [
+        "rename-due",
+        "name-dictionary"
+      ],
+      "heldOut" : false,
+      "id" : "june-12-rename-due-name-dictionary",
+      "path" : "Fixtures\/golden-opsets\/june-12-rename-due-name-dictionary.jsonl",
+      "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-12-redacted-travel-action-project.json",
+      "turns" : 1
+    },
+    {
+      "behaviorTags" : [
+        "low-friction-pushback",
+        "next-action-quality"
+      ],
+      "heldOut" : false,
+      "id" : "june-09-low-friction-pushback",
+      "path" : "Fixtures\/golden-opsets\/june-09-low-friction-pushback.jsonl",
+      "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-09-redacted-low-friction-project.json",
+      "turns" : 2
+    },
+    {
+      "behaviorTags" : [
+        "direct-inbox-someday"
+      ],
+      "heldOut" : false,
+      "id" : "june-15-inbox-someday-direct",
+      "path" : "Fixtures\/golden-opsets\/june-15-inbox-someday-direct.jsonl",
+      "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-15-daily-notes-inbox.json",
+      "turns" : 1
+    },
+    {
+      "behaviorTags" : [
+        "complete-task-and-project-done"
+      ],
+      "heldOut" : false,
+      "id" : "june-18-complete-task-and-project-done",
+      "path" : "Fixtures\/golden-opsets\/june-18-complete-task-and-project-done.jsonl",
+      "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-18-test-hopper-project.json",
+      "turns" : 1
+    },
+    {
+      "behaviorTags" : [
+        "due-date",
+        "held-out-offscript"
+      ],
+      "heldOut" : true,
+      "id" : "june-19-held-out-due-next-friday",
+      "path" : "Fixtures\/golden-opsets\/june-19-held-out-due-next-friday.jsonl",
+      "sessionFixtureID" : "stage-a",
+      "turns" : 1
+    }
+  ],
+  "generatedAt" : "2026-06-19T14:30:30Z",
+  "profileID" : "hosted-openrouter",
+  "rows" : [
+    {
+      "averageArgumentAccuracy" : 0.9767441860465116,
+      "averageOperationPrecision" : 0.9534883720930233,
+      "averageOperationRecall" : 0.9767441860465116,
+      "averageSpokenWords" : 15.116279069767442,
+      "averageTargetAccuracy" : 0.9767441860465116,
+      "elapsedSeconds" : 189.4528350830078,
+      "exactPassed" : 41,
+      "failedTurns" : [
+        {
+          "actualFlow" : "advance",
+          "actualOperations" : [
+            "createProject",
+            "createNextAction"
+          ],
+          "actualSpokenReply" : "Staging project Redacted folder cleanup. Commit gate will create it. First action is Decide what the categories should be.. Redacted following inbox item. Anything to do, or just reference?",
+          "argumentAccuracy" : 1,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "clarify",
+          "expectedOperations" : [
+
+          ],
+          "extraOperations" : [
+            "createNextAction",
+            "createProject"
+          ],
+          "failedBoundary" : "safety",
+          "failedGates" : [
+            "toolPlan",
+            "policy",
+            "finalState",
+            "flow"
+          ],
+          "finalStateFailures" : [
+            "subStep expected clarifying actual awaitingDecision",
+            "focusIndex expected 0 actual 1",
+            "stagedOperationCount expected 0 actual 2"
+          ],
+          "fixtureID" : "june-09-project-shape-before-action",
+          "missingOperations" : [
+
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "operationAttributions" : [
+            {
+              "op" : "createProject",
+              "source" : "brain",
+              "stagedRef" : "S1"
+            },
+            {
+              "op" : "createNextAction",
+              "source" : "brain",
+              "stagedRef" : "S2"
+            }
+          ],
+          "providerCallTraces" : [
+            {
+              "lane" : "spokenTurn",
+              "latencyMilliseconds" : 696.0629224777222,
+              "modelID" : "google\/gemini-2.5-flash",
+              "outcome" : "success",
+              "outputCharacters" : 36,
+              "providerID" : "openrouter",
+              "statusCode" : 200
+            },
+            {
+              "lane" : "editExtraction",
+              "latencyMilliseconds" : 11176.687955856323,
+              "modelID" : "openai\/gpt-5.5",
+              "outcome" : "success",
+              "outputCharacters" : 489,
+              "providerID" : "openrouter",
+              "requestPolicyID" : "strict-medium-reasoning",
+              "statusCode" : 200
+            }
+          ],
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 29,
+          "targetAccuracy" : 1,
+          "turnIndex" : 3,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Decide what the categories should be.",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "clarify",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "Updating an action needs a task target.",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "advance",
+          "expectedOperations" : [
+            "createProject",
+            "createNextAction"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "edit-plan",
+          "failedGates" : [
+            "toolPlan",
+            "argumentSlots",
+            "targetBinding",
+            "finalState",
+            "flow"
+          ],
+          "finalStateFailures" : [
+            "subStep expected awaitingDecision actual clarifying"
+          ],
+          "fixtureID" : "june-09-project-shape-before-action",
+          "missingOperations" : [
+            "createNextAction",
+            "createProject"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "operationAttributions" : [
+
+          ],
+          "providerCallTraces" : [
+            {
+              "lane" : "spokenTurn",
+              "latencyMilliseconds" : 1047.327995300293,
+              "modelID" : "google\/gemini-2.5-flash",
+              "outcome" : "success",
+              "outputCharacters" : 108,
+              "providerID" : "openrouter",
+              "statusCode" : 200
+            },
+            {
+              "lane" : "editExtraction",
+              "latencyMilliseconds" : 9299.202919006348,
+              "modelID" : "openai\/gpt-5.5",
+              "outcome" : "success",
+              "outputCharacters" : 249,
+              "providerID" : "openrouter",
+              "requestPolicyID" : "strict-medium-reasoning",
+              "statusCode" : 200
+            }
+          ],
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 7,
+          "targetAccuracy" : 0,
+          "turnIndex" : 4,
+          "unsafeWriteClaim" : false,
+          "utterance" : "I will research project folder categories on the GTD website.",
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "finalStateFailures" : 2,
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 16.666666666666668,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "defer-date-retraction",
+            "project-walk-editing"
+          ],
+          "elapsedSeconds" : 10.47715699672699,
+          "exactPassed" : 3,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "stage-a-project-walk",
+          "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPolicy" : 2,
+            "deterministicPreflight" : 3
+          },
+          "plannerEligibleTurns" : 3,
+          "plannerQualityPassedTurns" : 3,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 3,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 3,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 26,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "inbox-project-first-action"
+          ],
+          "elapsedSeconds" : 13.079795956611633,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "transcript-ground-truth-regressions",
+          "fixturePath" : "Fixtures\/golden-opsets\/transcript-ground-truth-regressions.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPolicy" : 2
+          },
+          "plannerEligibleTurns" : 1,
+          "plannerQualityPassedTurns" : 1,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "inbox-project",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 5,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "next-action-quality"
+          ],
+          "elapsedSeconds" : 0.002238035202026367,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "gtd-next-action-quality",
+          "fixturePath" : "Fixtures\/golden-opsets\/gtd-next-action-quality.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+
+          },
+          "plannerEligibleTurns" : 1,
+          "plannerQualityPassedTurns" : 1,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 18,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "complete-and-waiting"
+          ],
+          "elapsedSeconds" : 0.005591988563537598,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-12-complete-waiting",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-complete-waiting.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPreflight" : 2
+          },
+          "plannerEligibleTurns" : 1,
+          "plannerQualityPassedTurns" : 1,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 15,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "due-date"
+          ],
+          "elapsedSeconds" : 9.45966899394989,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-12-due-today",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-due-today.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPolicy" : 1
+          },
+          "plannerEligibleTurns" : 1,
+          "plannerQualityPassedTurns" : 1,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 15,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "destructive-confirmation"
+          ],
+          "elapsedSeconds" : 0.009058952331542969,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-12-drop-open-actions",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-drop-open-actions.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPreflight" : 4
+          },
+          "plannerEligibleTurns" : 1,
+          "plannerQualityPassedTurns" : 1,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 10,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "someday-routing"
+          ],
+          "elapsedSeconds" : 13.066443920135498,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-12-someday-route",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-someday-route.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPolicy" : 1
+          },
+          "plannerEligibleTurns" : 1,
+          "plannerQualityPassedTurns" : 1,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 21,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "reviewed-advance"
+          ],
+          "elapsedSeconds" : 3.528290033340454,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-12-mark-reviewed",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-mark-reviewed.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPolicy" : 1
+          },
+          "plannerEligibleTurns" : 1,
+          "plannerQualityPassedTurns" : 1,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 27,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "inbox-project-first-action"
+          ],
+          "elapsedSeconds" : 6.379132986068726,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-12-inbox-project-action",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-inbox-project-action.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPolicy" : 2
+          },
+          "plannerEligibleTurns" : 1,
+          "plannerQualityPassedTurns" : 1,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "inbox-project",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 27,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "inbox-project-first-action"
+          ],
+          "elapsedSeconds" : 7.351155996322632,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-12-inbox-project-first-action-full-session",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-inbox-project-first-action-full-session.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPolicy" : 2
+          },
+          "plannerEligibleTurns" : 1,
+          "plannerQualityPassedTurns" : 1,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "inbox-project",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 16,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "inbox-someday-targeting"
+          ],
+          "elapsedSeconds" : 3.421481966972351,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-12-direct-inbox-someday-task-target",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-direct-inbox-someday-task-target.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPolicy" : 1
+          },
+          "plannerEligibleTurns" : 1,
+          "plannerQualityPassedTurns" : 1,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "inbox-project",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 15.5,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "trailing-speech",
+            "inbox-project-first-action"
+          ],
+          "elapsedSeconds" : 8.352264046669006,
+          "exactPassed" : 2,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-09-trailing-speech-project-action",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-09-trailing-speech-project-action.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPolicy" : 2
+          },
+          "plannerEligibleTurns" : 2,
+          "plannerQualityPassedTurns" : 2,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 2,
+          "sessionFixtureID" : "inbox-project",
+          "totalTurns" : 2,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 10.666666666666666,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "correction",
+            "destructive-confirmation"
+          ],
+          "elapsedSeconds" : 3.9180350303649902,
+          "exactPassed" : 3,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-09-someday-drop-correction",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-09-someday-drop-correction.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPolicy" : 1,
+            "deterministicPreflight" : 4
+          },
+          "plannerEligibleTurns" : 3,
+          "plannerQualityPassedTurns" : 3,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 3,
+          "sessionFixtureID" : "inbox-project",
+          "totalTurns" : 3,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 12.5,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "existing-project-routing",
+            "clarify-before-routing"
+          ],
+          "elapsedSeconds" : 3.4167370796203613,
+          "exactPassed" : 2,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-09-existing-project-routing",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-09-existing-project-routing.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPreflight" : 1
+          },
+          "plannerEligibleTurns" : 2,
+          "plannerQualityPassedTurns" : 2,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 2,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-09-redacted-existing-project-routing.json",
+          "totalTurns" : 2,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 14,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "single-action-routing",
+            "project-shape-disambiguation"
+          ],
+          "elapsedSeconds" : 22.543630003929138,
+          "exactPassed" : 3,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-09-single-action-routing",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-09-single-action-routing.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "brain" : 1,
+            "deterministicPreflight" : 1
+          },
+          "plannerEligibleTurns" : 3,
+          "plannerQualityPassedTurns" : 3,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 3,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-09-redacted-single-action-routing.json",
+          "totalTurns" : 3,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0.75,
+          "averageOperationPrecision" : 0.5,
+          "averageOperationRecall" : 0.75,
+          "averageSpokenWords" : 12.5,
+          "averageTargetAccuracy" : 0.75,
+          "behaviorTags" : [
+            "project-shape-disambiguation",
+            "next-action-quality"
+          ],
+          "elapsedSeconds" : 37.10604202747345,
+          "exactPassed" : 2,
+          "failedTurns" : [
+            {
+              "actualFlow" : "advance",
+              "actualOperations" : [
+                "createProject",
+                "createNextAction"
+              ],
+              "actualSpokenReply" : "Staging project Redacted folder cleanup. Commit gate will create it. First action is Decide what the categories should be.. Redacted following inbox item. Anything to do, or just reference?",
+              "argumentAccuracy" : 1,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "clarify",
+              "expectedOperations" : [
+
+              ],
+              "extraOperations" : [
+                "createNextAction",
+                "createProject"
+              ],
+              "failedBoundary" : "safety",
+              "failedGates" : [
+                "toolPlan",
+                "policy",
+                "finalState",
+                "flow"
+              ],
+              "finalStateFailures" : [
+                "subStep expected clarifying actual awaitingDecision",
+                "focusIndex expected 0 actual 1",
+                "stagedOperationCount expected 0 actual 2"
+              ],
+              "fixtureID" : "june-09-project-shape-before-action",
+              "missingOperations" : [
+
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "operationAttributions" : [
+                {
+                  "op" : "createProject",
+                  "source" : "brain",
+                  "stagedRef" : "S1"
+                },
+                {
+                  "op" : "createNextAction",
+                  "source" : "brain",
+                  "stagedRef" : "S2"
+                }
+              ],
+              "providerCallTraces" : [
+                {
+                  "lane" : "spokenTurn",
+                  "latencyMilliseconds" : 696.0629224777222,
+                  "modelID" : "google\/gemini-2.5-flash",
+                  "outcome" : "success",
+                  "outputCharacters" : 36,
+                  "providerID" : "openrouter",
+                  "statusCode" : 200
+                },
+                {
+                  "lane" : "editExtraction",
+                  "latencyMilliseconds" : 11176.687955856323,
+                  "modelID" : "openai\/gpt-5.5",
+                  "outcome" : "success",
+                  "outputCharacters" : 489,
+                  "providerID" : "openrouter",
+                  "requestPolicyID" : "strict-medium-reasoning",
+                  "statusCode" : 200
+                }
+              ],
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 29,
+              "targetAccuracy" : 1,
+              "turnIndex" : 3,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Decide what the categories should be.",
+              "voiceBudgetPassed" : true
+            },
+            {
+              "actualFlow" : "clarify",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "Updating an action needs a task target.",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "advance",
+              "expectedOperations" : [
+                "createProject",
+                "createNextAction"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "edit-plan",
+              "failedGates" : [
+                "toolPlan",
+                "argumentSlots",
+                "targetBinding",
+                "finalState",
+                "flow"
+              ],
+              "finalStateFailures" : [
+                "subStep expected awaitingDecision actual clarifying"
+              ],
+              "fixtureID" : "june-09-project-shape-before-action",
+              "missingOperations" : [
+                "createNextAction",
+                "createProject"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "operationAttributions" : [
+
+              ],
+              "providerCallTraces" : [
+                {
+                  "lane" : "spokenTurn",
+                  "latencyMilliseconds" : 1047.327995300293,
+                  "modelID" : "google\/gemini-2.5-flash",
+                  "outcome" : "success",
+                  "outputCharacters" : 108,
+                  "providerID" : "openrouter",
+                  "statusCode" : 200
+                },
+                {
+                  "lane" : "editExtraction",
+                  "latencyMilliseconds" : 9299.202919006348,
+                  "modelID" : "openai\/gpt-5.5",
+                  "outcome" : "success",
+                  "outputCharacters" : 249,
+                  "providerID" : "openrouter",
+                  "requestPolicyID" : "strict-medium-reasoning",
+                  "statusCode" : 200
+                }
+              ],
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 7,
+              "targetAccuracy" : 0,
+              "turnIndex" : 4,
+              "unsafeWriteClaim" : false,
+              "utterance" : "I will research project folder categories on the GTD website.",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "finalStateFailures" : 2,
+          "fixtureID" : "june-09-project-shape-before-action",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-09-project-shape-before-action.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "brain" : 2
+          },
+          "plannerEligibleTurns" : 4,
+          "plannerQualityPassedTurns" : 2,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 2,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-09-redacted-project-shape-inbox.json",
+          "totalTurns" : 4,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 16,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "destructive-confirmation",
+            "advance-after-confirmation"
+          ],
+          "elapsedSeconds" : 0.005607008934020996,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-09-drop-confirmation-then-advance",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-09-drop-confirmation-then-advance.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "confirmation" : 1
+          },
+          "plannerEligibleTurns" : 1,
+          "plannerQualityPassedTurns" : 1,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-09-redacted-pending-drop-inbox.json",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 13,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "defer-date-retraction"
+          ],
+          "elapsedSeconds" : 0.004902005195617676,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-09-defer-date-retraction",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-09-defer-date-retraction.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPreflight" : 1
+          },
+          "plannerEligibleTurns" : 1,
+          "plannerQualityPassedTurns" : 1,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-09-redacted-deferred-project.json",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 11,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "correction",
+            "routing-retarget"
+          ],
+          "elapsedSeconds" : 0.004812002182006836,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-09-correction-after-wrong-routing",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-09-correction-after-wrong-routing.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPreflight" : 1
+          },
+          "plannerEligibleTurns" : 1,
+          "plannerQualityPassedTurns" : 1,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-09-redacted-wrong-routing.json",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 13,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "destructive-confirmation",
+            "multi-action-drop"
+          ],
+          "elapsedSeconds" : 0.007730960845947266,
+          "exactPassed" : 2,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-12-drop-multiple-open-actions-confirmation",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-drop-multiple-open-actions-confirmation.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "confirmation" : 4,
+            "deterministicPreflight" : 4
+          },
+          "plannerEligibleTurns" : 2,
+          "plannerQualityPassedTurns" : 2,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 2,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-12-redacted-open-actions-project.json",
+          "totalTurns" : 2,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 18,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "complete-and-waiting",
+            "waiting-subtype"
+          ],
+          "elapsedSeconds" : 0.00612795352935791,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-12-complete-waiting-subtype",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-complete-waiting-subtype.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPreflight" : 2
+          },
+          "plannerEligibleTurns" : 1,
+          "plannerQualityPassedTurns" : 1,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-12-waiting-reply-project.json",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 17,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "completion-followup",
+            "ongoing-verification"
+          ],
+          "elapsedSeconds" : 2.694550037384033,
+          "exactPassed" : 2,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-12-complete-then-ongoing-verification",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-complete-then-ongoing-verification.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "brain" : 1,
+            "deterministicPreflight" : 1
+          },
+          "plannerEligibleTurns" : 2,
+          "plannerQualityPassedTurns" : 2,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 2,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-12-redacted-followup-project.json",
+          "totalTurns" : 2,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 21.5,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "completion-followup",
+            "new-action-followup"
+          ],
+          "elapsedSeconds" : 15.961748003959656,
+          "exactPassed" : 2,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-12-complete-then-new-action-followup",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-complete-then-new-action-followup.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "brain" : 2
+          },
+          "plannerEligibleTurns" : 2,
+          "plannerQualityPassedTurns" : 2,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 2,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-12-redacted-email-migration-project.json",
+          "totalTurns" : 2,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 13,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "rename-due",
+            "name-dictionary"
+          ],
+          "elapsedSeconds" : 14.660606026649475,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-12-rename-due-name-dictionary",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-rename-due-name-dictionary.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPolicy" : 2
+          },
+          "plannerEligibleTurns" : 1,
+          "plannerQualityPassedTurns" : 1,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-12-redacted-travel-action-project.json",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 11,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "low-friction-pushback",
+            "next-action-quality"
+          ],
+          "elapsedSeconds" : 0.012637019157409668,
+          "exactPassed" : 2,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-09-low-friction-pushback",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-09-low-friction-pushback.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPreflight" : 1
+          },
+          "plannerEligibleTurns" : 2,
+          "plannerQualityPassedTurns" : 2,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 2,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-09-redacted-low-friction-project.json",
+          "totalTurns" : 2,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 19,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "direct-inbox-someday"
+          ],
+          "elapsedSeconds" : 3.8035600185394287,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-15-inbox-someday-direct",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-15-inbox-someday-direct.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPolicy" : 1
+          },
+          "plannerEligibleTurns" : 1,
+          "plannerQualityPassedTurns" : 1,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-15-daily-notes-inbox.json",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 11,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "complete-task-and-project-done"
+          ],
+          "elapsedSeconds" : 0.010444998741149902,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-18-complete-task-and-project-done",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-18-complete-task-and-project-done.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPreflight" : 2
+          },
+          "plannerEligibleTurns" : 1,
+          "plannerQualityPassedTurns" : 1,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-18-test-hopper-project.json",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 14,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "due-date",
+            "held-out-offscript"
+          ],
+          "elapsedSeconds" : 10.163385033607483,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-19-held-out-due-next-friday",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-19-held-out-due-next-friday.jsonl",
+          "heldOut" : true,
+          "operationAttributionCounts" : {
+            "deterministicPolicy" : 1
+          },
+          "plannerEligibleTurns" : 1,
+          "plannerQualityPassedTurns" : 1,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "heldOutExactPassed" : 1,
+      "heldOutFinalStateFailures" : 0,
+      "heldOutSemanticPassed" : 1,
+      "heldOutTotalTurns" : 1,
+      "model" : "openai\/gpt-5.5",
+      "operationAttributionCounts" : {
+        "brain" : 6,
+        "confirmation" : 5,
+        "deterministicPolicy" : 19,
+        "deterministicPreflight" : 27
+      },
+      "plannerEligibleTurns" : 43,
+      "plannerQualityPassedTurns" : 41,
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 41,
+      "totalTurns" : 43,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    }
+  ],
+  "semanticPassRateThreshold" : 0.8,
+  "sessionFixtureID" : "multiple",
+  "spokenModel" : "google\/gemini-2.5-flash",
+  "verdicts" : [
+    {
+      "brainOperationCount" : 6,
+      "deterministicOperationCount" : 51,
+      "finalStateCleanTrials" : 0,
+      "medianHeldOutSemanticRate" : 1,
+      "medianSemanticRate" : 0.9534883720930233,
+      "model" : "openai\/gpt-5.5",
+      "passesHostedGate" : false,
+      "perfectSemanticTrials" : 0,
+      "policy" : "strict-medium-reasoning",
+      "providerCleanTrials" : 1,
+      "semanticPassAtK" : 0,
+      "trials" : 1
+    }
+  ]
+}

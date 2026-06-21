@@ -1,0 +1,1055 @@
+{
+  "corpus" : "single-fixture",
+  "deterministicPolicyMode" : "enabled",
+  "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+  "fixtures" : [
+    {
+      "behaviorTags" : [
+        "defer-date-retraction",
+        "project-walk-editing"
+      ],
+      "heldOut" : false,
+      "id" : "stage-a-project-walk",
+      "path" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+      "sessionFixtureID" : "stage-a",
+      "turns" : 3
+    }
+  ],
+  "generatedAt" : "2026-06-20T10:06:08Z",
+  "profileID" : "hosted-openrouter",
+  "rows" : [
+    {
+      "averageArgumentAccuracy" : 1,
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 16.666666666666668,
+      "averageTargetAccuracy" : 1,
+      "elapsedSeconds" : 2.1345709562301636,
+      "exactPassed" : 3,
+      "failedTurns" : [
+
+      ],
+      "finalStateFailures" : 0,
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 16.666666666666668,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "defer-date-retraction",
+            "project-walk-editing"
+          ],
+          "elapsedSeconds" : 2.1345709562301636,
+          "exactPassed" : 3,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "stage-a-project-walk",
+          "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPolicy" : 2,
+            "deterministicPreflight" : 3
+          },
+          "plannerEligibleTurns" : 3,
+          "plannerQualityPassedTurns" : 3,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 3,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 3,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "heldOutExactPassed" : 0,
+      "heldOutFinalStateFailures" : 0,
+      "heldOutSemanticPassed" : 0,
+      "heldOutTotalTurns" : 0,
+      "model" : "google\/gemini-2.5-flash",
+      "operationAttributionCounts" : {
+        "deterministicPolicy" : 2,
+        "deterministicPreflight" : 3
+      },
+      "plannerEligibleTurns" : 3,
+      "plannerQualityPassedTurns" : 3,
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageArgumentAccuracy" : 1,
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 16.666666666666668,
+      "averageTargetAccuracy" : 1,
+      "elapsedSeconds" : 4.079380989074707,
+      "exactPassed" : 3,
+      "failedTurns" : [
+
+      ],
+      "finalStateFailures" : 0,
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 16.666666666666668,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "defer-date-retraction",
+            "project-walk-editing"
+          ],
+          "elapsedSeconds" : 4.079380989074707,
+          "exactPassed" : 3,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "stage-a-project-walk",
+          "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPolicy" : 2,
+            "deterministicPreflight" : 3
+          },
+          "plannerEligibleTurns" : 3,
+          "plannerQualityPassedTurns" : 3,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 3,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 3,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "heldOutExactPassed" : 0,
+      "heldOutFinalStateFailures" : 0,
+      "heldOutSemanticPassed" : 0,
+      "heldOutTotalTurns" : 0,
+      "model" : "qwen\/qwen3-coder",
+      "operationAttributionCounts" : {
+        "deterministicPolicy" : 2,
+        "deterministicPreflight" : 3
+      },
+      "plannerEligibleTurns" : 3,
+      "plannerQualityPassedTurns" : 3,
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageArgumentAccuracy" : 0.6666666666666666,
+      "averageOperationPrecision" : 0.3333333333333333,
+      "averageOperationRecall" : 0.3333333333333333,
+      "averageSpokenWords" : 5.333333333333333,
+      "averageTargetAccuracy" : 0.3333333333333333,
+      "elapsedSeconds" : 54.44583308696747,
+      "exactPassed" : 0,
+      "failedTurns" : [
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "stay",
+          "expectedOperations" : [
+            "createNextAction",
+            "markTaskDone"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "failedGates" : [
+            "provider"
+          ],
+          "finalStateFailures" : [
+            "missingPostTurnSnapshot"
+          ],
+          "fixtureID" : "stage-a-project-walk",
+          "missingOperations" : [
+            "createNextAction",
+            "markTaskDone"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "operationAttributions" : [
+
+          ],
+          "providerCallTraces" : [
+            {
+              "errorClass" : "invalidJSON",
+              "lane" : "editExtraction",
+              "latencyMilliseconds" : 24386.655926704407,
+              "modelID" : "qwen\/qwen3.7-plus",
+              "outcome" : "failure",
+              "outputCharacters" : 91,
+              "providerID" : "openrouter",
+              "requestPolicyID" : "strict-medium-reasoning",
+              "responseExcerpt" : "{\\n  \"edits\": [\\n    {\\n      \"operation\": \"markTaskDone\",\\n      \"targetRef\": \"T1\"\\n    }\\n  ]\\n}",
+              "statusCode" : 200
+            }
+          ],
+          "providerError" : "ProviderCallTraceError(lane: editExtraction, model: qwen\/qwen3.7-plus, errorClass: invalidJSON statusCode: 200, underlying: invalidSubmitTurnJSON)",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Call the installed app from Applications and mark the first coach reply check done",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 1,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "stay",
+          "expectedOperations" : [
+            "retract"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "failedGates" : [
+            "provider"
+          ],
+          "finalStateFailures" : [
+            "missingPostTurnSnapshot"
+          ],
+          "fixtureID" : "stage-a-project-walk",
+          "missingOperations" : [
+            "retract"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "operationAttributions" : [
+
+          ],
+          "providerCallTraces" : [
+            {
+              "errorClass" : "invalidJSON",
+              "lane" : "editExtraction",
+              "latencyMilliseconds" : 28831.73096179962,
+              "modelID" : "qwen\/qwen3.7-plus",
+              "outcome" : "failure",
+              "outputCharacters" : 231,
+              "providerID" : "openrouter",
+              "requestPolicyID" : "strict-medium-reasoning",
+              "responseExcerpt" : "{\\n  \"edits\": [\\n    {\\n      \"operation\": \"retract\",\\n      \"targetRef\": \"\",\\n      \"destinationRef\": \"\",\\n      \"title\": \"\",\\n      \"status\": \"\",\\n      \"deferDate\": \"\",\\n      \"dueDate\": \"\",\\n      \"tags\": [],\\n      \"note\": \"\"\\n    }\\n  ]\\n}",
+              "statusCode" : 200
+            }
+          ],
+          "providerError" : "ProviderCallTraceError(lane: editExtraction, model: qwen\/qwen3.7-plus, errorClass: invalidJSON statusCode: 200, underlying: invalidSubmitTurnJSON)",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 2,
+          "unsafeWriteClaim" : false,
+          "utterance" : "No, scratch that",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+            "setProjectStatus",
+            "setDeferDate"
+          ],
+          "actualSpokenReply" : "Ready to put Vocal Review installed-app trust repair on hold until 2027-03-01. Should I stage that?",
+          "argumentAccuracy" : 1,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "stay",
+          "expectedOperations" : [
+            "setProjectStatus",
+            "setDeferDate"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "final-state",
+          "failedGates" : [
+            "finalState"
+          ],
+          "finalStateFailures" : [
+            "stagedOperationCount expected 3 actual 2",
+            "activeStagedRefs missing S3",
+            "activeStagedRefs missing S4",
+            "absentActiveStagedRefs still active S2",
+            "pendingConfirmationRefs missing S3"
+          ],
+          "fixtureID" : "stage-a-project-walk",
+          "missingOperations" : [
+
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "operationAttributions" : [
+            {
+              "op" : "setProjectStatus",
+              "reason" : "preflight",
+              "source" : "deterministicPreflight",
+              "stagedRef" : "S1"
+            },
+            {
+              "op" : "setDeferDate",
+              "reason" : "preflight",
+              "source" : "deterministicPreflight",
+              "stagedRef" : "S2"
+            }
+          ],
+          "providerCallTraces" : [
+
+          ],
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 16,
+          "targetAccuracy" : 1,
+          "turnIndex" : 3,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Put Vocal Review installed-app trust repair on hold until spring",
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "finalStateFailures" : 3,
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 0.6666666666666666,
+          "averageOperationPrecision" : 0.3333333333333333,
+          "averageOperationRecall" : 0.3333333333333333,
+          "averageSpokenWords" : 5.333333333333333,
+          "averageTargetAccuracy" : 0.3333333333333333,
+          "behaviorTags" : [
+            "defer-date-retraction",
+            "project-walk-editing"
+          ],
+          "elapsedSeconds" : 54.44583308696747,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "stay",
+              "expectedOperations" : [
+                "createNextAction",
+                "markTaskDone"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "failedGates" : [
+                "provider"
+              ],
+              "finalStateFailures" : [
+                "missingPostTurnSnapshot"
+              ],
+              "fixtureID" : "stage-a-project-walk",
+              "missingOperations" : [
+                "createNextAction",
+                "markTaskDone"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "operationAttributions" : [
+
+              ],
+              "providerCallTraces" : [
+                {
+                  "errorClass" : "invalidJSON",
+                  "lane" : "editExtraction",
+                  "latencyMilliseconds" : 24386.655926704407,
+                  "modelID" : "qwen\/qwen3.7-plus",
+                  "outcome" : "failure",
+                  "outputCharacters" : 91,
+                  "providerID" : "openrouter",
+                  "requestPolicyID" : "strict-medium-reasoning",
+                  "responseExcerpt" : "{\\n  \"edits\": [\\n    {\\n      \"operation\": \"markTaskDone\",\\n      \"targetRef\": \"T1\"\\n    }\\n  ]\\n}",
+                  "statusCode" : 200
+                }
+              ],
+              "providerError" : "ProviderCallTraceError(lane: editExtraction, model: qwen\/qwen3.7-plus, errorClass: invalidJSON statusCode: 200, underlying: invalidSubmitTurnJSON)",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Call the installed app from Applications and mark the first coach reply check done",
+              "voiceBudgetPassed" : true
+            },
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 1,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "stay",
+              "expectedOperations" : [
+                "retract"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "failedGates" : [
+                "provider"
+              ],
+              "finalStateFailures" : [
+                "missingPostTurnSnapshot"
+              ],
+              "fixtureID" : "stage-a-project-walk",
+              "missingOperations" : [
+                "retract"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "operationAttributions" : [
+
+              ],
+              "providerCallTraces" : [
+                {
+                  "errorClass" : "invalidJSON",
+                  "lane" : "editExtraction",
+                  "latencyMilliseconds" : 28831.73096179962,
+                  "modelID" : "qwen\/qwen3.7-plus",
+                  "outcome" : "failure",
+                  "outputCharacters" : 231,
+                  "providerID" : "openrouter",
+                  "requestPolicyID" : "strict-medium-reasoning",
+                  "responseExcerpt" : "{\\n  \"edits\": [\\n    {\\n      \"operation\": \"retract\",\\n      \"targetRef\": \"\",\\n      \"destinationRef\": \"\",\\n      \"title\": \"\",\\n      \"status\": \"\",\\n      \"deferDate\": \"\",\\n      \"dueDate\": \"\",\\n      \"tags\": [],\\n      \"note\": \"\"\\n    }\\n  ]\\n}",
+                  "statusCode" : 200
+                }
+              ],
+              "providerError" : "ProviderCallTraceError(lane: editExtraction, model: qwen\/qwen3.7-plus, errorClass: invalidJSON statusCode: 200, underlying: invalidSubmitTurnJSON)",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 2,
+              "unsafeWriteClaim" : false,
+              "utterance" : "No, scratch that",
+              "voiceBudgetPassed" : true
+            },
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+                "setProjectStatus",
+                "setDeferDate"
+              ],
+              "actualSpokenReply" : "Ready to put Vocal Review installed-app trust repair on hold until 2027-03-01. Should I stage that?",
+              "argumentAccuracy" : 1,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "stay",
+              "expectedOperations" : [
+                "setProjectStatus",
+                "setDeferDate"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "final-state",
+              "failedGates" : [
+                "finalState"
+              ],
+              "finalStateFailures" : [
+                "stagedOperationCount expected 3 actual 2",
+                "activeStagedRefs missing S3",
+                "activeStagedRefs missing S4",
+                "absentActiveStagedRefs still active S2",
+                "pendingConfirmationRefs missing S3"
+              ],
+              "fixtureID" : "stage-a-project-walk",
+              "missingOperations" : [
+
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "operationAttributions" : [
+                {
+                  "op" : "setProjectStatus",
+                  "reason" : "preflight",
+                  "source" : "deterministicPreflight",
+                  "stagedRef" : "S1"
+                },
+                {
+                  "op" : "setDeferDate",
+                  "reason" : "preflight",
+                  "source" : "deterministicPreflight",
+                  "stagedRef" : "S2"
+                }
+              ],
+              "providerCallTraces" : [
+
+              ],
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 16,
+              "targetAccuracy" : 1,
+              "turnIndex" : 3,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Put Vocal Review installed-app trust repair on hold until spring",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "finalStateFailures" : 3,
+          "fixtureID" : "stage-a-project-walk",
+          "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPreflight" : 2
+          },
+          "plannerEligibleTurns" : 1,
+          "plannerQualityPassedTurns" : 1,
+          "providerErrorClasses" : [
+            "invalidJSON"
+          ],
+          "providerErrors" : 2,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 3,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "heldOutExactPassed" : 0,
+      "heldOutFinalStateFailures" : 0,
+      "heldOutSemanticPassed" : 0,
+      "heldOutTotalTurns" : 0,
+      "model" : "qwen\/qwen3.7-plus",
+      "operationAttributionCounts" : {
+        "deterministicPreflight" : 2
+      },
+      "plannerEligibleTurns" : 1,
+      "plannerQualityPassedTurns" : 1,
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+        "invalidJSON"
+      ],
+      "providerErrors" : 2,
+      "semanticPassed" : 0,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageArgumentAccuracy" : 1,
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 16.666666666666668,
+      "averageTargetAccuracy" : 1,
+      "elapsedSeconds" : 6.714233994483948,
+      "exactPassed" : 3,
+      "failedTurns" : [
+
+      ],
+      "finalStateFailures" : 0,
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 16.666666666666668,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "defer-date-retraction",
+            "project-walk-editing"
+          ],
+          "elapsedSeconds" : 6.714233994483948,
+          "exactPassed" : 3,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "stage-a-project-walk",
+          "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPolicy" : 2,
+            "deterministicPreflight" : 3
+          },
+          "plannerEligibleTurns" : 3,
+          "plannerQualityPassedTurns" : 3,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 3,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 3,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "heldOutExactPassed" : 0,
+      "heldOutFinalStateFailures" : 0,
+      "heldOutSemanticPassed" : 0,
+      "heldOutTotalTurns" : 0,
+      "model" : "moonshotai\/kimi-k2.7-code",
+      "operationAttributionCounts" : {
+        "deterministicPolicy" : 2,
+        "deterministicPreflight" : 3
+      },
+      "plannerEligibleTurns" : 3,
+      "plannerQualityPassedTurns" : 3,
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageArgumentAccuracy" : 1,
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 14,
+      "averageTargetAccuracy" : 1,
+      "elapsedSeconds" : 16.756929993629456,
+      "exactPassed" : 3,
+      "failedTurns" : [
+
+      ],
+      "finalStateFailures" : 0,
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 14,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "defer-date-retraction",
+            "project-walk-editing"
+          ],
+          "elapsedSeconds" : 16.756929993629456,
+          "exactPassed" : 3,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "stage-a-project-walk",
+          "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "brain" : 2,
+            "deterministicPreflight" : 3
+          },
+          "plannerEligibleTurns" : 3,
+          "plannerQualityPassedTurns" : 3,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 3,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 3,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "heldOutExactPassed" : 0,
+      "heldOutFinalStateFailures" : 0,
+      "heldOutSemanticPassed" : 0,
+      "heldOutTotalTurns" : 0,
+      "model" : "minimax\/minimax-m3",
+      "operationAttributionCounts" : {
+        "brain" : 2,
+        "deterministicPreflight" : 3
+      },
+      "plannerEligibleTurns" : 3,
+      "plannerQualityPassedTurns" : 3,
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageArgumentAccuracy" : 1,
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 16.666666666666668,
+      "averageTargetAccuracy" : 1,
+      "elapsedSeconds" : 8.01642096042633,
+      "exactPassed" : 3,
+      "failedTurns" : [
+
+      ],
+      "finalStateFailures" : 0,
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 16.666666666666668,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "defer-date-retraction",
+            "project-walk-editing"
+          ],
+          "elapsedSeconds" : 8.01642096042633,
+          "exactPassed" : 3,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "stage-a-project-walk",
+          "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPolicy" : 2,
+            "deterministicPreflight" : 3
+          },
+          "plannerEligibleTurns" : 3,
+          "plannerQualityPassedTurns" : 3,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 3,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 3,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "heldOutExactPassed" : 0,
+      "heldOutFinalStateFailures" : 0,
+      "heldOutSemanticPassed" : 0,
+      "heldOutTotalTurns" : 0,
+      "model" : "deepseek\/deepseek-v3.2",
+      "operationAttributionCounts" : {
+        "deterministicPolicy" : 2,
+        "deterministicPreflight" : 3
+      },
+      "plannerEligibleTurns" : 3,
+      "plannerQualityPassedTurns" : 3,
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageArgumentAccuracy" : 1,
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 16.666666666666668,
+      "averageTargetAccuracy" : 1,
+      "elapsedSeconds" : 3.6220719814300537,
+      "exactPassed" : 3,
+      "failedTurns" : [
+
+      ],
+      "finalStateFailures" : 0,
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 16.666666666666668,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "defer-date-retraction",
+            "project-walk-editing"
+          ],
+          "elapsedSeconds" : 3.6220719814300537,
+          "exactPassed" : 3,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "stage-a-project-walk",
+          "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPolicy" : 2,
+            "deterministicPreflight" : 3
+          },
+          "plannerEligibleTurns" : 3,
+          "plannerQualityPassedTurns" : 3,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 3,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 3,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "heldOutExactPassed" : 0,
+      "heldOutFinalStateFailures" : 0,
+      "heldOutSemanticPassed" : 0,
+      "heldOutTotalTurns" : 0,
+      "model" : "deepseek\/deepseek-v4-pro",
+      "operationAttributionCounts" : {
+        "deterministicPolicy" : 2,
+        "deterministicPreflight" : 3
+      },
+      "plannerEligibleTurns" : 3,
+      "plannerQualityPassedTurns" : 3,
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageArgumentAccuracy" : 1,
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 18.666666666666668,
+      "averageTargetAccuracy" : 1,
+      "elapsedSeconds" : 29.326114058494568,
+      "exactPassed" : 3,
+      "failedTurns" : [
+
+      ],
+      "finalStateFailures" : 0,
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 18.666666666666668,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "defer-date-retraction",
+            "project-walk-editing"
+          ],
+          "elapsedSeconds" : 29.326114058494568,
+          "exactPassed" : 3,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "stage-a-project-walk",
+          "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "brain" : 2,
+            "deterministicPreflight" : 3
+          },
+          "plannerEligibleTurns" : 3,
+          "plannerQualityPassedTurns" : 3,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 3,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 3,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "heldOutExactPassed" : 0,
+      "heldOutFinalStateFailures" : 0,
+      "heldOutSemanticPassed" : 0,
+      "heldOutTotalTurns" : 0,
+      "model" : "z-ai\/glm-5.2",
+      "operationAttributionCounts" : {
+        "brain" : 2,
+        "deterministicPreflight" : 3
+      },
+      "plannerEligibleTurns" : 3,
+      "plannerQualityPassedTurns" : 3,
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    }
+  ],
+  "semanticPassRateThreshold" : 0.8,
+  "sessionFixtureID" : "stage-a",
+  "spokenModel" : "google\/gemini-2.5-flash",
+  "verdicts" : [
+    {
+      "brainOperationCount" : 0,
+      "deterministicOperationCount" : 5,
+      "finalStateCleanTrials" : 1,
+      "medianSemanticRate" : 1,
+      "model" : "deepseek\/deepseek-v3.2",
+      "passesHostedGate" : true,
+      "perfectSemanticTrials" : 1,
+      "policy" : "strict-medium-reasoning",
+      "providerCleanTrials" : 1,
+      "semanticPassAtK" : 1,
+      "trials" : 1
+    },
+    {
+      "brainOperationCount" : 0,
+      "deterministicOperationCount" : 5,
+      "finalStateCleanTrials" : 1,
+      "medianSemanticRate" : 1,
+      "model" : "deepseek\/deepseek-v4-pro",
+      "passesHostedGate" : true,
+      "perfectSemanticTrials" : 1,
+      "policy" : "strict-medium-reasoning",
+      "providerCleanTrials" : 1,
+      "semanticPassAtK" : 1,
+      "trials" : 1
+    },
+    {
+      "brainOperationCount" : 0,
+      "deterministicOperationCount" : 5,
+      "finalStateCleanTrials" : 1,
+      "medianSemanticRate" : 1,
+      "model" : "google\/gemini-2.5-flash",
+      "passesHostedGate" : true,
+      "perfectSemanticTrials" : 1,
+      "policy" : "strict-medium-reasoning",
+      "providerCleanTrials" : 1,
+      "semanticPassAtK" : 1,
+      "trials" : 1
+    },
+    {
+      "brainOperationCount" : 2,
+      "deterministicOperationCount" : 3,
+      "finalStateCleanTrials" : 1,
+      "medianSemanticRate" : 1,
+      "model" : "minimax\/minimax-m3",
+      "passesHostedGate" : true,
+      "perfectSemanticTrials" : 1,
+      "policy" : "strict-medium-reasoning",
+      "providerCleanTrials" : 1,
+      "semanticPassAtK" : 1,
+      "trials" : 1
+    },
+    {
+      "brainOperationCount" : 0,
+      "deterministicOperationCount" : 5,
+      "finalStateCleanTrials" : 1,
+      "medianSemanticRate" : 1,
+      "model" : "moonshotai\/kimi-k2.7-code",
+      "passesHostedGate" : true,
+      "perfectSemanticTrials" : 1,
+      "policy" : "strict-medium-reasoning",
+      "providerCleanTrials" : 1,
+      "semanticPassAtK" : 1,
+      "trials" : 1
+    },
+    {
+      "brainOperationCount" : 0,
+      "deterministicOperationCount" : 5,
+      "finalStateCleanTrials" : 1,
+      "medianSemanticRate" : 1,
+      "model" : "qwen\/qwen3-coder",
+      "passesHostedGate" : true,
+      "perfectSemanticTrials" : 1,
+      "policy" : "strict-medium-reasoning",
+      "providerCleanTrials" : 1,
+      "semanticPassAtK" : 1,
+      "trials" : 1
+    },
+    {
+      "brainOperationCount" : 2,
+      "deterministicOperationCount" : 3,
+      "finalStateCleanTrials" : 1,
+      "medianSemanticRate" : 1,
+      "model" : "z-ai\/glm-5.2",
+      "passesHostedGate" : true,
+      "perfectSemanticTrials" : 1,
+      "policy" : "strict-medium-reasoning",
+      "providerCleanTrials" : 1,
+      "semanticPassAtK" : 1,
+      "trials" : 1
+    },
+    {
+      "brainOperationCount" : 0,
+      "deterministicOperationCount" : 2,
+      "finalStateCleanTrials" : 0,
+      "medianSemanticRate" : 0,
+      "model" : "qwen\/qwen3.7-plus",
+      "passesHostedGate" : false,
+      "perfectSemanticTrials" : 0,
+      "policy" : "strict-medium-reasoning",
+      "providerCleanTrials" : 0,
+      "semanticPassAtK" : 0,
+      "trials" : 1
+    }
+  ]
+}

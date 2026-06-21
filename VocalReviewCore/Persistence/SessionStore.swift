@@ -173,6 +173,7 @@ public struct SessionAuditExporter: Sendable {
       lines.append("")
       lines.append("- State: `\(operation.state.rawValue)`")
       lines.append("- Needs confirmation: \(operation.needsConfirmation ? "yes" : "no")")
+      lines.append("- Confidence: \(formatConfidence(operation.confidence))")
       lines.append("- Created: \(format(operation.createdAt))")
       lines.append("- Summary: \(inline(operation.summary))")
       for row in operation.exactDetailRows {
@@ -195,13 +196,16 @@ public struct SessionAuditExporter: Sendable {
     lines.append("- Profile: `\(metadata["profileID"] ?? "unknown")`")
     lines.append("- Display name: \(inline(metadata["displayName"] ?? "unknown"))")
     lines.append("- Development only: `\(metadata["developmentOnly"] ?? "unknown")`")
-    lines.append("- Spoken brain: `\(metadata["spokenProviderID"] ?? "unknown")`")
-    lines.append("- Edit brain: `\(metadata["editProviderID"] ?? "unknown")`")
+    lines.append("- Spoken brain: `\(metadata["spokenProviderID"] ?? "unknown")` / `\(emptyAsNone(metadata["spokenModelID"]))`")
+    lines.append("- Edit brain: `\(metadata["editProviderID"] ?? "unknown")` / `\(emptyAsNone(metadata["editModelID"]))`")
     lines.append("- Transcription: `\(emptyAsNone(metadata["transcriptionProviderID"]))`")
     lines.append("- Synthesis: `\(emptyAsNone(metadata["synthesisProviderID"]))`")
     lines.append("- Turn mode: `\(emptyAsNone(metadata["turnModeID"]))`")
     lines.append("- Prompt version: `\(metadata["promptVersion"] ?? "unknown")`")
     lines.append("- Schema version: `\(metadata["schemaVersion"] ?? "unknown")`")
+    lines.append("- Timeout: `\(emptyAsNone(metadata["timeoutSeconds"]))` seconds")
+    lines.append("- Fallback policy: `\(emptyAsNone(metadata["fallbackPolicy"]))`")
+    lines.append("- Deterministic policy: `\(emptyAsNone(metadata["deterministicPolicyMode"]))`")
     lines.append("")
   }
 
@@ -231,12 +235,12 @@ public struct SessionAuditExporter: Sendable {
     lines.append("- Total latency: \(String(format: "%.1f", totalLatency)) ms")
     lines.append("- Average latency: \(String(format: "%.1f", averageLatency)) ms")
     lines.append("")
-    lines.append("| Component | Provider | Model | Outcome | Latency | Output | Error |")
-    lines.append("| --- | --- | --- | --- | ---: | ---: | --- |")
+    lines.append("| Component | Provider | Model | Policy | Outcome | Status | Class | Latency | Output | Error |")
+    lines.append("| --- | --- | --- | --- | --- | ---: | --- | ---: | ---: | --- |")
     for event in traces {
       let metadata = event.metadata
       lines.append(
-        "| `\(metadata["component"] ?? "unknown")` | `\(metadata["providerID"] ?? "unknown")` | `\(emptyAsNone(metadata["modelID"]))` | `\(metadata["outcome"] ?? "unknown")` | \(metadata["latencyMilliseconds"] ?? "") ms | \(metadata["outputCharacters"] ?? "") | \(inline(emptyAsNone(metadata["error"]))) |"
+        "| `\(metadata["component"] ?? "unknown")` | `\(metadata["providerID"] ?? "unknown")` | `\(emptyAsNone(metadata["modelID"]))` | `\(emptyAsNone(metadata["requestPolicyID"]))` | `\(metadata["outcome"] ?? "unknown")` | \(emptyAsNone(metadata["statusCode"])) | `\(emptyAsNone(metadata["errorClass"]))` | \(metadata["latencyMilliseconds"] ?? "") ms | \(metadata["outputCharacters"] ?? "") | \(inline(emptyAsNone(metadata["error"]))) |"
       )
     }
     lines.append("")

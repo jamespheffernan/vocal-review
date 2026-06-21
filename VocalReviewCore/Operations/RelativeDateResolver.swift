@@ -2,15 +2,39 @@ import Foundation
 
 public enum RelativeDateResolver {
   public static func resolving(_ proposal: OperationProposal, in context: TurnContextEnvelope) -> OperationProposal {
-    guard proposal.op == .setDeferDate || proposal.op == .setDueDate else {
+    guard proposal.op == .setDeferDate
+      || proposal.op == .setDueDate
+      || proposal.op == .createNextAction
+      || proposal.op == .processInboxItem
+    else {
       return proposal
     }
+
+    if proposal.op == .setDueDate, isNotBeforeDatePhrase(context.utterance) {
+      var proposal = proposal
+      proposal.date = nil
+      return proposal
+    }
+
+    if proposal.op == .createNextAction || proposal.op == .processInboxItem {
+      guard !isNotBeforeDatePhrase(context.utterance) else {
+        var proposal = proposal
+        proposal.date = nil
+        return proposal
+      }
+    }
+
     guard let resolved = resolveDate(in: context.utterance, referenceDate: context.reviewDate) else {
       return proposal
     }
     var proposal = proposal
     proposal.date = resolved
     return proposal
+  }
+
+  public static func defaultDueDate(in text: String, referenceDate: Date) -> Date? {
+    guard !isNotBeforeDatePhrase(text) else { return nil }
+    return resolveDate(in: text, referenceDate: referenceDate)
   }
 
   public static func resolveDate(in text: String, referenceDate: Date, calendar inputCalendar: Calendar = Calendar(identifier: .gregorian)) -> Date? {
@@ -41,6 +65,29 @@ public enum RelativeDateResolver {
     let escaped = NSRegularExpression.escapedPattern(for: word)
     let pattern = #"(^|[^a-z])"# + escaped + #"([^a-z]|$)"#
     return text.range(of: pattern, options: .regularExpression) != nil
+  }
+
+  private static func isNotBeforeDatePhrase(_ text: String) -> Bool {
+    let normalized = text.lowercased()
+    let phrases = [
+      "start ",
+      "starts ",
+      "starting ",
+      "not until",
+      "not before",
+      "begin ",
+      "begins ",
+      "beginning ",
+      "can't begin before",
+      "cant begin before",
+      "cannot begin before",
+      "defer",
+      "deferred",
+      "hold until",
+      "on hold until",
+      "after "
+    ]
+    return phrases.contains { normalized.contains($0) }
   }
 
   private static func nextWeekday(_ weekday: Weekday, after referenceDate: Date, calendar: Calendar) -> Date? {

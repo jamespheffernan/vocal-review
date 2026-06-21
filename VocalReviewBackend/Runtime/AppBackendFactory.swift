@@ -46,22 +46,52 @@ public enum AppBackendFactory {
     openRouterSpokenModelID: String? = nil,
     openRouterEditModelID: String? = nil,
     openRouterEditRequestPolicy: OpenRouterRequestPolicy? = nil,
+    openRouterSpokenSupportedParameters: Set<String>? = nil,
     openRouterEditSupportedParameters: Set<String>? = nil,
-    openRouterEditReasoningSupportedEfforts: Set<String>? = nil
+    openRouterEditReasoningSupportedEfforts: Set<String>? = nil,
+    openRouterExemplarCount: Int? = nil,
+    openRouterModelCatalogSnapshot: OpenRouterModelCatalogSnapshot? = nil,
+    openRouterModelCatalog: OpenRouterModelCatalog = OpenRouterModelCatalog(),
+    omniFocusClient: (any OmniFocusClient & OperationApplier)? = nil,
+    reviewDataProgressHandler: (@Sendable (String) -> Void)? = nil
   ) throws -> AppBackendRuntime {
     let registry = ProviderRegistry(allowsDevelopmentProfiles: allowsDevelopmentProfiles)
-    var profile = try registry.profile(id: profileID ?? ProcessInfo.processInfo.environment["VOCAL_REVIEW_PROFILE"])
+    let environment = ProcessInfo.processInfo.environment
+    let resolvedProfileID = try blockingAwait {
+      try await selectedProfileID(
+        requestedProfileID: profileID,
+        environment: environment,
+        credentialStore: credentialStore
+      )
+    }
+    var profile = try registry.profile(id: resolvedProfileID)
     profile = profile.applyingBrainModelOverrides(
-      defaultModelID: openRouterDefaultModelID ?? ProcessInfo.processInfo.environment["VOCAL_REVIEW_OPENROUTER_MODEL"],
-      spokenModelID: openRouterSpokenModelID ?? ProcessInfo.processInfo.environment["VOCAL_REVIEW_OPENROUTER_SPOKEN_MODEL"],
-      editModelID: openRouterEditModelID ?? ProcessInfo.processInfo.environment["VOCAL_REVIEW_OPENROUTER_EDIT_MODEL"] ?? ProcessInfo.processInfo.environment["VOCAL_REVIEW_EDIT_MODEL"],
+      defaultModelID: openRouterDefaultModelID ?? environment["VOCAL_REVIEW_OPENROUTER_MODEL"],
+      spokenModelID: openRouterSpokenModelID ?? environment["VOCAL_REVIEW_OPENROUTER_SPOKEN_MODEL"],
+      editModelID: openRouterEditModelID ?? environment["VOCAL_REVIEW_OPENROUTER_EDIT_MODEL"] ?? environment["VOCAL_REVIEW_EDIT_MODEL"],
       providerID: ProviderID.openRouter
     )
     profile = profile.applyingDeterministicPolicyMode(
-      ProcessInfo.processInfo.environment["VOCAL_REVIEW_DETERMINISTIC_POLICY_MODE"]
+      environment["VOCAL_REVIEW_DETERMINISTIC_POLICY_MODE"]
+    )
+    profile = profile.applyingTimeoutSeconds(
+      environment["VOCAL_REVIEW_TIMEOUT_SECONDS"]
     )
     if !useLocalVoice {
       profile.voice = .textOnly
+    }
+    let openRouterOptions = try blockingAwait {
+      try await resolvedOpenRouterOptions(
+        profile: profile,
+        credentialStore: credentialStore,
+        editRequestPolicy: openRouterEditRequestPolicy ?? .named(environment["VOCAL_REVIEW_OPENROUTER_EDIT_POLICY"]),
+        spokenSupportedParameters: openRouterSpokenSupportedParameters,
+        editSupportedParameters: openRouterEditSupportedParameters,
+        editReasoningSupportedEfforts: openRouterEditReasoningSupportedEfforts,
+        exemplarCount: openRouterExemplarCount,
+        catalogSnapshot: openRouterModelCatalogSnapshot,
+        catalog: openRouterModelCatalog
+      )
     }
 
     let session = ReviewSession.previewStageA()
@@ -69,17 +99,13 @@ public enum AppBackendFactory {
     let brain = try blockingAwait {
       try await BrainProviderFactory(
         credentialStore: credentialStore,
-        openRouterOptions: OpenRouterProviderOptions(
-          editRequestPolicy: openRouterEditRequestPolicy ?? .named(ProcessInfo.processInfo.environment["VOCAL_REVIEW_OPENROUTER_EDIT_POLICY"]),
-          editSupportedParameters: openRouterEditSupportedParameters,
-          editReasoningSupportedEfforts: openRouterEditReasoningSupportedEfforts
-        )
+        openRouterOptions: openRouterOptions
       ).makeBrain(profile: profile)
     }
     let voiceFactory = VoiceProviderFactory()
     let turnControllerProvider = try voiceFactory.makeTurnControllerProvider(profile: profile)
     let speechSynthesizer = try voiceFactory.makeSpeechSynthesizer(profile: profile)
-    let omniFocusClient = OmniFocusAutomationClient()
+    let resolvedOmniFocusClient = omniFocusClient ?? OmniFocusAutomationClient()
     let obsidianClient: (any ObsidianClient)? = ObsidianVaultLocator.defaultVaultURL().map {
       ObsidianVaultClient(vaultURL: $0)
     }
@@ -91,7 +117,7 @@ public enum AppBackendFactory {
       store: store,
       commitCoordinator: CommitCoordinator(
         applier: ReviewOperationApplier(
-          omniFocus: omniFocusClient,
+          omniFocus: resolvedOmniFocusClient,
           obsidian: obsidianClient,
           contextStore: operationContext
         )
@@ -101,19 +127,31 @@ public enum AppBackendFactory {
     )
 
     let reviewDataLoader: @Sendable () async throws -> (focusObjects: [FocusObject], availableTags: [OmniFocusTagSnapshot], routingDestinations: [RoutingDestinationSnapshot], githubRepositories: [GitHubRepositorySnapshot]) = {
-      let loadedProjects = try await omniFocusClient.loadActiveProjects()
+      reviewDataProgressHandler?("loadActiveProjects.started")
+      let loadedProjects = try await resolvedOmniFocusClient.loadActiveProjects()
+      reviewDataProgressHandler?("loadActiveProjects.finished count=\(loadedProjects.count)")
+      reviewDataProgressHandler?("loadObsidianExcerpts.started")
       let projects = await projectsWithObsidianExcerpts(
         loadedProjects,
         obsidianClient: obsidianClient
       )
+      reviewDataProgressHandler?("loadObsidianExcerpts.finished count=\(projects.count)")
       await operationContext.replaceProjects(projects)
       let projectFocusObjects = projects.map(FocusObject.project)
-      let loadedInboxTasks = try await omniFocusClient.loadRemainingInboxTasks()
+      reviewDataProgressHandler?("loadRemainingInboxTasks.started")
+      let loadedInboxTasks = try await resolvedOmniFocusClient.loadRemainingInboxTasks()
+      reviewDataProgressHandler?("loadRemainingInboxTasks.finished count=\(loadedInboxTasks.count)")
       let inboxFocusObjects = loadedInboxTasks.map(FocusObject.inboxItem)
       let focusObjects = projectFocusObjects + inboxFocusObjects
-      let tags = try await omniFocusClient.loadTags()
-      let routingDestinations = try await omniFocusClient.loadRoutingDestinations()
+      reviewDataProgressHandler?("loadTags.started")
+      let tags = try await resolvedOmniFocusClient.loadTags()
+      reviewDataProgressHandler?("loadTags.finished count=\(tags.count)")
+      reviewDataProgressHandler?("loadRoutingDestinations.started")
+      let routingDestinations = try await resolvedOmniFocusClient.loadRoutingDestinations()
+      reviewDataProgressHandler?("loadRoutingDestinations.finished count=\(routingDestinations.count)")
+      reviewDataProgressHandler?("loadLocalGitHubRepositories.started")
       let githubRepositories = Self.loadLocalGitHubRepositories()
+      reviewDataProgressHandler?("loadLocalGitHubRepositories.finished count=\(githubRepositories.count)")
       return (
         focusObjects: focusObjects,
         availableTags: tags,
@@ -139,7 +177,11 @@ public enum AppBackendFactory {
     profileID: String,
     credentialStore: any CredentialStore = EnvironmentCredentialStore(),
     sessionFactory: () -> ReviewSession = { ReviewSession.previewStageA() },
-    openRouterOptions: OpenRouterProviderOptions? = nil
+    openRouterOptions: OpenRouterProviderOptions? = nil,
+    openRouterModelCatalogSnapshot: OpenRouterModelCatalogSnapshot? = nil,
+    openRouterModelCatalog: OpenRouterModelCatalog = OpenRouterModelCatalog(),
+    store: (any SessionStore)? = nil,
+    auditURL: URL? = nil
   ) async throws -> InProcessReviewBackend {
     let registry = ProviderRegistry(allowsDevelopmentProfiles: true)
     let profile = try registry.profile(id: profileID).applyingBrainModelOverrides(
@@ -149,12 +191,18 @@ public enum AppBackendFactory {
       providerID: ProviderID.openRouter
     ).applyingDeterministicPolicyMode(
       ProcessInfo.processInfo.environment["VOCAL_REVIEW_DETERMINISTIC_POLICY_MODE"]
+    ).applyingTimeoutSeconds(
+      ProcessInfo.processInfo.environment["VOCAL_REVIEW_TIMEOUT_SECONDS"]
     )
     return try await makeReplayBackend(
       profile: profile,
       credentialStore: credentialStore,
       sessionFactory: sessionFactory,
-      openRouterOptions: openRouterOptions
+      openRouterOptions: openRouterOptions,
+      openRouterModelCatalogSnapshot: openRouterModelCatalogSnapshot,
+      openRouterModelCatalog: openRouterModelCatalog,
+      store: store,
+      auditURL: auditURL
     )
   }
 
@@ -162,19 +210,31 @@ public enum AppBackendFactory {
     profile: RuntimeProfile,
     credentialStore: any CredentialStore = EnvironmentCredentialStore(),
     sessionFactory: () -> ReviewSession = { ReviewSession.previewStageA() },
-    openRouterOptions: OpenRouterProviderOptions? = nil
+    openRouterOptions: OpenRouterProviderOptions? = nil,
+    openRouterModelCatalogSnapshot: OpenRouterModelCatalogSnapshot? = nil,
+    openRouterModelCatalog: OpenRouterModelCatalog = OpenRouterModelCatalog(),
+    store: (any SessionStore)? = nil,
+    auditURL: URL? = nil
   ) async throws -> InProcessReviewBackend {
     let session = sessionFactory()
+    let resolvedOptions = try await resolvedOpenRouterOptions(
+      profile: profile,
+      credentialStore: credentialStore,
+      providedOptions: openRouterOptions,
+      catalogSnapshot: openRouterModelCatalogSnapshot,
+      catalog: openRouterModelCatalog
+    )
     let brain = try await BrainProviderFactory(
       credentialStore: credentialStore,
-      openRouterOptions: openRouterOptions
+      openRouterOptions: resolvedOptions
     ).makeBrain(profile: profile)
     return InProcessReviewBackend(
       session: session,
       brain: brain,
-      store: InMemorySessionStore(session: session),
+      store: store ?? InMemorySessionStore(session: session),
       commitCoordinator: CommitCoordinator(applier: PreviewBackendOperationApplier()),
-      profile: profile
+      profile: profile,
+      auditURL: auditURL
     )
   }
 
@@ -244,6 +304,132 @@ public enum AppBackendFactory {
       .joined(separator: "-")
   }
 
+  private static func selectedProfileID(
+    requestedProfileID: String?,
+    environment: [String: String],
+    credentialStore: any CredentialStore
+  ) async throws -> String? {
+    if let requestedProfileID, !requestedProfileID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+      return requestedProfileID
+    }
+    if let environmentProfileID = environment["VOCAL_REVIEW_PROFILE"]?.trimmingCharacters(in: .whitespacesAndNewlines),
+       !environmentProfileID.isEmpty {
+      return environmentProfileID
+    }
+    if let openRouterKey = try await credentialStore.credential(named: "OPENROUTER_API_KEY"), !openRouterKey.isEmpty {
+      return RuntimeProfile.hostedOpenRouter.id
+    }
+    if let openAIKey = try await credentialStore.credential(named: "OPENAI_API_KEY"), !openAIKey.isEmpty {
+      return RuntimeProfile.directOpenAI.id
+    }
+    return nil
+  }
+
+  private static func resolvedOpenRouterOptions(
+    profile: RuntimeProfile,
+    credentialStore: any CredentialStore,
+    providedOptions: OpenRouterProviderOptions?,
+    catalogSnapshot: OpenRouterModelCatalogSnapshot?,
+    catalog: OpenRouterModelCatalog
+  ) async throws -> OpenRouterProviderOptions? {
+    guard profile.spokenBrain.providerID == ProviderID.openRouter || profile.editBrain.providerID == ProviderID.openRouter else {
+      return providedOptions
+    }
+    return try await resolvedOpenRouterOptions(
+      profile: profile,
+      credentialStore: credentialStore,
+      editRequestPolicy: providedOptions?.editRequestPolicy ?? .defaultEdit,
+      spokenSupportedParameters: providedOptions?.spokenSupportedParameters,
+      editSupportedParameters: providedOptions?.editSupportedParameters,
+      editReasoningSupportedEfforts: providedOptions?.editReasoningSupportedEfforts,
+      exemplarCount: providedOptions?.exemplarCount,
+      catalogSnapshot: catalogSnapshot,
+      catalog: catalog
+    )
+  }
+
+  private static func resolvedOpenRouterOptions(
+    profile: RuntimeProfile,
+    credentialStore: any CredentialStore,
+    editRequestPolicy: OpenRouterRequestPolicy,
+    spokenSupportedParameters: Set<String>?,
+    editSupportedParameters: Set<String>?,
+    editReasoningSupportedEfforts: Set<String>?,
+    exemplarCount: Int?,
+    catalogSnapshot: OpenRouterModelCatalogSnapshot?,
+    catalog: OpenRouterModelCatalog
+  ) async throws -> OpenRouterProviderOptions? {
+    guard profile.spokenBrain.providerID == ProviderID.openRouter || profile.editBrain.providerID == ProviderID.openRouter else {
+      return nil
+    }
+
+    let apiKey = try await requiredCredential("OPENROUTER_API_KEY", credentialStore: credentialStore)
+    let snapshot: OpenRouterModelCatalogSnapshot
+    if let catalogSnapshot {
+      snapshot = catalogSnapshot
+    } else {
+      snapshot = try await catalog.fetch(apiKey: apiKey)
+    }
+    let spokenModelID = profile.spokenBrain.modelID ?? "google/gemma-4-31b-it"
+    let editModelID = profile.editBrain.modelID ?? spokenModelID
+    let spokenMetadata = try modelMetadata(spokenModelID, in: snapshot, lane: "spoken")
+    let editMetadata = try modelMetadata(editModelID, in: snapshot, lane: "edit")
+    let resolvedSpokenParameters = spokenSupportedParameters ?? spokenMetadata.supportedParameterSet
+    let resolvedEditParameters = editSupportedParameters ?? editMetadata.supportedParameterSet
+    let resolvedReasoningEfforts = editReasoningSupportedEfforts ?? editMetadata.reasoning?.supportedEffortSet
+
+    try validateOpenRouterEditContract(
+      modelID: editModelID,
+      policy: editRequestPolicy,
+      supportedParameters: resolvedEditParameters
+    )
+
+    return OpenRouterProviderOptions(
+      editRequestPolicy: editRequestPolicy,
+      spokenSupportedParameters: resolvedSpokenParameters,
+      editSupportedParameters: resolvedEditParameters,
+      editReasoningSupportedEfforts: resolvedReasoningEfforts,
+      exemplarCount: exemplarCount
+    )
+  }
+
+  private static func requiredCredential(_ name: String, credentialStore: any CredentialStore) async throws -> String {
+    guard let value = try await credentialStore.credential(named: name), !value.isEmpty else {
+      throw CredentialStoreError.missingCredential(name)
+    }
+    return value
+  }
+
+  private static func modelMetadata(
+    _ modelID: String,
+    in snapshot: OpenRouterModelCatalogSnapshot,
+    lane: String
+  ) throws -> OpenRouterModelMetadata {
+    guard let metadata = snapshot.model(id: modelID) else {
+      throw AppBackendFactoryError.openRouterModelNotFound(modelID: modelID, lane: lane)
+    }
+    return metadata
+  }
+
+  private static func validateOpenRouterEditContract(
+    modelID: String,
+    policy: OpenRouterRequestPolicy,
+    supportedParameters: Set<String>
+  ) throws {
+    guard supportedParameters.contains("max_tokens") else {
+      throw AppBackendFactoryError.openRouterModelMissingRequiredParameter(
+        modelID: modelID,
+        parameter: "max_tokens"
+      )
+    }
+    guard !policy.strictSchema || supportedParameters.contains("response_format") else {
+      throw AppBackendFactoryError.openRouterModelMissingRequiredParameter(
+        modelID: modelID,
+        parameter: "response_format"
+      )
+    }
+  }
+
   private static func blockingAwait<T>(_ work: @escaping @Sendable () async throws -> T) throws -> T {
     let semaphore = DispatchSemaphore(value: 0)
     let box = BlockingResultBox<T>()
@@ -257,6 +443,20 @@ public enum AppBackendFactory {
     }
     semaphore.wait()
     return try box.value()
+  }
+}
+
+public enum AppBackendFactoryError: Error, Equatable, LocalizedError {
+  case openRouterModelNotFound(modelID: String, lane: String)
+  case openRouterModelMissingRequiredParameter(modelID: String, parameter: String)
+
+  public var errorDescription: String? {
+    switch self {
+    case .openRouterModelNotFound(let modelID, let lane):
+      "OpenRouter \(lane) model is not in the model catalog: \(modelID)."
+    case .openRouterModelMissingRequiredParameter(let modelID, let parameter):
+      "OpenRouter model \(modelID) cannot run the selected Vocal Review edit policy; missing \(parameter)."
+    }
   }
 }
 

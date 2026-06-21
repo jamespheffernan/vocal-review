@@ -47,6 +47,7 @@
 		5EB9F8AE7F9D19648469E417 /* VocalReviewCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D832D4F75654125577BC2BB7 /* VocalReviewCore.framework */; };
 		6223C755DED0332B9E4EC6B9 /* MicStateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F26EC735B9707762ACB439F /* MicStateView.swift */; };
 		62E238AE4E78F6B65E246070 /* CalendarEventSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 112485061097BAF938647627 /* CalendarEventSnapshot.swift */; };
+		643F01409CB31FFAB8F5157E /* GoldenEditExemplarSelector.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCFDA9346CB1BB752CD76386 /* GoldenEditExemplarSelector.swift */; };
 		65B344C848582E310CDAE453 /* ReviewCanvasModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CAEBD90BC61EFC46FE04B8F /* ReviewCanvasModel.swift */; };
 		6BE4022D075C680A86855A56 /* ProviderRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16994B15A80C3B7D9AC00280 /* ProviderRegistry.swift */; };
 		6D442EE5AB1DD65E0A0AE091 /* VocalReviewIntegrations.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E459D94EF906483C8140B7BF /* VocalReviewIntegrations.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -65,6 +66,7 @@
 		7FAD76AA86E65DD804289E30 /* VocalReviewCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D832D4F75654125577BC2BB7 /* VocalReviewCore.framework */; };
 		81F531D11F372B4C54FEC648 /* VocalReviewCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D832D4F75654125577BC2BB7 /* VocalReviewCore.framework */; };
 		835570D3D264AAAD46275B92 /* OpenRouterRequestPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CE862DCA947C5C148F1D79C /* OpenRouterRequestPolicy.swift */; };
+		836AA10E71FD0B2CCE27B27E /* FullSessionDryRun.swift in Sources */ = {isa = PBXBuildFile; fileRef = C30A9FDC49D1BC40A4CA8B7B /* FullSessionDryRun.swift */; };
 		8641EDE24CF87E8AF7F6A66B /* ProjectStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = D05E90F03231BC355C02C19A /* ProjectStatus.swift */; };
 		8BAF49178A87B52A7BE71501 /* OpenRouterModelCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA3F6369D1466B98AA1A6C06 /* OpenRouterModelCatalog.swift */; };
 		8C89660EDC57F275BBAFC4AC /* ReviewSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF8FCD245FC05605CF111781 /* ReviewSession.swift */; };
@@ -78,6 +80,7 @@
 		99430133E95BD71E2B5AA648 /* VocalReviewCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D832D4F75654125577BC2BB7 /* VocalReviewCore.framework */; };
 		99BDFEE38FE9F3E4CE2FC552 /* ObsidianVaultClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01DB7A564F2B9840079BAF34 /* ObsidianVaultClient.swift */; };
 		99CD60A70CC7F7BADDF1A5FF /* CredentialStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2610431874123A881C161257 /* CredentialStore.swift */; };
+		9ACD9C48A2D33F560CD8C33D /* RealDataDryRun.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15C04FE908783EFBBDEF2AC9 /* RealDataDryRun.swift */; };
 		9B15A8EBF20F79C24D1DC26C /* OmniFocusAutomationContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 584C475A2BAED2DF4FBC6471 /* OmniFocusAutomationContractTests.swift */; };
 		9D26448E87218DF04B17028C /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F8F207D9B1B9854FBB8EBB3 /* Theme.swift */; };
 		9DEA3C94B1E08AF8166FF9CB /* EventKitCalendarReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 302B81EB3AA736385385026F /* EventKitCalendarReader.swift */; };
@@ -101,6 +104,7 @@
 		D4CBF411D98CD6E304F96503 /* LiveOmniFocusOperationSuiteTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 059266E143DE58210F337302 /* LiveOmniFocusOperationSuiteTests.swift */; };
 		DD436E40F0F916EEB003CCDF /* GoldenReplayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31897562536F829C9F44C1EB /* GoldenReplayTests.swift */; };
 		DE05A069B25FE262CA2764DC /* VocalReviewBackend.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 39CC89ECF8B2F0287379828B /* VocalReviewBackend.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		E2D4A237ACA610097C44EBF4 /* FullSessionDryRunTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82DA17CE798C2B6D5A3E4E2E /* FullSessionDryRunTests.swift */; };
 		E5C3FE55FF5A5C5FD6C47577 /* GoldenReplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 961E551E12CDBD0A97AD4200 /* GoldenReplay.swift */; };
 		E612FDF8099040E860FF6EC5 /* ObsidianVaultClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACA25E828B40F159A847F38C /* ObsidianVaultClientTests.swift */; };
 		EBFEDBE5C4DA21580BF1BA3D /* OmniFocusAutomationClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86666E532E1B2EF589CE948E /* OmniFocusAutomationClient.swift */; };
@@ -301,6 +305,7 @@
 		0F26EC735B9707762ACB439F /* MicStateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicStateView.swift; sourceTree = "<group>"; };
 		103BA6CD60ED3A6F0F71995B /* AppleEventOmniRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleEventOmniRunner.swift; sourceTree = "<group>"; };
 		112485061097BAF938647627 /* CalendarEventSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarEventSnapshot.swift; sourceTree = "<group>"; };
+		15C04FE908783EFBBDEF2AC9 /* RealDataDryRun.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealDataDryRun.swift; sourceTree = "<group>"; };
 		16994B15A80C3B7D9AC00280 /* ProviderRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProviderRegistry.swift; sourceTree = "<group>"; };
 		1BBA5E749C20396ACBA0618C /* ReviewStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewStage.swift; sourceTree = "<group>"; };
 		1EDDA87BF36CE7E0612B7515 /* ObsidianRouterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ObsidianRouterTests.swift; sourceTree = "<group>"; };
@@ -340,6 +345,7 @@
 		6CE756A32E0B9826EC9F5CF4 /* StagedOperation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StagedOperation.swift; sourceTree = "<group>"; };
 		72CBAA14455F5DD378FDFD3C /* SubmitTurnSchemaTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubmitTurnSchemaTests.swift; sourceTree = "<group>"; };
 		7E16081B997E55C207A3A91E /* ReviewEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewEngine.swift; sourceTree = "<group>"; };
+		82DA17CE798C2B6D5A3E4E2E /* FullSessionDryRunTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FullSessionDryRunTests.swift; sourceTree = "<group>"; };
 		86666E532E1B2EF589CE948E /* OmniFocusAutomationClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OmniFocusAutomationClient.swift; sourceTree = "<group>"; };
 		86FB469752B70E1AB9243FD0 /* RuntimeProfileTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuntimeProfileTests.swift; sourceTree = "<group>"; };
 		8AEDDFC73D20535B0F77BA87 /* ObsidianRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ObsidianRouter.swift; sourceTree = "<group>"; };
@@ -359,8 +365,10 @@
 		B52B992A48C10B65726D54EA /* OmniFocusOperationSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OmniFocusOperationSupport.swift; sourceTree = "<group>"; };
 		BBB860D37119D5C6205AF6BA /* AppleSpeechSynthesizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleSpeechSynthesizer.swift; sourceTree = "<group>"; };
 		BC024AF4750AA69B7B5E8429 /* SubmitTurnJSONSchema.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubmitTurnJSONSchema.swift; sourceTree = "<group>"; };
+		BCFDA9346CB1BB752CD76386 /* GoldenEditExemplarSelector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoldenEditExemplarSelector.swift; sourceTree = "<group>"; };
 		C147CEA64CA52507DA17C5D0 /* ReviewCanvasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewCanvasView.swift; sourceTree = "<group>"; };
 		C245C423EA9445731FAF064E /* ReviewSignalComputerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewSignalComputerTests.swift; sourceTree = "<group>"; };
+		C30A9FDC49D1BC40A4CA8B7B /* FullSessionDryRun.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FullSessionDryRun.swift; sourceTree = "<group>"; };
 		C483C70D4234E4568FAA85E1 /* ReviewFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewFixtures.swift; sourceTree = "<group>"; };
 		C615111111BC93AC5BD59C29 /* SubmitTurnResult.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubmitTurnResult.swift; sourceTree = "<group>"; };
 		C80247D346FAB2CB0CE1DFD7 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -457,6 +465,7 @@
 		0F49DA3DDEF2098A31B186A0 /* VocalReviewBackendTests */ = {
 			isa = PBXGroup;
 			children = (
+				82DA17CE798C2B6D5A3E4E2E /* FullSessionDryRunTests.swift */,
 				86FB469752B70E1AB9243FD0 /* RuntimeProfileTests.swift */,
 			);
 			path = VocalReviewBackendTests;
@@ -654,6 +663,7 @@
 			isa = PBXGroup;
 			children = (
 				232DA261B5DE43D52BB2C0B5 /* CodexAppServerBrain.swift */,
+				BCFDA9346CB1BB752CD76386 /* GoldenEditExemplarSelector.swift */,
 				45AE7E8A2BE61125729F3664 /* OpenAIResponsesBrain.swift */,
 				CB8F9A00E01B62E759FC95B5 /* OpenRouterCoachBrain.swift */,
 				EA3F6369D1466B98AA1A6C06 /* OpenRouterModelCatalog.swift */,
@@ -697,7 +707,9 @@
 			isa = PBXGroup;
 			children = (
 				578C7C2E70C7D2E3E97F87EA /* BackendReplayRunner.swift */,
+				C30A9FDC49D1BC40A4CA8B7B /* FullSessionDryRun.swift */,
 				5B19D3817EC09EBD752D406F /* ProviderEvaluationReport.swift */,
+				15C04FE908783EFBBDEF2AC9 /* RealDataDryRun.swift */,
 			);
 			path = Evaluation;
 			sourceTree = "<group>";
@@ -1014,6 +1026,7 @@
 				2946DBBD589C9B575FF30B40 /* AppleSpeechTranscriber.swift in Sources */,
 				3A81765690EC9F56ADB31F55 /* CodexAppServerBrain.swift in Sources */,
 				9DEA3C94B1E08AF8166FF9CB /* EventKitCalendarReader.swift in Sources */,
+				643F01409CB31FFAB8F5157E /* GoldenEditExemplarSelector.swift in Sources */,
 				EF0E8896C11FDF6F6D61386E /* LocalParakeetCppTranscriber.swift in Sources */,
 				B0EF4409C99B3A52DEE4CCA8 /* ObsidianRouter.swift in Sources */,
 				99BDFEE38FE9F3E4CE2FC552 /* ObsidianVaultClient.swift in Sources */,
@@ -1037,10 +1050,12 @@
 				00C2475B7B5D31C9F4730A3D /* BackendReplayRunner.swift in Sources */,
 				4B50FBE09364B8D17A0DD599 /* BrainProviderFactory.swift in Sources */,
 				99CD60A70CC7F7BADDF1A5FF /* CredentialStore.swift in Sources */,
+				836AA10E71FD0B2CCE27B27E /* FullSessionDryRun.swift in Sources */,
 				76998F438D3FBDA39C749CBC /* InProcessReviewBackend.swift in Sources */,
 				0FC1634A5E266E56257A34B2 /* ProviderEvaluationReport.swift in Sources */,
 				6BE4022D075C680A86855A56 /* ProviderRegistry.swift in Sources */,
 				CD95C10489DE758696AA28B4 /* ProviderTrace.swift in Sources */,
+				9ACD9C48A2D33F560CD8C33D /* RealDataDryRun.swift in Sources */,
 				7BA719A3265441D9FF77EBA5 /* ReviewBackend.swift in Sources */,
 				25391BEB0C9D493156EA9502 /* RuntimeProfile.swift in Sources */,
 				CD70B6FCF3E7133CD3BD93A1 /* VoiceProviderFactory.swift in Sources */,
@@ -1081,6 +1096,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E2D4A237ACA610097C44EBF4 /* FullSessionDryRunTests.swift in Sources */,
 				2A3A4B2E4890348FC9D1C607 /* RuntimeProfileTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1235,6 +1251,7 @@
 		287DAAD6A791B2974D4AA89C /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = VocalReview/VocalReview.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path";
 				PRODUCT_BUNDLE_IDENTIFIER = com.jamesheffernan.VocalReviewReplay;
@@ -1578,6 +1595,7 @@
 		F51EA6E1B81D5D5FF49957E4 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = VocalReview/VocalReview.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path";
 				PRODUCT_BUNDLE_IDENTIFIER = com.jamesheffernan.VocalReviewReplay;

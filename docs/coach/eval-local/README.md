@@ -42,6 +42,19 @@ Provider errors fail compatibility. They do not count as planner-quality failure
 
 Hosted runs default to 5 trials. The Swift matrix runner emits a pass@k verdict and gates `--require-semantic-pass` on `semanticPassAtK >= 0.8` unless you pass `--semantic-pass-rate-threshold`. One flaky trial no longer flips an otherwise passing model.
 
+## Session Harness
+
+`run_sessions.py` now uses `VocalReviewReplay matrix` by default. That path runs the spoken lane, the edit-extraction JSON lane, schema decoding, operation staging, and provider tracing.
+
+```bash
+python3 docs/coach/eval-local/run_sessions.py \
+  docs/coach/coach-system-prompt-v5.txt \
+  docs/coach/eval-local/models_sessions.txt \
+  docs/review-artifacts/readback-session-matrix.json
+```
+
+The script disables deterministic policy by default and fails if the matrix reports provider errors or if no operation is attributed to the brain. Use `--legacy-spoken-only` only for the old transcript visualizer; that mode does not prove JSON extraction.
+
 Use offline mode when you only want fixture and scorer proof:
 
 ```bash
@@ -51,13 +64,17 @@ python3 scripts/run-stage-a-sentinel.py --mode offline
 Build output is required. If the script cannot find `VocalReviewReplay`, build it first:
 
 ```bash
-xcodebuild -scheme VocalReview -destination 'platform=macOS' build
+xcodebuild -project VocalReview.xcodeproj -scheme VocalReviewReplay -configuration Debug build
 ```
 
-You can also point at a specific binary:
+You can also point the session harness or gate wrappers at a specific binary:
 
 ```bash
-VOCAL_REVIEW_REPLAY_BIN=/absolute/path/to/VocalReviewReplay python3 scripts/run-stage-a-sentinel.py --mode offline
+VOCAL_REVIEW_REPLAY_BIN=/absolute/path/to/VocalReviewReplay \
+  python3 docs/coach/eval-local/run_sessions.py \
+    docs/coach/coach-system-prompt-v5.txt \
+    docs/coach/eval-local/models_sessions.txt \
+    docs/review-artifacts/readback-session-matrix.json
 ```
 
 ## Active Harness Iteration

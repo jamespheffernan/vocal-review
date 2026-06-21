@@ -2,18 +2,11 @@ import XCTest
 @testable import VocalReviewCore
 
 final class ReviewEngineTests: XCTestCase {
-  func testSeedConversationRecordsCoachOnlyAndDoesNotStageOperations() async throws {
+  func testProjectSeedConversationDoesNotCallBrainAndDoesNotStageOperations() async throws {
     let session = ReviewSession.previewStageA()
     let store = InMemorySessionStore(session: session)
     let brain = FakeLLMBrain { _ in
-      SubmitTurnResult(
-        operations: [
-          OperationProposal(op: .createNextAction, targetRef: "P1", title: "Search logs for first coach reply", confidence: 0.9)
-        ],
-        flowSignal: .advance,
-        spokenReply: "Does Vocal Review installed-app trust repair have a clear next action?",
-        clarifyingQuestion: nil
-      )
+      throw TestError.unexpectedBrainCall
     }
     let engine = ReviewEngine(session: session, brain: brain, store: store)
 
@@ -24,7 +17,10 @@ final class ReviewEngineTests: XCTestCase {
     XCTAssertTrue(output.snapshot.stagedOperations.isEmpty)
     XCTAssertEqual(output.snapshot.transcript.count, 1)
     XCTAssertEqual(output.snapshot.transcript.first?.userUtterance, "")
-    XCTAssertEqual(output.snapshot.transcript.first?.assistantReply, "Does Vocal Review installed-app trust repair have a clear next action?")
+    XCTAssertEqual(
+      output.snapshot.transcript.first?.assistantReply,
+      "Vocal Review installed-app trust repair is next. Current action: \"Verify installed app gets the first coach reply\". Keep it, update it, complete it, or drop it?"
+    )
   }
 
   func testInboxOnlySeedConversationDoesNotCallBrain() async throws {
@@ -141,6 +137,101 @@ final class ReviewEngineTests: XCTestCase {
     XCTAssertEqual(operation.destinationName, "Travel admin")
     XCTAssertEqual(operation.destinationKind, .project)
     XCTAssertEqual(operation.summary, "Search Gmail for the hotel receipt")
+  }
+
+  func testSpokenProviderFailureFallsBackAndStillExtractsEdits() async throws {
+    let session = ReviewSession.previewStageA()
+    let store = InMemorySessionStore(session: session)
+    let brain = SpokenFailureThenEditBrain()
+    let engine = ReviewEngine(session: session, brain: brain, store: store)
+
+    let output = try await engine.submitText(
+      "The next action is inspect the hosted fallback path.",
+      asrConfidence: 1
+    )
+
+    XCTAssertEqual(output.operations, [.createNextAction])
+    XCTAssertEqual(output.flowSignal, .stay)
+    XCTAssertTrue(output.spokenReply.contains("Staged"))
+    let operation = try XCTUnwrap(output.snapshot.stagedOperations.first)
+    XCTAssertEqual(operation.kind, .createNextAction)
+    XCTAssertEqual(operation.summary, "Inspect the hosted fallback path")
+    let loaded = try await store.load(sessionID: session.id)
+    XCTAssertTrue(loaded?.events.contains { $0.name == "brain.spokenTurn.fallback" } == true)
+    XCTAssertTrue(loaded?.events.contains { $0.name == "brain.edits.extracted" } == true)
+  }
+
+  func testSingleActionsRoutingUsesCurrentInboxItemWithoutBrainRoundTrip() async throws {
+    let first = TaskSnapshot(id: "inbox_1", name: "Redacted app update")
+    let second = TaskSnapshot(id: "inbox_2", name: "cancel milk")
+    let session = ReviewSession(
+      stage: .projectWalk,
+      focusObjects: [.inboxItem(first), .inboxItem(second)],
+      routingDestinations: [
+        RoutingDestinationSnapshot(id: "single_actions", name: "--- Single Actions", kind: .project)
+      ]
+    )
+    let store = InMemorySessionStore(session: session)
+    let engine = ReviewEngine(session: session, brain: FakeLLMBrain { _ in
+      throw TestError.unexpectedBrainCall
+    }, store: store)
+
+    let output = try await engine.submitText(
+      "This is just a single action, so put it on the Single Actions list.",
+      asrConfidence: 1
+    )
+
+    XCTAssertEqual(output.operations, [.processInboxItem])
+    XCTAssertEqual(output.flowSignal, .advance)
+    XCTAssertEqual(output.snapshot.focus.tasks.first?.name, "cancel milk")
+    let operation = try XCTUnwrap(output.snapshot.stagedOperations.first)
+    XCTAssertEqual(operation.kind, .processInboxItem)
+    XCTAssertEqual(operation.targetID, "inbox_1")
+    XCTAssertEqual(operation.destinationID, "single_actions")
+    XCTAssertEqual(operation.summary, "Redacted app update")
+  }
+
+  func testPendingInboxRouteCarriesDestinationFromPreviousClarification() async throws {
+    let first = TaskSnapshot(id: "inbox_1", name: "Redacted travel booking dates")
+    let second = TaskSnapshot(id: "inbox_2", name: "cancel milk")
+    let session = ReviewSession(
+      stage: .projectWalk,
+      focusObjects: [.inboxItem(first), .inboxItem(second)],
+      routingDestinations: [
+        RoutingDestinationSnapshot(id: "august_trip", name: "Redacted August trip", kind: .project)
+      ]
+    )
+    let store = InMemorySessionStore(session: session)
+    let brain = FakeLLMBrain { context in
+      guard context.utterance.localizedCaseInsensitiveContains("belongs") else {
+        throw TestError.unexpectedBrainCall
+      }
+      return SubmitTurnResult(
+        operations: [],
+        flowSignal: .clarify,
+        spokenReply: "Processed inbox item needs an action title.",
+        clarifyingQuestion: "Processed inbox item needs an action title."
+      )
+    }
+    let engine = ReviewEngine(session: session, brain: brain, store: store)
+
+    _ = try await engine.submitText(
+      "This belongs with the existing redacted August trip project.",
+      asrConfidence: 1
+    )
+    let output = try await engine.submitText(
+      "Book the redacted travel leg for the August trip.",
+      asrConfidence: 1
+    )
+
+    XCTAssertEqual(output.operations, [.processInboxItem])
+    XCTAssertEqual(output.flowSignal, .advance)
+    XCTAssertEqual(output.snapshot.focus.tasks.first?.name, "cancel milk")
+    let operation = try XCTUnwrap(output.snapshot.stagedOperations.first)
+    XCTAssertEqual(operation.kind, .processInboxItem)
+    XCTAssertEqual(operation.targetID, "inbox_1")
+    XCTAssertEqual(operation.destinationID, "august_trip")
+    XCTAssertEqual(operation.summary, "Book the redacted travel leg for the August trip")
   }
 
   func testProcessedInboxItemReplyDisclosesAppliedContextTag() async throws {
@@ -340,6 +431,39 @@ final class ReviewEngineTests: XCTestCase {
     XCTAssertFalse(output.snapshot.stagedOperations.contains { $0.state == .pendingConfirmation })
     XCTAssertFalse(output.spokenReply.localizedCaseInsensitiveContains("should i stage"))
     XCTAssertTrue(loaded?.events.contains { $0.name == "operation.confirmationBypassed" && $0.metadata["reason"] == "directInboxSomeday" } == true)
+  }
+
+  func testDirectedInboxCompletionBypassesMiddleConfirmationAndAutoAdvances() async throws {
+    let first = TaskSnapshot(id: "inbox_1", name: "Replace redacted worn items")
+    let second = TaskSnapshot(id: "inbox_2", name: "Redacted app update")
+    let session = ReviewSession(stage: .projectWalk, focusObjects: [.inboxItem(first), .inboxItem(second)])
+    let store = InMemorySessionStore(session: session)
+    let brain = FakeLLMBrain { _ in
+      SubmitTurnResult(
+        operations: [
+          OperationProposal(op: .markTaskDone, targetRef: "T1", needsConfirmation: true, confidence: 0.9)
+        ],
+        flowSignal: .stay,
+        spokenReply: "So the project is done. Shall I mark this complete?",
+        clarifyingQuestion: nil
+      )
+    }
+    let engine = ReviewEngine(session: session, brain: brain, store: store)
+
+    let output = try await engine.submitText(
+      "I've replaced all the worn items with clean new ones.",
+      asrConfidence: 1
+    )
+    let loaded = try await store.load(sessionID: session.id)
+
+    XCTAssertEqual(output.operations, [.markTaskDone])
+    XCTAssertEqual(output.flowSignal, .advance)
+    XCTAssertEqual(output.snapshot.focus.tasks.first?.name, "Redacted app update")
+    XCTAssertEqual(output.snapshot.stagedOperations.first?.state, .staged)
+    XCTAssertEqual(output.snapshot.stagedOperations.first?.needsConfirmation, false)
+    XCTAssertFalse(output.snapshot.stagedOperations.contains { $0.state == .pendingConfirmation })
+    XCTAssertFalse(output.spokenReply.localizedCaseInsensitiveContains("shall i mark"))
+    XCTAssertTrue(loaded?.events.contains { $0.name == "operation.confirmationBypassed" && $0.metadata["reason"] == "directInboxCompletion" } == true)
   }
 
   func testAhYesConfirmsPendingInboxDropWithoutBrainRoundTrip() async throws {
@@ -619,6 +743,76 @@ final class ReviewEngineTests: XCTestCase {
     XCTAssertEqual(output.snapshot.stagedOperations.map(\.kind), [.markTaskDone])
   }
 
+  func testProjectFollowupActionAfterStagedCompletionBypassesBrainRoundTrip() async throws {
+    var session = ReviewSession.previewStageA()
+    session.stagedOperations = [
+      StagedOperation(
+        ref: "S1",
+        kind: .markTaskDone,
+        targetRef: "T1",
+        targetID: "t_1",
+        targetName: "Verify installed app gets the first coach reply",
+        targetKind: .task,
+        summary: "Mark task done",
+        needsConfirmation: false
+      )
+    ]
+    let store = InMemorySessionStore(session: session)
+    let engine = ReviewEngine(session: session, brain: FakeLLMBrain { _ in
+      throw TestError.unexpectedBrainCall
+    }, store: store)
+
+    let output = try await engine.submitText("Verify the automation is updating every day.", asrConfidence: 1)
+    let loaded = try await store.load(sessionID: session.id)
+
+    XCTAssertEqual(output.operations, [.createNextAction])
+    XCTAssertEqual(output.flowSignal, .stay)
+    XCTAssertEqual(output.snapshot.stagedOperations.map(\.kind), [.markTaskDone, .createNextAction])
+    XCTAssertEqual(output.snapshot.stagedOperations.last?.targetRef, "P1")
+    XCTAssertEqual(output.snapshot.stagedOperations.last?.summary, "Verify the automation is updating every day")
+    XCTAssertTrue(loaded?.events.contains { $0.name == "turn.deterministicPreflight" && $0.metadata["reason"] == "projectFollowupNextAction" } == true)
+  }
+
+  func testLowFrictionStalledProjectSuggestionCanBeAcceptedWithoutBrainRoundTrip() async throws {
+    let project = ProjectSnapshot(
+      id: "p_low",
+      name: "Redacted stalled project",
+      folder: "Home",
+      remainingTaskCount: 2,
+      stalled: true,
+      tasks: [
+        TaskSnapshot(id: "t_low", name: "Get the redacted quote"),
+        TaskSnapshot(id: "t_second", name: "Pick the redacted option", tags: ["Tools : Computer"])
+      ],
+      obsidianExcerpt: "Prior notes say the lowest-friction move is to search Contacts for the redacted number."
+    )
+    let session = ReviewSession(
+      stage: .projectWalk,
+      focusObjects: [.project(project)],
+      availableTags: [
+        OmniFocusTagSnapshot(id: "tag_computer", name: "Computer", path: "Tools : Computer")
+      ]
+    )
+    let store = InMemorySessionStore(session: session)
+    let engine = ReviewEngine(session: session, brain: FakeLLMBrain { _ in
+      throw TestError.unexpectedBrainCall
+    }, store: store)
+
+    let prompt = try await engine.submitText("Yeah, I don't know, man. Whatever I want.", asrConfidence: 1)
+    let output = try await engine.submitText("Sure.", asrConfidence: 1)
+
+    XCTAssertEqual(prompt.operations, [])
+    XCTAssertEqual(prompt.flowSignal, .clarify)
+    XCTAssertTrue(prompt.spokenReply.localizedCaseInsensitiveContains("Search Contacts"))
+    XCTAssertEqual(output.operations, [.updateTaskTitle])
+    XCTAssertEqual(output.flowSignal, .stay)
+    let operation = try XCTUnwrap(output.snapshot.stagedOperations.first)
+    XCTAssertEqual(operation.kind, .updateTaskTitle)
+    XCTAssertEqual(operation.targetRef, "T1")
+    XCTAssertEqual(operation.summary, "Search Contacts for the redacted number")
+    XCTAssertEqual(operation.appliedTags, ["Tools : Computer"])
+  }
+
   func testUniqueExternalTargetIDsNormalizeToLocalRefs() async throws {
     let session = ReviewSession.previewStageA()
     let store = InMemorySessionStore(session: session)
@@ -683,7 +877,7 @@ final class ReviewEngineTests: XCTestCase {
     XCTAssertEqual(operation.text, "Acceptance boundary is the installed app producing a first coach reply.")
   }
 
-  func testFlatStagedReplyGetsNextQuestion() async throws {
+  func testFlatStagedReplyKeepsReadBackWithoutGenericQuestion() async throws {
     let session = ReviewSession.previewStageA()
     let store = InMemorySessionStore(session: session)
     let brain = FakeLLMBrain { _ in
@@ -700,7 +894,90 @@ final class ReviewEngineTests: XCTestCase {
 
     let output = try await engine.submitText("next action search logs for first coach reply", asrConfidence: 1)
 
-    XCTAssertEqual(output.spokenReply, "Staged that. Tag Computer. What should change next for Vocal Review installed-app trust repair?")
+    XCTAssertEqual(output.spokenReply, "Staged that. Tag Computer.")
+  }
+
+  func testStagedOperationConfidenceCombinesParseAndASRConfidence() async throws {
+    let session = ReviewSession.previewStageA()
+    let store = InMemorySessionStore(session: session)
+    let brain = FakeLLMBrain { _ in
+      SubmitTurnResult(
+        operations: [
+          OperationProposal(op: .createNextAction, targetRef: "P1", title: "Search logs for first coach reply", confidence: 0.8)
+        ],
+        flowSignal: .stay,
+        spokenReply: "Search logs is the next move.",
+        clarifyingQuestion: nil
+      )
+    }
+    let engine = ReviewEngine(session: session, brain: brain, store: store)
+
+    let output = try await engine.submitText("next action search logs for first coach reply", asrConfidence: 0.5)
+
+    XCTAssertEqual(output.operations, [.createNextAction])
+    let operation = try XCTUnwrap(output.snapshot.stagedOperations.first)
+    XCTAssertEqual(operation.confidence, 0.4, accuracy: 0.0001)
+    XCTAssertEqual(operation.state, .staged)
+  }
+
+  func testStatedDateOnNewActionDefaultsToDueDate() async throws {
+    let session = ReviewSession.previewStageA()
+    let store = InMemorySessionStore(session: session)
+    let brain = FakeLLMBrain { _ in
+      SubmitTurnResult(
+        operations: [
+          OperationProposal(
+            op: .createNextAction,
+            targetRef: "P1",
+            title: "Email three plumbers asking for a quote",
+            confidence: 0.9
+          )
+        ],
+        flowSignal: .stay,
+        spokenReply: "First move is one email, due Friday.",
+        clarifyingQuestion: nil
+      )
+    }
+    let engine = ReviewEngine(session: session, brain: brain, store: store)
+
+    let output = try await engine.submitText(
+      "For the bathroom reno I need to get three quotes by Friday.",
+      asrConfidence: 1
+    )
+
+    XCTAssertEqual(output.operations, [.createNextAction])
+    let operation = try XCTUnwrap(output.snapshot.stagedOperations.first)
+    XCTAssertEqual(operation.kind, .createNextAction)
+    XCTAssertNotNil(operation.date)
+    let details = Dictionary(uniqueKeysWithValues: operation.exactDetailRows.map { ($0.label, $0.value) })
+    XCTAssertNotEqual(details["Due date"], "none")
+  }
+
+  func testRelativeDueDateBindsToCurrentTaskWhenBrainTargetsProject() async throws {
+    let session = ReviewSession.previewStageA()
+    let store = InMemorySessionStore(session: session)
+    let brain = FakeLLMBrain { _ in
+      SubmitTurnResult(
+        operations: [
+          OperationProposal(op: .setDueDate, targetRef: "P1", confidence: 0.9)
+        ],
+        flowSignal: .stay,
+        spokenReply: "I think that means the project itself should be reviewed again next Friday.",
+        clarifyingQuestion: nil
+      )
+    }
+    let engine = ReviewEngine(session: session, brain: brain, store: store)
+
+    let output = try await engine.submitText(
+      "Change the due date on this action to next Friday.",
+      asrConfidence: 1
+    )
+
+    XCTAssertEqual(output.operations, [.setDueDate])
+    let operation = try XCTUnwrap(output.snapshot.stagedOperations.first)
+    XCTAssertEqual(operation.kind, .setDueDate)
+    XCTAssertEqual(operation.targetID, "t_1")
+    XCTAssertNotNil(operation.date)
   }
 
   func testProjectCreationReplyNamesTheNewProjectAndCommitBoundary() async throws {
@@ -869,6 +1146,98 @@ final class ReviewEngineTests: XCTestCase {
       output.spokenReply,
       "Staging project Launch SendCity. Commit gate will create it. What's the next physical action for Launch SendCity?"
     )
+  }
+
+  func testOutcomeOnlyProjectClarificationDoesNotStageProjectShell() async throws {
+    let inboxTask = TaskSnapshot(id: "inbox_1", name: "Folder cleanup")
+    let session = ReviewSession(stage: .projectWalk, focusObjects: [.inboxItem(inboxTask)])
+    let store = InMemorySessionStore(session: session)
+    let brain = FakeLLMBrain { _ in
+      SubmitTurnResult(
+        operations: [
+          OperationProposal(op: .createProject, targetRef: "T1", title: "Folder cleanup", confidence: 0.9)
+        ],
+        flowSignal: .stay,
+        spokenReply: "Staging project Folder cleanup.",
+        clarifyingQuestion: nil
+      )
+    }
+    let engine = ReviewEngine(session: session, brain: brain, store: store)
+
+    let output = try await engine.submitText(
+      "Done would mean the folders are organized in a way that is easier to understand.",
+      asrConfidence: 1
+    )
+
+    XCTAssertEqual(output.operations, [])
+    XCTAssertEqual(output.flowSignal, .clarify)
+    XCTAssertTrue(output.snapshot.stagedOperations.isEmpty)
+    XCTAssertEqual(output.spokenReply, "What's the first physical step?")
+  }
+
+  func testProjectClarificationFirstActionCreatesMissingProjectShell() async throws {
+    let first = TaskSnapshot(id: "inbox_1", name: "Folder cleanup")
+    let second = TaskSnapshot(id: "inbox_2", name: "cancel milk")
+    let session = ReviewSession(stage: .projectWalk, focusObjects: [.inboxItem(first), .inboxItem(second)])
+    let store = InMemorySessionStore(session: session)
+    let brain = FakeLLMBrain { context in
+      if context.utterance.localizedCaseInsensitiveContains("decide what") {
+        return SubmitTurnResult(
+          operations: [],
+          flowSignal: .stay,
+          spokenReply: "Okay.",
+          clarifyingQuestion: nil
+        )
+      }
+      if context.utterance.localizedCaseInsensitiveContains("research project folder categories") {
+        return SubmitTurnResult(
+          operations: [
+            OperationProposal(
+              op: .createNextAction,
+              title: "Research project folder categories on the GTD website",
+              confidence: 0.9
+            )
+          ],
+          flowSignal: .stay,
+          spokenReply: "Staged that.",
+          clarifyingQuestion: nil
+        )
+      }
+      return SubmitTurnResult(
+        operations: [],
+        flowSignal: .clarify,
+        spokenReply: "What's the first physical step?",
+        clarifyingQuestion: "What's the first physical step?"
+      )
+    }
+    let engine = ReviewEngine(session: session, brain: brain, store: store)
+
+    _ = try await engine.submitText("This is a project.", asrConfidence: 1)
+    _ = try await engine.submitText(
+      "Done would mean the folders are organized in a way that is easier to understand.",
+      asrConfidence: 1
+    )
+    let internalPlanningOutput = try await engine.submitText(
+      "Decide what the categories should be.",
+      asrConfidence: 1
+    )
+    XCTAssertEqual(internalPlanningOutput.operations, [])
+    XCTAssertEqual(internalPlanningOutput.flowSignal, .clarify)
+    XCTAssertTrue(internalPlanningOutput.snapshot.stagedOperations.isEmpty)
+    XCTAssertEqual(internalPlanningOutput.spokenReply, "What's the first physical step?")
+
+    let output = try await engine.submitText(
+      "I will research project folder categories on the GTD website.",
+      asrConfidence: 1
+    )
+
+    XCTAssertEqual(output.operations, [.createProject, .createNextAction])
+    XCTAssertEqual(output.flowSignal, .advance)
+    XCTAssertEqual(output.snapshot.focus.tasks.first?.name, "cancel milk")
+    XCTAssertEqual(output.snapshot.stagedOperations.map(\.kind), [.createProject, .createNextAction])
+    XCTAssertEqual(output.snapshot.stagedOperations[0].summary, "Folder cleanup")
+    XCTAssertEqual(output.snapshot.stagedOperations[1].summary, "Research project folder categories on the GTD website")
+    XCTAssertEqual(output.snapshot.stagedOperations[1].targetRef, "S1")
   }
 
   func testMixedInboxSomedayAndProjectShellDoesNotAdvanceToCommitGate() async throws {
@@ -1105,12 +1474,7 @@ final class ReviewEngineTests: XCTestCase {
     let session = ReviewSession.previewStageA()
     let store = InMemorySessionStore(session: session)
     let brain = FakeLLMBrain { _ in
-      SubmitTurnResult(
-        operations: [],
-        flowSignal: .advance,
-        spokenReply: "Moving on.",
-        clarifyingQuestion: nil
-      )
+      throw TestError.unexpectedBrainCall
     }
     let engine = ReviewEngine(session: session, brain: brain, store: store)
 
@@ -1128,6 +1492,25 @@ final class ReviewEngineTests: XCTestCase {
     )
   }
 
+  func testMoveOnFromInboxAdvancesWithoutReviewMarkOrBrainCall() async throws {
+    let inboxTask = TaskSnapshot(id: "inbox_1", name: "Clarify hotel receipt")
+    let session = ReviewSession(stage: .projectWalk, focusObjects: [.inboxItem(inboxTask)])
+    let store = InMemorySessionStore(session: session)
+    let brain = FakeLLMBrain { _ in
+      throw TestError.unexpectedBrainCall
+    }
+    let engine = ReviewEngine(session: session, brain: brain, store: store)
+
+    let output = try await engine.submitText("move on", asrConfidence: 1)
+
+    XCTAssertEqual(output.operations, [])
+    XCTAssertEqual(output.flowSignal, .advance)
+    XCTAssertTrue(output.snapshot.stagedOperations.isEmpty)
+    XCTAssertEqual(output.snapshot.stage, .stageCommitGate)
+    XCTAssertFalse(output.spokenReply.contains("Review mark"))
+    XCTAssertTrue(output.spokenReply.contains("Ready to review the staged changes before I commit anything?"))
+  }
+
   func testUnsafeReviewMarkClaimIsSanitizedWhileAdvancing() async throws {
     let session = ReviewSession.previewStageA()
     let store = InMemorySessionStore(session: session)
@@ -1143,7 +1526,7 @@ final class ReviewEngineTests: XCTestCase {
     }
     let engine = ReviewEngine(session: session, brain: brain, store: store)
 
-    let output = try await engine.submitText("move on", asrConfidence: 1)
+    let output = try await engine.submitText("looks current", asrConfidence: 1)
 
     XCTAssertEqual(output.snapshot.focus.project?.name, "Turf Review native queue and Pencil annotations")
     XCTAssertEqual(output.operations, [.markProjectReviewed])
@@ -1714,7 +2097,7 @@ final class ReviewEngineTests: XCTestCase {
     XCTAssertEqual(output.operations, [.retract])
     XCTAssertEqual(output.flowSignal, .stay)
     XCTAssertTrue(output.snapshot.stagedOperations.allSatisfy { !$0.isActive })
-    XCTAssertEqual(output.spokenReply, "Retracted the latest staged change. What should change next for Vocal Review installed-app trust repair?")
+    XCTAssertEqual(output.spokenReply, "Retracted the latest staged change.")
   }
 
   func testSpokenWriteClaimWithoutExtractedEditsClarifies() async throws {
@@ -1888,7 +2271,7 @@ final class ReviewEngineTests: XCTestCase {
     XCTAssertFalse(output.spokenReply.contains("Tags can only"))
     XCTAssertEqual(operation.appliedTags, ["Computer"])
     XCTAssertEqual(operation.summary, "Read the tactics website and look for ways to cut it down")
-    XCTAssertTrue(output.spokenReply.contains("What should change next"))
+    XCTAssertFalse(output.spokenReply.contains("What should change next"))
   }
 
   func testReplacementCreateNextActionProposalUpdatesCurrentTaskInsteadOfDuplicating() async throws {
@@ -2030,7 +2413,7 @@ final class ReviewEngineTests: XCTestCase {
 
     let output = try await engine.submitText("next action search logs for first coach reply", asrConfidence: 1)
 
-    XCTAssertEqual(output.spokenReply, "Staged that. I will only apply it at the commit gate. Tag Computer. What should change next for Vocal Review installed-app trust repair?")
+    XCTAssertEqual(output.spokenReply, "Staged that. I will only apply it at the commit gate. Tag Computer.")
   }
 
   func testPastTenseWriteClaimIsSanitized() async throws {
@@ -2050,7 +2433,7 @@ final class ReviewEngineTests: XCTestCase {
 
     let output = try await engine.submitText("first coach reply is done", asrConfidence: 1)
 
-    XCTAssertEqual(output.spokenReply, "Staged that. I will only apply it at the commit gate. What should change next for Vocal Review installed-app trust repair?")
+    XCTAssertEqual(output.spokenReply, "Staged that. I will only apply it at the commit gate.")
   }
 
   func testRetractRemovesStagedOperationFromSnapshot() async throws {
@@ -2357,7 +2740,7 @@ final class ReviewEngineTests: XCTestCase {
 
     XCTAssertEqual(output.operations, [.retract])
     XCTAssertEqual(output.affectedStagedRefs, ["S2"])
-    XCTAssertEqual(output.spokenReply, "Retracted the latest staged change. What should change next for Vocal Review installed-app trust repair?")
+    XCTAssertEqual(output.spokenReply, "Retracted the latest staged change.")
     XCTAssertEqual(output.snapshot.stagedOperations.map(\.ref), ["S1"])
   }
 
@@ -2735,6 +3118,47 @@ private actor CountingLLMBrain: LLMBrain {
   func submitTurn(_ context: TurnContextEnvelope) async throws -> SubmitTurnResult {
     callCount += 1
     return result
+  }
+}
+
+private struct SpokenFailureThenEditBrain: CoachBrain {
+  func makeSpokenTurn(_ context: TurnContextEnvelope) async throws -> SpokenCoachTurn {
+    throw ProviderCallTraceError(
+      trace: ProviderCallTrace(
+        providerID: "openrouter",
+        modelID: "openai/gpt-5.5",
+        lane: .spokenTurn,
+        outcome: .failure,
+        statusCode: 200,
+        errorClass: "missingContent",
+        responseExcerpt: #"{"finish_reason":"length","message":{"content":null}}"#
+      ),
+      underlyingDescription: "missingMessageContent"
+    )
+  }
+
+  func extractEdits(_ context: TurnContextEnvelope, spokenTurn: SpokenCoachTurn) async throws -> EditExtractionResult {
+    EditExtractionResult(
+      operations: [
+        OperationProposal(
+          op: .createNextAction,
+          targetRef: context.focus.project?.ref,
+          title: "Inspect the hosted fallback path",
+          confidence: 0.92
+        )
+      ],
+      clarifyingQuestion: nil,
+      providerCallTraces: [
+        ProviderCallTrace(
+          providerID: "openrouter",
+          modelID: "openai/gpt-5.5",
+          lane: .editExtraction,
+          outcome: .success,
+          statusCode: 200,
+          outputCharacters: 120
+        )
+      ]
+    )
   }
 }
 

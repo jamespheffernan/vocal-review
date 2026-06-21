@@ -1,0 +1,109 @@
+{
+  "corpus" : "single-fixture",
+  "deterministicPolicyMode" : "enabled",
+  "fixturePath" : "Fixtures\/golden-opsets\/june-09-existing-project-routing.jsonl",
+  "fixtures" : [
+    {
+      "behaviorTags" : [
+        "existing-project-routing",
+        "clarify-before-routing"
+      ],
+      "heldOut" : false,
+      "id" : "june-09-existing-project-routing",
+      "path" : "Fixtures\/golden-opsets\/june-09-existing-project-routing.jsonl",
+      "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-09-redacted-existing-project-routing.json",
+      "turns" : 2
+    }
+  ],
+  "generatedAt" : "2026-06-19T13:48:15Z",
+  "profileID" : "hosted-openrouter",
+  "rows" : [
+    {
+      "averageArgumentAccuracy" : 1,
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 12.5,
+      "averageTargetAccuracy" : 1,
+      "elapsedSeconds" : 7.251962065696716,
+      "exactPassed" : 2,
+      "failedTurns" : [
+
+      ],
+      "finalStateFailures" : 0,
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 12.5,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "existing-project-routing",
+            "clarify-before-routing"
+          ],
+          "elapsedSeconds" : 7.251962065696716,
+          "exactPassed" : 2,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-09-existing-project-routing",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-09-existing-project-routing.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPreflight" : 1
+          },
+          "plannerEligibleTurns" : 2,
+          "plannerQualityPassedTurns" : 2,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 2,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-09-redacted-existing-project-routing.json",
+          "totalTurns" : 2,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "heldOutExactPassed" : 0,
+      "heldOutFinalStateFailures" : 0,
+      "heldOutSemanticPassed" : 0,
+      "heldOutTotalTurns" : 0,
+      "model" : "openai\/gpt-5.5",
+      "operationAttributionCounts" : {
+        "deterministicPreflight" : 1
+      },
+      "plannerEligibleTurns" : 2,
+      "plannerQualityPassedTurns" : 2,
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 2,
+      "totalTurns" : 2,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    }
+  ],
+  "semanticPassRateThreshold" : 0.8,
+  "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-09-redacted-existing-project-routing.json",
+  "spokenModel" : "google\/gemini-2.5-flash",
+  "verdicts" : [
+    {
+      "brainOperationCount" : 0,
+      "deterministicOperationCount" : 1,
+      "finalStateCleanTrials" : 1,
+      "medianSemanticRate" : 1,
+      "model" : "openai\/gpt-5.5",
+      "passesHostedGate" : true,
+      "perfectSemanticTrials" : 1,
+      "policy" : "strict-medium-reasoning",
+      "providerCleanTrials" : 1,
+      "semanticPassAtK" : 1,
+      "trials" : 1
+    }
+  ]
+}
