@@ -10,6 +10,9 @@ struct FocusPaneView: View {
   @State private var lastSyncedExcerpt = ""
   @State private var closeAppeared = false
   @State private var skeletonPulse = false
+  /// Ref of the staged edit whose object should briefly pulse in the focus pane,
+  /// so the user sees an edit land while hearing the coach's read-back.
+  @State private var echoTrailRef: String?
 
   private var inboxEyebrow: String {
     guard snapshot.progress.total > 0 else { return "Get Clear · Inbox" }
@@ -43,6 +46,32 @@ struct FocusPaneView: View {
     .onAppear { syncEditableNotes() }
     .onChange(of: snapshot.focus.project?.id) { _, _ in syncEditableNotes(force: true) }
     .onChange(of: snapshot.focus.obsidianExcerpt) { _, _ in syncEditableNotes() }
+    .onChange(of: snapshot.stagedOperations) { _, _ in pulseLatestFocusEdit() }
+  }
+
+  /// When a staged edit affecting the current focus lands, pulse its object so
+  /// the user sees the edit while hearing the read-back. Auto-clears after the
+  /// highlight finishes.
+  private func pulseLatestFocusEdit() {
+    guard let latest = latestFocusRelevantOperation() else { return }
+    withAnimation(.easeOut(duration: 0.9)) {
+      echoTrailRef = latest.ref
+    }
+    DispatchQueue.main.asyncAfter(deadline: .now() + 0.95) {
+      if echoTrailRef == latest.ref {
+        withAnimation(.easeOut(duration: 0.3)) { echoTrailRef = nil }
+      }
+    }
+  }
+
+  /// The most recent staged op that targets the current project or one of its
+  /// visible tasks — the change the focus pane actually reflects.
+  private func latestFocusRelevantOperation() -> StagedOperation? {
+    guard let project = snapshot.focus.project else { return nil }
+    let tasks = snapshot.focus.tasks
+    return snapshot.stagedOperations.reversed().first { op in
+      op.isActive && (op.matches(project) || tasks.contains { op.matches($0) })
+    }
   }
 
   private func projectDossier(_ project: LLMProjectContext) -> some View {
@@ -120,6 +149,8 @@ struct FocusPaneView: View {
         tags: task.tags,
         dueDate: task.dueDate,
         stagedRef: nil,
+        isPending: false,
+        isEchoing: false,
         onRetract: onRetract
       )
     }
@@ -230,6 +261,8 @@ struct FocusPaneView: View {
         tags: nextActionTags(for: project),
         dueDate: nextActionDueDate(for: project),
         stagedRef: nextActionStagedRef(for: project),
+        isPending: nextActionIsPending(for: project),
+        isEchoing: isEchoing(nextActionStagedRef(for: project)),
         onRetract: onRetract
       )
       .padding(.top, 11)
@@ -247,13 +280,16 @@ struct FocusPaneView: View {
             .padding(.vertical, 8)
         } else {
           ForEach(openTasks, id: \.ref) { task in
+            let edit = latestCurrentTaskEditOperation(for: task)
             ActionRow(
               title: updatedTitle(for: task),
               tags: updatedTags(for: task),
               dueDate: updatedDueDate(for: task),
               flagged: task.flagged,
               isCompleted: false,
-              completionDate: nil
+              completionDate: nil,
+              isPending: edit?.state == .pendingConfirmation,
+              isEchoing: isEchoing(edit?.ref)
             )
           }
         }
@@ -519,6 +555,22 @@ struct FocusPaneView: View {
     return snapshot.focus.tasks.first?.dueDate
   }
 
+  private func nextActionIsPending(for project: LLMProjectContext) -> Bool {
+    if let staged = latestNextActionOperation(for: project) {
+      return staged.state == .pendingConfirmation
+    }
+    if let first = snapshot.focus.tasks.first, let staged = latestCurrentTaskEditOperation(for: first) {
+      return staged.state == .pendingConfirmation
+    }
+    return false
+  }
+
+  /// True while the given staged edit's object should pulse (echo-trail).
+  private func isEchoing(_ ref: String?) -> Bool {
+    guard let ref, let echoTrailRef else { return false }
+    return ref == echoTrailRef
+  }
+
   private func nextActionStagedRef(for project: LLMProjectContext) -> String? {
     if let ref = latestNextActionOperation(for: project)?.ref {
       return ref
@@ -598,6 +650,10 @@ private struct NextActionHero: View {
   let tags: [String]
   let dueDate: Date?
   let stagedRef: String?
+  /// The shown value is a low-confidence (mis-heard) staged value — render warm.
+  var isPending: Bool = false
+  /// Briefly pulse the card as a staged edit lands (echo-trail).
+  var isEchoing: Bool = false
   let onRetract: (String) -> Void
 
   var body: some View {
@@ -606,15 +662,18 @@ private struct NextActionHero: View {
         Text(label.uppercased())
           .font(.system(size: 11, weight: .bold))
           .tracking(0.5)
-          .foregroundStyle(Theme.accentText)
+          .foregroundStyle(isPending ? Theme.warn : Theme.accentText)
         if let badge {
           Text(badge.uppercased())
             .font(.system(size: 9, weight: .bold))
             .tracking(0.6)
-            .foregroundStyle(Theme.onAccent)
+            .foregroundStyle(isPending ? Theme.warn : Theme.onAccent)
             .padding(.horizontal, 7)
             .padding(.vertical, 3)
-            .background(Theme.accent, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+            .background(
+              isPending ? Theme.warnSoft : Theme.accent,
+              in: RoundedRectangle(cornerRadius: 6, style: .continuous)
+            )
         }
       }
 
@@ -623,21 +682,26 @@ private struct NextActionHero: View {
         .foregroundStyle(Theme.ink)
         .lineSpacing(0)
         .fixedSize(horizontal: false, vertical: true)
+        .warmUnderline(isPending)
         .padding(.top, 8)
 
       HStack(spacing: 9) {
         ForEach(tags.prefix(2), id: \.self) { tag in
           Text("#\(tag)")
             .font(.system(size: 12, weight: .semibold))
-            .foregroundStyle(Theme.accentText)
+            .foregroundStyle(isPending ? Theme.warn : Theme.accentText)
             .padding(.horizontal, 10)
             .padding(.vertical, 4)
-            .background(Theme.accentSoft, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+            .background(
+              isPending ? Theme.warnSoft : Theme.accentSoft,
+              in: RoundedRectangle(cornerRadius: 6, style: .continuous)
+            )
         }
         if let dueDate {
           Text("due \(dueDate.shortMonthDay)")
             .font(.system(size: 12.5))
-            .foregroundStyle(Theme.ink2)
+            .foregroundStyle(isPending ? Theme.warn : Theme.ink2)
+            .warmUnderline(isPending)
         }
         Spacer(minLength: 8)
         if let stagedRef {
@@ -656,16 +720,20 @@ private struct NextActionHero: View {
     .padding(.leading, 18)
     .padding(.trailing, 18)
     .frame(maxWidth: .infinity, alignment: .leading)
-    .background(Theme.accentTint, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+    .background(
+      (isPending ? Theme.warnTint : Theme.accentTint),
+      in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+    )
     .overlay(alignment: .leading) {
       Rectangle()
-        .fill(Theme.accent)
+        .fill(isPending ? Theme.warn : Theme.accent)
         .frame(width: 3)
     }
     .overlay {
       RoundedRectangle(cornerRadius: 10, style: .continuous)
-        .strokeBorder(Theme.accentSoft, lineWidth: 0.5)
+        .strokeBorder(isPending ? Theme.warn.opacity(0.4) : Theme.accentSoft, lineWidth: 0.5)
     }
+    .echoTrailHighlight(isEchoing)
   }
 }
 
@@ -677,6 +745,10 @@ private struct ActionRow: View {
   let isCompleted: Bool
   let completionDate: Date?
   var completedThisSession: Bool = false
+  /// The shown value is a low-confidence (mis-heard) staged value — render warm.
+  var isPending: Bool = false
+  /// Briefly pulse the row as a staged edit lands (echo-trail).
+  var isEchoing: Bool = false
 
   var body: some View {
     HStack(alignment: .center, spacing: 11) {
@@ -697,8 +769,9 @@ private struct ActionRow: View {
 
       Text(title)
         .font(.system(size: 13.5))
-        .foregroundStyle(isCompleted ? (completedThisSession ? Theme.ink2 : Theme.done) : Theme.ink)
+        .foregroundStyle(isPending && !isCompleted ? Theme.warn : (isCompleted ? (completedThisSession ? Theme.ink2 : Theme.done) : Theme.ink))
         .strikethrough(isCompleted, color: completedThisSession ? Theme.ink2 : Theme.done)
+        .warmUnderline(isPending && !isCompleted)
         .lineLimit(2)
         .fixedSize(horizontal: false, vertical: true)
 
@@ -742,6 +815,7 @@ private struct ActionRow: View {
         .fill(Theme.hairline2)
         .frame(height: 0.5)
     }
+    .echoTrailHighlight(isEchoing)
   }
 
   private func tagLabel(_ tag: String) -> String {
@@ -793,6 +867,51 @@ private struct MetaFact: View {
       .font(.system(size: 12))
       .foregroundStyle(Theme.faint)
       .lineLimit(1)
+  }
+}
+
+private extension View {
+  /// Dotted warn-colored underline marking a low-confidence (mis-heard) value,
+  /// mirroring the ledger's pending treatment so a mishearing shows on the object.
+  @ViewBuilder
+  func warmUnderline(_ active: Bool) -> some View {
+    if active {
+      overlay(alignment: .bottom) {
+        Line()
+          .stroke(Theme.warn, style: StrokeStyle(lineWidth: 1, dash: [1.5, 2.5]))
+          .frame(height: 1)
+          .offset(y: 2)
+      }
+    } else {
+      self
+    }
+  }
+
+  /// Transient accent-tint pulse so the user sees a staged edit land on its
+  /// object while hearing the coach's read-back.
+  @ViewBuilder
+  func echoTrailHighlight(_ active: Bool) -> some View {
+    overlay {
+      RoundedRectangle(cornerRadius: Theme.radius, style: .continuous)
+        .fill(Theme.accentSoft)
+        .opacity(active ? 0.9 : 0)
+        .allowsHitTesting(false)
+    }
+    .overlay {
+      RoundedRectangle(cornerRadius: Theme.radius, style: .continuous)
+        .strokeBorder(Theme.accent.opacity(active ? 0.9 : 0), lineWidth: 1.5)
+        .allowsHitTesting(false)
+    }
+  }
+}
+
+/// A single horizontal hairline used for the warm dotted underline.
+private struct Line: Shape {
+  func path(in rect: CGRect) -> Path {
+    var path = Path()
+    path.move(to: CGPoint(x: 0, y: rect.midY))
+    path.addLine(to: CGPoint(x: rect.width, y: rect.midY))
+    return path
   }
 }
 

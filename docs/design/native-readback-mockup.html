@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vocal Review — read-back mockup</title>
+<style>
+  :root{
+    --content:#1c1c1f; --bar:#26262b; --ledger:#121214; --inset:#2a2a30; --hud:#313137; --elevated:#303036;
+    --accent:#46c596; --accentText:#6fd6ad; --accentSoft:rgba(70,197,150,.16); --accentTint:rgba(70,197,150,.18);
+    --onAccent:#1e1e21; --statusRed:#ff6f66; --warn:#f0b357; --warnSoft:rgba(240,179,87,.16);
+    --ink:#f1f1f4; --ink2:#b2b2ba; --faint:#7f7f88; --done:#7f7f88;
+    --hair:rgba(255,255,255,.12); --hair2:rgba(255,255,255,.06); --track:#3a3a40;
+    --serif: ui-serif, "New York", Georgia, serif;
+    --sans: -apple-system, system-ui, "SF Pro Text", sans-serif;
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html,body{ height:100%; }
+  body{ background:#0c0c0e; font-family:var(--sans); color:var(--ink); display:flex; flex-direction:column; align-items:center; gap:14px; padding:22px; -webkit-font-smoothing:antialiased; }
+  .win{ width:1180px; max-width:96vw; height:720px; background:var(--content); border-radius:11px; overflow:hidden; box-shadow:0 30px 80px rgba(0,0,0,.55); border:0.5px solid rgba(255,255,255,.06); display:flex; flex-direction:column; }
+  .title{ height:28px; background:var(--bar); display:flex; align-items:center; gap:8px; padding:0 12px; border-bottom:0.5px solid var(--hair); }
+  .dot{ width:11px; height:11px; border-radius:50%; }
+  .toolbar{ height:50px; background:var(--bar); border-bottom:0.5px solid var(--hair); display:flex; align-items:center; gap:12px; padding:0 16px; }
+  .wordmark{ font-size:14px; font-weight:600; }
+  .stage{ font-size:12px; color:var(--ink2); font-variant-numeric:tabular-nums; }
+  .seg{ display:flex; gap:3px; }
+  .seg i{ width:16px; height:3px; border-radius:3px; background:var(--track); display:block; }
+  .seg i.on{ background:var(--accent); }
+  .prof{ font-size:10px; color:var(--faint); line-height:1.3; }
+  .spacer{ flex:1; }
+  .btn{ font-size:12px; color:var(--ink2); border:0.5px solid var(--hair); border-radius:7px; padding:5px 9px; background:transparent; display:inline-flex; align-items:center; gap:5px; }
+  .btn.green{ background:var(--accent); color:var(--onAccent); border:none; font-weight:500; }
+  .body{ flex:1; display:flex; position:relative; min-height:0; }
+  .pane{ flex:1; padding:23px 32px; overflow:hidden; }
+  .divider{ width:0.5px; background:var(--hair); }
+  .rail{ width:344px; background:var(--ledger); padding:20px 18px; display:flex; flex-direction:column; min-height:0; }
+  .eyebrow{ font-size:11px; font-weight:600; letter-spacing:.3px; color:var(--ink2); }
+  h1.proj{ font-family:var(--serif); font-size:28px; font-weight:600; margin-top:5px; line-height:1.1; }
+  .flag{ font-size:11px; color:var(--warn); margin-left:8px; font-family:var(--sans); font-weight:500; }
+  .meta{ font-size:12px; color:var(--faint); margin-top:9px; }
+  .reason{ font-size:13px; color:var(--ink2); margin-top:10px; line-height:1.45; }
+  .reason b{ color:var(--ink2); font-weight:600; }
+  .rule{ height:0.5px; background:var(--hair); margin:18px 0; }
+  .cols{ display:flex; gap:48px; }
+  .work{ flex:1; }
+  .ctx{ width:330px; }
+  .sect{ font-size:11px; font-weight:600; letter-spacing:.5px; text-transform:uppercase; color:var(--faint); }
+  .hero{ position:relative; margin-top:11px; padding:12px 16px 14px; background:var(--accentTint); border-radius:10px; border-left:3px solid var(--accent); }
+  .hero.warm{ background:var(--warnSoft); border-left-color:var(--warn); }
+  .hero .lab{ font-size:11px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; color:var(--accentText); }
+  .hero .act{ font-size:15px; font-weight:600; margin-top:8px; transition:background .5s, color .3s; padding:1px 4px; border-radius:5px; }
+  .hero .act.none{ color:var(--warn); font-weight:500; }
+  .hero .act.stamp{ background:var(--accentSoft); }
+  .hero .act.struck{ text-decoration:line-through; color:var(--done); }
+  .hero .tags{ margin-top:11px; display:flex; gap:8px; align-items:center; }
+  .tag{ font-size:12px; font-weight:600; color:var(--accentText); background:var(--accentSoft); padding:3px 9px; border-radius:6px; }
+  .tag.warm{ color:var(--statusRed); background:rgba(255,111,102,.14); text-decoration:underline dotted; }
+  .due{ font-size:12px; color:var(--ink2); }
+  .arow{ display:flex; align-items:center; gap:11px; padding:8px 0; border-bottom:0.5px solid var(--hair2); }
+  .box{ width:15px; height:15px; border-radius:5px; border:1.5px solid var(--faint); flex:none; display:flex; align-items:center; justify-content:center; }
+  .box.done{ border:none; background:var(--accent); }
+  .box.done svg{ stroke:var(--onAccent); }
+  .arow .t{ font-size:13.5px; }
+  .arow.done .t{ color:var(--done); text-decoration:line-through; }
+  .gap{ height:24px; }
+  .purpose{ margin-top:11px; padding-left:13px; border-left:2px solid var(--accentSoft); font-size:14.5px; font-weight:500; color:var(--ink); line-height:1.5; min-height:22px; }
+  .purpose.empty{ color:var(--faint); font-weight:400; font-style:italic; }
+  .purpose .new{ color:var(--accentText); }
+  .notes{ margin-top:11px; border:0.5px solid var(--hair); border-radius:8px; padding:10px; font-size:13px; color:var(--ink2); min-height:64px; }
+
+  .rail .rhead{ display:flex; align-items:baseline; justify-content:space-between; }
+  .rail .rsub{ font-size:12px; color:var(--faint); margin:6px 0 13px; line-height:1.4; }
+  .rows{ flex:1; overflow:hidden; display:flex; flex-direction:column; gap:0; }
+  .lrow{ display:flex; gap:11px; padding:12px 0; border-bottom:0.5px solid var(--hair2); align-items:flex-start; }
+  .lrow.fresh{ background:var(--accentTint); border-radius:10px; padding:12px 10px; border-bottom:none; }
+  .lrow.enter{ animation:pop .34s ease; }
+  @keyframes pop{ from{ opacity:0; transform:translateY(-8px);} to{ opacity:1; transform:translateY(0);} }
+  .chip{ width:22px; height:22px; border-radius:6px; background:var(--accentSoft); color:var(--accentText); display:flex; align-items:center; justify-content:center; flex:none; }
+  .chip.minor{ background:var(--inset); color:var(--ink2); }
+  .chip svg{ width:12px; height:12px; }
+  .lrow .ll{ font-size:11px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; color:var(--accentText); }
+  .lrow.minor .ll{ color:var(--faint); }
+  .lrow .lv{ font-size:13.5px; font-weight:500; margin-top:3px; line-height:1.3; }
+  .lrow .lsub{ font-size:11.5px; color:var(--faint); margin-top:3px; }
+  .undo{ margin-left:auto; color:var(--ink2); opacity:.7; }
+  .rfoot{ font-size:11px; color:var(--faint); line-height:1.5; padding-top:12px; border-top:0.5px solid var(--hair2); margin-top:12px; }
+
+  .hud{ position:absolute; left:0; right:344px; bottom:22px; display:flex; justify-content:center; pointer-events:none; }
+  .hudcard{ width:600px; max-width:80%; background:var(--hud); border:0.5px solid var(--hair); border-radius:16px; padding:16px 20px; box-shadow:0 14px 40px rgba(0,0,0,.42); }
+  .hudtop{ display:flex; gap:11px; align-items:flex-start; }
+  .ctag{ font-size:10px; font-weight:700; letter-spacing:.6px; text-transform:uppercase; color:var(--accentText); background:var(--accentSoft); padding:5px 8px; border-radius:6px; margin-top:3px; }
+  .coach{ font-family:var(--serif); font-size:21px; font-weight:500; line-height:1.32; flex:1; transition:opacity .25s; }
+  .coach .hl{ color:var(--accentText); }
+  .coach .bad{ color:var(--statusRed); text-decoration:underline dotted; }
+  .you{ font-size:13px; color:var(--ink2); margin-top:11px; min-height:18px; display:flex; gap:8px; align-items:center; }
+  .you .wave{ display:flex; gap:2px; align-items:center; height:16px; }
+  .you .wave i{ width:2px; background:var(--statusRed); border-radius:2px; display:block; }
+  .status{ font-size:11px; font-weight:600; color:var(--accentText); margin-left:auto; }
+  .status.live{ color:var(--statusRed); }
+
+  .ctrl{ display:flex; gap:10px; align-items:center; color:var(--ink2); font-size:13px; }
+  .ctrl button{ font:inherit; color:var(--ink); background:#1c1c1f; border:0.5px solid var(--hair); border-radius:8px; padding:7px 12px; cursor:pointer; }
+  .ctrl .lab{ color:var(--faint); }
+  body.no-anim .lrow.enter{ animation:none; }
+  body.no-anim .coach, body.no-anim .act{ transition:none; }
+</style>
+</head>
+<body>
+  <div class="win">
+    <div class="title"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span style="font-size:12px;color:var(--ink2);margin-left:6px">Vocal Review</span></div>
+    <div class="toolbar">
+      <span class="wordmark">Vocal Review</span>
+      <span class="stage" id="stage">Get Current · 12 of 38</span>
+      <div class="seg" id="seg"></div>
+      <div class="prof">fixture · gemma-4-31b<br>Real data</div>
+      <span class="spacer"></span>
+      <span class="btn">Open audit</span>
+      <span class="btn">Undo</span>
+      <span class="btn">◐</span>
+      <span class="btn green">Finish review</span>
+    </div>
+    <div class="body">
+      <div class="pane">
+        <div class="eyebrow" id="pane-eyebrow">Get Current · Project 12 of 38</div>
+        <h1 class="proj"><span id="proj-name">Kitchen remodel</span><span class="flag" id="proj-flag"> · stalled</span></h1>
+        <div class="meta" id="proj-meta">Home · opened Jan 2025 · last touched 3 weeks ago · reviewed never</div>
+        <div class="reason" id="proj-reason"><b>Up for review</b> — it has not moved recently and needs an exact next action.</div>
+        <div class="rule"></div>
+        <div class="cols">
+          <div class="work">
+            <div class="sect">Next action</div>
+            <div class="hero" id="hero">
+              <div class="lab" id="hero-lab">Now</div>
+              <div class="act none" id="hero-act">— none defined —</div>
+              <div class="tags" id="hero-tags"></div>
+            </div>
+            <div class="gap"></div>
+            <div class="sect">Open actions</div>
+            <div id="open" style="margin-top:10px"></div>
+            <div class="gap"></div>
+            <div class="sect">Earlier</div>
+            <div id="earlier" style="margin-top:10px"></div>
+          </div>
+          <div class="ctx">
+            <div class="sect">Purpose · <span style="color:var(--faint);font-size:10px">OBSIDIAN</span></div>
+            <div class="purpose empty" id="purpose">No purpose captured yet. The coach can define one during this review.</div>
+            <div class="gap"></div>
+            <div class="sect">Notes · <span style="color:var(--faint);font-size:10px">OBSIDIAN</span></div>
+            <div class="notes" id="notes">— empty —</div>
+          </div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="rail">
+        <div class="rhead"><span class="sect">Edits this review</span><span style="font-size:12px;font-weight:600;color:var(--accentText)">Undo all</span></div>
+        <div class="rsub">Confirm each is right — this is exactly what will be written.</div>
+        <div class="rows" id="rows"></div>
+        <div class="rfoot">Edits apply to the page as you talk and sync to OmniFocus &amp; Obsidian when you finish the review. Undo anything until then.</div>
+      </div>
+      <div class="hud">
+        <div class="hudcard">
+          <div class="hudtop">
+            <span class="ctag">Coach</span>
+            <div class="coach" id="coach">Kitchen remodel’s stalled — no next action in three weeks. What does done look like here?</div>
+          </div>
+          <div class="you" id="you-row">
+            <span class="wave" id="wave"></span>
+            <span id="you">listening…</span>
+            <span class="status" id="status">Ready</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ctrl">
+    <button id="play">Pause</button>
+    <button id="step">Step ▸</button>
+    <button id="restart">Restart</button>
+    <span class="lab" id="steplab">step 1 / 9 · read-back conversational model</span>
+  </div>
+
+<script>
+(function(){
+  var $=function(s){return document.getElementById(s);};
+  var CHK='<svg viewBox="0 0 24 24" fill="none" stroke-width="3"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function icon(kind){
+    var p={plus:'M12 5v14M5 12h14',check:'M5 13l4 4L19 7',pencil:'M4 20h4L18 10l-4-4L4 16z',tag:'M4 10l8-6 8 6v8H4z'}[kind]||'M5 12h14';
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+p+'"/></svg>';
+  }
+  // build progress segments
+  var seg=$('seg'); for(var k=0;k<8;k++){ var i=document.createElement('i'); if(k<3)i.className='on'; seg.appendChild(i); }
+  // waveform bars
+  var wave=$('wave'); [6,10,5,12,7,4,9,6].forEach(function(h){ var b=document.createElement('i'); b.style.height=h+'px'; wave.appendChild(b); });
+
+  var ledger=[]; // {label,value,sub,minor,kind,fresh}
+  function renderRows(animateNewest){
+    var box=$('rows'); box.innerHTML='';
+    ledger.slice().reverse().forEach(function(r,idx){
+      var fresh=idx===0 && r.fresh;
+      var el=document.createElement('div');
+      el.className='lrow'+(r.minor?' minor':'')+(fresh?' fresh':'')+(animateNewest&&idx===0?' enter':'');
+      el.innerHTML='<span class="chip'+(r.minor?' minor':'')+'">'+icon(r.kind)+'</span>'+
+        '<div style="flex:1"><div class="ll">'+r.label+'</div><div class="lv">'+r.value+'</div>'+(r.sub?'<div class="lsub">'+r.sub+'</div>':'')+'</div>'+
+        '<span class="undo">'+icon('check').replace('stroke-width="2"','stroke-width="2" style="opacity:0"')+'<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></span>';
+      box.appendChild(el);
+    });
+  }
+  function addEdit(e){ ledger.forEach(function(r){r.fresh=false;}); e.fresh=true; ledger.push(e); renderRows(true); }
+
+  function setOpen(list){ $('open').innerHTML = list.length? list.map(function(t){
+      return '<div class="arow"><span class="box"></span><span class="t">'+t.t+'</span>'+(t.tag?'<span style="margin-left:auto" class="tag">#'+t.tag+'</span>':'')+'</div>';
+    }).join('') : '<div style="font-size:13.5px;color:var(--faint);padding:8px 0">No open actions after the staged edits.</div>'; }
+  function setEarlier(list){ $('earlier').innerHTML = list.length? list.map(function(t){
+      return '<div class="arow done"><span class="box done">'+CHK+'</span><span class="t">'+t.t+'</span>'+(t.session?'<span style="margin-left:auto;font-size:11px;font-weight:600;color:var(--accentText)">this review</span>':'<span style="margin-left:auto;font-size:11px;color:var(--faint)">'+(t.d||'')+'</span>')+'</div>';
+    }).join('') : '<div style="font-size:13.5px;color:var(--faint);padding:8px 0">Nothing completed recently.</div>'; }
+
+  function project(p){
+    $('proj-name').textContent=p.name;
+    $('proj-flag').style.display=p.flag?'inline':'none'; if(p.flag)$('proj-flag').textContent=' · '+p.flag;
+    $('proj-meta').textContent=p.meta;
+    $('proj-reason').innerHTML=p.reason;
+    $('pane-eyebrow').textContent='Get Current · Project '+p.idx+' of 38';
+    $('stage').textContent='Get Current · '+p.idx+' of 38';
+    // hero
+    var hero=$('hero'), act=$('hero-act');
+    hero.className='hero'+(p.heroWarm?' warm':'');
+    $('hero-lab').textContent=p.heroLab||'Now';
+    act.className='act'+(p.action?'':' none')+(p.done?' struck':'');
+    act.textContent=p.action||'— none defined —';
+    $('hero-tags').innerHTML=p.tagHtml||'';
+    // purpose / notes
+    var pu=$('purpose'); pu.className='purpose'+(p.purpose?'':' empty'); pu.innerHTML=p.purpose||'No purpose captured yet. The coach can define one during this review.';
+    $('notes').textContent=p.notes||'— empty —';
+    setOpen(p.open||[]); setEarlier(p.earlier||[]);
+    // progress segments
+    var on=Math.round(p.idx/38*8); [].forEach.call(seg.children,function(c,i){ c.className=i<on?'on':''; });
+  }
+  function coach(html){ var c=$('coach'); c.style.opacity=0; setTimeout(function(){ c.innerHTML=html; c.style.opacity=1; }, animated?160:0); }
+  function you(text, live){ $('you').textContent=text; $('status').textContent=live?'Listening':'Coach'; $('status').className='status'+(live?' live':''); }
+  function stampAct(text, done, warm){
+    var act=$('hero-act'); act.textContent=text; act.className='act stamp'+(done?' struck':'');
+    if(warm) act.style.color='var(--statusRed)';
+    setTimeout(function(){ act.className='act'+(done?' struck':''); if(!warm)act.style.color=''; }, animated?900:0);
+  }
+
+  var P_kitchen={name:'Kitchen remodel',flag:'stalled',idx:12,meta:'Home · opened Jan 2025 · last touched 3 weeks ago · reviewed never',reason:'<b>Up for review</b> — it has not moved recently and needs an exact next action.',open:[],earlier:[{t:'Measure the cabinets',d:'Apr 2'}]};
+  var P_marco={name:'Marco’s birthday',flag:'',idx:13,meta:'Personal · opened May 2025 · due in 9 days · reviewed never',reason:'<b>Up for review</b> — confirm the next action and fix only what is inaccurate.',open:[{t:'Make a dinner reservation'},{t:'Buy a gift',tag:'errands'}],earlier:[]};
+
+  var steps=[
+    {lab:'coach opens with the outcome question (GTD: outcome before action)', dur:2600, run:function(){
+      project(P_kitchen);
+      coach('Kitchen remodel’s stalled — no next action in three weeks. <span class="hl">What does done look like here?</span>');
+      you('listening…', true);
+    }},
+    {lab:'you answer — outcome + a real next action', dur:2400, run:function(){
+      you('“done means the kitchen’s renovated. next thing is email three contractors for quotes”', true);
+    }},
+    {lab:'read-back as a forward assertion · purpose + next action land live', dur:3000, run:function(){
+      var pu=$('purpose'); pu.className='purpose'; pu.innerHTML='<span class="new">Kitchen renovated — cabinets, counters, paint done.</span>';
+      $('notes').textContent='Jun 21 — defined outcome during review.';
+      stampAct('Email three contractors for a quote', false, false);
+      $('hero-lab').textContent='Next action';
+      addEdit({label:'Outcome defined',value:'Kitchen renovated — cabinets, counters, paint',sub:'→ Obsidian',minor:true,kind:'pencil'});
+      addEdit({label:'Next action created',value:'Email three contractors for a quote',sub:'',minor:false,kind:'plus'});
+      coach('Outcome saved: <span class="hl">kitchen renovated.</span> Next action: <span class="hl">email three contractors for a quote.</span> No due date — say one if it’s a deadline.');
+      you('', false);
+    }},
+    {lab:'coach advances itself (no re-confirm) → next project', dur:2200, run:function(){
+      coach('That’s Kitchen sorted. <span style="color:var(--faint)">Next: Marco’s birthday.</span>');
+    }},
+    {lab:'next project: coach reads the open action, asks one thing', dur:2600, run:function(){
+      project(P_marco);
+      coach('Marco’s birthday — the open action is <span class="hl">make a dinner reservation.</span> Still to do, or done?');
+      you('listening…', true);
+    }},
+    {lab:'you: a completion + a tag', dur:2300, run:function(){
+      you('“mark it done, and tag it at-computer”', true);
+    }},
+    {lab:'read-back catches a mishearing (at-counter ≠ at-computer)', dur:3000, run:function(){
+      stampAct('Make a dinner reservation', true, false);
+      $('hero-tags').innerHTML='<span class="tag warm">#at-counter</span>';
+      addEdit({label:'Marked complete',value:'Make a dinner reservation',sub:'',minor:true,kind:'check'});
+      addEdit({label:'Tags changed',value:'Make a dinner reservation',sub:'#at-counter',minor:false,kind:'tag'});
+      coach('Done — make a dinner reservation. Tagged <span class="bad">at-counter</span>…');
+      you('', false);
+    }},
+    {lab:'you correct it by voice', dur:2200, run:function(){
+      you('“no — at-computer”', true);
+    }},
+    {lab:'fixed live · read-back confirms · moves on', dur:2800, run:function(){
+      $('hero-tags').innerHTML='<span class="tag">#at-computer</span>';
+      ledger[ledger.length-1].value='Make a dinner reservation'; ledger[ledger.length-1].sub='#at-computer'; renderRows(false);
+      coach('<span class="hl">Fixed — #at-computer.</span> <span style="color:var(--faint)">Next: tax return.</span>');
+      you('', false);
+    }}
+  ];
+
+  var animated=true, i=0, timer=null;
+  function setStepLab(){ $('steplab').textContent='step '+(i+1)+' / '+steps.length+' · '+steps[i].lab; }
+  function render(){ steps[i].run(); setStepLab(); }
+  function schedule(){ if(!animated) return; timer=setTimeout(function(){ i=(i+1)%steps.length; if(i===0){ledger=[];renderRows(false);} render(); schedule(); }, steps[i].dur); }
+  function stop(){ if(timer){clearTimeout(timer);timer=null;} }
+
+  $('play').onclick=function(){ animated=!animated; $('play').textContent=animated?'Pause':'Play'; if(animated)schedule(); else stop(); };
+  $('step').onclick=function(){ animated=false; stop(); $('play').textContent='Play'; i=(i+1)%steps.length; if(i===0){ledger=[];renderRows(false);} render(); };
+  $('restart').onclick=function(){ stop(); ledger=[]; renderRows(false); i=0; animated=true; $('play').textContent='Pause'; render(); schedule(); };
+
+  // static frame mode: ?step=N renders cumulative state of beats 0..N with no animation
+  var params=new URLSearchParams(location.search);
+  if(params.has('step')){
+    document.body.classList.add('no-anim'); animated=false;
+    var target=Math.max(0,Math.min(steps.length-1, parseInt(params.get('step'),10)-1));
+    ledger=[]; renderRows(false);
+    for(var s=0;s<=target;s++){ i=s; steps[s].run(); }
+    setStepLab();
+  } else {
+    render(); schedule();
+  }
+})();
+</script>
+</body>
+</html>
