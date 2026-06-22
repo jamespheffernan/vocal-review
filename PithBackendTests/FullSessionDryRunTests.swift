@@ -105,6 +105,66 @@ final class FullSessionDryRunTests: XCTestCase {
       }
     )
   }
+
+  func testProviderTimeoutRecoveryRecordsTurnAndContinuesDryRun() async throws {
+    let root = FileManager.default.temporaryDirectory
+      .appendingPathComponent("FullSessionDryRunTests-\(UUID().uuidString)", isDirectory: true)
+    defer {
+      try? FileManager.default.removeItem(at: root)
+    }
+    let sessionRoot = root.appendingPathComponent("Sessions", isDirectory: true)
+    let auditRoot = root.appendingPathComponent("Audits", isDirectory: true)
+    let session = ReviewSession.previewStageA()
+    let brain = TurnTwoProviderTimeoutBrain()
+    let savedSessionStore = JSONSessionStore(rootURL: sessionRoot, auditRootURL: auditRoot)
+
+    let report = try await FullSessionDryRun(
+      profileID: RuntimeProfile.fixtureOffline.id,
+      sessionFactory: { session },
+      sessionRootURL: sessionRoot,
+      auditRootURL: auditRoot,
+      turns: [
+        FullSessionDryRun.Turn(utterance: "Mark the first coach reply check done."),
+        FullSessionDryRun.Turn(utterance: "No, scratch that."),
+        FullSessionDryRun.Turn(utterance: "Put Pith installed-app trust repair on hold until spring.")
+      ],
+      backendFactory: { profile, session, store, auditURL in
+        InProcessReviewBackend(
+          session: session,
+          brain: brain,
+          store: store,
+          commitCoordinator: CommitCoordinator(applier: RecordingCommitApplier()),
+          profile: profile,
+          auditURL: auditURL
+        )
+      }
+    ).run()
+
+    XCTAssertEqual(report.turnResults.count, 3)
+    let submittedUtterances = await brain.submittedUtterances()
+    XCTAssertEqual(submittedUtterances, [
+      "Mark the first coach reply check done.",
+      "No, scratch that.",
+      "Put Pith installed-app trust repair on hold until spring."
+    ])
+    XCTAssertEqual(report.turnResults[1].providerErrorClass, "providerTimeout")
+    XCTAssertTrue(report.turnResults[1].operations.isEmpty)
+    XCTAssertEqual(report.providerErrorCount, 1)
+    XCTAssertTrue(report.failures.contains("1 provider trace error(s) recorded"))
+
+    let loaded = try await savedSessionStore.load(sessionID: session.id)
+    let saved = try XCTUnwrap(loaded)
+    XCTAssertTrue(saved.events.contains { event in
+      event.name == "backend.providerTrace" && event.metadata["errorClass"] == "providerTimeout"
+    })
+    XCTAssertTrue(saved.events.contains { $0.name == "turn.recoveryRecorded" })
+    XCTAssertEqual(
+      saved.stagedOperations.filter { $0.state != .retracted }.map(\.kind),
+      [OperationKind.markTaskDone, .setProjectStatus, .setDeferDate]
+    )
+    XCTAssertEqual(report.turnResults[2].operations, [OperationKind.setProjectStatus, .setDeferDate])
+    XCTAssertEqual(Set(report.turnResults[2].stagedRefs), Set(["S2", "S3"]))
+  }
 }
 
 private actor RecordingCommitApplier: OperationApplier {
@@ -122,5 +182,50 @@ private actor RecordingCommitApplier: OperationApplier {
 
   func applyCount() -> Int {
     applied.count
+  }
+}
+
+private actor TurnTwoProviderTimeoutBrain: LLMBrain {
+  private var utterances: [String] = []
+
+  func submittedUtterances() -> [String] {
+    utterances
+  }
+
+  func submitTurn(_ context: TurnContextEnvelope) async throws -> SubmitTurnResult {
+    utterances.append(context.utterance)
+    switch utterances.count {
+    case 1:
+      return SubmitTurnResult(
+        operations: [
+          OperationProposal(op: .markTaskDone, targetRef: context.focus.tasks.first?.ref, confidence: 0.9)
+        ],
+        flowSignal: .stay,
+        spokenReply: "Marked the first coach reply check done.",
+        clarifyingQuestion: nil
+      )
+    case 2:
+      throw ProviderTimeoutError(seconds: 90)
+    default:
+      return SubmitTurnResult(
+        operations: [
+          OperationProposal(
+            op: .setProjectStatus,
+            targetRef: context.focus.project?.ref,
+            status: .onHold,
+            confidence: 0.9
+          ),
+          OperationProposal(
+            op: .setDeferDate,
+            targetRef: context.focus.project?.ref,
+            date: Date(timeIntervalSince1970: 1_802_563_200),
+            confidence: 0.9
+          )
+        ],
+        flowSignal: .stay,
+        spokenReply: "Put the project on hold until spring.",
+        clarifyingQuestion: nil
+      )
+    }
   }
 }

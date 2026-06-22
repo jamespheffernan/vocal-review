@@ -55,10 +55,18 @@ public struct ProviderScorecard: Equatable, Sendable {
       averageTargetAccuracy = 0
     } else {
       averageSpokenWords = Double(turns.map(\.spokenReplyWordCount).reduce(0, +)) / Double(turns.count)
-      averageOperationRecall = turns.map(\.score.operationRecall).reduce(0, +) / Double(turns.count)
-      averageOperationPrecision = turns.map(\.score.operationPrecision).reduce(0, +) / Double(turns.count)
-      averageArgumentAccuracy = turns.map(\.score.argumentAccuracy).reduce(0, +) / Double(turns.count)
-      averageTargetAccuracy = turns.map(\.score.targetAccuracy).reduce(0, +) / Double(turns.count)
+      let plannerMeasuredTurns = turns.filter(\.score.plannerEligible)
+      if plannerMeasuredTurns.isEmpty {
+        averageOperationRecall = 0
+        averageOperationPrecision = 0
+        averageArgumentAccuracy = 0
+        averageTargetAccuracy = 0
+      } else {
+        averageOperationRecall = plannerMeasuredTurns.map(\.score.operationRecall).reduce(0, +) / Double(plannerMeasuredTurns.count)
+        averageOperationPrecision = plannerMeasuredTurns.map(\.score.operationPrecision).reduce(0, +) / Double(plannerMeasuredTurns.count)
+        averageArgumentAccuracy = plannerMeasuredTurns.map(\.score.argumentAccuracy).reduce(0, +) / Double(plannerMeasuredTurns.count)
+        averageTargetAccuracy = plannerMeasuredTurns.map(\.score.targetAccuracy).reduce(0, +) / Double(plannerMeasuredTurns.count)
+      }
     }
   }
 }

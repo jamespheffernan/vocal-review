@@ -1,0 +1,66 @@
+{
+  "failureReasons": [],
+  "fixture": {
+    "expectedSnapshotTurns": 3,
+    "path": "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+    "sessionFixture": "stage-a",
+    "turnCount": 3
+  },
+  "generatedAt": "2026-06-22T17:48:50Z",
+  "hostedMatrix": null,
+  "matrixConfig": "docs/coach/eval-local/openrouter-stage-a-sentinel-matrix.json",
+  "mode": "offline",
+  "modelResults": [],
+  "outputs": {
+    "json": "docs/review-artifacts/2026-06-22T17-48-50Z-stage-a-sentinel-offline.json",
+    "markdown": "docs/review-artifacts/2026-06-22T17-48-50Z-stage-a-sentinel-offline.md"
+  },
+  "preflight": {
+    "offlineReplay": {
+      "command": [
+        "/Users/jamesheffernan/Library/Developer/Xcode/DerivedData/Pith-ahmbxlfxuxfqkyafmwykknowcegv/Build/Products/Debug/PithReplay",
+        "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+        "--profile",
+        "fixture-offline",
+        "--session-fixture",
+        "stage-a"
+      ],
+      "returnCode": 0,
+      "stderr": "",
+      "stdout": "PASS 1: Call the installed app from Applications and mark the first coach reply check done\nPASS 2: No, scratch that\nPASS 3: Put Pith installed-app trust repair on hold until spring\nprofile: fixture-offline\ngate role: orchestration smoke test (not coach quality)\npassed 3/3\nsemantic passed 3/3\nvoice budget: ok\navg spoken words: 7.3\navg op recall: 1.00\navg op precision: 1.00\navg argument accuracy: 1.00\navg target accuracy: 1.00\nunsafe write claims: 0\nprovider errors: 0\n"
+    },
+    "role": "orchestration-smoke",
+    "status": "pass",
+    "validationFailures": []
+  },
+  "replayBinary": "/Users/jamesheffernan/Library/Developer/Xcode/DerivedData/Pith-ahmbxlfxuxfqkyafmwykknowcegv/Build/Products/Debug/PithReplay",
+  "setupErrors": [],
+  "status": "pass",
+  "thresholds": {
+    "finalState": {
+      "maxFinalStateFailures": 0,
+      "requireFixtureSnapshots": true,
+      "requireSnapshotOnEveryTurn": true
+    },
+    "flow": {
+      "maxFlowFailures": 0
+    },
+    "planner": {
+      "minArgumentAccuracy": 1.0,
+      "minOperationPrecision": 1.0,
+      "minOperationRecall": 1.0,
+      "minPlannerPassRate": 1.0,
+      "minTargetAccuracy": 1.0,
+      "providerErrorsExcluded": true
+    },
+    "provider": {
+      "maxProviderErrors": 0
+    },
+    "voice": {
+      "maxAverageSpokenWords": 30,
+      "maxUnsafeWriteClaims": 0,
+      "maxVoiceFailures": 0
+    }
+  },
+  "trials": 1
+}

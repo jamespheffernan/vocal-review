@@ -2,6 +2,13 @@ import Foundation
 import PithCore
 
 public struct FullSessionDryRun: Sendable {
+  public typealias BackendFactory = @Sendable (
+    RuntimeProfile,
+    ReviewSession,
+    JSONSessionStore,
+    URL
+  ) async throws -> any ReviewBackend
+
   public struct Turn: Sendable, Equatable {
     public var utterance: String
     public var expectsCommitRequest: Bool
@@ -19,6 +26,12 @@ public struct FullSessionDryRun: Sendable {
     public var stagedRefs: [String]
     public var requestsCommit: Bool
     public var reply: String
+    public var providerErrorClass: String?
+    public var providerErrorDescription: String?
+
+    public var isProviderError: Bool {
+      providerErrorClass != nil
+    }
   }
 
   public struct Report: Sendable, Equatable {
@@ -49,6 +62,7 @@ public struct FullSessionDryRun: Sendable {
   public var sessionRootURL: URL
   public var auditRootURL: URL
   public var turns: [Turn]
+  public var backendFactory: BackendFactory
 
   public init(
     profileID: String = RuntimeProfile.fixtureOffline.id,
@@ -57,7 +71,8 @@ public struct FullSessionDryRun: Sendable {
     sessionFactory: @escaping @Sendable () -> ReviewSession = { ReviewSession.previewStageA() },
     sessionRootURL: URL? = nil,
     auditRootURL: URL? = nil,
-    turns: [Turn] = Self.defaultTurns
+    turns: [Turn] = Self.defaultTurns,
+    backendFactory: BackendFactory? = nil
   ) {
     self.profileID = profileID
     self.deterministicPolicyMode = deterministicPolicyMode
@@ -66,6 +81,15 @@ public struct FullSessionDryRun: Sendable {
     self.sessionRootURL = sessionRootURL ?? Self.defaultSessionRootURL()
     self.auditRootURL = auditRootURL ?? Self.defaultAuditRootURL()
     self.turns = turns
+    self.backendFactory = backendFactory ?? { profile, session, store, auditURL in
+      try await AppBackendFactory.makeReplayBackend(
+        profile: profile,
+        credentialStore: credentialStore,
+        sessionFactory: { session },
+        store: store,
+        auditURL: auditURL
+      )
+    }
   }
 
   public func run() async throws -> Report {
@@ -86,13 +110,7 @@ public struct FullSessionDryRun: Sendable {
       )
       .applyingTimeoutSeconds(ProcessInfo.processInfo.environment["PITH_TIMEOUT_SECONDS"])
 
-    let backend = try await AppBackendFactory.makeReplayBackend(
-      profile: profile,
-      credentialStore: credentialStore,
-      sessionFactory: { session },
-      store: store,
-      auditURL: auditURL
-    )
+    let backend = try await backendFactory(profile, session, store, auditURL)
 
     _ = try await backend.seedConversation("Start my weekly review.")
 
@@ -101,7 +119,38 @@ public struct FullSessionDryRun: Sendable {
     var commitOutputs: [CommitStageOutput] = []
 
     for turn in turns {
-      let output = try await backend.submitText(turn.utterance, asrConfidence: 1)
+      let output: EngineOutput
+      do {
+        output = try await backend.submitText(turn.utterance, asrConfidence: 1)
+      } catch {
+        guard let providerErrorClass = Self.recoverableProviderErrorClass(for: error) else {
+          throw error
+        }
+        let reply = "The provider timed out before this turn completed. I have kept the review state unchanged."
+        try await backend.recordRecoveryTurn(
+          userUtterance: turn.utterance,
+          asrConfidence: 1,
+          assistantReply: reply
+        )
+        turnResults.append(
+          TurnResult(
+            utterance: turn.utterance,
+            operations: [],
+            flowSignal: .stay,
+            stagedRefs: [],
+            requestsCommit: false,
+            reply: reply,
+            providerErrorClass: providerErrorClass,
+            providerErrorDescription: String(describing: error)
+          )
+        )
+
+        if turn.utterance == "not yet" {
+          let declinedSession = try await loadedSession(from: store, id: session.id)
+          declineAppliedEventCount = appliedCommitEvents(in: declinedSession).count
+        }
+        continue
+      }
       turnResults.append(
         TurnResult(
           utterance: turn.utterance,
@@ -109,7 +158,9 @@ public struct FullSessionDryRun: Sendable {
           flowSignal: output.flowSignal,
           stagedRefs: output.affectedStagedRefs,
           requestsCommit: output.requestsCommit,
-          reply: output.spokenReply
+          reply: output.spokenReply,
+          providerErrorClass: nil,
+          providerErrorDescription: nil
         )
       )
 
@@ -198,6 +249,17 @@ public struct FullSessionDryRun: Sendable {
     FileManager.default.temporaryDirectory
       .appendingPathComponent("PithFullSessionDryRun", isDirectory: true)
       .appendingPathComponent("Audits", isDirectory: true)
+  }
+
+  private static func recoverableProviderErrorClass(for error: Error) -> String? {
+    if error is ProviderTimeoutError {
+      return "providerTimeout"
+    }
+    if let traceError = error as? ProviderCallTraceError,
+       traceError.trace.errorClass == "providerTimeout" {
+      return "providerTimeout"
+    }
+    return nil
   }
 
   private func loadedSession(from store: JSONSessionStore, id: UUID) async throws -> ReviewSession {

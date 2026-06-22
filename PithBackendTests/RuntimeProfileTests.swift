@@ -387,6 +387,39 @@ final class InProcessReviewBackendTests: XCTestCase {
     XCTAssertEqual(scorecard.providerErrorCount, 1)
     XCTAssertEqual(scorecard.passedTurns, 0)
   }
+
+  func testProviderScorecardExcludesProviderErrorsFromPlannerAverages() {
+    let scorecard = ProviderScorecard(
+      turns: [
+        ReplayTurnResult(
+          utterance: "Timeout turn",
+          expectedOperations: [.createNextAction],
+          actualOperations: [],
+          expectedFlowSignal: .stay,
+          actualFlowSignal: .stay,
+          actualSpokenReply: "",
+          bannedSpokenPhrases: [],
+          providerError: "providerTimeout(seconds: 90.0)"
+        ),
+        ReplayTurnResult(
+          utterance: "Planner turn",
+          expectedOperations: [.createNextAction],
+          actualOperations: [.createNextAction],
+          expectedFlowSignal: .stay,
+          actualFlowSignal: .stay,
+          actualSpokenReply: "Staged the next action.",
+          bannedSpokenPhrases: []
+        )
+      ]
+    )
+
+    XCTAssertEqual(scorecard.providerErrorCount, 1)
+    XCTAssertEqual(scorecard.plannerEligibleTurns, 1)
+    XCTAssertEqual(scorecard.averageOperationRecall, 1)
+    XCTAssertEqual(scorecard.averageOperationPrecision, 1)
+    XCTAssertEqual(scorecard.averageArgumentAccuracy, 1)
+    XCTAssertEqual(scorecard.averageTargetAccuracy, 1)
+  }
 }
 
 private struct PreviewBackendTestApplier: OperationApplier {

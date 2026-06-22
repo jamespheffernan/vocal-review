@@ -256,6 +256,7 @@ private struct TracingLLMBrain: LLMBrain {
         modelID: profile.spokenBrain.modelID,
         promptVersion: profile.promptVersion,
         schemaVersion: profile.schemaVersion,
+        errorClass: providerErrorClass(for: error),
         latencyMilliseconds: Date().timeIntervalSince(start) * 1000,
         outcome: outcome,
         outputCharacters: outputCharacters,
@@ -381,6 +382,7 @@ private struct TracingCoachBrain: CoachBrain {
         modelID: componentProfile.modelID,
         promptVersion: profile.promptVersion,
         schemaVersion: profile.schemaVersion,
+        errorClass: providerErrorClass(for: error),
         latencyMilliseconds: Date().timeIntervalSince(start) * 1000,
         outcome: outcome,
         outputCharacters: outputCharacters,
@@ -468,10 +470,27 @@ private extension ProviderTraceOutcome {
   }
 }
 
-private struct ProviderTimeoutError: Error, Equatable, CustomStringConvertible {
-  var seconds: Double
+private func providerErrorClass(for error: Error?) -> String? {
+  guard let error else {
+    return nil
+  }
+  if error is ProviderTimeoutError {
+    return "providerTimeout"
+  }
+  if let traceError = error as? ProviderCallTraceError {
+    return traceError.trace.errorClass
+  }
+  return nil
+}
 
-  var description: String {
+public struct ProviderTimeoutError: Error, Equatable, CustomStringConvertible, Sendable {
+  public var seconds: Double
+
+  public init(seconds: Double) {
+    self.seconds = seconds
+  }
+
+  public var description: String {
     "providerTimeout(seconds: \(seconds))"
   }
 }

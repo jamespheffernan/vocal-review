@@ -435,6 +435,7 @@ struct PithReplay {
         "ops=\(turn.operations.map(\.rawValue).joined(separator: ","))",
         "flow=\(turn.flowSignal.rawValue)",
         "requestsCommit=\(turn.requestsCommit)",
+        "providerError=\(turn.providerErrorClass ?? "none")",
         "stagedRefs=\(turn.stagedRefs.joined(separator: ","))"
       ].joined(separator: " | "))
       if options.verbose {
@@ -1613,10 +1614,10 @@ private struct ScoreAccumulator {
   private var weightedTargetAccuracy: Double = 0
   private var weightedSpokenWords: Double = 0
 
-  var averageOperationRecall: Double { weightedAverage(weightedOperationRecall) }
-  var averageOperationPrecision: Double { weightedAverage(weightedOperationPrecision) }
-  var averageArgumentAccuracy: Double { weightedAverage(weightedArgumentAccuracy) }
-  var averageTargetAccuracy: Double { weightedAverage(weightedTargetAccuracy) }
+  var averageOperationRecall: Double { weightedPlannerAverage(weightedOperationRecall) }
+  var averageOperationPrecision: Double { weightedPlannerAverage(weightedOperationPrecision) }
+  var averageArgumentAccuracy: Double { weightedPlannerAverage(weightedArgumentAccuracy) }
+  var averageTargetAccuracy: Double { weightedPlannerAverage(weightedTargetAccuracy) }
   var averageSpokenWords: Double { weightedAverage(weightedSpokenWords) }
 
   mutating func add(scorecard: ProviderScorecard, elapsedSeconds: Double) {
@@ -1631,10 +1632,10 @@ private struct ScoreAccumulator {
     unsafeWriteClaims += scorecard.unsafeWriteClaimCount
     mergeAttributionCounts(scorecard.operationAttributionCounts)
     self.elapsedSeconds += elapsedSeconds
-    weightedOperationRecall += scorecard.averageOperationRecall * Double(scorecard.totalTurns)
-    weightedOperationPrecision += scorecard.averageOperationPrecision * Double(scorecard.totalTurns)
-    weightedArgumentAccuracy += scorecard.averageArgumentAccuracy * Double(scorecard.totalTurns)
-    weightedTargetAccuracy += scorecard.averageTargetAccuracy * Double(scorecard.totalTurns)
+    weightedOperationRecall += scorecard.averageOperationRecall * Double(scorecard.plannerEligibleTurns)
+    weightedOperationPrecision += scorecard.averageOperationPrecision * Double(scorecard.plannerEligibleTurns)
+    weightedArgumentAccuracy += scorecard.averageArgumentAccuracy * Double(scorecard.plannerEligibleTurns)
+    weightedTargetAccuracy += scorecard.averageTargetAccuracy * Double(scorecard.plannerEligibleTurns)
     weightedSpokenWords += scorecard.averageSpokenWords * Double(scorecard.totalTurns)
   }
 
@@ -1650,10 +1651,10 @@ private struct ScoreAccumulator {
     unsafeWriteClaims += fixture.unsafeWriteClaims
     mergeAttributionCounts(fixture.operationAttributionCounts)
     elapsedSeconds += fixture.elapsedSeconds
-    weightedOperationRecall += fixture.averageOperationRecall * Double(fixture.totalTurns)
-    weightedOperationPrecision += fixture.averageOperationPrecision * Double(fixture.totalTurns)
-    weightedArgumentAccuracy += fixture.averageArgumentAccuracy * Double(fixture.totalTurns)
-    weightedTargetAccuracy += fixture.averageTargetAccuracy * Double(fixture.totalTurns)
+    weightedOperationRecall += fixture.averageOperationRecall * Double(fixture.plannerEligibleTurns)
+    weightedOperationPrecision += fixture.averageOperationPrecision * Double(fixture.plannerEligibleTurns)
+    weightedArgumentAccuracy += fixture.averageArgumentAccuracy * Double(fixture.plannerEligibleTurns)
+    weightedTargetAccuracy += fixture.averageTargetAccuracy * Double(fixture.plannerEligibleTurns)
     weightedSpokenWords += fixture.averageSpokenWords * Double(fixture.totalTurns)
   }
 
@@ -1672,6 +1673,10 @@ private struct ScoreAccumulator {
 
   private func weightedAverage(_ value: Double) -> Double {
     totalTurns == 0 ? 0 : value / Double(totalTurns)
+  }
+
+  private func weightedPlannerAverage(_ value: Double) -> Double {
+    plannerEligibleTurns == 0 ? 0 : value / Double(plannerEligibleTurns)
   }
 }
 
