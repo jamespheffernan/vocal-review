@@ -4688,6 +4688,48 @@ final class ReviewEngineTests: XCTestCase {
     XCTAssertEqual(declined.snapshot.subStep, .awaitingDecision)
   }
 
+  func testTerminalConflictDoesNotAliasEarlierDroppedItemOntoCurrentFocus() async throws {
+    // Live-session reproduction (8A5AA156): an earlier inbox item was dropped while it was the
+    // current focus (ref "T1"). After focus advanced, "purge files" became "T1" too, and asking to
+    // mark it complete looped forever on "That action already has a staged drop." The staged drop
+    // targets a DIFFERENT external id, so the terminal-conflict guard must not block by reused ref.
+    var session = ReviewSession.previewStageA()
+    session.stagedOperations = [
+      StagedOperation(
+        ref: "S1",
+        kind: .dropTask,
+        targetRef: "T1",
+        targetID: "t_earlier_dropped_item",
+        targetName: "pick out gifts and plans",
+        targetKind: .task,
+        summary: "Drop task",
+        needsConfirmation: false,
+        state: .applied
+      )
+    ]
+    let store = InMemorySessionStore(session: session)
+    let brain = FakeLLMBrain { _ in
+      SubmitTurnResult(
+        operations: [
+          OperationProposal(op: .markTaskDone, targetRef: "T1", confidence: 0.9)
+        ],
+        flowSignal: .stay,
+        spokenReply: "Marked complete.",
+        clarifyingQuestion: nil
+      )
+    }
+    let engine = ReviewEngine(session: session, brain: brain, store: store)
+
+    let output = try await engine.submitText("mark complete", asrConfidence: 1)
+
+    XCTAssertEqual(output.operations, [.markTaskDone])
+    XCTAssertNotEqual(output.flowSignal, .clarify)
+    XCTAssertTrue(output.snapshot.stagedOperations.contains { $0.kind == .markTaskDone && $0.state != .retracted })
+    XCTAssertFalse(
+      output.spokenReply.localizedCaseInsensitiveContains("already has a staged drop")
+    )
+  }
+
   func testSomedayConflictsWithStagedTaskCompletion() async throws {
     let session = ReviewSession.previewStageA()
     let store = InMemorySessionStore(session: session)

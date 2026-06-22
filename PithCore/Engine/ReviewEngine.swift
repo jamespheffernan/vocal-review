@@ -4527,14 +4527,33 @@ public actor ReviewEngine {
     default:
       return nil
     }
+    let proposalTargetID = context.externalID(for: targetRef)
     for conflictCandidate in conflicts {
       if let conflict = session.stagedOperations.first(where: { operation in
-        operation.isActive && operation.targetRef == targetRef && operation.kind == conflictCandidate.kind
+        operation.isActive
+          && operation.kind == conflictCandidate.kind
+          && Self.terminalConflictSharesTarget(operation, targetRef: targetRef, targetID: proposalTargetID)
       }) {
         return TerminalTaskConflict(message: conflictCandidate.message, conflictingRef: conflict.ref)
       }
     }
     return nil
+  }
+
+  /// Whether a staged terminal operation targets the same underlying item as the current proposal.
+  /// The focus ref (e.g. "T1") is reused across inbox items as focus advances, so matching on ref
+  /// alone aliases an earlier item's drop/completion onto the current one — which wrongly blocks
+  /// completing a later item after an earlier one was dropped. Prefer the stable external targetID;
+  /// fall back to ref equality only when no stable ID is available on either side.
+  private static func terminalConflictSharesTarget(
+    _ operation: StagedOperation,
+    targetRef: String,
+    targetID: String?
+  ) -> Bool {
+    if let targetID, let operationID = operation.targetID {
+      return operationID == targetID
+    }
+    return operation.targetRef == targetRef
   }
 
   private func terminalProjectConflict(
