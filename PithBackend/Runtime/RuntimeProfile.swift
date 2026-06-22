@@ -269,14 +269,15 @@ public extension RuntimeProfile {
     spokenBrain: BrainRuntimeComponent(
       providerID: ProviderID.openRouter,
       // Was google/gemma-4-31b-it — never chosen on merit (worst-benchmarked, "do not ship as default").
-      // Switched to z-ai/glm-5.2 (top eval, 40/43). TODO: confirm glm-5.2 OpenRouter pricing; cost annotation is a placeholder.
+      // Switched to z-ai/glm-5.2 (top eval, 40/43). Cost: $3.08/1M output tokens per OpenRouter
+      // (vs gemma $0.36) — ~8.5x pricier; the accuracy upgrade is not free.
       modelID: "z-ai/glm-5.2",
-      capability: ProviderCapability(supportsStructuredOutput: false, requiresCredential: true, expectedLatencyClass: .interactive, costPerMillionOutputTokens: 0.36)
+      capability: ProviderCapability(supportsStructuredOutput: false, requiresCredential: true, expectedLatencyClass: .interactive, costPerMillionOutputTokens: 3.08)
     ),
     editBrain: BrainRuntimeComponent(
       providerID: ProviderID.openRouter,
       modelID: "z-ai/glm-5.2",
-      capability: ProviderCapability(supportsStructuredOutput: true, requiresCredential: true, expectedLatencyClass: .interactive, costPerMillionOutputTokens: 0.36)
+      capability: ProviderCapability(supportsStructuredOutput: true, requiresCredential: true, expectedLatencyClass: .interactive, costPerMillionOutputTokens: 3.08)
     ),
     voice: .localParakeetAppleSpeech,
     // 90s (vs the 45s default): glm-5.2 is heavier than gemma and showed one provider timeout in eval;

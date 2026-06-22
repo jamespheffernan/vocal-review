@@ -1,12 +1,12 @@
 {
-  "name": "u10-hosted-openrouter-gemma-confirmation-acceptance",
-  "description": "Single hosted U10 acceptance row matching the hosted-openrouter runtime profile used by the failed confirmation session.",
+  "name": "u10-hosted-openrouter-glm52-confirmation-acceptance",
+  "description": "Hosted U10 acceptance row for the production hosted-openrouter config: z-ai/glm-5.2, strict-exclude-reasoning, .disabled. Currently FAILS under .disabled (model-owned operation planning) — see 2026-06-22-hosted-model-quality-timeout-concern.md.",
   "fixture": "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
   "sessionFixture": "stage-a",
   "trials": 1,
-  "spokenModel": "google/gemma-4-31b-it",
+  "spokenModel": "z-ai/glm-5.2",
   "models": [
-    "google/gemma-4-31b-it"
+    "z-ai/glm-5.2"
   ],
   "policies": [
     "strict-exclude-reasoning"

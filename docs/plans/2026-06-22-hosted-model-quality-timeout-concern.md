@@ -2,7 +2,7 @@
 title: Hosted model-quality + provider-timeout concern
 type: tracked-concern
 date: 2026-06-22
-status: fixes-landed (model+timeout 2adc593, harness b0451d5); pending hosted re-run validation
+status: model+timeout+harness landed; hosted .disabled gate OPEN (design decision, deferred to a deliberate session)
 origin: U10 hosted acceptance failure (confirmation-contract rebuild)
 related:
   - docs/plans/2026-06-22-confirmation-contract-rebuild-plan.md
@@ -172,3 +172,71 @@ Re-run the hosted acceptance **once** (now a principled validation of a
 merit-chosen model + a fixed harness, not a model bake-off):
 `python3 scripts/run-stage-a-sentinel.py --mode hosted --matrix docs/review-artifacts/2026-06-22-u10-hosted-acceptance-matrix.json` (point the matrix at `z-ai/glm-5.2`).
 If it still fails, triage once and report — do not iterate models.
+
+## Hosted re-run results + corrections (2026-06-22, evening)
+
+Two earlier claims in this doc were wrong; corrected here from measurement.
+
+**Correction 1 — glm-5.2 is NOT slow.** Direct calls return in ~1.4–4s (plain,
+json-schema, reasoning-exclude); a full hosted run completes in ~36–45s. The
+earlier "7-minute run" was a one-off provider/network stall, not model latency.
+The 90s timeout bump (still reasonable headroom) stands, but it was not needed
+for speed.
+
+**Correction 2 — gemini-2.5-flash does NOT pass stage-a.** The model-quality
+investigation claimed it passes `stage-a-project-walk` 3/3; the eval actually
+shows it **FAILS 0/3**. The recommendation to prefer gemini was built on that
+misread. Full stage-a results (June 20 eval, `deterministicPolicyMode: enabled`,
+`strict-medium-reasoning`):
+
+| Model | stage-a-project-walk |
+|---|---|
+| gemini-2.5-flash | FAIL 0/3 |
+| qwen3-coder | FAIL 0/3 |
+| kimi-k2.7-code | PASS 3/3 |
+| minimax-m3 | PASS 3/3 |
+| deepseek-v3.2 | PASS 3/3 |
+| deepseek-v4-pro | PASS 3/3 |
+| z-ai/glm-5.2 | PASS 3/3 |
+
+**The decisive finding — eval config ≠ production config.** That eval ran with
+`deterministicPolicyMode: enabled` + `strict-medium-reasoning`. The U10 hosted
+gate runs the production config: `deterministicPolicyMode: disabled` +
+(originally) `strict-exclude-reasoning`. Both are adverse:
+
+| | June 20 eval (glm-5.2 PASS) | U10 gate (glm-5.2 FAIL) |
+|---|---|---|
+| deterministic policy | enabled | **disabled** (production) |
+| reasoning policy | strict-medium-reasoning | strict-exclude-reasoning |
+
+Two hosted U10 runs on glm-5.2 under `.disabled`:
+- `strict-exclude-reasoning` → 0/3; turn 1 `missingContent` (a reasoning model
+  with reasoning stripped returns empty content).
+- `strict-medium-reasoning` → 0/3; turn-1 `missingContent` cleared (became a
+  clean-but-wrong edit plan) but `missingContent` reappeared on turn 3 — so it's
+  **intermittent**, not purely config-driven. Underlying planning still wrong.
+
+**Conclusion.** glm-5.2 passed stage-a 3/3 only with deterministic policy ON;
+under production `.disabled` it fails. This is **broader than the confirmation
+contract** (which is proven correct): `.disabled` also turns off deterministic
+*operation-planning* preflight, and that is what the model now has to do itself —
+unreliably, on hard fixtures, plus glm-5.2's intermittent empty-content quirk.
+
+### Open decision for a deliberate session (not a quick fix)
+1. **Production policy mode.** Should hosted run fully `.disabled`, or keep
+   deterministic operation-planning assistance ON while confirmation stays
+   model-owned? `deterministicPolicyMode` governs more than confirmation; the
+   rebuild only required confirmation to be model-owned.
+2. **Model.** If staying `.disabled`, evaluate the stage-a passers *under
+   `.disabled`* (kimi-k2.7-code, deepseek-v3.2/v4-pro) — the rankings so far are
+   all `.enabled`. Don't trust `.enabled` scores to predict `.disabled`.
+3. **Reasoning policy.** Don't use `strict-exclude-reasoning` on reasoning models
+   — it causes empty content. But it's not sufficient on its own.
+4. **Fixture.** Decide whether `stage-a-project-walk` (which most models fail) is
+   the right single acceptance fixture or an unrepresentative stretch case.
+5. **glm-5.2 flakiness.** Intermittent `missingContent` needs a retry/guard
+   regardless of model choice.
+
+Current shipping model remains `z-ai/glm-5.2` (committed `2adc593`) — strictly
+better than the worst-benchmarked gemma, and the right placeholder until the
+above is decided. Not validated under `.disabled` hosted.
