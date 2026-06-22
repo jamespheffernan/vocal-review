@@ -36,6 +36,43 @@ final class OpenAIResponsesBrainTests: XCTestCase {
     XCTAssertTrue(required.contains("destinationRef"))
   }
 
+  func testFlatResponsesSchemaReliesOnContextAndPolicyForPendingConfirmationSafety() throws {
+    let brain = OpenAIResponsesBrain(
+      configuration: .init(apiKey: "test-key", model: "gpt-5.5", instructions: "Test instructions")
+    )
+    let context = TurnContextEnvelope(
+      stage: .projectWalk,
+      subStep: .awaitingDecision,
+      progress: ReviewProgress(index: 1, total: 1, reviewed: 0),
+      focus: ReviewSession.previewStageA().snapshot.focus,
+      stagedBuffer: [],
+      recentTurns: [],
+      utterance: "confirm",
+      asrConfidence: 1
+    )
+
+    let data = try brain.makeRequestData(context: context)
+    let object = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+    let input = try XCTUnwrap(object["input"] as? String)
+    let text = try XCTUnwrap(object["text"] as? [String: Any])
+    let format = try XCTUnwrap(text["format"] as? [String: Any])
+    let schema = try XCTUnwrap(format["schema"] as? [String: Any])
+    let properties = try XCTUnwrap(schema["properties"] as? [String: Any])
+    let operations = try XCTUnwrap(properties["operations"] as? [String: Any])
+    let items = try XCTUnwrap(operations["items"] as? [String: Any])
+    let operationProperties = try XCTUnwrap(items["properties"] as? [String: Any])
+    let op = try XCTUnwrap(operationProperties["op"] as? [String: Any])
+    let operationValues = try XCTUnwrap(op["enum"] as? [String])
+
+    XCTAssertTrue(operationValues.contains(OperationKind.confirmPending.rawValue))
+    XCTAssertTrue(operationValues.contains(OperationKind.declinePending.rawValue))
+    XCTAssertTrue(input.contains(#""pendingConfirmations":[]"#))
+    XCTAssertEqual(
+      OperationPolicy.validate(OperationProposal(op: .confirmPending, targetRef: "S1"), in: context),
+      .clarify("Unknown reference S1.")
+    )
+  }
+
   func testDecodesResponsesOutputTextIntoSubmitTurnResult() throws {
     let result: [String: Any] = [
       "operations": [

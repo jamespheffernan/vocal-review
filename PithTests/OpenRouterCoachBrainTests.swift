@@ -146,6 +146,43 @@ final class OpenRouterCoachBrainTests: XCTestCase {
     XCTAssertTrue(operationValues.contains(OperationKind.declinePending.rawValue))
   }
 
+  func testEditRequestRestrictsPendingConfirmationTargetsToPendingStagedRefs() throws {
+    var context = Self.pendingConfirmationSchemaContext
+    context.stagedBuffer.append(
+      LLMStagedContext(
+        ref: "S2",
+        op: .createNextAction,
+        title: "Email Priya",
+        state: .staged,
+        targetKind: .project,
+        targetID: "project-1",
+        targetName: "Current project"
+      )
+    )
+    let brain = OpenRouterCoachBrain(
+      configuration: .init(apiKey: "test-key", spokenInstructions: "Speak", editInstructions: "Extract")
+    )
+
+    let data = try brain.makeEditRequestData(
+      context: context,
+      spokenTurn: SpokenCoachTurn(spokenReply: "Staged that.", flowSignal: .stay)
+    )
+    let object = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+    let pendingVariant = try Self.pendingConfirmationOperationVariant(from: object)
+    let properties = try XCTUnwrap(pendingVariant["properties"] as? [String: Any])
+    let targetRef = try XCTUnwrap(properties["targetRef"] as? [String: Any])
+    let op = try XCTUnwrap(properties["op"] as? [String: Any])
+    let targetValues = try XCTUnwrap(targetRef["enum"] as? [String])
+    let opValues = try XCTUnwrap(op["enum"] as? [String])
+
+    XCTAssertEqual(Set(opValues), Set([OperationKind.confirmPending.rawValue, OperationKind.declinePending.rawValue]))
+    XCTAssertEqual(targetValues, ["S1"])
+    XCTAssertFalse(targetValues.contains(""))
+    XCTAssertFalse(targetValues.contains("S2"))
+    XCTAssertFalse(targetValues.contains("P1"))
+    XCTAssertFalse(targetValues.contains("T1"))
+  }
+
   func testGoldenExemplarSelectorExcludesHeldOutFixtures() throws {
     let fixture = try Self.makeTempGoldenFixture()
 
@@ -585,15 +622,40 @@ final class OpenRouterCoachBrainTests: XCTestCase {
   }
 
   private static func operationEnumValues(from object: [String: Any]) throws -> [String] {
+    try operationVariants(from: object).flatMap { variant in
+      let operationProperties = try XCTUnwrap(variant["properties"] as? [String: Any])
+      let op = try XCTUnwrap(operationProperties["op"] as? [String: Any])
+      return try XCTUnwrap(op["enum"] as? [String])
+    }
+  }
+
+  private static func pendingConfirmationOperationVariant(from object: [String: Any]) throws -> [String: Any] {
+    let variants = try operationVariants(from: object)
+    return try XCTUnwrap(
+      variants.first { variant in
+        guard
+          let operationProperties = variant["properties"] as? [String: Any],
+          let op = operationProperties["op"] as? [String: Any],
+          let values = op["enum"] as? [String]
+        else {
+          return false
+        }
+        return Set(values) == Set([OperationKind.confirmPending.rawValue, OperationKind.declinePending.rawValue])
+      }
+    )
+  }
+
+  private static func operationVariants(from object: [String: Any]) throws -> [[String: Any]] {
     let responseFormat = try XCTUnwrap(object["response_format"] as? [String: Any])
     let jsonSchema = try XCTUnwrap(responseFormat["json_schema"] as? [String: Any])
     let schema = try XCTUnwrap(jsonSchema["schema"] as? [String: Any])
     let properties = try XCTUnwrap(schema["properties"] as? [String: Any])
     let operations = try XCTUnwrap(properties["operations"] as? [String: Any])
     let items = try XCTUnwrap(operations["items"] as? [String: Any])
-    let operationProperties = try XCTUnwrap(items["properties"] as? [String: Any])
-    let op = try XCTUnwrap(operationProperties["op"] as? [String: Any])
-    return try XCTUnwrap(op["enum"] as? [String])
+    if let oneOf = items["oneOf"] as? [[String: Any]] {
+      return oneOf
+    }
+    return [items]
   }
 
   private static func makeTempGoldenFixture(

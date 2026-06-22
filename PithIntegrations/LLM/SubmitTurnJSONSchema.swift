@@ -28,6 +28,7 @@ enum SubmitTurnJSONSchema {
 
   static func openRouterEditExtractionSchema(for context: TurnContextEnvelope) -> JSONValue {
     let targetRefs = Array(context.knownRefs).sorted()
+    let pendingTargetRefs = pendingConfirmationRefs(for: context)
     let destinationRefs = Array(context.knownDestinationRefs).sorted()
     let tagValues = context.availableTags.map(\.path).sorted()
     let operationKinds = operationKinds(for: context)
@@ -44,6 +45,7 @@ enum SubmitTurnJSONSchema {
           "type": .string("array"),
           "items": openRouterOperationSchema(
             targetRefs: targetRefs,
+            pendingTargetRefs: pendingTargetRefs,
             destinationRefs: destinationRefs,
             tagValues: tagValues,
             operationKinds: operationKinds
@@ -145,6 +147,52 @@ enum SubmitTurnJSONSchema {
 
   private static func openRouterOperationSchema(
     targetRefs: [String]? = nil,
+    pendingTargetRefs: [String] = [],
+    destinationRefs: [String]? = nil,
+    tagValues: [String]? = nil,
+    operationKinds: [OperationKind] = OperationKind.allCases
+  ) -> JSONValue {
+    guard !pendingTargetRefs.isEmpty else {
+      return openRouterOperationObjectSchema(
+        targetRefs: targetRefs,
+        destinationRefs: destinationRefs,
+        tagValues: tagValues,
+        operationKinds: operationKinds
+      )
+    }
+
+    let regularOperationKinds = operationKinds.filter {
+      $0 != .confirmPending && $0 != .declinePending
+    }
+    return .object([
+      "type": .string("object"),
+      "oneOf": .array([
+        openRouterOperationObjectSchema(
+          targetRefs: targetRefs,
+          destinationRefs: destinationRefs,
+          tagValues: tagValues,
+          operationKinds: regularOperationKinds
+        ),
+        openRouterPendingConfirmationOperationSchema(pendingTargetRefs: pendingTargetRefs)
+      ])
+    ])
+  }
+
+  private static func openRouterPendingConfirmationOperationSchema(
+    pendingTargetRefs: [String]
+  ) -> JSONValue {
+    openRouterOperationObjectSchema(
+      targetRefs: pendingTargetRefs,
+      includesEmptyTargetRef: false,
+      destinationRefs: [],
+      tagValues: [],
+      operationKinds: [.confirmPending, .declinePending]
+    )
+  }
+
+  private static func openRouterOperationObjectSchema(
+    targetRefs: [String]? = nil,
+    includesEmptyTargetRef: Bool = true,
     destinationRefs: [String]? = nil,
     tagValues: [String]? = nil,
     operationKinds: [OperationKind] = OperationKind.allCases
@@ -171,7 +219,7 @@ enum SubmitTurnJSONSchema {
         ]),
         "targetRef": stringSchema(
           description: "Known target ref, or an empty string when absent.",
-          enumValues: targetRefs.map { enumWithEmpty($0) }
+          enumValues: targetRefs.map { includesEmptyTargetRef ? enumWithEmpty($0) : $0 }
         ),
         "destinationRef": stringSchema(
           description: "Known destination ref, or an empty string when absent.",
@@ -246,12 +294,20 @@ enum SubmitTurnJSONSchema {
   }
 
   private static func operationKinds(for context: TurnContextEnvelope) -> [OperationKind] {
-    OperationKind.allCases.filter { operation in
+    let hasPendingConfirmations = !pendingConfirmationRefs(for: context).isEmpty
+    return OperationKind.allCases.filter { operation in
       if operation == .confirmPending || operation == .declinePending {
-        return !context.pendingConfirmations.isEmpty
+        return hasPendingConfirmations
       }
       return true
     }
+  }
+
+  private static func pendingConfirmationRefs(for context: TurnContextEnvelope) -> [String] {
+    context.pendingConfirmations
+      .filter { $0.state == .pendingConfirmation }
+      .map(\.ref)
+      .sorted()
   }
 }
 
