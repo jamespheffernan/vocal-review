@@ -103,6 +103,14 @@ Plain-English contract (what "done" means):
    bake-offs, or the native-task-backend design — those are separate efforts.
 5. **Stop and ask if a slice won't go green in one repair attempt.** Do not
    patch-bug-patch. One repair try, then one human clarification.
+6. **Never resolve a conflict-with-a-recorded-decision by editing a test or
+   reversing the decision.** If a clean implementation collides with a decision
+   recorded in this doc (e.g. the Someday same-turn-advance decision), that is a
+   STOP-and-ask, not a repair. Changing the assertion to match new behavior that
+   contradicts a documented decision is the "paper over" anti-pattern. Flag it.
+   (U7 did this: it removed the Someday advance path for uniformity and flipped
+   the golden test to `.stay`. Jimmy re-affirmed advance-same-turn; the path was
+   reinstated and the test restored to `.advance`.)
 
 ---
 
