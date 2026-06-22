@@ -261,11 +261,34 @@ provider **clean** (0 errors, no `missingContent`), fast (5.6s), and:
 | 3 "…on hold until spring" | `setProjectStatus, setDeferDate` | `setProjectStatus, setDeferDate` | ✓ |
 
 So the gate is **one spurious op from green.** Remaining work (narrow):
-- The deterministic project-walk preflight emits an extra `updateTaskTitle` on
-  "Call the installed app… mark… done". Determine whether that's a preflight
-  over-production bug or a stale fixture expectation, and fix the one.
-- Production reasoning policy: glm-5.2 needs reasoning — `strict-exclude-reasoning`
-  (the current `defaultEdit`) produces empty content. The hosted default edit
-  policy should be reasoning-allowing. (Validation used `strict-medium-reasoning`.)
-- Model/exemplar tuning (#2/#3) can only be evaluated meaningfully now that the
+
+### Spurious `updateTaskTitle` — FIXED (`d74cf48`)
+
+Not a stale fixture and not the preflight. The `operationAttributions` in the
+`.enabled` hosted JSON show all three turn-1 ops sourced from `deterministicPolicy`
+with reason `projectWalkNextAction` — i.e. the **post-brain** helper
+`deterministicProjectWalkNextActionEdits`, not the preflight. Mechanism: glm-5.2
+reads the "Call the installed app from Applications" clause as a **rename of the
+current task** (`updateTaskTitle`) instead of a new action, so its raw edits were
+`[updateTaskTitle, markTaskDone]`. The helper (which owns this compound pattern)
+correctly synthesized the `createNextAction` but left the stray rename, yielding
+three ops. That extra op shifted every later staged ref by one, which is the entire
+reason turns 2 and 3 also failed (ref-count/`absentActiveStagedRefs` mismatches, not
+independent model errors).
+
+Fix: when the helper fires it has already decided the non-completion clause is a NEW
+action, so a concurrent `updateTaskTitle` on the focus task is a misclassification of
+that same clause — drop it (and log `operation.deterministicProjectWalkNextActionDroppedRename`).
+Regression test `testProjectWalkCompletionTurnDropsModelTaskRenameMisclassification`
+reproduces the exact hosted brain output. PithCoreTests 290 → 291; offline Stage A
+sentinel green. Turns 2/3 are expected to realign once turn 1 stages 2 ops — pending a
+billed hosted re-run to confirm.
+
+### Still open
+- **Production reasoning policy**: glm-5.2 needs reasoning — `strict-exclude-reasoning`
+  (the current `defaultEdit`) produces empty content (`missingContent`). The hosted
+  default edit policy should be reasoning-allowing. Validation used
+  `strict-medium-reasoning`; the production `BrainProviderFactory` default still needs
+  the same. **The hosted gate will not pass in its production config until this lands.**
+- **Model/exemplar tuning (#2/#3)** can only be evaluated meaningfully now that the
   config is correct.
