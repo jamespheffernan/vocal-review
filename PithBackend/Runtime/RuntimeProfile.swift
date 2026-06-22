@@ -282,7 +282,11 @@ public extension RuntimeProfile {
     voice: .localParakeetAppleSpeech,
     // 90s (vs the 45s default): glm-5.2 is heavier than gemma and showed one provider timeout in eval;
     // 45s set up turn 2 to time out on the slow spoken-lane tail. See the hosted concern doc.
-    timeoutSeconds: 90
+    timeoutSeconds: 90,
+    // .enabled = deterministic operation-PLANNING helpers on (project-walk preflight, github-issue
+    // routing). Confirmation stays model-owned regardless: submitText runs handlePendingConfirmation
+    // BEFORE this branch. Fully-.disabled was an over-reach — model-owned planning isn't reliable yet.
+    deterministicPolicyMode: .enabled
   )
 
   static let directOpenAI = RuntimeProfile(

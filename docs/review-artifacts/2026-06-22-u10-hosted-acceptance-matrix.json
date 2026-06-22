@@ -9,7 +9,7 @@
     "z-ai/glm-5.2"
   ],
   "policies": [
-    "strict-exclude-reasoning"
+    "strict-medium-reasoning"
   ],
   "thresholds": {
     "provider": {

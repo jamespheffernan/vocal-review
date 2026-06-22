@@ -240,3 +240,32 @@ unreliably, on hard fixtures, plus glm-5.2's intermittent empty-content quirk.
 Current shipping model remains `z-ai/glm-5.2` (committed `2adc593`) — strictly
 better than the worst-benchmarked gemma, and the right placeholder until the
 above is decided. Not validated under `.disabled` hosted.
+
+## Resolution: helper ON was the decided architecture (the profile was misconfigured)
+
+This was not actually an open question — the intended design is deterministic
+operation-PLANNING help ON, confirmation model-owned. The hosted profile was
+wrongly set to `.disabled` (everything off). Fixed: `hostedOpenRouter.deterministicPolicyMode = .enabled`.
+Confirmation stays model-owned regardless — `submitText` runs
+`handlePendingConfirmation` BEFORE the `.enabled` planning branch
+(`ReviewEngine.swift:262` vs `:276`), and the confirmation phrase helpers were
+deleted in U1 so they cannot return.
+
+Hosted validation with `.enabled` + `strict-medium-reasoning` (glm-5.2):
+provider **clean** (0 errors, no `missingContent`), fast (5.6s), and:
+
+| Turn | Expected | Actual | Match |
+|---|---|---|---|
+| 1 "…mark…done" | `createNextAction, markTaskDone` | `updateTaskTitle, createNextAction, markTaskDone` | +1 spurious `updateTaskTitle` |
+| 2 "No, scratch that" | `retract` | `retract` | ✓ |
+| 3 "…on hold until spring" | `setProjectStatus, setDeferDate` | `setProjectStatus, setDeferDate` | ✓ |
+
+So the gate is **one spurious op from green.** Remaining work (narrow):
+- The deterministic project-walk preflight emits an extra `updateTaskTitle` on
+  "Call the installed app… mark… done". Determine whether that's a preflight
+  over-production bug or a stale fixture expectation, and fix the one.
+- Production reasoning policy: glm-5.2 needs reasoning — `strict-exclude-reasoning`
+  (the current `defaultEdit`) produces empty content. The hosted default edit
+  policy should be reasoning-allowing. (Validation used `strict-medium-reasoning`.)
+- Model/exemplar tuning (#2/#3) can only be evaluated meaningfully now that the
+  config is correct.
