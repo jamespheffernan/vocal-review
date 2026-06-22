@@ -889,6 +889,65 @@ final class OperationPolicyTests: XCTestCase {
     XCTAssertEqual(OperationTagPolicy.appliedTags(for: proposal, in: context), ["Waiting on : Reply"])
   }
 
+  private func contextTagInferenceContext(utterance: String) -> TurnContextEnvelope {
+    let session = ReviewSession.previewStageA()
+    return TurnContextEnvelope(
+      stage: .projectWalk,
+      subStep: .awaitingDecision,
+      progress: ReviewProgress(index: 1, total: 1, reviewed: 0),
+      focus: ReferenceResolver.makeFocusContext(for: session.currentFocus),
+      availableTags: [
+        OmniFocusTagSnapshot(id: "t_computer", name: "Computer", path: "Tools : Computer"),
+        OmniFocusTagSnapshot(id: "t_calls", name: "Calls", path: "Tools : Phone : Calls"),
+        OmniFocusTagSnapshot(id: "t_errands", name: "Errands", path: "Locations : Errands")
+      ],
+      stagedBuffer: [],
+      recentTurns: [],
+      utterance: utterance,
+      asrConfidence: 1
+    )
+  }
+
+  func testInfersComputerTagForOnlineActionWhenModelProposesNone() {
+    let context = contextTagInferenceContext(utterance: "next action look online for restaurants")
+    let proposal = OperationProposal(
+      op: .createNextAction,
+      targetRef: "P1",
+      title: "Look online for good restaurants near Newmarket",
+      confidence: 0.9
+    )
+    XCTAssertEqual(OperationTagPolicy.appliedTags(for: proposal, in: context), ["Tools : Computer"])
+  }
+
+  func testInfersCallTagForPhoneAction() {
+    let context = contextTagInferenceContext(utterance: "call the plumber")
+    let proposal = OperationProposal(op: .createNextAction, targetRef: "P1", title: "Call the plumber", confidence: 0.9)
+    XCTAssertEqual(OperationTagPolicy.appliedTags(for: proposal, in: context), ["Tools : Phone : Calls"])
+  }
+
+  func testDoesNotInferTagWhenNoKeywordMatches() {
+    let context = contextTagInferenceContext(utterance: "make a dinner reservation")
+    let proposal = OperationProposal(
+      op: .createNextAction,
+      targetRef: "P1",
+      title: "Make a dinner reservation for Manon's birthday",
+      confidence: 0.9
+    )
+    XCTAssertEqual(OperationTagPolicy.appliedTags(for: proposal, in: context), [])
+  }
+
+  func testExplicitModelTagWinsOverInference() {
+    let context = contextTagInferenceContext(utterance: "look online for the plumber")
+    let proposal = OperationProposal(
+      op: .createNextAction,
+      targetRef: "P1",
+      title: "Look online for the plumber",
+      tags: ["Calls"],
+      confidence: 0.9
+    )
+    XCTAssertEqual(OperationTagPolicy.appliedTags(for: proposal, in: context), ["Tools : Phone : Calls"])
+  }
+
   func testAddWaitingForDefaultsToWaitingRootWhenNoSubtypeIsProvided() {
     let session = ReviewSession.previewStageA()
     let context = TurnContextEnvelope(

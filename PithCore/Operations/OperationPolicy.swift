@@ -274,7 +274,45 @@ public enum OperationTagPolicy {
     if !explicitTags.isEmpty {
       return deduplicated(explicitTags.map { matchingTagPath(for: $0, in: context) ?? $0 })
     }
-    return proposal.tags
+    let inferred = inferredContextTags(for: proposal, in: context)
+    return inferred.isEmpty ? proposal.tags : inferred
+  }
+
+  /// Operations whose new title can carry an inferred context tag when the model proposed none.
+  private static let contextInferableOperations: Set<OperationKind> = [
+    .createNextAction,
+    .processInboxItem,
+    .captureInbox,
+    .updateTaskTitle
+  ]
+
+  /// Ordered keyword → tag-name rules. Most specific first so "call" wins over the broad computer
+  /// bucket. A rule only fires if the named tag actually exists in the user's OmniFocus tag list.
+  private static let contextTagRules: [(keywords: [String], tagName: String)] = [
+    (["call ", "phone ", "give them a ring", "ring up"], "Calls"),
+    (["text ", "imessage", "send a message", "message her", "message him", "message them"], "Messages"),
+    (["buy ", "purchase", "pick up", "pickup", "errand", "go to the store", "drop off"], "Errands"),
+    (["read ", "review the", "skim ", "watch "], "Read/Review"),
+    ([
+      "look online", "online", "research", "google", "search ", "website", "web ",
+      "look up", "draft ", "write ", "email", "reply", "spreadsheet", "document",
+      "transcribe", "look for", "find a", "find an", "find the", "computer"
+    ], "Computer")
+  ]
+
+  private static func inferredContextTags(for proposal: OperationProposal, in context: TurnContextEnvelope) -> [String] {
+    guard contextInferableOperations.contains(proposal.op) else { return [] }
+    let text = [proposal.title, proposal.text]
+      .compactMap { $0?.lowercased() }
+      .joined(separator: " ")
+    guard !text.isEmpty else { return [] }
+    for rule in contextTagRules {
+      guard rule.keywords.contains(where: { text.contains($0) }) else { continue }
+      if let path = matchingTagPath(for: rule.tagName, in: context) {
+        return [path]
+      }
+    }
+    return []
   }
 
   public static func appliedTags(for proposal: OperationProposal, in context: TurnContextEnvelope) -> [String] {
