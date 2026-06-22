@@ -49,8 +49,84 @@ None of these is a confirmation-contract defect. The one confirmation turn
 
 ## Findings
 
-_(filled in by the investigation below)_
+### 1. Model quality — root cause of turn 1 (and most of the failure)
+
+`RuntimeProfile.hostedOpenRouter` pins **both** spoken and edit brains to
+`google/gemma-4-31b-it` (`RuntimeProfile.swift:266-280`), mirrored as the
+`BrainProviderFactory` default (`:63-64`). **It was never chosen on merit** — it's
+the legacy baseline. The June 13 scorecard already said "do not ship as default"
+(0/3, `2026-06-13-openrouter-model-candidate-research-and-replay.md:111`); it
+persisted by inertia. In the only head-to-head where it was measured it scored
+**1/13 (semantic 0.31)** vs peers at 6/13 (0.87) — the worst model ever
+benchmarked here.
+
+Current edit-model ranking (43-turn all-golden, `2026-06-20-openrouter-lesser-current-all-golden.md:62-68`):
+
+| Model | Semantic | Provider errors | Notes |
+|---|---|---|---|
+| `z-ai/glm-5.2` | 40/43 | 1 | best accuracy |
+| `qwen/qwen3-coder` | 38/43 | 0 | clean, ~95s |
+| `deepseek/deepseek-v3.2` | 38/43 | 2 | invalidJSON ×2 |
+| `openai/gpt-5.5` | 38/43 | 0 | clean (fewshot) |
+| **`google/gemini-2.5-flash`** | **37/43** | **0** | **fastest (~35s); passes the exact U10 `stage-a-project-walk` fixture 3/3** |
+
+The `addNote`-vs-`createNextAction` miss is *partly* prompt ambiguity on the
+`complete-then-new-action-followup` case (even strong models miss it), but gemma
+additionally collapses on JSON/timeouts. Prompt tuning is a secondary fix; it
+won't rescue gemma.
+
+### 2. Timeout — a symptom of the model choice
+
+The 45s timeout is **per-call (per-lane)** via `withProviderTimeout`, applied
+independently to the spoken (`InProcessReviewBackend.swift:276`) and edit (`:310`)
+lanes — a turn can run ~90s before tripping. Turn 2 died on the **spoken** lane,
+which never returned a trace (cold provider tail; spoken latency varied
+2.5s→13.8s within the trial). **Not** reasoning-token leakage (reasoning is off on
+the spoken lane) and **not** two-call doubling — it's gemma's cold-tail latency on
+a non-SLA route. A faster model (gemini-2.5-flash, ~35s, 0 errors) largely
+dissolves this.
+
+### 3. The turn-3 "cascade" — NOT an engine bug; a harness-fidelity gap
+
+The engine is already **all-or-nothing per turn**: `session.stagedOperations` is
+mutated only by `apply()` (`ReviewEngine.swift:4191`), which runs *after* both
+provider calls return. A timed-out turn throws before `apply()`, so it stages
+**nothing** — no partial/stale op is created (`submitText` catch at `:491`
+rethrows after only appending audit events). Turn-1's op remaining active is
+**by design** (Pith stages across turns, writes only at the commit gate).
+
+The "pollution" is a **harness artifact**: `FullSessionDryRun.swift:103-104` runs
+`try await submitText` with no per-turn catch, so turn-2's throw aborts the whole
+loop — turn-3 never runs, and the inspected "final state" is the post-turn-1
+state, mislabeled as turn-3's failure. Real-app callers treat a thrown turn as
+recoverable (`recordRecoveryTurn`, `ReviewEngine.swift:1227`).
 
 ## Recommendation
 
-_(filled in)_
+Two small, **in-our-control** changes likely turn the hosted gate green, neither
+touching the confirmation contract:
+
+1. **Switch the hosted model off `gemma-4-31b-it` → `google/gemini-2.5-flash`**
+   (`RuntimeProfile.swift:266-280`, `BrainProviderFactory.swift:63-64`). Highest
+   leverage: fixes turn 1 (quality), dissolves turn 2 (fastest, 0 provider
+   errors), and it already passes the exact U10 `stage-a-project-walk` fixture
+   3/3. One config change addresses ~2 of the 3 failing turns. (Top-accuracy
+   alternatives if cost/latency is acceptable: `z-ai/glm-5.2` 40/43 or
+   `gpt-5.5` 38/43.)
+2. **Make `FullSessionDryRun` resilient to per-turn provider errors**
+   (`FullSessionDryRun.swift:103-104`): wrap the per-turn submit in `do/catch`,
+   record a failed `TurnResult`, call `recordRecoveryTurn`, and `continue`.
+   This makes the harness mirror real-app recovery, so one timeout no longer
+   truncates the session and mislabels an earlier turn's staged op as a later
+   turn's "final-state" failure. Fixes the turn-3 artifact; model-independent.
+
+Lower priority / optional:
+3. Raise the per-call timeout to ~90s and/or split per-lane (tight spoken, looser
+   edit); or add OpenRouter `provider: {sort: "latency"}` routing. Largely moot
+   if the model swap lands.
+4. Prompt fix for the `addNote`/`createNextAction` ambiguity on
+   `complete-then-new-action-followup` — a real but secondary accuracy gain that
+   helps all models.
+
+**Engine needs no change** — turn timeout is already atomic. The whole concern is
+config (model), harness fidelity, and an optional timeout tweak.
