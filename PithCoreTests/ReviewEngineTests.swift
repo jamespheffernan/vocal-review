@@ -6571,6 +6571,7 @@ final class ReviewEngineTests: XCTestCase {
       "yes please",
       "yes to the project",
       "confirm the action",
+      "yeah",
       "I said yesterday that this was blocked",
       "do it tomorrow",
       "scratch that and add a waiting-for"
@@ -6617,7 +6618,7 @@ final class ReviewEngineTests: XCTestCase {
   }
 
   func testModelOwnedBarePendingApprovalGrammarAllowsTerminalPunctuationOnly() async throws {
-    for phrase in ["YES.", "yep!", "yeah?", "yup.", "ok.", "okay!", "confirm.", "confirmed.", "approve.", "approved.", "do it!", "go ahead?"] {
+    for phrase in ["yes", "YES.", "yes!"] {
       var session = ReviewSession.previewStageA()
       session.subStep = .confirming
       session.stagedOperations = [
@@ -6653,7 +6654,7 @@ final class ReviewEngineTests: XCTestCase {
   }
 
   func testModelOwnedBarePendingDeclineGrammarAllowsTerminalPunctuationOnly() async throws {
-    for phrase in ["NO.", "nope!", "nah?", "cancel.", "decline!", "scratch that?"] {
+    for phrase in ["no", "NO.", "no!"] {
       var session = ReviewSession.previewStageA()
       session.subStep = .confirming
       session.stagedOperations = [
@@ -6687,6 +6688,64 @@ final class ReviewEngineTests: XCTestCase {
       XCTAssertEqual(output.operations, [.dropTask], phrase)
       XCTAssertEqual(loaded.stagedOperations.first?.state, .retracted, phrase)
       XCTAssertEqual(output.operationAttributions.first?.source, .confirmation, phrase)
+    }
+  }
+
+  func testModelOwnedPendingBareAuthorizationSynonymsRouteToModel() async throws {
+    for phrase in [
+      "yep",
+      "yeah",
+      "yup",
+      "ok",
+      "okay",
+      "confirm",
+      "confirmed",
+      "approve",
+      "approved",
+      "do it",
+      "go ahead",
+      "nope",
+      "nah",
+      "cancel",
+      "decline",
+      "scratch that"
+    ] {
+      var session = ReviewSession.previewStageA()
+      session.subStep = .confirming
+      session.stagedOperations = [
+        StagedOperation(
+          ref: "S1",
+          kind: .dropTask,
+          targetRef: "T1",
+          targetID: "t_1",
+          targetName: "Verify installed app gets the first coach reply",
+          targetKind: .task,
+          summary: "Drop task",
+          needsConfirmation: true,
+          state: .pendingConfirmation
+        )
+      ]
+      let brain = SequencedCoachBrain(
+        extractionResults: [
+          EditExtractionResult(operations: [], flowSignal: .stay, clarifyingQuestion: nil)
+        ]
+      )
+      let store = InMemorySessionStore(session: session)
+      let engine = ReviewEngine(
+        session: session,
+        brain: brain,
+        store: store,
+        deterministicPolicyMode: .disabled
+      )
+
+      let output = try await engine.submitText(phrase, asrConfidence: 1)
+      let extractionCallCount = await brain.extractionCallCount()
+
+      XCTAssertEqual(extractionCallCount, 1, phrase)
+      XCTAssertTrue(output.operations.isEmpty, phrase)
+      XCTAssertTrue(output.affectedStagedRefs.isEmpty, phrase)
+      XCTAssertEqual(output.snapshot.stagedOperations.first?.state, .pendingConfirmation, phrase)
+      XCTAssertFalse(output.operationAttributions.contains { $0.source == .confirmation }, phrase)
     }
   }
 

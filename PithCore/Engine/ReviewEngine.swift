@@ -787,30 +787,14 @@ public actor ReviewEngine {
     }
     let normalized = normalizedBareAuthorizationText(utterance)
     let approvals: Set<String> = [
-      "yes",
-      "yep",
-      "yeah",
-      "yup",
-      "ok",
-      "okay",
-      "confirm",
-      "confirmed",
-      "approve",
-      "approved",
-      "do it",
-      "go ahead"
+      "yes"
     ]
     if approvals.contains(normalized) {
       return .accept(ref: pendingOperation.ref)
     }
 
     let declines: Set<String> = [
-      "no",
-      "nope",
-      "nah",
-      "cancel",
-      "decline",
-      "scratch that"
+      "no"
     ]
     if declines.contains(normalized) {
       return .decline(ref: pendingOperation.ref)
