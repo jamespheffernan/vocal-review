@@ -144,6 +144,10 @@ final class RuntimeProfileTests: XCTestCase {
         supportedParameters: ["max_tokens", "response_format", "temperature", "reasoning"]
       ),
       OpenRouterModelMetadata(
+        id: "z-ai/glm-5.2",
+        supportedParameters: ["max_tokens", "response_format", "temperature", "reasoning"]
+      ),
+      OpenRouterModelMetadata(
         id: "test/no-schema",
         supportedParameters: ["max_tokens", "temperature"]
       )

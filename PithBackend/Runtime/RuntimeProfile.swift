@@ -268,15 +268,20 @@ public extension RuntimeProfile {
     displayName: "Hosted OpenRouter",
     spokenBrain: BrainRuntimeComponent(
       providerID: ProviderID.openRouter,
-      modelID: "google/gemma-4-31b-it",
+      // Was google/gemma-4-31b-it — never chosen on merit (worst-benchmarked, "do not ship as default").
+      // Switched to z-ai/glm-5.2 (top eval, 40/43). TODO: confirm glm-5.2 OpenRouter pricing; cost annotation is a placeholder.
+      modelID: "z-ai/glm-5.2",
       capability: ProviderCapability(supportsStructuredOutput: false, requiresCredential: true, expectedLatencyClass: .interactive, costPerMillionOutputTokens: 0.36)
     ),
     editBrain: BrainRuntimeComponent(
       providerID: ProviderID.openRouter,
-      modelID: "google/gemma-4-31b-it",
+      modelID: "z-ai/glm-5.2",
       capability: ProviderCapability(supportsStructuredOutput: true, requiresCredential: true, expectedLatencyClass: .interactive, costPerMillionOutputTokens: 0.36)
     ),
-    voice: .localParakeetAppleSpeech
+    voice: .localParakeetAppleSpeech,
+    // 90s (vs the 45s default): glm-5.2 is heavier than gemma and showed one provider timeout in eval;
+    // 45s set up turn 2 to time out on the slow spoken-lane tail. See the hosted concern doc.
+    timeoutSeconds: 90
   )
 
   static let directOpenAI = RuntimeProfile(

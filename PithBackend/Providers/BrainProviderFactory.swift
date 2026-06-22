@@ -60,8 +60,8 @@ public struct BrainProviderFactory: Sendable {
       return OpenRouterCoachBrain(
         configuration: .init(
           apiKey: apiKey,
-          spokenModel: profile.spokenBrain.modelID ?? "google/gemma-4-31b-it",
-          editModel: profile.editBrain.modelID ?? profile.spokenBrain.modelID ?? "google/gemma-4-31b-it",
+          spokenModel: profile.spokenBrain.modelID ?? "z-ai/glm-5.2",
+          editModel: profile.editBrain.modelID ?? profile.spokenBrain.modelID ?? "z-ai/glm-5.2",
           timeoutSeconds: profile.timeoutSeconds,
           editRequestPolicy: openRouterOptions?.editRequestPolicy ?? .defaultEdit,
           spokenSupportedParameters: openRouterOptions?.spokenSupportedParameters,
