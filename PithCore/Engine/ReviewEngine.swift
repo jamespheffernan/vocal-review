@@ -2866,6 +2866,19 @@ public actor ReviewEngine {
     )
 
     var operations = edits.operations
+    // The compound clause is a NEW next action (createNextAction, staged below). A model that
+    // also proposes updateTaskTitle has misclassified that same clause as a rename of the focus
+    // task — drop it so the turn stages exactly the new action plus the completion.
+    let droppedRenameRefs = operations
+      .filter { $0.op == .updateTaskTitle }
+      .compactMap(\.targetRef)
+    if !droppedRenameRefs.isEmpty {
+      operations.removeAll { $0.op == .updateTaskTitle }
+      appendEvent(
+        "operation.deterministicProjectWalkNextActionDroppedRename",
+        metadata: ["droppedRefs": droppedRenameRefs.joined(separator: ",")]
+      )
+    }
     let proposal = OperationProposal(
       op: .createNextAction,
       targetRef: projectRef,

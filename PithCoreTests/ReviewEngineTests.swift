@@ -802,6 +802,45 @@ final class ReviewEngineTests: XCTestCase {
     XCTAssertEqual(output.snapshot.stagedOperations.first?.summary, "Call the installed app from Applications")
   }
 
+  func testProjectWalkCompletionTurnDropsModelTaskRenameMisclassification() async throws {
+    // Hosted glm-5.2 reproduction (stage-a-project-walk turn 1): the model reads the
+    // "Call the installed app from Applications" clause as a rename of the current task
+    // (updateTaskTitle) instead of a new next action. The deterministic projectWalk helper
+    // owns this compound pattern, so it must drop the stray rename and stage exactly
+    // [createNextAction, markTaskDone] — not a third, spurious updateTaskTitle.
+    let session = ReviewSession.previewStageA()
+    let store = InMemorySessionStore(session: session)
+    let brain = FakeLLMBrain { _ in
+      SubmitTurnResult(
+        operations: [
+          OperationProposal(op: .updateTaskTitle, targetRef: "T1", title: "the installed app from Applications", confidence: 0.9),
+          OperationProposal(op: .markTaskDone, targetRef: "T1", confidence: 0.9)
+        ],
+        flowSignal: .stay,
+        spokenReply: "Staged that.",
+        clarifyingQuestion: nil
+      )
+    }
+    let engine = ReviewEngine(session: session, brain: brain, store: store)
+
+    let output = try await engine.submitText(
+      "Call the installed app from Applications and mark the first coach reply check done",
+      asrConfidence: 1
+    )
+
+    XCTAssertEqual(output.operations, [.createNextAction, .markTaskDone])
+    XCTAssertEqual(output.snapshot.stagedOperations.map(\.ref), ["S1", "S2"])
+    XCTAssertEqual(output.snapshot.stagedOperations.map(\.targetID), ["p_91", "t_1"])
+    XCTAssertEqual(output.snapshot.stagedOperations.map(\.summary), [
+      "Call the installed app from Applications",
+      "Mark task done"
+    ])
+    let loaded = try await store.load(sessionID: session.id)
+    XCTAssertTrue(loaded?.events.contains {
+      $0.name == "operation.deterministicProjectWalkNextActionDroppedRename"
+    } == true)
+  }
+
   func testProjectWalkCompletionTurnDoesNotInventNextActionWithoutActionClause() async throws {
     let session = ReviewSession.previewStageA()
     let store = InMemorySessionStore(session: session)
