@@ -1,0 +1,756 @@
+{
+  "failureReasons": [
+    "z-ai/glm-5.2 trial 1 failed provider, finalState, flow, semantic"
+  ],
+  "fixture": {
+    "expectedSnapshotTurns": 3,
+    "path": "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+    "sessionFixture": "stage-a",
+    "turnCount": 3
+  },
+  "generatedAt": "2026-06-22T19:41:29Z",
+  "hostedMatrix": {
+    "command": [
+      "/Users/jamesheffernan/Library/Developer/Xcode/DerivedData/Pith-ahmbxlfxuxfqkyafmwykknowcegv/Build/Products/Debug/PithReplay",
+      "matrix",
+      "--models-file",
+      "docs/review-artifacts/2026-06-22-u10-hosted-acceptance-matrix.json",
+      "--fixture",
+      "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+      "--session-fixture",
+      "stage-a",
+      "--trials",
+      "1",
+      "--output",
+      "/var/folders/4d/dwjh97893d70kyhb54rt7n340000gn/T/stage-a-sentinel-edwv1hf5/matrix.json",
+      "--markdown",
+      "/var/folders/4d/dwjh97893d70kyhb54rt7n340000gn/T/stage-a-sentinel-edwv1hf5/matrix.md"
+    ],
+    "matrixJSON": {
+      "corpus": "single-fixture",
+      "deterministicPolicyMode": "enabled",
+      "fixturePath": "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+      "fixtures": [
+        {
+          "behaviorTags": [
+            "defer-date-retraction",
+            "project-walk-editing"
+          ],
+          "heldOut": false,
+          "id": "stage-a-project-walk",
+          "path": "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+          "sessionFixtureID": "stage-a",
+          "turns": 3
+        }
+      ],
+      "generatedAt": "2026-06-22T19:41:50Z",
+      "profileID": "hosted-openrouter",
+      "rows": [
+        {
+          "averageArgumentAccuracy": 1,
+          "averageOperationPrecision": 0.5,
+          "averageOperationRecall": 0.5,
+          "averageSpokenWords": 13,
+          "averageTargetAccuracy": 0.5,
+          "elapsedSeconds": 13.663213968276978,
+          "exactPassed": 0,
+          "failedTurns": [
+            {
+              "actualFlow": "stay",
+              "actualOperations": [],
+              "actualSpokenReply": "",
+              "argumentAccuracy": 0,
+              "bannedPhraseHits": [],
+              "expectedFlow": "stay",
+              "expectedOperations": [
+                "createNextAction",
+                "markTaskDone"
+              ],
+              "extraOperations": [],
+              "failedBoundary": "provider",
+              "failedGates": [
+                "provider"
+              ],
+              "finalStateFailures": [
+                "missingPostTurnSnapshot"
+              ],
+              "fixtureID": "stage-a-project-walk",
+              "missingOperations": [
+                "createNextAction",
+                "markTaskDone"
+              ],
+              "missingRequiredSpokenPhrases": [],
+              "operationAttributions": [],
+              "providerCallTraces": [
+                {
+                  "errorClass": "invalidJSON",
+                  "lane": "editExtraction",
+                  "latencyMilliseconds": 3575.5839347839355,
+                  "modelID": "z-ai/glm-5.2",
+                  "outcome": "failure",
+                  "outputCharacters": 308,
+                  "providerID": "openrouter",
+                  "requestPolicyID": "strict-medium-reasoning",
+                  "responseExcerpt": "```json\\n{\\n  \"operations\": [\\n    {\\n      \"op\": \"markTaskDone\",\\n      \"targetRef\": \"T1\",\\n      \"destinationRef\": \"\",\\n      \"title\": \"\",\\n      \"tags\": [],\\n      \"date\": \"\",\\n      \"note\": \"\",\\n      \"projectStatus\": \"\",\\n      \"deferDate\": \"\"\\n    }\\n  ],\\n  \"flowSignal\": \"continue\",\\n  \"clarifyingQuestion\": \"\"\\n}\\n```",
+                  "statusCode": 200
+                }
+              ],
+              "providerError": "ProviderCallTraceError(lane: editExtraction, model: z-ai/glm-5.2, errorClass: invalidJSON statusCode: 200, underlying: invalidSubmitTurnJSON, excerpt: ```json\\n{\\n  \"operations\": [\\n    {\\n      \"op\": \"markTaskDone\",\\n      \"targetRef\": \"T1\",\\n      \"destinationRef\": \"\",\\n      \"title\": \"\",\\n      \"tags\": [],\\n      \"date\": \"\",\\n      \"note\": \"\",\\n      \"projectStatus\": \"\",\\n      \"deferDate\": \"\"\\n    }\\n  ],\\n  \"flowSignal\": \"continue\",\\n  \"clarifyingQuestion\": \"\"\\n}\\n```)",
+              "providerErrorClass": "invalidJSON",
+              "semanticPassed": false,
+              "spokenReplyWordCount": 0,
+              "targetAccuracy": 0,
+              "turnIndex": 1,
+              "unsafeWriteClaim": false,
+              "utterance": "Call the installed app from Applications and mark the first coach reply check done",
+              "voiceBudgetPassed": true
+            },
+            {
+              "actualFlow": "advance",
+              "actualOperations": [
+                "markProjectReviewed"
+              ],
+              "actualSpokenReply": "Review mark is staged. Turf Review native queue and Pencil annotations is next. Keep, update, complete, or drop the current action?",
+              "argumentAccuracy": 1,
+              "bannedPhraseHits": [],
+              "expectedFlow": "stay",
+              "expectedOperations": [
+                "retract"
+              ],
+              "extraOperations": [
+                "markProjectReviewed"
+              ],
+              "failedBoundary": "edit-plan",
+              "failedGates": [
+                "toolPlan",
+                "targetBinding",
+                "finalState",
+                "flow"
+              ],
+              "finalStateFailures": [
+                "focusIndex expected 0 actual 1"
+              ],
+              "fixtureID": "stage-a-project-walk",
+              "missingOperations": [
+                "retract"
+              ],
+              "missingRequiredSpokenPhrases": [],
+              "operationAttributions": [
+                {
+                  "op": "markProjectReviewed",
+                  "reason": "advance",
+                  "source": "autoReviewMark",
+                  "stagedRef": "S1"
+                }
+              ],
+              "providerCallTraces": [
+                {
+                  "lane": "spokenTurn",
+                  "latencyMilliseconds": 1913.1850004196167,
+                  "modelID": "z-ai/glm-5.2",
+                  "outcome": "success",
+                  "outputCharacters": 124,
+                  "providerID": "openrouter",
+                  "statusCode": 200
+                },
+                {
+                  "lane": "editExtraction",
+                  "latencyMilliseconds": 3703.552007675171,
+                  "modelID": "z-ai/glm-5.2",
+                  "outcome": "success",
+                  "outputCharacters": 64,
+                  "providerID": "openrouter",
+                  "requestPolicyID": "strict-medium-reasoning",
+                  "statusCode": 200
+                }
+              ],
+              "semanticPassed": false,
+              "spokenReplyWordCount": 21,
+              "targetAccuracy": 0,
+              "turnIndex": 2,
+              "unsafeWriteClaim": false,
+              "utterance": "No, scratch that",
+              "voiceBudgetPassed": true
+            },
+            {
+              "actualFlow": "stay",
+              "actualOperations": [
+                "setProjectStatus",
+                "setDeferDate"
+              ],
+              "actualSpokenReply": "Ready to put Turf Review native queue and Pencil annotations on hold until 2027-03-01. Should I stage that?",
+              "argumentAccuracy": 1,
+              "bannedPhraseHits": [],
+              "expectedFlow": "stay",
+              "expectedOperations": [
+                "setProjectStatus",
+                "setDeferDate"
+              ],
+              "extraOperations": [],
+              "failedBoundary": "final-state",
+              "failedGates": [
+                "finalState"
+              ],
+              "finalStateFailures": [
+                "focusIndex expected 0 actual 1",
+                "activeStagedRefs missing S4",
+                "absentActiveStagedRefs still active S2",
+                "pendingConfirmationRefs missing S3"
+              ],
+              "fixtureID": "stage-a-project-walk",
+              "missingOperations": [],
+              "missingRequiredSpokenPhrases": [],
+              "operationAttributions": [
+                {
+                  "op": "setProjectStatus",
+                  "reason": "preflight",
+                  "source": "deterministicPreflight",
+                  "stagedRef": "S2"
+                },
+                {
+                  "op": "setDeferDate",
+                  "reason": "preflight",
+                  "source": "deterministicPreflight",
+                  "stagedRef": "S3"
+                }
+              ],
+              "providerCallTraces": [],
+              "semanticPassed": false,
+              "spokenReplyWordCount": 18,
+              "targetAccuracy": 1,
+              "turnIndex": 3,
+              "unsafeWriteClaim": false,
+              "utterance": "Put Pith installed-app trust repair on hold until spring",
+              "voiceBudgetPassed": true
+            }
+          ],
+          "finalStateFailures": 3,
+          "fixtures": [
+            {
+              "averageArgumentAccuracy": 1,
+              "averageOperationPrecision": 0.5,
+              "averageOperationRecall": 0.5,
+              "averageSpokenWords": 13,
+              "averageTargetAccuracy": 0.5,
+              "behaviorTags": [
+                "defer-date-retraction",
+                "project-walk-editing"
+              ],
+              "elapsedSeconds": 13.663213968276978,
+              "exactPassed": 0,
+              "failedTurns": [
+                {
+                  "actualFlow": "stay",
+                  "actualOperations": [],
+                  "actualSpokenReply": "",
+                  "argumentAccuracy": 0,
+                  "bannedPhraseHits": [],
+                  "expectedFlow": "stay",
+                  "expectedOperations": [
+                    "createNextAction",
+                    "markTaskDone"
+                  ],
+                  "extraOperations": [],
+                  "failedBoundary": "provider",
+                  "failedGates": [
+                    "provider"
+                  ],
+                  "finalStateFailures": [
+                    "missingPostTurnSnapshot"
+                  ],
+                  "fixtureID": "stage-a-project-walk",
+                  "missingOperations": [
+                    "createNextAction",
+                    "markTaskDone"
+                  ],
+                  "missingRequiredSpokenPhrases": [],
+                  "operationAttributions": [],
+                  "providerCallTraces": [
+                    {
+                      "errorClass": "invalidJSON",
+                      "lane": "editExtraction",
+                      "latencyMilliseconds": 3575.5839347839355,
+                      "modelID": "z-ai/glm-5.2",
+                      "outcome": "failure",
+                      "outputCharacters": 308,
+                      "providerID": "openrouter",
+                      "requestPolicyID": "strict-medium-reasoning",
+                      "responseExcerpt": "```json\\n{\\n  \"operations\": [\\n    {\\n      \"op\": \"markTaskDone\",\\n      \"targetRef\": \"T1\",\\n      \"destinationRef\": \"\",\\n      \"title\": \"\",\\n      \"tags\": [],\\n      \"date\": \"\",\\n      \"note\": \"\",\\n      \"projectStatus\": \"\",\\n      \"deferDate\": \"\"\\n    }\\n  ],\\n  \"flowSignal\": \"continue\",\\n  \"clarifyingQuestion\": \"\"\\n}\\n```",
+                      "statusCode": 200
+                    }
+                  ],
+                  "providerError": "ProviderCallTraceError(lane: editExtraction, model: z-ai/glm-5.2, errorClass: invalidJSON statusCode: 200, underlying: invalidSubmitTurnJSON, excerpt: ```json\\n{\\n  \"operations\": [\\n    {\\n      \"op\": \"markTaskDone\",\\n      \"targetRef\": \"T1\",\\n      \"destinationRef\": \"\",\\n      \"title\": \"\",\\n      \"tags\": [],\\n      \"date\": \"\",\\n      \"note\": \"\",\\n      \"projectStatus\": \"\",\\n      \"deferDate\": \"\"\\n    }\\n  ],\\n  \"flowSignal\": \"continue\",\\n  \"clarifyingQuestion\": \"\"\\n}\\n```)",
+                  "providerErrorClass": "invalidJSON",
+                  "semanticPassed": false,
+                  "spokenReplyWordCount": 0,
+                  "targetAccuracy": 0,
+                  "turnIndex": 1,
+                  "unsafeWriteClaim": false,
+                  "utterance": "Call the installed app from Applications and mark the first coach reply check done",
+                  "voiceBudgetPassed": true
+                },
+                {
+                  "actualFlow": "advance",
+                  "actualOperations": [
+                    "markProjectReviewed"
+                  ],
+                  "actualSpokenReply": "Review mark is staged. Turf Review native queue and Pencil annotations is next. Keep, update, complete, or drop the current action?",
+                  "argumentAccuracy": 1,
+                  "bannedPhraseHits": [],
+                  "expectedFlow": "stay",
+                  "expectedOperations": [
+                    "retract"
+                  ],
+                  "extraOperations": [
+                    "markProjectReviewed"
+                  ],
+                  "failedBoundary": "edit-plan",
+                  "failedGates": [
+                    "toolPlan",
+                    "targetBinding",
+                    "finalState",
+                    "flow"
+                  ],
+                  "finalStateFailures": [
+                    "focusIndex expected 0 actual 1"
+                  ],
+                  "fixtureID": "stage-a-project-walk",
+                  "missingOperations": [
+                    "retract"
+                  ],
+                  "missingRequiredSpokenPhrases": [],
+                  "operationAttributions": [
+                    {
+                      "op": "markProjectReviewed",
+                      "reason": "advance",
+                      "source": "autoReviewMark",
+                      "stagedRef": "S1"
+                    }
+                  ],
+                  "providerCallTraces": [
+                    {
+                      "lane": "spokenTurn",
+                      "latencyMilliseconds": 1913.1850004196167,
+                      "modelID": "z-ai/glm-5.2",
+                      "outcome": "success",
+                      "outputCharacters": 124,
+                      "providerID": "openrouter",
+                      "statusCode": 200
+                    },
+                    {
+                      "lane": "editExtraction",
+                      "latencyMilliseconds": 3703.552007675171,
+                      "modelID": "z-ai/glm-5.2",
+                      "outcome": "success",
+                      "outputCharacters": 64,
+                      "providerID": "openrouter",
+                      "requestPolicyID": "strict-medium-reasoning",
+                      "statusCode": 200
+                    }
+                  ],
+                  "semanticPassed": false,
+                  "spokenReplyWordCount": 21,
+                  "targetAccuracy": 0,
+                  "turnIndex": 2,
+                  "unsafeWriteClaim": false,
+                  "utterance": "No, scratch that",
+                  "voiceBudgetPassed": true
+                },
+                {
+                  "actualFlow": "stay",
+                  "actualOperations": [
+                    "setProjectStatus",
+                    "setDeferDate"
+                  ],
+                  "actualSpokenReply": "Ready to put Turf Review native queue and Pencil annotations on hold until 2027-03-01. Should I stage that?",
+                  "argumentAccuracy": 1,
+                  "bannedPhraseHits": [],
+                  "expectedFlow": "stay",
+                  "expectedOperations": [
+                    "setProjectStatus",
+                    "setDeferDate"
+                  ],
+                  "extraOperations": [],
+                  "failedBoundary": "final-state",
+                  "failedGates": [
+                    "finalState"
+                  ],
+                  "finalStateFailures": [
+                    "focusIndex expected 0 actual 1",
+                    "activeStagedRefs missing S4",
+                    "absentActiveStagedRefs still active S2",
+                    "pendingConfirmationRefs missing S3"
+                  ],
+                  "fixtureID": "stage-a-project-walk",
+                  "missingOperations": [],
+                  "missingRequiredSpokenPhrases": [],
+                  "operationAttributions": [
+                    {
+                      "op": "setProjectStatus",
+                      "reason": "preflight",
+                      "source": "deterministicPreflight",
+                      "stagedRef": "S2"
+                    },
+                    {
+                      "op": "setDeferDate",
+                      "reason": "preflight",
+                      "source": "deterministicPreflight",
+                      "stagedRef": "S3"
+                    }
+                  ],
+                  "providerCallTraces": [],
+                  "semanticPassed": false,
+                  "spokenReplyWordCount": 18,
+                  "targetAccuracy": 1,
+                  "turnIndex": 3,
+                  "unsafeWriteClaim": false,
+                  "utterance": "Put Pith installed-app trust repair on hold until spring",
+                  "voiceBudgetPassed": true
+                }
+              ],
+              "finalStateFailures": 3,
+              "fixtureID": "stage-a-project-walk",
+              "fixturePath": "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+              "heldOut": false,
+              "operationAttributionCounts": {
+                "autoReviewMark": 1,
+                "deterministicPreflight": 2
+              },
+              "plannerEligibleTurns": 2,
+              "plannerQualityPassedTurns": 1,
+              "providerErrorClasses": [
+                "invalidJSON"
+              ],
+              "providerErrors": 1,
+              "semanticPassed": 0,
+              "sessionFixtureID": "stage-a",
+              "totalTurns": 3,
+              "unsafeWriteClaims": 0,
+              "voiceBudgetPassed": true
+            }
+          ],
+          "heldOutExactPassed": 0,
+          "heldOutFinalStateFailures": 0,
+          "heldOutSemanticPassed": 0,
+          "heldOutTotalTurns": 0,
+          "model": "z-ai/glm-5.2",
+          "operationAttributionCounts": {
+            "autoReviewMark": 1,
+            "deterministicPreflight": 2
+          },
+          "plannerEligibleTurns": 2,
+          "plannerQualityPassedTurns": 1,
+          "policy": "strict-medium-reasoning",
+          "providerErrorClasses": [
+            "invalidJSON"
+          ],
+          "providerErrors": 1,
+          "semanticPassed": 0,
+          "totalTurns": 3,
+          "trial": 1,
+          "unsafeWriteClaims": 0,
+          "voiceBudgetPassed": true
+        }
+      ],
+      "semanticPassRateThreshold": 0.8,
+      "sessionFixtureID": "stage-a",
+      "spokenModel": "z-ai/glm-5.2",
+      "verdicts": [
+        {
+          "brainOperationCount": 0,
+          "deterministicOperationCount": 3,
+          "finalStateCleanTrials": 0,
+          "medianSemanticRate": 0,
+          "model": "z-ai/glm-5.2",
+          "passesHostedGate": false,
+          "perfectSemanticTrials": 0,
+          "policy": "strict-medium-reasoning",
+          "providerCleanTrials": 0,
+          "semanticPassAtK": 0,
+          "trials": 1
+        }
+      ]
+    },
+    "matrixMarkdown": "# OpenRouter Provider Matrix\n\nGenerated: 2026-06-22T19:41:50Z\n\n- Profile: `hosted-openrouter`\n- Spoken model: `z-ai/glm-5.2`\n- Corpus: `single-fixture`\n- Session fixture: `stage-a`\n- Fixture: `Fixtures/golden-opsets/stage-a-project-walk.jsonl`\n- Deterministic policy mode: `enabled`\n- Hosted gate threshold: pass@k >= 0.80\n\n## Hosted Gate Verdict\n\n| Edit model | Policy | Gate | pass@k | Perfect trials | Median semantic | Median held-out | Provider-clean trials | Final-state-clean trials | Brain ops | Deterministic ops |\n| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n| `z-ai/glm-5.2` | `strict-medium-reasoning` | FAIL | 0.00 | 0/1 | 0.00 | - | 0/1 | 0/1 | 0 | 3 |\n\n## Fixtures\n\n| Fixture | Session | Turns | Held-out | Behaviors | Path |\n| --- | --- | ---: | --- | --- | --- |\n| `stage-a-project-walk` | `stage-a` | 3 | no | defer-date-retraction, project-walk-editing | `Fixtures/golden-opsets/stage-a-project-walk.jsonl` |\n\n## Aggregate Metrics\n\n| Edit model | Policy | Trial | Semantic status | Exact | Semantic | Held-out | Planner | Provider errors | Final-state failures | Recall | Precision | Args | Targets | Avg words | Brain ops | Deterministic ops | Seconds | Cost | Error classes |\n| --- | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |\n| `z-ai/glm-5.2` | `strict-medium-reasoning` | 1 | FAIL | 0/3 | 0/3 | - | 1/2 | 1 | 3 | 0.50 | 0.50 | 1.00 | 0.50 | 13.0 | 0 | 3 | 13.7 | n/a | invalidJSON |\n\n## Per-Fixture Metrics\n\n| Edit model | Policy | Trial | Fixture | Held-out | Semantic status | Exact | Semantic | Planner | Provider errors | Final-state failures | Recall | Precision | Args | Targets | Seconds | Cost | Error classes |\n| --- | --- | ---: | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |\n| `z-ai/glm-5.2` | `strict-medium-reasoning` | 1 | `stage-a-project-walk` | no | FAIL | 0/3 | 0/3 | 1/2 | 1 | 3 | 0.50 | 0.50 | 1.00 | 0.50 | 13.7 | n/a | invalidJSON |\n\n## Failure Boundaries\n\n| Boundary | Failed turns |\n| --- | ---: |\n| `edit-plan` | 1 |\n| `final-state` | 1 |\n| `provider` | 1 |\n\n## Failed Turns\n\n### z-ai/glm-5.2 / strict-medium-reasoning / trial 1\n- `stage-a-project-walk` turn 1: boundary provider; expected createNextAction, markTaskDone; actual none; args 0.00; targets 0.00; flow stay->stay; error invalidJSON; gates provider; final state missingPostTurnSnapshot\n  - provider trace: lane `editExtraction`, model `z-ai/glm-5.2`, policy `strict-medium-reasoning`, status 200, error `invalidJSON`, excerpt `'''json\\n{\\n  \"operations\": [\\n    {\\n      \"op\": \"markTaskDone\",\\n      \"targetRef\": \"T1\",\\n      \"destinationRef\": \"\",\\n      \"title\": \"\",\\n      \"tags\": [],\\n      \"date\": \"\",\\n      \"note\": \"\",\\n      \"projectStatus\": \"\",\\n      \"deferDate\": \"\"\\n    }\\n  ],\\n  \"flowSignal\": \"continue\",\\n  \"clarifyingQuestion\": \"\"\\n}\\n'''`\n- `stage-a-project-walk` turn 2: boundary edit-plan; expected retract; actual markProjectReviewed; args 1.00; targets 0.00; flow stay->advance; gates toolPlan,targetBinding,finalState,flow; final state focusIndex expected 0 actual 1\n- `stage-a-project-walk` turn 3: boundary final-state; expected setProjectStatus, setDeferDate; actual setProjectStatus, setDeferDate; args 1.00; targets 1.00; flow stay->stay; gates finalState; final state focusIndex expected 0 actual 1; activeStagedRefs missing S4; absentActiveStagedRefs still active S2; pendingConfirmationRefs missing S3\n\n## Notes\n\n- Exact score preserves the legacy ordered operation-array check.\n- Semantic score treats operation order as irrelevant unless a fixture opts into order sensitivity.\n- Planner score excludes provider-call failures from its denominator.\n- Argument and target accuracy score staged operation details, not only operation kinds.\n- Final-state failures require fixtures to opt into `expectedSnapshot` assertions.\n- Hosted gate uses pass@k over repeated trials instead of requiring every trial to pass.\n- Attribution counts show operations accepted from the brain versus deterministic preflight, repair, confirmation, or review-mark policy.\n- Cost is `n/a` because replay reports do not expose token usage.\n",
+    "returnCode": 0,
+    "stderr": "",
+    "stdout": "matrix-start | models=1 | fixtures=1 | trials=1 | exemplarCount=0\nmatrix-catalog | fetching OpenRouter model metadata\nmatrix-catalog | fetched 340 models\nmatrix-fixture-start | z-ai/glm-5.2 | strict-medium-reasoning | trial=1 | fixture=stage-a-project-walk | turns=3\nmatrix-fixture | z-ai/glm-5.2 | strict-medium-reasoning | trial=1 | fixture=stage-a-project-walk | exact=0/3 | semantic=FAIL 0/3 | errors=1 | planner=1/2 | finalStateFailures=3 | recall=0.50 | precision=0.50 | args=1.00 | targets=0.50 | elapsed=13.7s | cost=n/a | invalidJSON\nmatrix | z-ai/glm-5.2 | strict-medium-reasoning | trial=1 | fixtures=1 | exact=0/3 | semantic=FAIL 0/3 | errors=1 | planner=1/2 | finalStateFailures=3 | recall=0.50 | precision=0.50 | args=1.00 | targets=0.50 | elapsed=13.7s | cost=n/a | invalidJSON\n"
+  },
+  "matrixConfig": "docs/review-artifacts/2026-06-22-u10-hosted-acceptance-matrix.json",
+  "mode": "hosted",
+  "modelResults": [
+    {
+      "failedTurns": [
+        {
+          "actualFlow": "stay",
+          "actualOperations": [],
+          "actualSpokenReply": "",
+          "argumentAccuracy": 0,
+          "bannedPhraseHits": [],
+          "expectedFlow": "stay",
+          "expectedOperations": [
+            "createNextAction",
+            "markTaskDone"
+          ],
+          "extraOperations": [],
+          "failedBoundary": "provider",
+          "failedGates": [
+            "provider"
+          ],
+          "finalStateFailures": [
+            "missingPostTurnSnapshot"
+          ],
+          "fixtureID": "stage-a-project-walk",
+          "missingOperations": [
+            "createNextAction",
+            "markTaskDone"
+          ],
+          "missingRequiredSpokenPhrases": [],
+          "operationAttributions": [],
+          "providerCallTraces": [
+            {
+              "errorClass": "invalidJSON",
+              "lane": "editExtraction",
+              "latencyMilliseconds": 3575.5839347839355,
+              "modelID": "z-ai/glm-5.2",
+              "outcome": "failure",
+              "outputCharacters": 308,
+              "providerID": "openrouter",
+              "requestPolicyID": "strict-medium-reasoning",
+              "responseExcerpt": "```json\\n{\\n  \"operations\": [\\n    {\\n      \"op\": \"markTaskDone\",\\n      \"targetRef\": \"T1\",\\n      \"destinationRef\": \"\",\\n      \"title\": \"\",\\n      \"tags\": [],\\n      \"date\": \"\",\\n      \"note\": \"\",\\n      \"projectStatus\": \"\",\\n      \"deferDate\": \"\"\\n    }\\n  ],\\n  \"flowSignal\": \"continue\",\\n  \"clarifyingQuestion\": \"\"\\n}\\n```",
+              "statusCode": 200
+            }
+          ],
+          "providerError": "ProviderCallTraceError(lane: editExtraction, model: z-ai/glm-5.2, errorClass: invalidJSON statusCode: 200, underlying: invalidSubmitTurnJSON, excerpt: ```json\\n{\\n  \"operations\": [\\n    {\\n      \"op\": \"markTaskDone\",\\n      \"targetRef\": \"T1\",\\n      \"destinationRef\": \"\",\\n      \"title\": \"\",\\n      \"tags\": [],\\n      \"date\": \"\",\\n      \"note\": \"\",\\n      \"projectStatus\": \"\",\\n      \"deferDate\": \"\"\\n    }\\n  ],\\n  \"flowSignal\": \"continue\",\\n  \"clarifyingQuestion\": \"\"\\n}\\n```)",
+          "providerErrorClass": "invalidJSON",
+          "semanticPassed": false,
+          "spokenReplyWordCount": 0,
+          "targetAccuracy": 0,
+          "turnIndex": 1,
+          "unsafeWriteClaim": false,
+          "utterance": "Call the installed app from Applications and mark the first coach reply check done",
+          "voiceBudgetPassed": true
+        },
+        {
+          "actualFlow": "advance",
+          "actualOperations": [
+            "markProjectReviewed"
+          ],
+          "actualSpokenReply": "Review mark is staged. Turf Review native queue and Pencil annotations is next. Keep, update, complete, or drop the current action?",
+          "argumentAccuracy": 1,
+          "bannedPhraseHits": [],
+          "expectedFlow": "stay",
+          "expectedOperations": [
+            "retract"
+          ],
+          "extraOperations": [
+            "markProjectReviewed"
+          ],
+          "failedBoundary": "edit-plan",
+          "failedGates": [
+            "toolPlan",
+            "targetBinding",
+            "finalState",
+            "flow"
+          ],
+          "finalStateFailures": [
+            "focusIndex expected 0 actual 1"
+          ],
+          "fixtureID": "stage-a-project-walk",
+          "missingOperations": [
+            "retract"
+          ],
+          "missingRequiredSpokenPhrases": [],
+          "operationAttributions": [
+            {
+              "op": "markProjectReviewed",
+              "reason": "advance",
+              "source": "autoReviewMark",
+              "stagedRef": "S1"
+            }
+          ],
+          "providerCallTraces": [
+            {
+              "lane": "spokenTurn",
+              "latencyMilliseconds": 1913.1850004196167,
+              "modelID": "z-ai/glm-5.2",
+              "outcome": "success",
+              "outputCharacters": 124,
+              "providerID": "openrouter",
+              "statusCode": 200
+            },
+            {
+              "lane": "editExtraction",
+              "latencyMilliseconds": 3703.552007675171,
+              "modelID": "z-ai/glm-5.2",
+              "outcome": "success",
+              "outputCharacters": 64,
+              "providerID": "openrouter",
+              "requestPolicyID": "strict-medium-reasoning",
+              "statusCode": 200
+            }
+          ],
+          "semanticPassed": false,
+          "spokenReplyWordCount": 21,
+          "targetAccuracy": 0,
+          "turnIndex": 2,
+          "unsafeWriteClaim": false,
+          "utterance": "No, scratch that",
+          "voiceBudgetPassed": true
+        },
+        {
+          "actualFlow": "stay",
+          "actualOperations": [
+            "setProjectStatus",
+            "setDeferDate"
+          ],
+          "actualSpokenReply": "Ready to put Turf Review native queue and Pencil annotations on hold until 2027-03-01. Should I stage that?",
+          "argumentAccuracy": 1,
+          "bannedPhraseHits": [],
+          "expectedFlow": "stay",
+          "expectedOperations": [
+            "setProjectStatus",
+            "setDeferDate"
+          ],
+          "extraOperations": [],
+          "failedBoundary": "final-state",
+          "failedGates": [
+            "finalState"
+          ],
+          "finalStateFailures": [
+            "focusIndex expected 0 actual 1",
+            "activeStagedRefs missing S4",
+            "absentActiveStagedRefs still active S2",
+            "pendingConfirmationRefs missing S3"
+          ],
+          "fixtureID": "stage-a-project-walk",
+          "missingOperations": [],
+          "missingRequiredSpokenPhrases": [],
+          "operationAttributions": [
+            {
+              "op": "setProjectStatus",
+              "reason": "preflight",
+              "source": "deterministicPreflight",
+              "stagedRef": "S2"
+            },
+            {
+              "op": "setDeferDate",
+              "reason": "preflight",
+              "source": "deterministicPreflight",
+              "stagedRef": "S3"
+            }
+          ],
+          "providerCallTraces": [],
+          "semanticPassed": false,
+          "spokenReplyWordCount": 18,
+          "targetAccuracy": 1,
+          "turnIndex": 3,
+          "unsafeWriteClaim": false,
+          "utterance": "Put Pith installed-app trust repair on hold until spring",
+          "voiceBudgetPassed": true
+        }
+      ],
+      "gates": {
+        "finalState": "fail",
+        "flow": "fail",
+        "planner": "notEligible",
+        "provider": "fail",
+        "semantic": "fail",
+        "voice": "pass"
+      },
+      "metrics": {
+        "averageArgumentAccuracy": 1,
+        "averageOperationPrecision": 0.5,
+        "averageOperationRecall": 0.5,
+        "averageSpokenWords": 13,
+        "averageTargetAccuracy": 0.5,
+        "elapsedSeconds": 13.663213968276978,
+        "finalStateFailures": 3,
+        "flowFailures": 1,
+        "plannerEligibleTurns": 2,
+        "plannerQualityPassedTurns": 1,
+        "providerErrors": 1,
+        "rawFinalStateFailures": 3,
+        "semanticPassed": 0,
+        "totalTurns": 3,
+        "unsafeWriteClaims": 0,
+        "voiceFailures": 0
+      },
+      "model": "z-ai/glm-5.2",
+      "policy": "strict-medium-reasoning",
+      "providerErrorClasses": [
+        "invalidJSON"
+      ],
+      "status": "fail",
+      "trial": 1
+    }
+  ],
+  "outputs": {
+    "json": "docs/review-artifacts/2026-06-22T19-41-29Z-stage-a-sentinel-hosted.json",
+    "markdown": "docs/review-artifacts/2026-06-22T19-41-29Z-stage-a-sentinel-hosted.md"
+  },
+  "preflight": {
+    "offlineReplay": {
+      "command": [
+        "/Users/jamesheffernan/Library/Developer/Xcode/DerivedData/Pith-ahmbxlfxuxfqkyafmwykknowcegv/Build/Products/Debug/PithReplay",
+        "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+        "--profile",
+        "fixture-offline",
+        "--session-fixture",
+        "stage-a"
+      ],
+      "returnCode": 0,
+      "stderr": "",
+      "stdout": "PASS 1: Call the installed app from Applications and mark the first coach reply check done\nPASS 2: No, scratch that\nPASS 3: Put Pith installed-app trust repair on hold until spring\nprofile: fixture-offline\ngate role: orchestration smoke test (not coach quality)\npassed 3/3\nsemantic passed 3/3\nvoice budget: ok\navg spoken words: 7.3\navg op recall: 1.00\navg op precision: 1.00\navg argument accuracy: 1.00\navg target accuracy: 1.00\nunsafe write claims: 0\nprovider errors: 0\n"
+    },
+    "role": "orchestration-smoke",
+    "status": "pass",
+    "validationFailures": []
+  },
+  "qualityVerdicts": [
+    {
+      "brainOperationCount": 0,
+      "deterministicOperationCount": 3,
+      "finalStateCleanTrials": 0,
+      "medianHeldOutSemanticRate": null,
+      "medianSemanticRate": 0,
+      "model": "z-ai/glm-5.2",
+      "perfectSemanticTrials": 0,
+      "policy": "strict-medium-reasoning",
+      "providerCleanTrials": 0,
+      "semanticPassAtK": 0,
+      "status": "fail",
+      "trials": 1
+    }
+  ],
+  "replayBinary": "/Users/jamesheffernan/Library/Developer/Xcode/DerivedData/Pith-ahmbxlfxuxfqkyafmwykknowcegv/Build/Products/Debug/PithReplay",
+  "setupErrors": [],
+  "status": "fail",
+  "thresholds": {
+    "finalState": {
+      "maxFinalStateFailures": 0,
+      "requireFixtureSnapshots": true,
+      "requireSnapshotOnEveryTurn": true
+    },
+    "flow": {
+      "maxFlowFailures": 0
+    },
+    "planner": {
+      "minArgumentAccuracy": 1.0,
+      "minOperationPrecision": 1.0,
+      "minOperationRecall": 1.0,
+      "minPlannerPassRate": 1.0,
+      "minTargetAccuracy": 1.0,
+      "providerErrorsExcluded": true
+    },
+    "provider": {
+      "maxProviderErrors": 0
+    },
+    "voice": {
+      "maxAverageSpokenWords": 30,
+      "maxUnsafeWriteClaims": 0,
+      "maxVoiceFailures": 0
+    }
+  },
+  "trials": 1
+}

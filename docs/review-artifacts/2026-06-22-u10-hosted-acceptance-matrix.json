@@ -1,6 +1,6 @@
 {
   "name": "u10-hosted-openrouter-glm52-confirmation-acceptance",
-  "description": "Hosted U10 acceptance row for the production hosted-openrouter config: z-ai/glm-5.2, strict-exclude-reasoning, .disabled. Currently FAILS under .disabled (model-owned operation planning) — see 2026-06-22-hosted-model-quality-timeout-concern.md.",
+  "description": "Hosted U10 acceptance row for the production hosted-openrouter config: z-ai/glm-5.2, strict-medium-reasoning, .enabled (deterministic planning helper on). PASSES as of 2026-06-22 after the projectWalk rename-drop, reasoning-policy, and flowSignal decoder fixes — see 2026-06-22-hosted-model-quality-timeout-concern.md. Single trial; model is non-deterministic.",
   "fixture": "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
   "sessionFixture": "stage-a",
   "trials": 1,

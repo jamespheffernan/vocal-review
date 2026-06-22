@@ -2,7 +2,7 @@
 title: Hosted model-quality + provider-timeout concern
 type: tracked-concern
 date: 2026-06-22
-status: model+timeout+harness landed; hosted .disabled gate OPEN (design decision, deferred to a deliberate session)
+status: RESOLVED — hosted Stage A gate GREEN against production config (glm-5.2, strict-medium-reasoning, .enabled) on 2026-06-22; see Resolution. Caveat: single-trial; model is non-deterministic.
 origin: U10 hosted acceptance failure (confirmation-contract rebuild)
 related:
   - docs/plans/2026-06-22-confirmation-contract-rebuild-plan.md
@@ -284,11 +284,44 @@ reproduces the exact hosted brain output. PithCoreTests 290 → 291; offline Sta
 sentinel green. Turns 2/3 are expected to realign once turn 1 stages 2 ops — pending a
 billed hosted re-run to confirm.
 
-### Still open
-- **Production reasoning policy**: glm-5.2 needs reasoning — `strict-exclude-reasoning`
-  (the current `defaultEdit`) produces empty content (`missingContent`). The hosted
-  default edit policy should be reasoning-allowing. Validation used
-  `strict-medium-reasoning`; the production `BrainProviderFactory` default still needs
-  the same. **The hosted gate will not pass in its production config until this lands.**
-- **Model/exemplar tuning (#2/#3)** can only be evaluated meaningfully now that the
-  config is correct.
+### Production reasoning policy — FIXED (`85b94af`)
+
+glm-5.2 is a reasoning model; the default `strict-exclude-reasoning` edit policy strips
+its reasoning and leaves the edit content empty (`missingContent`). The sentinel/matrix
+already injected `strict-medium-reasoning`, but the shipped app path (`makeRuntime`) still
+defaulted to exclude-reasoning. Added a profile-scoped `editRequestPolicyID` knob (peer to
+`timeoutSeconds`/`deterministicPolicyMode`) and pinned `hostedOpenRouter` to
+`strict-medium-reasoning`. Precedence: explicit param > `PITH_OPENROUTER_EDIT_POLICY` env >
+profile default > `.defaultEdit`. Resolved policy surfaced on `AppBackendRuntime.openRouterEditPolicyID`.
+
+### Decoder dropped valid turns on non-canonical flowSignal — FIXED (`ff79774`)
+
+The first billed hosted re-run (with the helper fix + reasoning policy) still failed turn 1
+with `providerErrorClass: invalidJSON`. The response excerpt was complete, well-formed JSON
+carrying a valid `markTaskDone`, but `flowSignal` was `"continue"` — not a `FlowSignal` case.
+`EditExtractionResult`/`SubmitTurnResult` decoded `flowSignal` eagerly, so the bad advisory
+field threw and discarded the whole payload (operations included), zeroing the turn and
+cascading. `decodeLenientFlowSignal` now maps absent/null/unknown → nil (edit lane falls back
+to the spoken-lane signal; submit lane defaults to `.stay`); operations are preserved. This was
+a harness-robustness gap, NOT model tuning — fully offline-reproduced and tested.
+
+## Resolution: hosted gate GREEN (2026-06-22)
+
+With all three fixes landed, the billed hosted Stage A gate passes cleanly against the true
+production config — base profile `hosted-openrouter` (`.enabled`), glm-5.2 spoken+edit,
+`strict-medium-reasoning`:
+
+| Gate | provider | planner | finalState | flow | voice | semantic |
+|---|---|---|---|---|---|---|
+| `z-ai/glm-5.2` | pass | pass | pass | pass | pass | pass |
+
+0 failed turns, 0 provider errors, 5 deterministic ops across the 3 turns. Artifact:
+`docs/review-artifacts/2026-06-22T19-47-41Z-stage-a-sentinel-hosted.md`.
+
+### Caveat — single trial, non-deterministic model
+The gate runs `trials=1`. glm-5.2's raw output varied run-to-run (run A: valid + spurious
+`updateTaskTitle`; run B: `invalidJSON` from `flowSignal`; run C: clean). Both observed failure
+modes are now closed deterministically, so the variance that remains is whatever the model does
+*next*. Before treating the hosted profile as production-trustworthy, consider raising trials /
+adopting a pass@k threshold, and the deferred model/exemplar tuning (#2/#3) — now meaningfully
+evaluable since the config and harness are correct.
