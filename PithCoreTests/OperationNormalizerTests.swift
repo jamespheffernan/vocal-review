@@ -208,6 +208,45 @@ final class OperationNormalizerTests: XCTestCase {
     XCTAssertEqual(normalized.operations[0].tags, ["FM"])
   }
 
+  func testPendingConfirmationOperationsDoNotConsumeProjectedStagedRefs() {
+    let inboxTask = TaskSnapshot(id: "inbox_1", name: "Plan SendCity launch")
+    let pending = StagedOperation(
+      ref: "S1",
+      kind: .dropTask,
+      targetRef: "T1",
+      targetID: "inbox_1",
+      targetName: "Plan SendCity launch",
+      targetKind: .task,
+      summary: "Drop inbox capture",
+      needsConfirmation: true,
+      state: .pendingConfirmation,
+      sourceFocusID: "inbox_1",
+      sourceFocusKind: .inboxItem
+    )
+    let session = ReviewSession(
+      stage: .projectWalk,
+      focusObjects: [.inboxItem(inboxTask)],
+      stagedOperations: [pending]
+    )
+    let context = makeContext(from: session, utterance: "yes, make it a project and email Priya")
+    let edits = EditExtractionResult(
+      operations: [
+        OperationProposal(op: .confirmPending, targetRef: "S1", confidence: 0.95),
+        OperationProposal(op: .createProject, targetRef: "T1", title: "Launch SendCity", confidence: 0.9),
+        OperationProposal(op: .createNextAction, title: "Email Priya the SendCity brief", confidence: 0.9)
+      ],
+      flowSignal: .stay,
+      clarifyingQuestion: nil
+    )
+
+    let normalized = OperationNormalizer.normalize(edits, context: context, stagedRefBase: 1)
+
+    XCTAssertEqual(normalized.operations.map(\.op), [.confirmPending, .createProject, .createNextAction])
+    XCTAssertEqual(normalized.operations[0].targetRef, "S1")
+    XCTAssertEqual(normalized.operations[1].targetRef, "T1")
+    XCTAssertEqual(normalized.operations[2].targetRef, "S2")
+  }
+
   private func makeContext(
     from session: ReviewSession,
     utterance: String,

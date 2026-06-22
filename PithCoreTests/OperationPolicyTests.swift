@@ -147,6 +147,10 @@ final class OperationPolicyTests: XCTestCase {
       OperationPolicy.validate(OperationProposal(op: .confirmPending, targetRef: "S1"), in: context),
       .invalid("Operation is not legal in Commit Gate.")
     )
+    XCTAssertEqual(
+      OperationPolicy.validate(OperationProposal(op: .declinePending, targetRef: "S1"), in: context),
+      .invalid("Operation is not legal in Commit Gate.")
+    )
   }
 
   func testRetractCannotResolvePendingConfirmationRows() {

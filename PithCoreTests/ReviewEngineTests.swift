@@ -6174,6 +6174,108 @@ final class ReviewEngineTests: XCTestCase {
     XCTAssertEqual(output.operationAttributions.first?.source, .confirmation)
   }
 
+  func testModelOwnedConfirmPendingOnlyMutatesExistingRowWithoutCommitRequest() async throws {
+    var session = ReviewSession.previewStageA()
+    session.subStep = .confirming
+    session.stagedOperations = [
+      StagedOperation(
+        ref: "S1",
+        kind: .dropTask,
+        targetRef: "T1",
+        targetID: "t_1",
+        targetName: "Verify installed app gets the first coach reply",
+        targetKind: .task,
+        summary: "Drop task",
+        needsConfirmation: true,
+        state: .pendingConfirmation
+      )
+    ]
+    let brain = SequencedCoachBrain(
+      extractionResults: [
+        EditExtractionResult(
+          operations: [
+            OperationProposal(op: .confirmPending, targetRef: "S1", confidence: 0.95)
+          ],
+          flowSignal: .stay,
+          clarifyingQuestion: nil
+        )
+      ]
+    )
+    let store = InMemorySessionStore(session: session)
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
+
+    let output = try await engine.submitText("confirm the pending task drop", asrConfidence: 1)
+    let extractionCallCount = await brain.extractionCallCount()
+    let loadedSession = try await store.load(sessionID: session.id)
+    let loaded = try XCTUnwrap(loadedSession)
+
+    XCTAssertEqual(extractionCallCount, 1)
+    XCTAssertEqual(output.operations, [.confirmPending])
+    XCTAssertEqual(output.affectedStagedRefs, ["S1"])
+    XCTAssertFalse(output.requestsCommit)
+    XCTAssertEqual(loaded.stagedOperations.count, 1)
+    XCTAssertEqual(loaded.stagedOperations.first?.ref, "S1")
+    XCTAssertEqual(loaded.stagedOperations.first?.state, .staged)
+    XCTAssertFalse(loaded.stagedOperations.contains { $0.ref == "S2" })
+    XCTAssertEqual(output.operationAttributions.first?.source, .confirmation)
+  }
+
+  func testModelOwnedDeclinePendingOnlyMutatesExistingRowWithoutCommitRequest() async throws {
+    var session = ReviewSession.previewStageA()
+    session.subStep = .confirming
+    session.stagedOperations = [
+      StagedOperation(
+        ref: "S1",
+        kind: .dropTask,
+        targetRef: "T1",
+        targetID: "t_1",
+        targetName: "Verify installed app gets the first coach reply",
+        targetKind: .task,
+        summary: "Drop task",
+        needsConfirmation: true,
+        state: .pendingConfirmation
+      )
+    ]
+    let brain = SequencedCoachBrain(
+      extractionResults: [
+        EditExtractionResult(
+          operations: [
+            OperationProposal(op: .declinePending, targetRef: "S1", confidence: 0.95)
+          ],
+          flowSignal: .stay,
+          clarifyingQuestion: nil
+        )
+      ]
+    )
+    let store = InMemorySessionStore(session: session)
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
+
+    let output = try await engine.submitText("decline the pending task drop", asrConfidence: 1)
+    let extractionCallCount = await brain.extractionCallCount()
+    let loadedSession = try await store.load(sessionID: session.id)
+    let loaded = try XCTUnwrap(loadedSession)
+
+    XCTAssertEqual(extractionCallCount, 1)
+    XCTAssertEqual(output.operations, [.declinePending])
+    XCTAssertEqual(output.affectedStagedRefs, ["S1"])
+    XCTAssertFalse(output.requestsCommit)
+    XCTAssertEqual(loaded.stagedOperations.count, 1)
+    XCTAssertEqual(loaded.stagedOperations.first?.ref, "S1")
+    XCTAssertEqual(loaded.stagedOperations.first?.state, .retracted)
+    XCTAssertFalse(loaded.stagedOperations.contains { $0.ref == "S2" })
+    XCTAssertEqual(output.operationAttributions.first?.source, .confirmation)
+  }
+
   func testModelOwnedPendingCorrectionCreatesNewPendingRowForDestructiveReplacement() async throws {
     var session = ReviewSession.previewStageA()
     session.subStep = .confirming
