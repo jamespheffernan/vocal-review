@@ -2,7 +2,7 @@
 title: Hosted model-quality + provider-timeout concern
 type: tracked-concern
 date: 2026-06-22
-status: partially-resolved (model+timeout fixed 2adc593; harness fix pending)
+status: fixes-landed (model+timeout 2adc593, harness b0451d5); pending hosted re-run validation
 origin: U10 hosted acceptance failure (confirmation-contract rebuild)
 related:
   - docs/plans/2026-06-22-confirmation-contract-rebuild-plan.md
@@ -139,7 +139,16 @@ config (model), harness fidelity, and an optional timeout tweak.
   `PithCoreTests` 290/0, `PithBackendTests` 21/0. Open follow-up: confirm
   glm-5.2's real OpenRouter pricing and update the `costPerMillionOutputTokens`
   placeholder.
-- **PENDING: `FullSessionDryRun` resilience (hand to codex).** Spec:
+- **DONE (`b0451d5`): `FullSessionDryRun` resilience.** A mid-session provider
+  timeout no longer aborts the dry-run: the loop recovers only recoverable
+  provider errors (rethrows everything else), records a recovery turn, tags the
+  `TurnResult` with `providerErrorClass`, and continues — provider errors stay
+  attributed (`providerErrorCount`), not scored as content misses. Test
+  `testProviderTimeoutRecoveryRecordsTurnAndContinuesDryRun` reproduces the U10
+  turn-2 timeout and asserts turn 3 still runs. `PithBackendTests` 23/0,
+  offline gate PASS. (Original spec retained below for reference.)
+
+  Original spec:
   1. In the turn loop (`FullSessionDryRun.swift:103-104`), wrap
      `backend.submitText` in `do/catch`. Catch **only** provider errors
      (`ProviderTimeoutError` / `ProviderCallTraceError` with
