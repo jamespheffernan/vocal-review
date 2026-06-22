@@ -183,6 +183,31 @@ final class OpenRouterCoachBrainTests: XCTestCase {
     XCTAssertFalse(targetValues.contains("T1"))
   }
 
+  func testEditRequestDerivesPendingConfirmationTargetsFromStagedLedger() throws {
+    var context = Self.pendingConfirmationSchemaContext
+    context.pendingConfirmations = []
+    let brain = OpenRouterCoachBrain(
+      configuration: .init(apiKey: "test-key", spokenInstructions: "Speak", editInstructions: "Extract")
+    )
+
+    let data = try brain.makeEditRequestData(
+      context: context,
+      spokenTurn: SpokenCoachTurn(spokenReply: "Staged that.", flowSignal: .stay)
+    )
+    let object = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+    let pendingVariant = try Self.pendingConfirmationOperationVariant(from: object)
+    let properties = try XCTUnwrap(pendingVariant["properties"] as? [String: Any])
+    let targetRef = try XCTUnwrap(properties["targetRef"] as? [String: Any])
+    let targetValues = try XCTUnwrap(targetRef["enum"] as? [String])
+    let messages = try XCTUnwrap(object["messages"] as? [[String: String]])
+    let userMessage = try XCTUnwrap(messages.first { $0["role"] == "user" })
+    let content = try XCTUnwrap(userMessage["content"])
+
+    XCTAssertEqual(targetValues, ["S1"])
+    XCTAssertTrue(content.contains(#""pendingConfirmations":[{"#))
+    XCTAssertTrue(content.contains(#""summary":"Drop task""#))
+  }
+
   func testGoldenExemplarSelectorExcludesHeldOutFixtures() throws {
     let fixture = try Self.makeTempGoldenFixture()
 

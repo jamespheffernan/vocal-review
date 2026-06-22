@@ -47,6 +47,7 @@ final class SubmitTurnSchemaTests: XCTestCase {
       ref: "S1",
       op: .dropTask,
       title: "Drop stale action",
+      summary: "Drop stale action from Project",
       state: .pendingConfirmation,
       targetKind: .task,
       targetID: "t_1",
@@ -62,6 +63,7 @@ final class SubmitTurnSchemaTests: XCTestCase {
 
     XCTAssertEqual(decoded, pending)
     XCTAssertEqual(decoded.state, .pendingConfirmation)
+    XCTAssertEqual(decoded.summary, "Drop stale action from Project")
   }
 
   func testPendingConfirmationContextDecodesLegacyPayloadWithoutRowState() throws {
@@ -81,6 +83,43 @@ final class SubmitTurnSchemaTests: XCTestCase {
     XCTAssertEqual(decoded.ref, "S1")
     XCTAssertEqual(decoded.op, .dropTask)
     XCTAssertEqual(decoded.state, .pendingConfirmation)
+    XCTAssertEqual(decoded.summary, "Drop stale action")
     XCTAssertEqual(decoded.targetKind, .task)
+  }
+
+  func testTurnContextDerivesLedgerPendingConfirmationsFromStagedRows() throws {
+    let context = TurnContextEnvelope(
+      stage: .projectWalk,
+      subStep: .confirming,
+      progress: ReviewProgress(index: 1, total: 1, reviewed: 0),
+      focus: LLMFocusContext(project: nil, tasks: [], obsidianExcerpt: nil),
+      stagedBuffer: [
+        LLMStagedContext(
+          ref: "S1",
+          op: .dropTask,
+          title: "Drop stale action",
+          state: .pendingConfirmation,
+          targetKind: .task,
+          targetID: "t_1",
+          targetName: "Stale action",
+          sourceFocusID: "inbox_1",
+          sourceFocusKind: .inboxItem
+        ),
+        LLMStagedContext(
+          ref: "S2",
+          op: .createNextAction,
+          title: "Email Priya",
+          state: .staged
+        )
+      ],
+      recentTurns: [],
+      utterance: "yes, but instead reschedule it",
+      asrConfidence: 1
+    )
+
+    XCTAssertEqual(context.pendingConfirmations.map(\.ref), ["S1"])
+    XCTAssertEqual(context.ledgerPendingConfirmations.map(\.ref), ["S1"])
+    XCTAssertEqual(context.ledgerPendingConfirmations.first?.summary, "Drop stale action")
+    XCTAssertEqual(context.ledgerPendingConfirmations.first?.sourceFocusID, "inbox_1")
   }
 }

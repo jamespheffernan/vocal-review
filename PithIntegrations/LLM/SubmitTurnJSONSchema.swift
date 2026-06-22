@@ -304,8 +304,7 @@ enum SubmitTurnJSONSchema {
   }
 
   private static func pendingConfirmationRefs(for context: TurnContextEnvelope) -> [String] {
-    context.pendingConfirmations
-      .filter { $0.state == .pendingConfirmation }
+    context.ledgerPendingConfirmations
       .map(\.ref)
       .sorted()
   }

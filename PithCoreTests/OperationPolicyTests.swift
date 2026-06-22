@@ -69,6 +69,13 @@ final class OperationPolicyTests: XCTestCase {
       .clarify("Unknown reference S99.")
     )
 
+    var missingModelContext = context
+    missingModelContext.pendingConfirmations = []
+    XCTAssertEqual(
+      OperationPolicy.validate(OperationProposal(op: .confirmPending, targetRef: "S1"), in: missingModelContext),
+      .valid(requiresConfirmation: false)
+    )
+
     var nonPendingContext = context
     nonPendingContext.pendingConfirmations = [
       LLMPendingConfirmationContext(
@@ -80,6 +87,39 @@ final class OperationPolicyTests: XCTestCase {
     ]
     XCTAssertEqual(
       OperationPolicy.validate(OperationProposal(op: .confirmPending, targetRef: "S2"), in: nonPendingContext),
+      .clarify("Pending confirmation decision must target a pending staged operation.")
+    )
+  }
+
+  func testPendingConfirmationValidationIgnoresSpoofedModelContextRows() {
+    var context = TurnContextEnvelope(
+      stage: .projectWalk,
+      subStep: .confirming,
+      progress: ReviewProgress(index: 1, total: 1, reviewed: 0),
+      focus: LLMFocusContext(project: nil, tasks: [], obsidianExcerpt: nil),
+      stagedBuffer: [
+        LLMStagedContext(
+          ref: "S1",
+          op: .createNextAction,
+          title: "Email Priya",
+          state: .staged
+        )
+      ],
+      recentTurns: [],
+      utterance: "confirm S1",
+      asrConfidence: 1
+    )
+    context.pendingConfirmations = [
+      LLMPendingConfirmationContext(
+        ref: "S1",
+        op: .createNextAction,
+        title: "Email Priya",
+        state: .pendingConfirmation
+      )
+    ]
+
+    XCTAssertEqual(
+      OperationPolicy.validate(OperationProposal(op: .confirmPending, targetRef: "S1"), in: context),
       .clarify("Pending confirmation decision must target a pending staged operation.")
     )
   }

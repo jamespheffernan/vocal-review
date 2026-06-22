@@ -80,7 +80,7 @@ public enum OperationPolicy {
       guard let ref = proposal.targetRef else {
         return .clarify("Pending confirmation decision needs a pending staged ref.")
       }
-      guard context.pendingConfirmation(ref: ref) != nil else {
+      guard context.ledgerPendingConfirmation(ref: ref) != nil else {
         return .clarify("Pending confirmation decision must target a pending staged operation.")
       }
     case .retract:
@@ -88,7 +88,7 @@ public enum OperationPolicy {
         return .clarify("Nothing staged to retract.")
       }
       let ref = proposal.targetRef ?? context.stagedBuffer.last?.ref
-      if context.pendingConfirmation(ref: ref) != nil {
+      if context.ledgerPendingConfirmation(ref: ref) != nil {
         return .clarify("Use declinePending to decline a pending staged operation.")
       }
       if let ref = proposal.targetRef, !context.stagedBuffer.contains(where: { $0.ref == ref }) {

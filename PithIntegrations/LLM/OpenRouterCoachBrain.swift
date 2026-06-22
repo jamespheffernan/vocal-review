@@ -420,14 +420,14 @@ public struct OpenRouterCoachBrain: CoachBrain {
     \(exemplarBlock)
 
     Extract only edits the user explicitly requested. Return JSON matching the schema. Use empty strings for missing optional scalar fields, not null. Use an empty array for missing tags. Do not infer status changes, review marks, or tags that are not present in context.
-    Return flowSignal from your interpretation of the full turn. Support multiple operations in one turn. For a correction like "no, reschedule it for Tuesday", declinePending the pending staged operation and add the requested replacement operation. Use confirmPending or declinePending only with refs from context.pendingConfirmations. Do not auto-promote a new destructive replacement; only a separate bare approval should do that.
+    Return flowSignal from your interpretation of the full turn. Support multiple operations in one turn. For a correction like "no, reschedule it for Tuesday", declinePending the pending staged operation and add the requested replacement operation. Pending items are listed in context.pendingConfirmations with staged ref, row state, operation, target details, source focus, and summary. Use confirmPending or declinePending only with refs from that section. Do not authorize pending changes in prose. Do not auto-promote a new destructive replacement; only a separate bare approval should do that.
     If Context JSON contains validationFeedback, repair the listed issue exactly once by returning corrected operations. If the issue needs human input, return operations=[] with flowSignal="clarify" and one clarifyingQuestion.
     """
   }
 
   private static func encodedContextJSON(_ context: TurnContextEnvelope) -> String {
     guard
-      let data = try? JSONEncoder.pith.encode(context),
+      let data = try? JSONEncoder.pith.encode(context.withLedgerDerivedPendingConfirmations()),
       let json = String(data: data, encoding: .utf8)
     else {
       return "{}"
@@ -575,7 +575,7 @@ public enum CoachPromptLoader {
   General reference from Inbox is archiveReference. Obsidian is always the reference destination; do not ask which Obsidian note, Obsidian folder, or outside-OmniFocus location should hold it.
   Someday/Maybe from Inbox is moveToSomeday with the current inbox task ref. The app writes the Obsidian Someday item before it drops the inbox capture.
   For addNote, targetRef is the current project ref or empty; destinationRef must be empty. Do not use routingDestinations refs for project-page notes.
-  For pending destructive rows, use confirmPending or declinePending with a staged ref from context.pendingConfirmations. Rich correction turns should declinePending the old row and add any replacement operation; destructive replacements still require their own later confirmation.
+  Pending destructive rows are first-class context in context.pendingConfirmations, including staged ref, row state, operation, target details, source focus, and summary. Use confirmPending or declinePending with a staged ref from that section. Rich correction turns should declinePending the old row and add any replacement operation; destructive replacements still require their own later confirmation. Do not rely on assistant prose to authorize pending changes.
   Capture dates the user states. A stated date defaults to a due date. Use setDeferDate only when the phrasing means start/defer/not-before, such as "start Monday", "not until next week", "can't begin before the 10th", or "defer it to Friday". Do not invent dates.
   Dates may be empty when the user used relative language; the app resolves relative dates in code. For createNextAction or processInboxItem, put the stated due date on that operation's date field. For existing tasks or projects, use setDueDate or setDeferDate.
   If a status change includes timing language such as "until spring", "until next week", or "after the launch", include setProjectStatus and the matching setDeferDate together. For bare seasons, use the next upcoming season start unless context gives a better date: spring March 1, summer June 1, autumn September 1, winter December 1.

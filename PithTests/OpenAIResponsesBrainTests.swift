@@ -73,6 +73,55 @@ final class OpenAIResponsesBrainTests: XCTestCase {
     )
   }
 
+  func testResponsesInputIncludesLedgerDerivedPendingConfirmationContext() throws {
+    let brain = OpenAIResponsesBrain(
+      configuration: .init(apiKey: "test-key", model: "gpt-5.5", instructions: "Test instructions")
+    )
+    var context = TurnContextEnvelope(
+      stage: .projectWalk,
+      subStep: .confirming,
+      progress: ReviewProgress(index: 1, total: 1, reviewed: 0),
+      focus: ReviewSession.previewStageA().snapshot.focus,
+      stagedBuffer: [
+        LLMStagedContext(
+          ref: "S1",
+          op: .dropTask,
+          title: "Drop stale action",
+          state: .pendingConfirmation,
+          targetKind: .task,
+          targetID: "task-1",
+          targetName: "Stale action",
+          sourceFocusID: "inbox-1",
+          sourceFocusKind: .inboxItem
+        )
+      ],
+      recentTurns: [],
+      utterance: "no, reschedule it for Tuesday",
+      asrConfidence: 1
+    )
+    context.pendingConfirmations = []
+
+    let data = try brain.makeRequestData(context: context)
+    let object = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+    let input = try XCTUnwrap(object["input"] as? String)
+    let contextObject = try XCTUnwrap(
+      JSONSerialization.jsonObject(with: Data(input.utf8)) as? [String: Any]
+    )
+    let pending = try XCTUnwrap(contextObject["pendingConfirmations"] as? [[String: Any]])
+    let item = try XCTUnwrap(pending.first)
+
+    XCTAssertEqual(pending.count, 1)
+    XCTAssertEqual(item["ref"] as? String, "S1")
+    XCTAssertEqual(item["state"] as? String, StagedOperationState.pendingConfirmation.rawValue)
+    XCTAssertEqual(item["op"] as? String, OperationKind.dropTask.rawValue)
+    XCTAssertEqual(item["targetKind"] as? String, StagedOperationTargetKind.task.rawValue)
+    XCTAssertEqual(item["targetID"] as? String, "task-1")
+    XCTAssertEqual(item["targetName"] as? String, "Stale action")
+    XCTAssertEqual(item["sourceFocusID"] as? String, "inbox-1")
+    XCTAssertEqual(item["sourceFocusKind"] as? String, FocusKind.inboxItem.rawValue)
+    XCTAssertEqual(item["summary"] as? String, "Drop stale action")
+  }
+
   func testDecodesResponsesOutputTextIntoSubmitTurnResult() throws {
     let result: [String: Any] = [
       "operations": [

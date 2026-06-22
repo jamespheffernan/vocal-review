@@ -132,9 +132,23 @@ public struct TurnContextEnvelope: Codable, Equatable, Sendable {
     return context
   }
 
+  public func withLedgerDerivedPendingConfirmations() -> TurnContextEnvelope {
+    var context = self
+    context.pendingConfirmations = ledgerPendingConfirmations
+    return context
+  }
+
   public func pendingConfirmation(ref: String?) -> LLMPendingConfirmationContext? {
+    ledgerPendingConfirmation(ref: ref)
+  }
+
+  public var ledgerPendingConfirmations: [LLMPendingConfirmationContext] {
+    stagedBuffer.compactMap(LLMPendingConfirmationContext.init(staged:))
+  }
+
+  public func ledgerPendingConfirmation(ref: String?) -> LLMPendingConfirmationContext? {
     guard let ref else { return nil }
-    return pendingConfirmations.first(where: { $0.ref == ref && $0.state == .pendingConfirmation })
+    return ledgerPendingConfirmations.first(where: { $0.ref == ref })
   }
 
   public var latestStagedCreateProjectRefForCurrentFocus: String? {
@@ -524,6 +538,7 @@ public struct LLMPendingConfirmationContext: Codable, Equatable, Sendable {
   public var ref: String
   public var op: OperationKind
   public var title: String
+  public var summary: String
   public var state: StagedOperationState
   public var targetKind: StagedOperationTargetKind?
   public var targetID: String?
@@ -535,6 +550,7 @@ public struct LLMPendingConfirmationContext: Codable, Equatable, Sendable {
     ref: String,
     op: OperationKind,
     title: String,
+    summary: String? = nil,
     state: StagedOperationState = .pendingConfirmation,
     targetKind: StagedOperationTargetKind? = nil,
     targetID: String? = nil,
@@ -545,6 +561,7 @@ public struct LLMPendingConfirmationContext: Codable, Equatable, Sendable {
     self.ref = ref
     self.op = op
     self.title = title
+    self.summary = summary ?? title
     self.state = state
     self.targetKind = targetKind
     self.targetID = targetID
@@ -557,6 +574,7 @@ public struct LLMPendingConfirmationContext: Codable, Equatable, Sendable {
     case ref
     case op
     case title
+    case summary
     case state
     case targetKind
     case targetID
@@ -570,6 +588,7 @@ public struct LLMPendingConfirmationContext: Codable, Equatable, Sendable {
     ref = try container.decode(String.self, forKey: .ref)
     op = try container.decode(OperationKind.self, forKey: .op)
     title = try container.decode(String.self, forKey: .title)
+    summary = try container.decodeIfPresent(String.self, forKey: .summary) ?? title
     state = try container.decodeIfPresent(StagedOperationState.self, forKey: .state) ?? .pendingConfirmation
     targetKind = try container.decodeIfPresent(StagedOperationTargetKind.self, forKey: .targetKind)
     targetID = try container.decodeIfPresent(String.self, forKey: .targetID)
@@ -586,6 +605,7 @@ public struct LLMPendingConfirmationContext: Codable, Equatable, Sendable {
       ref: staged.ref,
       op: staged.op,
       title: staged.title,
+      summary: staged.title,
       state: staged.state,
       targetKind: staged.targetKind,
       targetID: staged.targetID,
