@@ -79,15 +79,22 @@ public actor ReviewEngine {
   private let deterministicPolicyMode: DeterministicPolicyMode
 
   private enum PendingConfirmationDecision {
-    case accept(refs: Set<String>)
-    case declineAll
+    case accept(ref: String)
+    case decline(ref: String)
 
     var accepted: Bool {
       switch self {
       case .accept:
         return true
-      case .declineAll:
+      case .decline:
         return false
+      }
+    }
+
+    var ref: String {
+      switch self {
+      case .accept(let ref), .decline(let ref):
+        return ref
       }
     }
   }
@@ -605,20 +612,13 @@ public actor ReviewEngine {
       return nil
     }
 
-    let affectedIndexes: [Array<StagedOperation>.Index]
-    switch decision {
-    case .accept(let refs):
-      affectedIndexes = pendingIndexes.filter { refs.contains(session.stagedOperations[$0].ref) }
-    case .declineAll:
-      affectedIndexes = pendingIndexes
-    }
-    guard !affectedIndexes.isEmpty else {
+    guard let affectedIndex = pendingIndexes.first(where: { session.stagedOperations[$0].ref == decision.ref }) else {
       return nil
     }
 
     let previousFocusKey = focusTransitionKey(for: session.currentFocus)
-    let affectedRefs = affectedIndexes.map { session.stagedOperations[$0].ref }
-    let affectedOperations = affectedIndexes.map { session.stagedOperations[$0].kind }
+    let affectedRefs = [session.stagedOperations[affectedIndex].ref]
+    let affectedOperations = [session.stagedOperations[affectedIndex].kind]
     appendEvent(
       "confirmation.decided",
       metadata: [
@@ -631,9 +631,7 @@ public actor ReviewEngine {
     let reply: String
     let flowSignal: FlowSignal
     if decision.accepted {
-      for index in affectedIndexes {
-        session.stagedOperations[index].state = .staged
-      }
+      session.stagedOperations[affectedIndex].state = .staged
       let hasRemainingPendingConfirmation = session.stagedOperations.contains { $0.state == .pendingConfirmation }
       let shouldAdvance = stagedOperationsCloseCurrentFocus()
       flowSignal = shouldAdvance ? .advance : .stay
@@ -658,9 +656,7 @@ public actor ReviewEngine {
         )
       }
     } else {
-      for index in affectedIndexes {
-        session.stagedOperations[index].state = .retracted
-      }
+      session.stagedOperations[affectedIndex].state = .retracted
       session.subStep = .awaitingDecision
       let shouldAdvance = stagedOperationsCloseCurrentFocus()
       flowSignal = shouldAdvance ? .advance : .stay
@@ -798,10 +794,10 @@ public actor ReviewEngine {
     for utterance: String,
     pendingOperations: [StagedOperation]
   ) -> PendingConfirmationDecision? {
-    let normalized = normalizedConfirmationText(utterance)
-    guard pendingOperations.count == 1 else {
+    guard pendingOperations.count == 1, let pendingOperation = pendingOperations.first else {
       return nil
     }
+    let normalized = normalizedBareAuthorizationText(utterance)
     let approvals: Set<String> = [
       "yes",
       "yep",
@@ -817,7 +813,7 @@ public actor ReviewEngine {
       "go ahead"
     ]
     if approvals.contains(normalized) {
-      return .accept(refs: Set(pendingOperations.map(\.ref)))
+      return .accept(ref: pendingOperation.ref)
     }
 
     let declines: Set<String> = [
@@ -829,9 +825,21 @@ public actor ReviewEngine {
       "scratch that"
     ]
     if declines.contains(normalized) {
-      return .declineAll
+      return .decline(ref: pendingOperation.ref)
     }
     return nil
+  }
+
+  private func normalizedBareAuthorizationText(_ utterance: String) -> String {
+    var text = utterance
+      .lowercased()
+      .trimmingCharacters(in: .whitespacesAndNewlines)
+    while let last = text.unicodeScalars.last,
+          CharacterSet.punctuationCharacters.contains(last) {
+      text.removeLast()
+      text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+    return text.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ")
   }
 
   private func containsRetractionPhrase(_ text: String) -> Bool {
