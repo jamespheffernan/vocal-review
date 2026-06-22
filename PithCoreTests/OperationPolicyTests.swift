@@ -68,6 +68,20 @@ final class OperationPolicyTests: XCTestCase {
       OperationPolicy.validate(OperationProposal(op: .confirmPending, targetRef: "S99"), in: context),
       .clarify("Unknown reference S99.")
     )
+
+    var nonPendingContext = context
+    nonPendingContext.pendingConfirmations = [
+      LLMPendingConfirmationContext(
+        ref: "S2",
+        op: .createNextAction,
+        title: "Email Priya",
+        state: .staged
+      )
+    ]
+    XCTAssertEqual(
+      OperationPolicy.validate(OperationProposal(op: .confirmPending, targetRef: "S2"), in: nonPendingContext),
+      .clarify("Pending confirmation decision must target a pending staged operation.")
+    )
   }
 
   func testPendingConfirmationOperationsAreRejectedAtCommitGate() {

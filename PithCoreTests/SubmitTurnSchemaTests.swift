@@ -41,4 +41,46 @@ final class SubmitTurnSchemaTests: XCTestCase {
 
     XCTAssertEqual(decoded, result)
   }
+
+  func testPendingConfirmationContextRoundTripsRowState() throws {
+    let pending = LLMPendingConfirmationContext(
+      ref: "S1",
+      op: .dropTask,
+      title: "Drop stale action",
+      state: .pendingConfirmation,
+      targetKind: .task,
+      targetID: "t_1",
+      targetName: "Stale action",
+      sourceFocusID: "inbox_1",
+      sourceFocusKind: .inboxItem
+    )
+
+    let decoded = try JSONDecoder().decode(
+      LLMPendingConfirmationContext.self,
+      from: JSONEncoder().encode(pending)
+    )
+
+    XCTAssertEqual(decoded, pending)
+    XCTAssertEqual(decoded.state, .pendingConfirmation)
+  }
+
+  func testPendingConfirmationContextDecodesLegacyPayloadWithoutRowState() throws {
+    let payload = Data("""
+      {
+        "ref": "S1",
+        "op": "dropTask",
+        "title": "Drop stale action",
+        "targetKind": "task",
+        "targetID": "t_1",
+        "targetName": "Stale action"
+      }
+      """.utf8)
+
+    let decoded = try JSONDecoder().decode(LLMPendingConfirmationContext.self, from: payload)
+
+    XCTAssertEqual(decoded.ref, "S1")
+    XCTAssertEqual(decoded.op, .dropTask)
+    XCTAssertEqual(decoded.state, .pendingConfirmation)
+    XCTAssertEqual(decoded.targetKind, .task)
+  }
 }

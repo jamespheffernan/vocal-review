@@ -134,7 +134,7 @@ public struct TurnContextEnvelope: Codable, Equatable, Sendable {
 
   public func pendingConfirmation(ref: String?) -> LLMPendingConfirmationContext? {
     guard let ref else { return nil }
-    return pendingConfirmations.first(where: { $0.ref == ref })
+    return pendingConfirmations.first(where: { $0.ref == ref && $0.state == .pendingConfirmation })
   }
 
   public var latestStagedCreateProjectRefForCurrentFocus: String? {
@@ -524,6 +524,7 @@ public struct LLMPendingConfirmationContext: Codable, Equatable, Sendable {
   public var ref: String
   public var op: OperationKind
   public var title: String
+  public var state: StagedOperationState
   public var targetKind: StagedOperationTargetKind?
   public var targetID: String?
   public var targetName: String?
@@ -534,6 +535,7 @@ public struct LLMPendingConfirmationContext: Codable, Equatable, Sendable {
     ref: String,
     op: OperationKind,
     title: String,
+    state: StagedOperationState = .pendingConfirmation,
     targetKind: StagedOperationTargetKind? = nil,
     targetID: String? = nil,
     targetName: String? = nil,
@@ -543,11 +545,37 @@ public struct LLMPendingConfirmationContext: Codable, Equatable, Sendable {
     self.ref = ref
     self.op = op
     self.title = title
+    self.state = state
     self.targetKind = targetKind
     self.targetID = targetID
     self.targetName = targetName
     self.sourceFocusID = sourceFocusID
     self.sourceFocusKind = sourceFocusKind
+  }
+
+  private enum CodingKeys: String, CodingKey {
+    case ref
+    case op
+    case title
+    case state
+    case targetKind
+    case targetID
+    case targetName
+    case sourceFocusID
+    case sourceFocusKind
+  }
+
+  public init(from decoder: Decoder) throws {
+    let container = try decoder.container(keyedBy: CodingKeys.self)
+    ref = try container.decode(String.self, forKey: .ref)
+    op = try container.decode(OperationKind.self, forKey: .op)
+    title = try container.decode(String.self, forKey: .title)
+    state = try container.decodeIfPresent(StagedOperationState.self, forKey: .state) ?? .pendingConfirmation
+    targetKind = try container.decodeIfPresent(StagedOperationTargetKind.self, forKey: .targetKind)
+    targetID = try container.decodeIfPresent(String.self, forKey: .targetID)
+    targetName = try container.decodeIfPresent(String.self, forKey: .targetName)
+    sourceFocusID = try container.decodeIfPresent(String.self, forKey: .sourceFocusID)
+    sourceFocusKind = try container.decodeIfPresent(FocusKind.self, forKey: .sourceFocusKind)
   }
 
   public init?(staged: LLMStagedContext) {
@@ -558,6 +586,7 @@ public struct LLMPendingConfirmationContext: Codable, Equatable, Sendable {
       ref: staged.ref,
       op: staged.op,
       title: staged.title,
+      state: staged.state,
       targetKind: staged.targetKind,
       targetID: staged.targetID,
       targetName: staged.targetName,
