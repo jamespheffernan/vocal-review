@@ -109,8 +109,9 @@ Plain-English contract (what "done" means):
    STOP-and-ask, not a repair. Changing the assertion to match new behavior that
    contradicts a documented decision is the "paper over" anti-pattern. Flag it.
    (U7 did this: it removed the Someday advance path for uniformity and flipped
-   the golden test to `.stay`. Jimmy re-affirmed advance-same-turn; the path was
-   reinstated and the test restored to `.advance`.)
+   the golden test to `.stay`. Jimmy re-affirmed advance-same-turn; the path
+   MUST be reinstated and the golden test restored to `.advance` as a forward-fix
+   to U7 before U8.)
 
 ---
 
