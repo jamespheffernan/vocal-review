@@ -662,7 +662,7 @@ final class ReviewEngineTests: XCTestCase {
     let loaded = try await store.load(sessionID: session.id)
 
     XCTAssertEqual(output.operations, [])
-    XCTAssertEqual(output.flowSignal, .stay)
+    XCTAssertEqual(output.flowSignal, .clarify)
     XCTAssertEqual(output.snapshot.subStep, .clarifying)
     XCTAssertTrue(output.snapshot.stagedOperations.isEmpty)
     XCTAssertEqual(

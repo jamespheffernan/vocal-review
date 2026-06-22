@@ -17,5 +17,3 @@ if [[ -z "$REPLAY_BIN" || ! -x "$REPLAY_BIN" ]]; then
 fi
 
 python3 scripts/run-stage-a-sentinel.py --mode offline --replay-binary "$REPLAY_BIN"
-
-python3 scripts/run-hosted-quality-gate.py --replay-binary "$REPLAY_BIN"

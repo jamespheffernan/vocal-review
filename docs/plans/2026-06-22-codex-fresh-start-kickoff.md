@@ -37,6 +37,22 @@ green. Treat it as a starting point to edit down, not as correct.
   `replacementInstructionConfirmedRefs`, and the other phrase-matchers the plan
   names. Intent moves to the model via typed `confirmPending` / `declinePending` ops.
 
+### Known reds inherited from the baseline (you did NOT cause these)
+
+- `GoldenReplayTests.testGoldenReplayRunnerAppliesDeterministicSomedayPolicyAndAdvance`
+  was **green at `fbd2b9a`** but the WIP regressed it: "Put this on the Someday
+  Maybe list." no longer fires the deterministic `moveToSomeday` + `.advance`
+  (the new `targetKind`/pending guards in `ReviewEngine.swift` ~2630–2742 now
+  suppress it, so the brain's `.stay` passes through → `stay`, no op).
+  Do **not** patch this in the old phrase-policy code — it sits in the
+  deterministic someday policy that U1/U2 are replacing. Resolve it as part of
+  the model-owned rework, and confirm the desired behavior with the user: under
+  the new contract, should a confirmable `moveToSomeday` advance in the same turn
+  or stay/await confirmation first? The test expectation may legitimately change.
+- `ReviewEngineTests` (161 tests) is otherwise **green** as of the U1-groundwork
+  checkpoint (a contradictory `flowSignal`/`subStep` assertion in the GitHub-issue
+  test was corrected to `.clarify`).
+
 ---
 
 ## The plan to execute
