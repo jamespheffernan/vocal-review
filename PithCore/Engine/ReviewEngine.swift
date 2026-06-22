@@ -2,6 +2,8 @@ import Foundation
 
 public enum OperationAttributionSource: String, Codable, Equatable, Sendable {
   case brain
+  case repair
+  case normalizer
   case deterministicPreflight
   case deterministicPolicy
   case confirmation
@@ -76,10 +78,33 @@ public actor ReviewEngine {
   private let store: any SessionStore
   private let deterministicPolicyMode: DeterministicPolicyMode
 
+  private enum PendingConfirmationDecision {
+    case accept(refs: Set<String>)
+    case declineAll
+
+    var accepted: Bool {
+      switch self {
+      case .accept:
+        return true
+      case .declineAll:
+        return false
+      }
+    }
+  }
+
   private struct CoachDecision {
     var spokenTurn: SpokenCoachTurn
     var edits: EditExtractionResult
     var providerCallTraces: [ProviderCallTrace]
+  }
+
+  private struct ModelEditResolution {
+    var edits: EditExtractionResult
+    var providerCallTraces: [ProviderCallTrace]
+    var attributionSource: OperationAttributionSource
+    var attributionReason: String?
+    var repairCount: Int
+    var normalizationApplied: Bool
   }
 
   private struct DeterministicPreflightMatch {
@@ -252,11 +277,18 @@ public actor ReviewEngine {
       let decision = try await makeCoachDecision(context, phase: "turn")
       let spokenTurn = decision.spokenTurn
       let edits = decision.edits
+      var providerCallTraces = decision.providerCallTraces
+      var repairCount = 0
+      var normalizationApplied = false
       let referenceResolution: (edits: EditExtractionResult, deterministicReply: String?)
       let projectActionResolution: (edits: EditExtractionResult, deterministicReply: String?)
       let projectOutcomeResolution: (edits: EditExtractionResult, deterministicReply: String?)
       let projectWalkResolution: (edits: EditExtractionResult, deterministicReply: String?)
       let policyResolution: (edits: EditExtractionResult, deterministicReply: String?)
+      let attributionSource: OperationAttributionSource
+      let postBrainPolicyReason: String?
+      let appliesProposalNormalization: Bool
+      let allowsConfirmationBypass: Bool
       if deterministicPolicyMode == .enabled {
         referenceResolution = deterministicInboxReferenceEdits(edits, context: context)
         projectActionResolution = deterministicInboxProjectNextActionEdits(referenceResolution.edits, context: context)
@@ -266,28 +298,40 @@ public actor ReviewEngine {
         )
         projectWalkResolution = deterministicProjectWalkNextActionEdits(projectOutcomeResolution.edits, context: context)
         policyResolution = deterministicReviewPolicyEdits(projectWalkResolution.edits, context: context)
+        postBrainPolicyReason = deterministicPostBrainReason(
+          referenceReply: referenceResolution.deterministicReply,
+          projectActionReply: projectActionResolution.deterministicReply,
+          projectOutcomeReply: projectOutcomeResolution.deterministicReply,
+          projectWalkReply: projectWalkResolution.deterministicReply,
+          reviewPolicyReply: policyResolution.deterministicReply
+        )
+        attributionSource = postBrainPolicyReason == nil ? .brain : .deterministicPolicy
+        appliesProposalNormalization = true
+        allowsConfirmationBypass = false
       } else {
-        referenceResolution = (edits: edits, deterministicReply: nil)
+        let modelResolution = try await resolveModelOwnedEdits(edits, context: context, spokenTurn: spokenTurn)
+        providerCallTraces += modelResolution.providerCallTraces
+        repairCount = modelResolution.repairCount
+        normalizationApplied = modelResolution.normalizationApplied
+        referenceResolution = (edits: modelResolution.edits, deterministicReply: nil)
         projectActionResolution = (edits: referenceResolution.edits, deterministicReply: nil)
         projectOutcomeResolution = (edits: projectActionResolution.edits, deterministicReply: nil)
         projectWalkResolution = (edits: projectOutcomeResolution.edits, deterministicReply: nil)
         policyResolution = (edits: projectWalkResolution.edits, deterministicReply: nil)
+        postBrainPolicyReason = modelResolution.attributionReason
+        attributionSource = modelResolution.attributionSource
+        appliesProposalNormalization = false
+        allowsConfirmationBypass = false
       }
       let resolvedEdits = policyResolution.edits
       var resultOperations = resolvedEdits.operations.map(\.op)
-      let postBrainPolicyReason = deterministicPostBrainReason(
-        referenceReply: referenceResolution.deterministicReply,
-        projectActionReply: projectActionResolution.deterministicReply,
-        projectOutcomeReply: projectOutcomeResolution.deterministicReply,
-        projectWalkReply: projectWalkResolution.deterministicReply,
-        reviewPolicyReply: policyResolution.deterministicReply
-      )
-      let attributionSource: OperationAttributionSource = postBrainPolicyReason == nil ? .brain : .deterministicPolicy
       var applied = apply(
         resolvedEdits,
         context: context,
         attributionSource: attributionSource,
-        attributionReason: postBrainPolicyReason
+        attributionReason: postBrainPolicyReason,
+        applyNormalization: appliesProposalNormalization,
+        allowConfirmationBypass: allowsConfirmationBypass
       )
       let editClarification = nonEmptyClarification(resolvedEdits.clarifyingQuestion)
       let inboxProjectClarification = inboxProjectClassificationClarification(
@@ -312,7 +356,7 @@ public actor ReviewEngine {
           && (applied.clarification != nil || editClarification != nil || inboxProjectClarification != nil || shouldClarifySilentDrop)
       )
         ? FlowSignal.clarify
-        : spokenTurn.flowSignal
+        : (resolvedEdits.flowSignal ?? spokenTurn.flowSignal)
       let incompleteInboxProject = shouldStayForIncompleteInboxProject(
         applied.operations,
         refs: applied.refs,
@@ -348,26 +392,11 @@ public actor ReviewEngine {
         )
         flowSignal = .advance
       }
-      if acceptedProjectStatusNeedsConfirmation(applied.refs), flowSignal != .stay {
+      if session.subStep == .confirming, flowSignal == .advance {
         appendEvent(
           "flow.forcedStay",
           metadata: [
             "reason": "pendingConfirmation",
-            "acceptedRefs": applied.refs.joined(separator: ","),
-            "acceptedOperations": applied.operations.map(\.rawValue).joined(separator: ",")
-          ]
-        )
-        flowSignal = .stay
-      }
-      if
-        context.focus.project == nil,
-        acceptedOperationsNeedConfirmation(applied.refs),
-        flowSignal != .stay
-      {
-        appendEvent(
-          "flow.forcedStay",
-          metadata: [
-            "reason": "pendingInboxConfirmation",
             "acceptedRefs": applied.refs.joined(separator: ","),
             "acceptedOperations": applied.operations.map(\.rawValue).joined(separator: ",")
           ]
@@ -423,6 +452,8 @@ public actor ReviewEngine {
           "flowSignal": flowSignal.rawValue,
           "acceptedRefs": applied.refs.joined(separator: ","),
           "acceptedOperations": applied.operations.map(\.rawValue).joined(separator: ","),
+          "repairCount": String(repairCount),
+          "normalizationApplied": String(normalizationApplied),
           "assistantReplyCharacters": String(assistantReply.count),
           "transcriptTurnID": turn.id.uuidString
         ]
@@ -434,7 +465,7 @@ public actor ReviewEngine {
         flowSignal: flowSignal,
         affectedStagedRefs: applied.refs,
         snapshot: session.snapshot,
-        providerCallTraces: decision.providerCallTraces,
+        providerCallTraces: providerCallTraces,
         operationAttributions: applied.attributions
       )
     } catch {
@@ -471,6 +502,7 @@ public actor ReviewEngine {
       )
       let edits = EditExtractionResult(
         operations: result.operations,
+        flowSignal: result.flowSignal,
         clarifyingQuestion: result.clarifyingQuestion
       )
       appendEvent(
@@ -521,7 +553,7 @@ public actor ReviewEngine {
   private func fallbackSpokenTurn(for context: TurnContextEnvelope) -> SpokenCoachTurn {
     SpokenCoachTurn(
       spokenReply: "Staged that. I will only apply it at the commit gate.",
-      flowSignal: fallbackFlowSignal(for: context)
+      flowSignal: deterministicPolicyMode == .enabled ? fallbackFlowSignal(for: context) : .stay
     )
   }
 
@@ -543,11 +575,15 @@ public actor ReviewEngine {
     let pendingIndexes = session.stagedOperations.indices.filter {
       session.stagedOperations[$0].state == .pendingConfirmation
     }
-    guard session.subStep == .confirming, !pendingIndexes.isEmpty else {
+    guard session.stage != .stageCommitGate, session.subStep == .confirming, !pendingIndexes.isEmpty else {
       return nil
     }
     let pendingOperations = pendingIndexes.map { session.stagedOperations[$0] }
-    guard let decision = confirmationDecision(for: utterance, pendingOperations: pendingOperations) else {
+    let decision = barePendingConfirmationDecision(
+      for: utterance,
+      pendingOperations: pendingOperations
+    )
+    guard let decision else {
       appendEvent(
         "confirmation.unresolved",
         metadata: [
@@ -559,38 +595,51 @@ public actor ReviewEngine {
       return nil
     }
 
+    let affectedIndexes: [Array<StagedOperation>.Index]
+    switch decision {
+    case .accept(let refs):
+      affectedIndexes = pendingIndexes.filter { refs.contains(session.stagedOperations[$0].ref) }
+    case .declineAll:
+      affectedIndexes = pendingIndexes
+    }
+    guard !affectedIndexes.isEmpty else {
+      return nil
+    }
+
     let previousFocusKey = focusTransitionKey(for: session.currentFocus)
-    let affectedRefs = pendingIndexes.map { session.stagedOperations[$0].ref }
-    let affectedOperations = pendingIndexes.map { session.stagedOperations[$0].kind }
+    let affectedRefs = affectedIndexes.map { session.stagedOperations[$0].ref }
+    let affectedOperations = affectedIndexes.map { session.stagedOperations[$0].kind }
     appendEvent(
       "confirmation.decided",
       metadata: [
-        "accepted": String(decision),
+        "accepted": String(decision.accepted),
         "affectedRefs": affectedRefs.joined(separator: ","),
         "affectedOperations": affectedOperations.map(\.rawValue).joined(separator: ",")
       ]
     )
-    let shouldAdvance = decision && pendingIndexes.contains { index in
-      let operation = session.stagedOperations[index]
-      return isProjectClosingConfirmation(operation) || isInboxClosingOperation(operation)
-    }
 
     let reply: String
     let flowSignal: FlowSignal
-    if decision {
-      for index in pendingIndexes {
+    if decision.accepted {
+      for index in affectedIndexes {
         session.stagedOperations[index].state = .staged
       }
-      session.subStep = .awaitingDecision
+      let hasRemainingPendingConfirmation = session.stagedOperations.contains { $0.state == .pendingConfirmation }
+      let shouldAdvance = stagedOperationsCloseCurrentFocus()
       flowSignal = shouldAdvance ? .advance : .stay
       if shouldAdvance {
+        session.subStep = .awaitingDecision
         applyFlow(.advance)
+        if hasRemainingPendingConfirmation {
+          session.subStep = .confirming
+        }
         reply = replyWithTransitionKickoff(
           "Staged that for the commit gate.",
           flowSignal: .advance,
           previousFocusKey: previousFocusKey
         )
       } else {
+        session.subStep = hasRemainingPendingConfirmation ? .confirming : .awaitingDecision
         reply = replyWithMomentum(
           "Staged that for the commit gate.",
           appliedOperations: affectedOperations,
@@ -599,12 +648,23 @@ public actor ReviewEngine {
         )
       }
     } else {
-      for index in pendingIndexes {
+      for index in affectedIndexes {
         session.stagedOperations[index].state = .retracted
       }
       session.subStep = .awaitingDecision
-      flowSignal = .stay
-      reply = confirmationDeclinedReply()
+      let shouldAdvance = stagedOperationsCloseCurrentFocus()
+      flowSignal = shouldAdvance ? .advance : .stay
+      if shouldAdvance {
+        let declineReply = confirmationDeclinedReply()
+        applyFlow(.advance)
+        reply = replyWithTransitionKickoff(
+          declineReply,
+          flowSignal: .advance,
+          previousFocusKey: previousFocusKey
+        )
+      } else {
+        reply = confirmationDeclinedReply()
+      }
     }
 
     let turn = TranscriptTurn(
@@ -640,7 +700,10 @@ public actor ReviewEngine {
     guard session.stage == .stageCommitGate, session.subStep != .confirming else {
       return nil
     }
-    guard let approved = commitGateVoiceDecision(for: utterance) else {
+    let approved = deterministicPolicyMode == .enabled
+      ? commitGateVoiceDecision(for: utterance)
+      : bareCommitGateVoiceDecision(for: utterance)
+    guard let approved else {
       return nil
     }
 
@@ -721,53 +784,503 @@ public actor ReviewEngine {
     )
   }
 
-  private func confirmationDecision(for utterance: String, pendingOperations: [StagedOperation]) -> Bool? {
+  private func barePendingConfirmationDecision(
+    for utterance: String,
+    pendingOperations: [StagedOperation]
+  ) -> PendingConfirmationDecision? {
     let normalized = normalizedConfirmationText(utterance)
-    let direct = confirmationTextByRemovingLeadingFillers(normalized)
-    if isReplacementInstructionDuringConfirmation(normalized) {
+    guard pendingOperations.count == 1 else {
       return nil
     }
-    if isFieldSpecificRetraction(normalized) {
-      return nil
-    }
-    let declinedPrefixes = [
-      "no",
-      "nope",
-      "nah",
-      "cancel",
-      "dont",
-      "do not",
-      "scratch that",
-      "leave it",
-      "not now"
-    ]
-    if declinedPrefixes.contains(where: { direct == $0 || direct.hasPrefix("\($0) ") }) {
-      return false
-    }
-
-    let accepted = [
+    let approvals: Set<String> = [
       "yes",
-      "yes please",
       "yep",
       "yeah",
       "yup",
-      "sure",
       "ok",
       "okay",
       "confirm",
       "confirmed",
-      "stage it",
-      "stage that",
+      "approve",
+      "approved",
       "do it",
       "go ahead"
     ]
-    if accepted.contains(direct) {
-      return true
+    if approvals.contains(normalized) {
+      return .accept(refs: Set(pendingOperations.map(\.ref)))
     }
-    if explicitConfirmationCommand(normalized, confirms: pendingOperations) {
-      return true
+
+    let declines: Set<String> = [
+      "no",
+      "nope",
+      "nah",
+      "cancel",
+      "decline",
+      "scratch that"
+    ]
+    if declines.contains(normalized) {
+      return .declineAll
     }
     return nil
+  }
+
+  private func isConfirmationRetraction(_ text: String) -> Bool {
+    guard !containsConfirmationNegation(text) else {
+      return false
+    }
+    return containsAnyNormalizedPhrase(["cancel that", "scratch that"], in: text)
+  }
+
+  private func replacementInstructionDuringConfirmation(
+    _ text: String,
+    pendingOperations: [StagedOperation],
+    currentTaskRef: String?
+  ) -> Bool {
+    let hasPendingProjectDecision = pendingOperations.contains { operation in
+      operation.targetKind == .project || operation.kind == .setProjectStatus
+    }
+    let hasPendingTaskDecision = pendingOperations.contains { operation in
+      operation.targetKind == .task || operation.kind == .dropTask || operation.kind == .markTaskDone
+    }
+    let hasNonNegatedDropReplacement =
+      (hasPendingProjectDecision && shouldDeterministicallyDropPendingProject(text))
+      || (hasPendingTaskDecision && containsNonNegatedPronounDrop(text))
+      || utteranceExplicitlyTargetsTaskDropReplacement(text)
+    if containsConfirmationNegation(text), !hasNonNegatedDropReplacement {
+      return false
+    }
+    if replacementInstructionConfirmsExistingPendingDecision(
+      text,
+      pendingOperations: pendingOperations,
+      currentTaskRef: currentTaskRef
+    ) {
+      return false
+    }
+    let targetsProject = utteranceExplicitlyTargetsProjectReplacement(text)
+    let targetsTask = utteranceExplicitlyTargetsTaskReplacement(text)
+    if targetsProject || targetsTask {
+      return true
+    }
+    return (hasPendingProjectDecision && shouldDeterministicallyDropPendingProject(text))
+      || (hasPendingTaskDecision && containsNonNegatedPronounDrop(text))
+  }
+
+  private func replacementInstructionConfirmsExistingPendingDecision(
+    _ text: String,
+    pendingOperations: [StagedOperation],
+    currentTaskRef: String?
+  ) -> Bool {
+    replacementInstructionConfirmedRefs(
+      text,
+      pendingOperations: pendingOperations,
+      currentTaskRef: currentTaskRef
+    ) != nil
+  }
+
+  private func replacementInstructionConfirmedRefs(
+    _ text: String,
+    pendingOperations: [StagedOperation],
+    currentTaskRef: String?
+  ) -> Set<String>? {
+    let matchedOperations = scopedConfirmationOperations(
+      pendingOperations.filter { replacementInstruction(text, confirms: $0) },
+      text: text,
+      currentTaskRef: currentTaskRef
+    )
+    return confirmationRefs(
+      for: matchedOperations
+    )
+  }
+
+  private func replacementInstruction(_ text: String, confirms operation: StagedOperation) -> Bool {
+    switch operation.kind {
+    case .dropTask:
+      return utteranceExplicitlyTargetsTaskDropReplacement(text)
+        || shouldDeterministicallyDropPendingProject(text) && !utteranceExplicitlyTargetsProjectReplacement(text)
+    case .moveToSomeday:
+      guard
+        containsSomedayConfirmationDirective(text),
+        !shouldDeterministicallyDropPendingProject(text),
+        !utteranceExplicitlyTargetsTaskDropReplacement(text)
+      else {
+        return false
+      }
+      if operation.targetKind == .project {
+        return utteranceExplicitlyTargetsProjectReplacement(text)
+          && !utteranceExplicitlyTargetsTaskReplacement(text)
+      }
+      if operation.targetKind == .task {
+        return utteranceExplicitlyTargetsTaskReplacement(text)
+      }
+      return false
+    case .setProjectStatus:
+      guard operation.targetKind == .project || operation.status == .dropped else {
+        return false
+      }
+      switch operation.status {
+      case .dropped:
+        return shouldDeterministicallyDropPendingProject(text)
+          && !utteranceExplicitlyTargetsTaskReplacement(text)
+      default:
+        return false
+      }
+    default:
+      return false
+    }
+  }
+
+  private func confirmationRefs(for operations: [StagedOperation]) -> Set<String>? {
+    guard !operations.isEmpty else {
+      return nil
+    }
+    let confirmsProject = operations.contains { pendingConfirmationTargetsProject($0) }
+    let confirmsTask = operations.contains { pendingConfirmationTargetsTask($0) }
+    guard !(confirmsProject && confirmsTask) else {
+      return nil
+    }
+    return Set(operations.map(\.ref))
+  }
+
+  private func scopedConfirmationOperations(
+    _ operations: [StagedOperation],
+    text: String,
+    currentTaskRef: String?
+  ) -> [StagedOperation] {
+    let taskOperations = operations.filter { pendingConfirmationTargetsTask($0) }
+    guard !taskOperations.isEmpty,
+          taskOperations.count == operations.count
+    else {
+      return operations
+    }
+    let targetRefs = Set(taskOperations.compactMap(\.targetRef))
+    guard targetRefs.count > 1 else {
+      return operations
+    }
+    guard !utteranceTargetsAllTasks(text) else {
+      return operations
+    }
+    guard !utteranceTargetsNonCurrentTask(text), let currentTaskRef else {
+      return []
+    }
+    return taskOperations.filter { $0.targetRef == currentTaskRef }
+  }
+
+  private func utteranceTargetsAllTasks(_ text: String) -> Bool {
+    containsAnyNormalizedPhrase(
+      [
+        "all actions",
+        "all open actions",
+        "all tasks",
+        "all open tasks",
+        "every action",
+        "every open action",
+        "every task",
+        "every open task"
+      ],
+      in: text
+    )
+  }
+
+  private func utteranceTargetsNonCurrentTask(_ text: String) -> Bool {
+    containsAnyNormalizedPhrase(
+      [
+        "second action",
+        "second task",
+        "third action",
+        "third task",
+        "another action",
+        "another task",
+        "other action",
+        "other task",
+        "last action",
+        "last task"
+      ],
+      in: text
+    )
+  }
+
+  private func pendingConfirmationTargetsProject(_ operation: StagedOperation) -> Bool {
+    operation.targetKind == .project || operation.kind == .setProjectStatus
+  }
+
+  private func pendingConfirmationTargetsTask(_ operation: StagedOperation) -> Bool {
+    operation.targetKind == .task || operation.kind == .dropTask || operation.kind == .markTaskDone
+  }
+
+  private func containsSomedayConfirmationDirective(_ text: String) -> Bool {
+    containsAny(["someday", "maybe", "park", "shelve"], in: text)
+  }
+
+  private func containsNonNegatedPronounDrop(_ normalized: String) -> Bool {
+    guard !containsDropNegation(normalized) else {
+      return false
+    }
+    return containsAnyNormalizedPhrase(
+      [
+        "drop it",
+        "drop this",
+        "drop that",
+        "delete it",
+        "delete this",
+        "delete that",
+        "remove it",
+        "remove this",
+        "remove that",
+        "get rid of it",
+        "get rid of this",
+        "get rid of that",
+        "abandon it",
+        "abandon this",
+        "abandon that"
+      ],
+      in: normalized
+    )
+  }
+
+  private func containsRetractionPhrase(_ text: String) -> Bool {
+    containsAnyNormalizedPhrase(
+      [
+        "cancel that",
+        "scratch that",
+        "undo that",
+        "retract that",
+        "remove that",
+        "take that back"
+      ],
+      in: text
+    )
+  }
+
+  private func utteranceExplicitlyTargetsTaskDropReplacement(_ normalized: String) -> Bool {
+    guard utteranceExplicitlyTargetsTaskReplacement(normalized) else {
+      return false
+    }
+    guard !containsDropNegation(normalized) else {
+      return false
+    }
+    return containsAny(["drop", "delete", "remove", "get rid", "abandon"], in: normalized)
+  }
+
+  private func isNegatedConfirmationRetraction(_ text: String) -> Bool {
+    containsAnyNormalizedPhrase(
+      [
+        "not cancel that",
+        "not scratch that",
+        "not undo that",
+        "not retract that",
+        "not remove that",
+        "not take that back",
+        "dont cancel that",
+        "dont scratch that",
+        "dont undo that",
+        "dont retract that",
+        "dont remove that",
+        "dont take that back",
+        "do not cancel that",
+        "do not scratch that",
+        "do not undo that",
+        "do not retract that",
+        "do not remove that",
+        "do not take that back",
+        "never cancel that",
+        "never scratch that",
+        "never undo that",
+        "never retract that",
+        "never remove that",
+        "never take that back",
+        "dont want to cancel that",
+        "dont want to scratch that",
+        "dont want to undo that",
+        "dont want to retract that",
+        "dont want to remove that",
+        "dont want to take that back",
+        "do not want to cancel that",
+        "do not want to scratch that",
+        "do not want to undo that",
+        "do not want to retract that",
+        "do not want to remove that",
+        "do not want to take that back"
+      ],
+      in: text
+    )
+  }
+
+  private func referencesPriorPositiveConfirmation(_ text: String) -> Bool {
+    guard !containsConfirmationNegation(text) else {
+      return false
+    }
+    guard !containsAny(["actually", "instead", "rather than", "wrong"], in: text) else {
+      return false
+    }
+    guard !containsPriorConfirmationCorrection(text) else {
+      return false
+    }
+    return containsAnyNormalizedPhrase(
+      [
+        "already said yes",
+        "already said yep",
+        "already said yeah",
+        "did say yes",
+        "i said yes",
+        "ive said yes",
+        "i already confirmed",
+        "ive already confirmed",
+        "i confirmed it",
+        "i already approved",
+        "ive already approved",
+        "you already have my approval",
+        "you have my approval already"
+      ],
+      in: text
+    )
+  }
+
+  private func containsPriorConfirmationCorrection(_ text: String) -> Bool {
+    containsAnyNormalizedPhrase(
+      [
+        "not the project",
+        "not this project",
+        "not that project",
+        "not to the project",
+        "not to this project",
+        "not to that project",
+        "not for the project",
+        "not for this project",
+        "not for that project",
+        "not project",
+        "not the action",
+        "not this action",
+        "not that action",
+        "not to the action",
+        "not to this action",
+        "not to that action",
+        "not for the action",
+        "not for this action",
+        "not for that action",
+        "not action",
+        "not the task",
+        "not this task",
+        "not that task",
+        "not to the task",
+        "not to this task",
+        "not to that task",
+        "not for the task",
+        "not for this task",
+        "not for that task",
+        "not task",
+        "cancel that",
+        "scratch that",
+        "stop that",
+        "wait on that",
+        "hold on",
+        "but no",
+        "but now no"
+      ],
+      in: text
+    )
+  }
+
+  private func priorPositiveConfirmationTargetsDifferentKind(
+    _ text: String,
+    pendingOperations: [StagedOperation]
+  ) -> Bool {
+    let targetsProject = containsAnyNormalizedPhrase(
+      [
+        "to project",
+        "to the project",
+        "to this project",
+        "to that project",
+        "for project",
+        "for the project",
+        "for this project",
+        "for that project"
+      ],
+      in: text
+    )
+    let targetsTask = containsAnyNormalizedPhrase(
+      [
+        "to action",
+        "to the action",
+        "to this action",
+        "to that action",
+        "for action",
+        "for the action",
+        "for this action",
+        "for that action",
+        "to task",
+        "to the task",
+        "to this task",
+        "to that task",
+        "for task",
+        "for the task",
+        "for this task",
+        "for that task"
+      ],
+      in: text
+    )
+    guard targetsProject || targetsTask else {
+      return false
+    }
+    return pendingOperations.contains { operation in
+      let pendingTargetsProject = operation.targetKind == .project || operation.kind == .setProjectStatus
+      let pendingTargetsTask = operation.targetKind == .task || operation.kind == .dropTask || operation.kind == .markTaskDone
+      return (targetsProject && pendingTargetsTask) || (targetsTask && pendingTargetsProject)
+    }
+  }
+
+  private func containsConfirmationNegation(_ text: String) -> Bool {
+    if containsAnyNormalizedPhrase(
+      [
+        "not done",
+        "not complete",
+        "not completed",
+        "not finished",
+        "not closed",
+        "not on hold",
+        "not active",
+        "not dropping",
+        "not drop",
+        "not dropped",
+        "not ready",
+        "not yet",
+        "did not",
+        "do not",
+        "have not",
+        "has not",
+        "is not",
+        "are not",
+        "was not",
+        "will not"
+      ],
+      in: text
+    ) {
+      return true
+    }
+    let words = Set(text.split(separator: " ").map(String.init))
+    return !words.isDisjoint(
+      with: [
+        "never",
+        "didnt",
+        "dont",
+        "havent",
+        "hasnt",
+        "isnt",
+        "arent",
+        "wasnt",
+        "wont",
+        "cant",
+        "cannot",
+        "shouldnt"
+      ]
+    )
+  }
+
+  private func containsAnyNormalizedPhrase(_ phrases: [String], in text: String) -> Bool {
+    phrases.contains { containsNormalizedPhrase($0, in: text) }
+  }
+
+  private func containsNormalizedPhrase(_ phrase: String, in text: String) -> Bool {
+    " \(text) ".contains(" \(phrase) ")
   }
 
   private func isReplacementInstructionDuringConfirmation(_ text: String) -> Bool {
@@ -854,11 +1367,62 @@ public actor ReviewEngine {
     return nil
   }
 
+  private func bareCommitGateVoiceDecision(for utterance: String) -> Bool? {
+    let direct = confirmationTextByRemovingLeadingFillers(normalizedConfirmationText(utterance))
+    let approvals: Set<String> = [
+      "yes",
+      "yep",
+      "yeah",
+      "yup",
+      "ok",
+      "okay",
+      "approve",
+      "approved",
+      "commit",
+      "do it",
+      "go ahead",
+      "finish review"
+    ]
+    if approvals.contains(direct) {
+      return true
+    }
+    let declines: Set<String> = [
+      "no",
+      "nope",
+      "nah",
+      "not yet",
+      "wait",
+      "stop"
+    ]
+    if declines.contains(direct) {
+      return false
+    }
+    return nil
+  }
+
   private func normalizedConfirmationText(_ utterance: String) -> String {
     let normalized = utterance
       .lowercased()
       .replacingOccurrences(of: "don’t", with: "dont")
       .replacingOccurrences(of: "don't", with: "dont")
+      .replacingOccurrences(of: "didn’t", with: "didnt")
+      .replacingOccurrences(of: "didn't", with: "didnt")
+      .replacingOccurrences(of: "haven’t", with: "havent")
+      .replacingOccurrences(of: "haven't", with: "havent")
+      .replacingOccurrences(of: "hasn’t", with: "hasnt")
+      .replacingOccurrences(of: "hasn't", with: "hasnt")
+      .replacingOccurrences(of: "isn’t", with: "isnt")
+      .replacingOccurrences(of: "isn't", with: "isnt")
+      .replacingOccurrences(of: "aren’t", with: "arent")
+      .replacingOccurrences(of: "aren't", with: "arent")
+      .replacingOccurrences(of: "wasn’t", with: "wasnt")
+      .replacingOccurrences(of: "wasn't", with: "wasnt")
+      .replacingOccurrences(of: "won’t", with: "wont")
+      .replacingOccurrences(of: "won't", with: "wont")
+      .replacingOccurrences(of: "can’t", with: "cant")
+      .replacingOccurrences(of: "can't", with: "cant")
+      .replacingOccurrences(of: "shouldn’t", with: "shouldnt")
+      .replacingOccurrences(of: "shouldn't", with: "shouldnt")
       .replacingOccurrences(of: "’", with: "'")
     let words = normalized
       .components(separatedBy: CharacterSet.alphanumerics.inverted)
@@ -875,32 +1439,65 @@ public actor ReviewEngine {
     return words.joined(separator: " ")
   }
 
-  private func explicitConfirmationCommand(_ text: String, confirms pendingOperations: [StagedOperation]) -> Bool {
+  private func explicitConfirmationRefs(
+    _ text: String,
+    pendingOperations: [StagedOperation],
+    currentTaskRef: String?
+  ) -> Set<String>? {
+    guard !containsAny(["actually", "rather than", "instead", "wrong"], in: text) else {
+      return nil
+    }
+    let matchedOperations = scopedConfirmationOperations(
+      pendingOperations.filter { explicitConfirmationCommand(text, confirms: $0) },
+      text: text,
+      currentTaskRef: currentTaskRef
+    )
+    return confirmationRefs(
+      for: matchedOperations
+    )
+  }
+
+  private func explicitConfirmationCommand(_ text: String, confirms operation: StagedOperation) -> Bool {
     guard !containsAny(["actually", "rather than", "instead", "wrong"], in: text) else {
       return false
     }
-    return pendingOperations.contains { operation in
-      switch operation.kind {
-      case .dropTask:
-        return containsAny(["drop", "delete", "remove", "get rid"], in: text)
-      case .moveToSomeday:
-        return containsAny(["someday", "maybe", "park", "shelve"], in: text)
-      case .setProjectStatus:
-        switch operation.status {
-        case .dropped:
-          return containsAny(["drop", "delete", "remove", "abandon", "get rid"], in: text)
-        case .done:
-          return containsAny(["done", "complete", "completed", "finish", "finished", "close"], in: text)
-        case .onHold:
-          return containsAny(["hold", "pause", "park", "defer"], in: text)
-        case .active:
-          return containsAny(["active", "activate", "resume", "restart"], in: text)
-        case nil:
-          return false
-        }
-      default:
-        return containsAny(["stage", "confirm", "do it", "go ahead"], in: text)
+    switch operation.kind {
+    case .dropTask:
+      return containsAny(["drop", "delete", "remove", "get rid"], in: text)
+    case .moveToSomeday:
+      return containsAny(["someday", "maybe", "park", "shelve"], in: text)
+    case .setProjectStatus:
+      switch operation.status {
+      case .dropped:
+        return containsAny(["drop", "delete", "remove", "abandon", "get rid"], in: text)
+      case .done:
+        return containsAny(["done", "complete", "completed", "finish", "finished", "close"], in: text)
+      case .onHold:
+        return containsAny(["hold", "pause", "park", "defer"], in: text)
+      case .active:
+        return containsAny(["active", "activate", "resume", "restart"], in: text)
+      case nil:
+        return false
       }
+    default:
+      return containsAny(["stage", "confirm", "do it", "go ahead"], in: text)
+    }
+  }
+
+  private func replacementInstructionTargetsDifferentKind(
+    _ text: String,
+    pendingOperations: [StagedOperation]
+  ) -> Bool {
+    let targetsProject = utteranceExplicitlyTargetsProjectReplacement(text)
+    let targetsTask = utteranceExplicitlyTargetsTaskReplacement(text)
+    guard targetsProject || targetsTask else {
+      return false
+    }
+
+    return pendingOperations.contains { operation in
+      let pendingTargetsProject = operation.targetKind == .project || operation.kind == .setProjectStatus
+      let pendingTargetsTask = operation.targetKind == .task || operation.kind == .dropTask || operation.kind == .markTaskDone
+      return (targetsProject && pendingTargetsTask) || (targetsTask && pendingTargetsProject)
     }
   }
 
@@ -918,6 +1515,25 @@ public actor ReviewEngine {
     default:
       return false
     }
+  }
+
+  private func stagedOperationsCloseCurrentFocus() -> Bool {
+    let focus = ReferenceResolver.makeFocusContext(for: session.currentFocus)
+    return session.stagedOperations.contains(where: { operation in
+      guard operation.state == .staged else {
+        return false
+      }
+      if let projectRef = focus.project?.ref,
+         operation.targetRef == projectRef {
+        return isProjectClosingConfirmation(operation)
+      }
+      if session.currentFocus.kind == .inboxItem,
+         let taskRef = focus.tasks.first?.ref,
+         operation.targetRef == taskRef {
+        return isInboxClosingOperation(operation)
+      }
+      return false
+    })
   }
 
   private func isInboxClosingOperation(_ operation: StagedOperation) -> Bool {
@@ -1187,6 +1803,274 @@ public actor ReviewEngine {
       reviewDate: Date(),
       signals: ReviewSignalComputer.signals(for: session)
     )
+  }
+
+  private func resolveModelOwnedEdits(
+    _ edits: EditExtractionResult,
+    context: TurnContextEnvelope,
+    spokenTurn: SpokenCoachTurn
+  ) async throws -> ModelEditResolution {
+    let normalized = OperationNormalizer.normalizeWithSummary(
+      edits,
+      context: context,
+      stagedRefBase: session.stagedOperations.count
+    )
+    if normalized.changed {
+      appendEvent(
+        "operation.normalizationApplied",
+        metadata: [
+          "phase": "initial",
+          "proposalCount": String(normalized.edits.operations.count)
+        ]
+      )
+    }
+
+    let issues = validationIssues(
+      for: normalized.edits,
+      context: context,
+      stagedRefBase: session.stagedOperations.count
+    )
+    guard !issues.isEmpty else {
+      return ModelEditResolution(
+        edits: normalized.edits,
+        providerCallTraces: [],
+        attributionSource: normalized.changed ? .normalizer : .brain,
+        attributionReason: normalized.changed ? "normalizationApplied" : nil,
+        repairCount: 0,
+        normalizationApplied: normalized.changed
+      )
+    }
+
+    appendValidationIssues(issues, phase: "initial")
+    appendEvent(
+      "brain.repair.requested",
+      metadata: [
+        "issueCount": String(issues.count),
+        "firstIssue": shortEventValue(issues.first?.message)
+      ]
+    )
+    try await persistSession()
+    let repairContext = context.withValidationFeedback(issues)
+    let repairEdits = try await brain.extractEdits(repairContext, spokenTurn: spokenTurn)
+    appendEvent(
+      "brain.repair.received",
+      metadata: [
+        "proposalCount": String(repairEdits.operations.count),
+        "clarifyingQuestion": shortEventValue(repairEdits.clarifyingQuestion)
+      ]
+    )
+
+    let normalizedRepair = OperationNormalizer.normalizeWithSummary(
+      repairEdits,
+      context: context,
+      stagedRefBase: session.stagedOperations.count
+    )
+    if normalizedRepair.changed {
+      appendEvent(
+        "operation.normalizationApplied",
+        metadata: [
+          "phase": "repair",
+          "proposalCount": String(normalizedRepair.edits.operations.count)
+        ]
+      )
+    }
+    let repairIssues = validationIssues(
+      for: normalizedRepair.edits,
+      context: context,
+      stagedRefBase: session.stagedOperations.count
+    )
+    guard repairIssues.isEmpty else {
+      appendValidationIssues(repairIssues, phase: "repair")
+      let clarification = repairIssues.first?.message ?? "I could not stage that safely. What should I change?"
+      return ModelEditResolution(
+        edits: EditExtractionResult(
+          operations: [],
+          flowSignal: .clarify,
+          clarifyingQuestion: clarification,
+          providerCallTraces: repairEdits.providerCallTraces
+        ),
+        providerCallTraces: repairEdits.providerCallTraces,
+        attributionSource: .repair,
+        attributionReason: "validationRepairFailed",
+        repairCount: 1,
+        normalizationApplied: normalized.changed || normalizedRepair.changed
+      )
+    }
+
+    return ModelEditResolution(
+      edits: normalizedRepair.edits,
+      providerCallTraces: repairEdits.providerCallTraces,
+      attributionSource: .repair,
+      attributionReason: normalizedRepair.changed ? "validationRepair+normalizationApplied" : "validationRepair",
+      repairCount: 1,
+      normalizationApplied: normalized.changed || normalizedRepair.changed
+    )
+  }
+
+  private func appendValidationIssues(_ issues: [ValidationIssue], phase: String) {
+    for issue in issues {
+      var metadata: [String: String] = [
+        "phase": phase,
+        "reason": shortEventValue(issue.message)
+      ]
+      if let operationIndex = issue.operationIndex {
+        metadata["operationIndex"] = String(operationIndex)
+      }
+      if let operation = issue.operation {
+        metadata["operation"] = operation.rawValue
+      }
+      appendEvent("operation.validationFailed", metadata: metadata)
+    }
+  }
+
+  private func validationIssues(
+    for edits: EditExtractionResult,
+    context: TurnContextEnvelope,
+    stagedRefBase: Int
+  ) -> [ValidationIssue] {
+    var issues: [ValidationIssue] = []
+    var workingContext = context
+    let projectedRefs = projectedStagedRefs(for: edits.operations, stagedRefBase: stagedRefBase)
+    var handledUntargetedRetract = false
+
+    for (index, proposal) in edits.operations.enumerated() {
+      switch OperationPolicy.validate(proposal, in: workingContext) {
+      case .valid(let requiresConfirmation):
+        if proposal.op == .confirmPending || proposal.op == .declinePending {
+          simulatePendingConfirmationDecision(proposal, in: &workingContext)
+        } else if proposal.op == .retract {
+          if proposal.targetRef == nil {
+            guard !handledUntargetedRetract else {
+              continue
+            }
+            handledUntargetedRetract = true
+          }
+          if let ref = simulatedRetractTarget(for: proposal, in: workingContext) {
+            workingContext.stagedBuffer.removeAll { $0.ref == ref }
+          }
+        } else if let stagedRef = projectedRefs[index] {
+          let stagedContext = LLMStagedContext(
+            ref: stagedRef,
+            op: proposal.op,
+            title: summary(for: proposal),
+            state: requiresConfirmation ? .pendingConfirmation : .staged,
+            targetKind: workingContext.targetKind(for: proposal.targetRef),
+            targetID: workingContext.externalID(for: proposal.targetRef),
+            targetName: workingContext.targetName(for: proposal.targetRef),
+            sourceFocusID: workingContext.focusSourceID,
+            sourceFocusKind: workingContext.focusSourceKind
+          )
+          workingContext.stagedBuffer.append(stagedContext)
+          if let pending = LLMPendingConfirmationContext(staged: stagedContext) {
+            workingContext.pendingConfirmations.append(pending)
+          }
+        }
+      case .clarify(let message), .invalid(let message):
+        issues.append(
+          ValidationIssue(
+            operationIndex: index,
+            operation: proposal.op,
+            message: message
+          )
+        )
+      }
+    }
+
+    issues.append(contentsOf: incompleteProjectIssues(for: edits.operations, projectedRefs: projectedRefs))
+    return issues
+  }
+
+  private func simulatedRetractTarget(
+    for proposal: OperationProposal,
+    in context: TurnContextEnvelope
+  ) -> String? {
+    proposal.targetRef ?? context.stagedBuffer.last?.ref
+  }
+
+  @discardableResult
+  private func applyPendingConfirmationDecision(
+    _ proposal: OperationProposal,
+    to context: inout TurnContextEnvelope
+  ) -> String? {
+    guard
+      let ref = proposal.targetRef,
+      let index = session.stagedOperations.firstIndex(where: {
+        $0.ref == ref && $0.state == .pendingConfirmation
+      })
+    else {
+      return nil
+    }
+
+    let newState: StagedOperationState = proposal.op == .confirmPending ? .staged : .retracted
+    session.stagedOperations[index].state = newState
+    updatePendingConfirmation(ref: ref, state: newState, in: &context)
+    session.subStep = session.stagedOperations.contains { $0.state == .pendingConfirmation }
+      ? .confirming
+      : .awaitingDecision
+    return ref
+  }
+
+  private func simulatePendingConfirmationDecision(
+    _ proposal: OperationProposal,
+    in context: inout TurnContextEnvelope
+  ) {
+    guard let ref = proposal.targetRef else { return }
+    let newState: StagedOperationState = proposal.op == .confirmPending ? .staged : .retracted
+    updatePendingConfirmation(ref: ref, state: newState, in: &context)
+  }
+
+  private func updatePendingConfirmation(
+    ref: String,
+    state: StagedOperationState,
+    in context: inout TurnContextEnvelope
+  ) {
+    context.pendingConfirmations.removeAll { $0.ref == ref }
+    if state == .retracted {
+      context.stagedBuffer.removeAll { $0.ref == ref }
+      return
+    }
+    guard let index = context.stagedBuffer.firstIndex(where: { $0.ref == ref }) else {
+      return
+    }
+    context.stagedBuffer[index].state = state
+  }
+
+  private func projectedStagedRefs(
+    for proposals: [OperationProposal],
+    stagedRefBase: Int
+  ) -> [Int: String] {
+    var refs: [Int: String] = [:]
+    var next = stagedRefBase + 1
+    for index in proposals.indices where operationCreatesStagedRow(proposals[index].op) {
+      refs[index] = "S\(next)"
+      next += 1
+    }
+    return refs
+  }
+
+  private func operationCreatesStagedRow(_ operation: OperationKind) -> Bool {
+    operation != .retract && operation != .confirmPending && operation != .declinePending
+  }
+
+  private func incompleteProjectIssues(
+    for proposals: [OperationProposal],
+    projectedRefs: [Int: String]
+  ) -> [ValidationIssue] {
+    proposals.indices.compactMap { index in
+      guard proposals[index].op == .createProject, let stagedRef = projectedRefs[index] else {
+        return nil
+      }
+      let hasFirstMove = proposals.contains { proposal in
+        (proposal.op == .createNextAction || proposal.op == .addWaitingFor)
+          && proposal.targetRef == stagedRef
+      }
+      guard !hasFirstMove else { return nil }
+      return ValidationIssue(
+        operationIndex: index,
+        operation: .createProject,
+        message: "What's the first physical step?"
+      )
+    }
   }
 
   private func deterministicInboxGitHubIssueOutput(for context: TurnContextEnvelope) async throws -> EngineOutput? {
@@ -1724,15 +2608,114 @@ public actor ReviewEngine {
   ) -> DeterministicPreflightMatch? {
     guard
       context.stage == .projectWalk,
-      session.subStep == .confirming,
-      let pending = session.stagedOperations.last(where: { $0.state == .pendingConfirmation }),
-      let currentTaskRef = context.focus.tasks.first?.ref
+      session.subStep == .confirming
     else {
       return nil
     }
 
+    let pendingOperations = session.stagedOperations.filter { $0.state == .pendingConfirmation }
+    guard let latestPending = pendingOperations.last else {
+      return nil
+    }
+
     let normalized = normalizedConfirmationText(context.utterance)
-    if shouldDeterministicallyDropCurrentTask(normalized, context: context),
+    let direct = confirmationTextByRemovingLeadingFillers(normalized)
+    let explicitlyTargetsProject = utteranceExplicitlyTargetsProjectReplacement(normalized)
+    let explicitlyTargetsTask = utteranceExplicitlyTargetsTaskReplacement(normalized)
+    let canDeterministicallyReplaceWithProject =
+      explicitlyTargetsProject
+      && !explicitlyTargetsTask
+      && (
+        shouldDeterministicallyDropPendingProject(normalized)
+        || shouldDeterministicallyMoveToSomeday(normalized, context: context)
+      )
+    let canDeterministicallyReplaceWithTask =
+      explicitlyTargetsTask
+      && (
+        shouldDeterministicallyDropCurrentTask(normalized, context: context)
+        || shouldDeterministicallyMoveToSomeday(normalized, context: context)
+      )
+    let explicitlyRejectsPendingDecision =
+      isReplacementInstructionDuringConfirmation(normalized)
+      || direct == "no"
+      || direct.hasPrefix("no ")
+      || direct == "nope"
+      || direct.hasPrefix("nope ")
+      || direct == "nah"
+      || direct.hasPrefix("nah ")
+    let pendingTargetsProject: (StagedOperation) -> Bool = { operation in
+      operation.targetKind == .project || operation.kind == .setProjectStatus
+    }
+    let pendingTargetsTask: (StagedOperation) -> Bool = { operation in
+      operation.targetKind == .task || operation.kind == .dropTask || operation.kind == .markTaskDone
+    }
+
+    let pendingProjectReplacement: StagedOperation? = {
+      if explicitlyTargetsProject && !explicitlyTargetsTask {
+        return pendingOperations.last(where: pendingTargetsProject)
+          ?? ((explicitlyRejectsPendingDecision || canDeterministicallyReplaceWithProject) ? latestPending : nil)
+      }
+      guard !explicitlyTargetsTask, pendingTargetsProject(latestPending) else {
+        return nil
+      }
+      return latestPending
+    }()
+    let pendingTaskReplacement: StagedOperation? = {
+      if explicitlyTargetsTask {
+        return pendingOperations.last(where: pendingTargetsTask)
+          ?? ((explicitlyRejectsPendingDecision || canDeterministicallyReplaceWithTask) ? latestPending : nil)
+      }
+      guard !explicitlyTargetsProject, pendingTargetsTask(latestPending) else {
+        return nil
+      }
+      return latestPending
+    }()
+
+    if let pending = pendingProjectReplacement,
+       !explicitlyTargetsTask,
+       shouldDeterministicallyDropPendingProject(normalized),
+       let projectRef = (pendingTargetsProject(pending) ? pending.targetRef : nil) ?? context.focus.project?.ref,
+       pending.kind != .setProjectStatus || pending.status != .dropped {
+      let operations = [
+        OperationProposal(op: .retract, targetRef: pending.ref, confidence: 1),
+        OperationProposal(op: .setProjectStatus, targetRef: projectRef, status: .dropped, confidence: 1)
+      ]
+      return DeterministicPreflightMatch(
+        reason: "pendingConfirmationReplacement",
+        operations: operations,
+        reply: "Updated the staged decision.",
+        flowSignal: .stay,
+        eventMetadata: [
+          "reason": "pendingConfirmationReplacement",
+          "targetRefs": operations.compactMap(\.targetRef).joined(separator: ",")
+        ]
+      )
+    }
+
+    if let pending = pendingProjectReplacement,
+       !explicitlyTargetsTask,
+       shouldDeterministicallyMoveToSomeday(normalized, context: context),
+       let projectRef = (pendingTargetsProject(pending) ? pending.targetRef : nil) ?? context.focus.project?.ref,
+       pending.kind != .moveToSomeday || pending.targetKind != .project || pending.targetRef != projectRef {
+      let operations = [
+        OperationProposal(op: .retract, targetRef: pending.ref, confidence: 1),
+        OperationProposal(op: .moveToSomeday, targetRef: projectRef, confidence: 1)
+      ]
+      return DeterministicPreflightMatch(
+        reason: "pendingConfirmationReplacement",
+        operations: operations,
+        reply: "Updated the staged decision.",
+        flowSignal: .stay,
+        eventMetadata: [
+          "reason": "pendingConfirmationReplacement",
+          "targetRefs": operations.compactMap(\.targetRef).joined(separator: ",")
+        ]
+      )
+    }
+
+    if let currentTaskRef = context.focus.tasks.first?.ref,
+       let pending = pendingTaskReplacement,
+       shouldDeterministicallyDropCurrentTask(normalized, context: context),
        pending.kind != .dropTask {
       let operations = [
         OperationProposal(op: .retract, targetRef: pending.ref, confidence: 1),
@@ -1750,8 +2733,10 @@ public actor ReviewEngine {
       )
     }
 
-    if shouldDeterministicallyMoveToSomeday(normalized, context: context),
-       pending.kind != .moveToSomeday {
+    if let currentTaskRef = context.focus.tasks.first?.ref,
+       let pending = pendingTaskReplacement,
+       shouldDeterministicallyMoveToSomeday(normalized, context: context),
+       pending.kind != .moveToSomeday || pending.targetKind != .task || pending.targetRef != currentTaskRef {
       let operations = [
         OperationProposal(op: .retract, targetRef: pending.ref, confidence: 1),
         OperationProposal(op: .moveToSomeday, targetRef: currentTaskRef, confidence: 1)
@@ -1769,6 +2754,606 @@ public actor ReviewEngine {
     }
 
     return nil
+  }
+
+  private func shouldDeterministicallyDropPendingProject(_ normalized: String) -> Bool {
+    if shouldDeterministicallyDropProject(normalized) {
+      return true
+    }
+    guard !containsDropNegation(normalized) else {
+      return false
+    }
+    return containsAnyNormalizedPhrase(
+      [
+        "drop it",
+        "drop this",
+        "drop that",
+        "delete it",
+        "delete this",
+        "delete that",
+        "remove it",
+        "remove this",
+        "remove that",
+        "get rid of it",
+        "get rid of this",
+        "get rid of that",
+        "abandon it",
+        "abandon this",
+        "abandon that"
+      ],
+      in: normalized
+    )
+  }
+
+  private func shouldDeterministicallyDropProject(_ normalized: String) -> Bool {
+    guard !containsDropNegation(normalized) else {
+      return false
+    }
+    return containsAnyNormalizedPhrase(
+      [
+        "drop project",
+        "drop the project",
+        "drop this project",
+        "drop that project",
+        "drop current project",
+        "drop the current project",
+        "delete project",
+        "delete the project",
+        "delete this project",
+        "delete that project",
+        "delete current project",
+        "delete the current project",
+        "remove project",
+        "remove the project",
+        "remove this project",
+        "remove that project",
+        "remove current project",
+        "remove the current project",
+        "get rid of project",
+        "get rid of the project",
+        "get rid of this project",
+        "get rid of that project",
+        "get rid of current project",
+        "get rid of the current project",
+        "abandon project",
+        "abandon the project",
+        "abandon this project",
+        "abandon that project",
+        "abandon current project",
+        "abandon the current project",
+        "project should be dropped",
+        "project should be deleted",
+        "project should be removed",
+        "project should be abandoned",
+        "project needs to be dropped",
+        "project needs to be deleted",
+        "project needs to be removed",
+        "project needs to be abandoned"
+      ],
+      in: normalized
+    )
+  }
+
+  private func utteranceExplicitlyTargetsProjectReplacement(_ normalized: String) -> Bool {
+    if shouldDeterministicallyDropProject(normalized) {
+      return true
+    }
+    if projectMentionTargetsPronounDrop(normalized) {
+      return true
+    }
+
+    return containsAnyNormalizedPhrase(
+      [
+        "project drop it",
+        "project drop this",
+        "project drop that",
+        "project delete it",
+        "project delete this",
+        "project delete that",
+        "project remove it",
+        "project remove this",
+        "project remove that",
+        "project get rid of it",
+        "project get rid of this",
+        "project get rid of that",
+        "project abandon it",
+        "project abandon this",
+        "project abandon that",
+        "move project to someday",
+        "move the project to someday",
+        "move this project to someday",
+        "move that project to someday",
+        "put project on someday",
+        "put the project on someday",
+        "put this project on someday",
+        "put that project on someday",
+        "park project",
+        "park the project",
+        "park this project",
+        "park that project",
+        "shelve project",
+        "shelve the project",
+        "shelve this project",
+        "shelve that project"
+      ],
+      in: normalized
+    )
+  }
+
+  private func projectMentionTargetsPronounDrop(_ normalized: String) -> Bool {
+    guard containsNonNegatedPronounDrop(normalized) else {
+      return false
+    }
+    let words = normalized.split(separator: " ").map(String.init)
+    let pronounDropPhrases = [
+      ["drop", "it"],
+      ["drop", "this"],
+      ["drop", "that"],
+      ["delete", "it"],
+      ["delete", "this"],
+      ["delete", "that"],
+      ["remove", "it"],
+      ["remove", "this"],
+      ["remove", "that"],
+      ["get", "rid", "of", "it"],
+      ["get", "rid", "of", "this"],
+      ["get", "rid", "of", "that"],
+      ["abandon", "it"],
+      ["abandon", "this"],
+      ["abandon", "that"]
+    ]
+    for index in words.indices where pronounDropPhrases.contains(where: { wordsMatch($0, in: words, at: index) }) {
+      let prefix = words[..<index]
+      guard prefix.contains("project") else {
+        continue
+      }
+      if prefix.contains("task")
+        || prefix.contains("action")
+        || prefix.contains("actions")
+        || prefix.contains("item")
+        || prefix.contains("items") {
+        continue
+      }
+      return true
+    }
+    return false
+  }
+
+  private func containsDropNegation(_ normalized: String) -> Bool {
+    if containsAnyNormalizedPhrase(
+      [
+        "not drop",
+        "not dropped",
+        "not delete",
+        "not deleted",
+        "not remove",
+        "not removed",
+        "not to drop",
+        "not to delete",
+        "not to remove",
+        "not to get rid",
+        "not to abandon",
+        "not get rid",
+        "not abandon",
+        "not abandoned",
+        "dont drop",
+        "dont delete",
+        "dont remove",
+        "dont get rid",
+        "dont abandon",
+        "do not drop",
+        "do not delete",
+        "do not remove",
+        "do not get rid",
+        "do not abandon",
+        "never drop",
+        "never delete",
+        "never remove",
+        "never get rid",
+        "never abandon",
+        "wont drop",
+        "wont delete",
+        "wont remove",
+        "wont get rid",
+        "wont abandon",
+        "shouldnt drop",
+        "shouldnt delete",
+        "shouldnt remove",
+        "shouldnt get rid",
+        "shouldnt abandon",
+        "should not drop",
+        "should not delete",
+        "should not remove",
+        "should not get rid",
+        "should not abandon",
+        "will not drop",
+        "will not delete",
+        "will not remove",
+        "will not get rid",
+        "will not abandon",
+        "cant drop",
+        "cant delete",
+        "cant remove",
+        "cant get rid",
+        "cant abandon",
+        "cannot drop",
+        "cannot delete",
+        "cannot remove",
+        "cannot get rid",
+        "cannot abandon",
+        "isnt dropped",
+        "isnt deleted",
+        "isnt removed",
+        "isnt abandoned",
+        "is not dropped",
+        "is not deleted",
+        "is not removed",
+        "is not abandoned"
+      ],
+      in: normalized
+    ) {
+      return true
+    }
+
+    let destructivePhrases = [
+      "drop",
+      "delete",
+      "remove",
+      "get rid",
+      "abandon"
+    ]
+    let destructivePhraseWords = [
+      ["drop"],
+      ["dropped"],
+      ["delete"],
+      ["deleted"],
+      ["remove"],
+      ["removed"],
+      ["get", "rid"],
+      ["abandon"],
+      ["abandoned"]
+    ]
+    if containsNegatedThoughtDestructiveIntent(
+      normalized,
+      destructivePhraseWords: destructivePhraseWords
+    ) {
+      return true
+    }
+
+    let negatedIntentPrefixes = [
+      "didnt say",
+      "didnt say to",
+      "did not say",
+      "did not say to",
+      "never said",
+      "never said to",
+      "never say",
+      "never say to",
+      "havent said",
+      "havent said to",
+      "have not said",
+      "have not said to",
+      "hasnt said",
+      "hasnt said to",
+      "has not said",
+      "has not said to",
+      "not saying",
+      "not saying to",
+      "not asking to",
+      "not telling you to",
+      "dont want to",
+      "do not want to",
+      "didnt want to",
+      "did not want to",
+      "dont mean to",
+      "do not mean to",
+      "didnt mean to",
+      "did not mean to",
+      "dont need to",
+      "do not need to",
+      "didnt need to",
+      "did not need to",
+      "dont think we should",
+      "do not think we should",
+      "dont think should",
+      "do not think should",
+      "dont think we need to",
+      "do not think we need to",
+      "dont think need to",
+      "do not think need to"
+    ]
+    for prefix in negatedIntentPrefixes {
+      for destructivePhrase in destructivePhrases {
+        if containsNormalizedPhrase("\(prefix) \(destructivePhrase)", in: normalized) {
+          return true
+        }
+      }
+    }
+
+    return false
+  }
+
+  private func containsNegatedThoughtDestructiveIntent(
+    _ normalized: String,
+    destructivePhraseWords: [[String]]
+  ) -> Bool {
+    let words = normalized.split(separator: " ").map(String.init)
+    let thoughtStarters = [
+      ["dont", "think"],
+      ["do", "not", "think"],
+      ["didnt", "think"],
+      ["did", "not", "think"]
+    ]
+    let modalPhrases = [
+      ["should"],
+      ["need", "to"],
+      ["needs", "to"],
+      ["want", "to"],
+      ["mean", "to"]
+    ]
+
+    for index in words.indices {
+      guard let thoughtStarter = thoughtStarters.first(where: { wordsMatch($0, in: words, at: index) }) else {
+        continue
+      }
+      let afterThought = index + thoughtStarter.count
+      let modalSearchEnd = min(words.count, afterThought + 5)
+      guard afterThought < modalSearchEnd else {
+        continue
+      }
+      for modalIndex in afterThought..<modalSearchEnd {
+        for modalPhrase in modalPhrases where wordsMatch(modalPhrase, in: words, at: modalIndex) {
+          let afterModal = modalIndex + modalPhrase.count
+          let destructiveSearchEnd = min(words.count, afterModal + 4)
+          guard afterModal < destructiveSearchEnd else {
+            continue
+          }
+          for destructiveIndex in afterModal..<destructiveSearchEnd
+          where destructivePhraseWords.contains(where: { wordsMatch($0, in: words, at: destructiveIndex) }) {
+            return true
+          }
+        }
+      }
+    }
+    return false
+  }
+
+  private func wordsMatch(_ pattern: [String], in words: [String], at index: Int) -> Bool {
+    guard index >= 0, index + pattern.count <= words.count else {
+      return false
+    }
+    for offset in pattern.indices where words[index + offset] != pattern[offset] {
+      return false
+    }
+    return true
+  }
+
+  private func utteranceExplicitlyTargetsTaskReplacement(_ normalized: String) -> Bool {
+    if containsAnyNormalizedPhrase(
+      [
+        "task drop it",
+        "task drop this",
+        "task drop that",
+        "task delete it",
+        "task delete this",
+        "task delete that",
+        "task remove it",
+        "task remove this",
+        "task remove that",
+        "task get rid of it",
+        "task get rid of this",
+        "task get rid of that",
+        "task abandon it",
+        "task abandon this",
+        "task abandon that",
+        "action drop it",
+        "action drop this",
+        "action drop that",
+        "action delete it",
+        "action delete this",
+        "action delete that",
+        "action remove it",
+        "action remove this",
+        "action remove that",
+        "action get rid of it",
+        "action get rid of this",
+        "action get rid of that",
+        "action abandon it",
+        "action abandon this",
+        "action abandon that",
+        "action item drop it",
+        "action item drop this",
+        "action item drop that",
+        "next action drop it",
+        "next action drop this",
+        "next action drop that"
+      ],
+      in: normalized
+    ) {
+      return true
+    }
+
+    if containsAnyNormalizedPhrase(["project s next action", "project s action item"], in: normalized),
+       containsAny(["drop", "delete", "remove", "get rid", "abandon", "someday"], in: normalized) {
+      return true
+    }
+
+    if containsAnyNormalizedPhrase(
+      [
+        "drop next action",
+        "drop the next action",
+        "drop this next action",
+        "drop that next action",
+        "drop current next action",
+        "drop action item",
+        "drop the action item",
+        "drop this action item",
+        "drop that action item",
+        "delete next action",
+        "delete the next action",
+        "delete this next action",
+        "delete that next action",
+        "delete current next action",
+        "delete action item",
+        "delete the action item",
+        "delete this action item",
+        "delete that action item",
+        "remove next action",
+        "remove the next action",
+        "remove this next action",
+        "remove that next action",
+        "remove current next action",
+        "remove action item",
+        "remove the action item",
+        "remove this action item",
+        "remove that action item",
+        "get rid of next action",
+        "get rid of the next action",
+        "get rid of this next action",
+        "get rid of that next action",
+        "get rid of action item",
+        "get rid of the action item",
+        "get rid of this action item",
+        "get rid of that action item",
+        "abandon next action",
+        "abandon the next action",
+        "abandon this next action",
+        "abandon that next action",
+        "abandon action item",
+        "abandon the action item",
+        "abandon this action item",
+        "abandon that action item"
+      ],
+      in: normalized
+    ) {
+      return true
+    }
+
+    if containsAnyNormalizedPhrase(
+      [
+        "park task",
+        "park the task",
+        "park this task",
+        "park that task",
+        "park action",
+        "park the action",
+        "park this action",
+        "park that action",
+        "shelve task",
+        "shelve the task",
+        "shelve this task",
+        "shelve that task",
+        "shelve action",
+        "shelve the action",
+        "shelve this action",
+        "shelve that action"
+      ],
+      in: normalized
+    ) {
+      return true
+    }
+
+    if containsAnyNormalizedPhrase(
+      [
+        "move next action",
+        "move the next action",
+        "move this next action",
+        "move that next action",
+        "move current next action",
+        "move task",
+        "move the task",
+        "move this task",
+        "move that task",
+        "move current task",
+        "move action",
+        "move the action",
+        "move this action",
+        "move that action",
+        "move current action",
+        "move action item",
+        "move the action item",
+        "move this action item",
+        "move that action item",
+        "put task",
+        "put the task",
+        "put this task",
+        "put that task",
+        "put current task",
+        "put action",
+        "put the action",
+        "put this action",
+        "put that action",
+        "put current action",
+        "put next action",
+        "put the next action",
+        "put this next action",
+        "put that next action",
+        "put action item",
+        "put the action item",
+        "put this action item",
+        "put that action item"
+      ],
+      in: normalized
+    ),
+       containsAny(["someday", "maybe list"], in: normalized) {
+      return true
+    }
+
+    return containsAnyNormalizedPhrase(
+      [
+        "drop task",
+        "drop the task",
+        "drop this task",
+        "drop that task",
+        "drop current task",
+        "drop action",
+        "drop the action",
+        "drop this action",
+        "drop that action",
+        "drop current action",
+        "delete task",
+        "delete the task",
+        "delete this task",
+        "delete that task",
+        "delete current task",
+        "delete action",
+        "delete the action",
+        "delete this action",
+        "delete that action",
+        "delete current action",
+        "remove task",
+        "remove the task",
+        "remove this task",
+        "remove that task",
+        "remove current task",
+        "remove action",
+        "remove the action",
+        "remove this action",
+        "remove that action",
+        "remove current action",
+        "get rid of task",
+        "get rid of the task",
+        "get rid of this task",
+        "get rid of that task",
+        "get rid of current task",
+        "get rid of action",
+        "get rid of the action",
+        "get rid of this action",
+        "get rid of that action",
+        "get rid of current action",
+        "move task to someday",
+        "move the task to someday",
+        "move this task to someday",
+        "move that task to someday",
+        "move current task to someday",
+        "move action to someday",
+        "move the action to someday",
+        "move this action to someday",
+        "move that action to someday",
+        "move current action to someday"
+      ],
+      in: normalized
+    )
   }
 
   private func deterministicHoldUntilDateMatch(context: TurnContextEnvelope) -> DeterministicPreflightMatch? {
@@ -2512,7 +4097,7 @@ public actor ReviewEngine {
     var guards: [DeterministicReviewPolicyGuard] = []
 
     if shouldDeterministicallyMoveToSomeday(normalized, context: context),
-       let targetRef = context.focus.project?.ref ?? context.focus.tasks.first?.ref {
+       let targetRef = deterministicSomedayTargetRef(normalized: normalized, context: context) {
       guards.append(.moveToSomeday(targetRef: targetRef))
     }
 
@@ -2548,6 +4133,19 @@ public actor ReviewEngine {
     return guards
   }
 
+  private func deterministicSomedayTargetRef(
+    normalized: String,
+    context: TurnContextEnvelope
+  ) -> String? {
+    if utteranceExplicitlyTargetsTaskReplacement(normalized) {
+      return context.focus.tasks.first?.ref
+    }
+    if utteranceExplicitlyTargetsProjectReplacement(normalized) {
+      return context.focus.project?.ref
+    }
+    return context.focus.project?.ref ?? context.focus.tasks.first?.ref
+  }
+
   private func shouldDeterministicallyMoveToSomeday(
     _ normalized: String,
     context: TurnContextEnvelope
@@ -2558,7 +4156,57 @@ public actor ReviewEngine {
     guard !containsAny(["not someday", "not maybe", "isnt someday", "is not someday"], in: normalized) else {
       return false
     }
-    return containsAny(["someday/maybe", "someday maybe", "someday", "maybe list"], in: normalized)
+    guard !containsAnyNormalizedPhrase(
+      [
+        "not park",
+        "not to park",
+        "dont park",
+        "do not park",
+        "dont want to park",
+        "do not want to park",
+        "not shelve",
+        "not to shelve",
+        "dont shelve",
+        "do not shelve",
+        "dont want to shelve",
+        "do not want to shelve"
+      ],
+      in: normalized
+    ) else {
+      return false
+    }
+    if containsAny(["someday/maybe", "someday maybe", "someday", "maybe list"], in: normalized) {
+      return true
+    }
+    return containsAnyNormalizedPhrase(
+      [
+        "park project",
+        "park the project",
+        "park this project",
+        "park that project",
+        "park task",
+        "park the task",
+        "park this task",
+        "park that task",
+        "park action",
+        "park the action",
+        "park this action",
+        "park that action",
+        "shelve project",
+        "shelve the project",
+        "shelve this project",
+        "shelve that project",
+        "shelve task",
+        "shelve the task",
+        "shelve this task",
+        "shelve that task",
+        "shelve action",
+        "shelve the action",
+        "shelve this action",
+        "shelve that action"
+      ],
+      in: normalized
+    )
   }
 
   private func shouldDeterministicallyDropCurrentTask(
@@ -2568,23 +4216,8 @@ public actor ReviewEngine {
     guard context.focus.tasks.count == 1 else {
       return false
     }
-    return containsAny(
-      [
-        "drop it",
-        "drop this",
-        "drop that",
-        "delete it",
-        "delete this",
-        "delete that",
-        "remove it",
-        "remove this",
-        "remove that",
-        "get rid of it",
-        "get rid of this",
-        "get rid of that"
-      ],
-      in: normalized
-    )
+    return containsNonNegatedPronounDrop(normalized)
+      || utteranceExplicitlyTargetsTaskDropReplacement(normalized)
   }
 
   private func deterministicDueDate(
@@ -3089,16 +4722,19 @@ public actor ReviewEngine {
     _ result: EditExtractionResult,
     context: TurnContextEnvelope,
     attributionSource: OperationAttributionSource = .brain,
-    attributionReason: String? = nil
+    attributionReason: String? = nil,
+    applyNormalization: Bool = true,
+    allowConfirmationBypass: Bool = false
   ) -> AppliedProposals {
     var refs: [String] = []
     var operations: [OperationKind] = []
     var attributions: [OperationAttribution] = []
     var confirmationBypassedRefs: [String] = []
     var clarification: String?
-    var handledRetract = false
+    var handledUntargetedRetract = false
+    var acceptedStagedRefs: [String] = []
     var workingContext = context
-    for rawProposal in result.operations {
+    proposalLoop: for rawProposal in result.operations {
       let confidenceAdjustedProposal = proposalByApplyingASRConfidence(rawProposal, in: workingContext)
       appendEvent("operation.proposed", metadata: proposalEventMetadata(confidenceAdjustedProposal))
       if confidenceAdjustedProposal != rawProposal {
@@ -3107,14 +4743,18 @@ public actor ReviewEngine {
           metadata: proposalEventMetadata(confidenceAdjustedProposal, original: rawProposal)
         )
       }
-      let datedProposal = RelativeDateResolver.resolving(confidenceAdjustedProposal, in: workingContext)
+      let datedProposal = applyNormalization
+        ? RelativeDateResolver.resolving(confidenceAdjustedProposal, in: workingContext)
+        : confidenceAdjustedProposal
       if datedProposal != confidenceAdjustedProposal {
         appendEvent(
           "operation.relativeDateResolved",
           metadata: proposalEventMetadata(datedProposal, original: confidenceAdjustedProposal)
         )
       }
-      let proposal = normalizedProposal(datedProposal, in: workingContext)
+      let proposal = applyNormalization
+        ? normalizedProposal(datedProposal, in: workingContext)
+        : datedProposal
       if proposal != datedProposal {
         appendEvent(
           "operation.normalized",
@@ -3123,10 +4763,48 @@ public actor ReviewEngine {
       }
       switch OperationPolicy.validate(proposal, in: workingContext) {
       case .valid(let requiresConfirmation):
+        if proposal.op == .confirmPending || proposal.op == .declinePending {
+          guard let ref = applyPendingConfirmationDecision(proposal, to: &workingContext) else {
+            session.subStep = .clarifying
+            clarification = clarification ?? "Pending confirmation decision must target a pending staged operation."
+            appendEvent(
+              "operation.clarified",
+              metadata: proposalEventMetadata(
+                proposal,
+                extras: ["reason": "Pending confirmation target could not be resolved."]
+              )
+            )
+            continue
+          }
+          refs.append(ref)
+          operations.append(proposal.op)
+          attributions.append(
+            OperationAttribution(
+              op: proposal.op,
+              stagedRef: ref,
+              source: .confirmation,
+              reason: attributionReason ?? "modelOwnedPendingConfirmation"
+            )
+          )
+          appendEvent(
+            proposal.op == .confirmPending ? "operation.pendingConfirmed" : "operation.pendingDeclined",
+            metadata: proposalEventMetadata(
+              proposal,
+              extras: [
+                "stagedRef": ref,
+                "source": "proposal"
+              ]
+            )
+          )
+          continue
+        }
         if proposal.op == .retract {
-          guard !handledRetract else { continue }
-          handledRetract = true
+          if rawProposal.targetRef == nil {
+            guard !handledUntargetedRetract else { continue }
+            handledUntargetedRetract = true
+          }
           if let ref = retractTarget(for: proposal) {
+            workingContext.stagedBuffer.removeAll { $0.ref == ref }
             refs.append(ref)
             operations.append(proposal.op)
             attributions.append(
@@ -3159,14 +4837,39 @@ public actor ReviewEngine {
           }
           continue
         }
-        let ref = nextStagedRef()
         let targetRef = resolvedTargetRef(for: proposal, in: workingContext)
-        let confirmationBypassReason = self.confirmationBypassReason(
-          for: proposal,
-          requiresConfirmation: requiresConfirmation,
-          targetRef: targetRef,
-          in: workingContext
-        )
+        if let conflict = terminalTaskConflict(for: proposal, targetRef: targetRef, in: workingContext) {
+          for stagedRef in acceptedStagedRefs.reversed() {
+            rollbackSameTurnStagedOperation(
+              ref: stagedRef,
+              refs: &refs,
+              operations: &operations,
+              attributions: &attributions,
+              confirmationBypassedRefs: &confirmationBypassedRefs,
+              workingContext: &workingContext,
+              reason: "sameTurnTerminalConflict"
+            )
+          }
+          acceptedStagedRefs.removeAll()
+          session.subStep = session.stagedOperations.contains { $0.state == .pendingConfirmation }
+            ? .confirming
+            : .clarifying
+          clarification = clarification ?? conflict.message
+          appendEvent(
+            "operation.clarified",
+            metadata: proposalEventMetadata(proposal, extras: ["reason": conflict.message])
+          )
+          break proposalLoop
+        }
+        let ref = nextStagedRef()
+        let confirmationBypassReason = allowConfirmationBypass
+          ? self.confirmationBypassReason(
+            for: proposal,
+            requiresConfirmation: requiresConfirmation,
+            targetRef: targetRef,
+            in: workingContext
+          )
+          : nil
         let effectiveRequiresConfirmation = requiresConfirmation && confirmationBypassReason == nil
         let appliedTags = OperationTagPolicy.appliedTags(for: proposal, in: workingContext)
         let staged = StagedOperation(
@@ -3188,12 +4891,27 @@ public actor ReviewEngine {
           summary: summary(for: proposal),
           needsConfirmation: effectiveRequiresConfirmation,
           confidence: proposal.confidence,
-          state: effectiveRequiresConfirmation ? .pendingConfirmation : .staged
+          state: effectiveRequiresConfirmation ? .pendingConfirmation : .staged,
+          sourceFocusID: workingContext.focusSourceID,
+          sourceFocusKind: workingContext.focusSourceKind
         )
         session.stagedOperations.append(staged)
-        workingContext.stagedBuffer.append(
-          LLMStagedContext(ref: staged.ref, op: staged.kind, title: staged.summary)
+        acceptedStagedRefs.append(staged.ref)
+        let stagedContext = LLMStagedContext(
+          ref: staged.ref,
+          op: staged.kind,
+          title: staged.summary,
+          state: staged.state,
+          targetKind: staged.targetKind,
+          targetID: staged.targetID,
+          targetName: staged.targetName,
+          sourceFocusID: staged.sourceFocusID,
+          sourceFocusKind: staged.sourceFocusKind
         )
+        workingContext.stagedBuffer.append(stagedContext)
+        if let pending = LLMPendingConfirmationContext(staged: stagedContext) {
+          workingContext.pendingConfirmations.append(pending)
+        }
         refs.append(ref)
         operations.append(proposal.op)
         attributions.append(
@@ -3255,6 +4973,169 @@ public actor ReviewEngine {
       confirmationBypassedRefs: confirmationBypassedRefs,
       clarification: clarification
     )
+  }
+
+  private func terminalTaskConflict(
+    for proposal: OperationProposal,
+    targetRef: String?,
+    in context: TurnContextEnvelope
+  ) -> TerminalTaskConflict? {
+    let taskTerminalKinds: Set<OperationKind> = [.markTaskDone, .dropTask, .moveToSomeday]
+    let projectTerminalKinds: Set<OperationKind> = [.setProjectStatus, .moveToSomeday]
+    guard let targetRef else {
+      return nil
+    }
+    let targetIsTask = context.targetKind(for: targetRef) == .task
+      || session.stagedOperations.contains { operation in
+        operation.isActive
+          && operation.targetRef == targetRef
+          && taskTerminalKinds.contains(operation.kind)
+      }
+    let targetIsProject = context.targetKind(for: targetRef) == .project
+      || session.stagedOperations.contains { operation in
+        operation.isActive
+          && operation.targetRef == targetRef
+          && operation.targetKind == .project
+          && projectTerminalKinds.contains(operation.kind)
+      }
+    guard targetIsTask || targetIsProject else { return nil }
+
+    if targetIsProject,
+       let conflict = terminalProjectConflict(for: proposal, targetRef: targetRef) {
+      return conflict
+    }
+    guard targetIsTask else { return nil }
+
+    let conflicts: [(kind: OperationKind, message: String)]
+    switch proposal.op {
+    case .markTaskDone:
+      conflicts = [
+        (
+          kind: .dropTask,
+          message: "That action already has a staged drop. Retract it before marking the action complete."
+        ),
+        (
+          kind: .moveToSomeday,
+          message: "That action already has a staged Someday/Maybe move. Retract it before marking the action complete."
+        )
+      ]
+    case .dropTask:
+      conflicts = [
+        (
+          kind: .markTaskDone,
+          message: "That action already has a staged completion. Retract it before dropping the action."
+        ),
+        (
+          kind: .moveToSomeday,
+          message: "That action already has a staged Someday/Maybe move. Retract it before dropping the action."
+        )
+      ]
+    case .moveToSomeday:
+      conflicts = [
+        (
+          kind: .markTaskDone,
+          message: "That action already has a staged completion. Retract it before moving the action to Someday/Maybe."
+        ),
+        (
+          kind: .dropTask,
+          message: "That action already has a staged drop. Retract it before moving the action to Someday/Maybe."
+        )
+      ]
+    default:
+      return nil
+    }
+    for conflictCandidate in conflicts {
+      if let conflict = session.stagedOperations.first(where: { operation in
+        operation.isActive && operation.targetRef == targetRef && operation.kind == conflictCandidate.kind
+      }) {
+        return TerminalTaskConflict(message: conflictCandidate.message, conflictingRef: conflict.ref)
+      }
+    }
+    return nil
+  }
+
+  private func terminalProjectConflict(
+    for proposal: OperationProposal,
+    targetRef: String
+  ) -> TerminalTaskConflict? {
+    let conflicts: [(matches: (StagedOperation) -> Bool, message: String)]
+    switch proposal.op {
+    case .setProjectStatus where projectStatusClosesReview(proposal.status):
+      conflicts = [
+        (
+          matches: { $0.kind == .moveToSomeday },
+          message: "That project already has a staged Someday/Maybe move. Retract it before changing the project status."
+        ),
+        (
+          matches: {
+            $0.kind == .setProjectStatus
+              && self.projectStatusClosesReview($0.status)
+              && $0.status != proposal.status
+          },
+          message: "That project already has a staged status change. Retract it before changing the project status."
+        )
+      ]
+    case .moveToSomeday:
+      conflicts = [
+        (
+          matches: {
+            $0.kind == .setProjectStatus
+              && self.projectStatusClosesReview($0.status)
+          },
+          message: "That project already has a staged status change. Retract it before moving the project to Someday/Maybe."
+        )
+      ]
+    default:
+      return nil
+    }
+
+    for conflictCandidate in conflicts {
+      if let conflict = session.stagedOperations.first(where: { operation in
+        operation.isActive
+          && operation.targetRef == targetRef
+          && operation.targetKind == .project
+          && conflictCandidate.matches(operation)
+      }) {
+        return TerminalTaskConflict(message: conflictCandidate.message, conflictingRef: conflict.ref)
+      }
+    }
+    return nil
+  }
+
+  private func projectStatusClosesReview(_ status: ProjectStatus?) -> Bool {
+    status == .done || status == .dropped || status == .onHold
+  }
+
+  private func rollbackSameTurnStagedOperation(
+    ref: String,
+    refs: inout [String],
+    operations: inout [OperationKind],
+    attributions: inout [OperationAttribution],
+    confirmationBypassedRefs: inout [String],
+    workingContext: inout TurnContextEnvelope,
+    reason: String
+  ) {
+    guard let appliedIndex = refs.firstIndex(of: ref) else { return }
+    let staged = session.stagedOperations.first { $0.ref == ref }
+    refs.remove(at: appliedIndex)
+    if appliedIndex < operations.count {
+      operations.remove(at: appliedIndex)
+    }
+    attributions.removeAll { $0.stagedRef == ref }
+    confirmationBypassedRefs.removeAll { $0 == ref }
+    session.stagedOperations.removeAll { $0.ref == ref }
+    workingContext.stagedBuffer.removeAll { $0.ref == ref }
+    if let staged {
+      appendEvent(
+        "operation.rolledBack",
+        metadata: stagedOperationEventMetadata(staged, extras: ["reason": reason])
+      )
+    } else {
+      appendEvent(
+        "operation.rolledBack",
+        metadata: ["stagedRef": ref, "reason": reason]
+      )
+    }
   }
 
   private func proposalByApplyingASRConfidence(
@@ -3329,14 +5210,6 @@ public actor ReviewEngine {
   private func acceptedOperationsNeedConfirmation(_ refs: [String]) -> Bool {
     session.stagedOperations.contains { operation in
       refs.contains(operation.ref) && operation.state == .pendingConfirmation
-    }
-  }
-
-  private func acceptedProjectStatusNeedsConfirmation(_ refs: [String]) -> Bool {
-    session.stagedOperations.contains { operation in
-      refs.contains(operation.ref)
-        && operation.kind == .setProjectStatus
-        && operation.state == .pendingConfirmation
     }
   }
 
@@ -3522,7 +5395,7 @@ public actor ReviewEngine {
         proposal.targetRef = replacementTargetRef
       } else if
         context.focus.project == nil,
-        let stagedProjectRef = context.latestStagedCreateProjectRef,
+        let stagedProjectRef = context.latestStagedCreateProjectRefForCurrentFocus,
         !projectLikeTargetIsValid(proposal.targetRef, in: context)
       {
         proposal.targetRef = stagedProjectRef
@@ -3530,7 +5403,7 @@ public actor ReviewEngine {
     case .addWaitingFor:
       if
         context.focus.project == nil,
-        let stagedProjectRef = context.latestStagedCreateProjectRef,
+        let stagedProjectRef = context.latestStagedCreateProjectRefForCurrentFocus,
         !projectLikeTargetIsValid(proposal.targetRef, in: context)
       {
         proposal.targetRef = stagedProjectRef
@@ -3551,16 +5424,10 @@ public actor ReviewEngine {
     latestOperationKind: OperationKind? = nil
   ) -> Bool {
     let text = normalizedConfirmationText(utterance)
-    if containsAny(
-      [
-        "scratch that",
-        "undo that",
-        "retract that",
-        "remove that",
-        "take that back"
-      ],
-      in: text
-    ) {
+    if isNegatedConfirmationRetraction(text) || (containsConfirmationNegation(text) && containsRetractionPhrase(text)) {
+      return false
+    }
+    if containsRetractionPhrase(text) {
       return !containsAny(["first staged", "s 1", "s1"], in: text)
     }
     return utteranceRetractsNamedField(text, matching: latestOperationKind)
@@ -3647,9 +5514,10 @@ public actor ReviewEngine {
       .setDeferDate,
       .setDueDate,
       .addNote,
-      .moveToSomeday,
       .updateProjectTitle:
       return context.focus.project?.ref
+    case .moveToSomeday:
+      return context.focus.project?.ref ?? context.focus.tasks.first?.ref
     case .processInboxItem:
       return context.focus.tasks.first?.ref
     case .archiveReference:
@@ -4948,4 +6816,9 @@ private struct AppliedProposals {
   var attributions: [OperationAttribution]
   var confirmationBypassedRefs: [String]
   var clarification: String?
+}
+
+private struct TerminalTaskConflict {
+  var message: String
+  var conflictingRef: String?
 }

@@ -44,6 +44,8 @@ public struct StagedOperation: Codable, Equatable, Identifiable, Sendable {
   public var needsConfirmation: Bool
   public var confidence: Double
   public var state: StagedOperationState
+  public var sourceFocusID: String?
+  public var sourceFocusKind: FocusKind?
   public var createdAt: Date
 
   public init(
@@ -67,6 +69,8 @@ public struct StagedOperation: Codable, Equatable, Identifiable, Sendable {
     needsConfirmation: Bool,
     confidence: Double = 1.0,
     state: StagedOperationState = .staged,
+    sourceFocusID: String? = nil,
+    sourceFocusKind: FocusKind? = nil,
     createdAt: Date = Date()
   ) {
     self.id = id
@@ -89,6 +93,8 @@ public struct StagedOperation: Codable, Equatable, Identifiable, Sendable {
     self.needsConfirmation = needsConfirmation
     self.confidence = Self.clampedConfidence(confidence)
     self.state = state
+    self.sourceFocusID = sourceFocusID
+    self.sourceFocusKind = sourceFocusKind
     self.createdAt = createdAt
   }
 
@@ -113,6 +119,8 @@ public struct StagedOperation: Codable, Equatable, Identifiable, Sendable {
     case needsConfirmation
     case confidence
     case state
+    case sourceFocusID
+    case sourceFocusKind
     case createdAt
   }
 
@@ -138,6 +146,8 @@ public struct StagedOperation: Codable, Equatable, Identifiable, Sendable {
     needsConfirmation = try container.decode(Bool.self, forKey: .needsConfirmation)
     confidence = Self.clampedConfidence(try container.decodeIfPresent(Double.self, forKey: .confidence) ?? 1.0)
     state = try container.decode(StagedOperationState.self, forKey: .state)
+    sourceFocusID = try container.decodeIfPresent(String.self, forKey: .sourceFocusID)
+    sourceFocusKind = try container.decodeIfPresent(FocusKind.self, forKey: .sourceFocusKind)
     createdAt = try container.decode(Date.self, forKey: .createdAt)
   }
 
@@ -277,6 +287,10 @@ public extension StagedOperation {
       rows.append(.init(label: "Activation", value: summary))
       rows.append(.init(label: "Tags applied", value: appliedTagsDescription))
       rows.append(.init(label: "Dates changed", value: "none"))
+    case .confirmPending:
+      rows.append(.init(label: "Confirms", value: targetRef ?? "pending staged change"))
+    case .declinePending:
+      rows.append(.init(label: "Declines", value: targetRef ?? "pending staged change"))
     case .retract:
       rows.append(.init(label: "Retracts", value: targetRef ?? "latest staged change"))
     }

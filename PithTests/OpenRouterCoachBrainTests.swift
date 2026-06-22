@@ -67,7 +67,7 @@ final class OpenRouterCoachBrainTests: XCTestCase {
     XCTAssertEqual(jsonSchema["strict"] as? Bool, true)
     XCTAssertEqual(schema["additionalProperties"] as? Bool, false)
     let required = try XCTUnwrap(schema["required"] as? [String])
-    XCTAssertEqual(Set(required), Set(["operations", "clarifyingQuestion"]))
+    XCTAssertEqual(Set(required), Set(["operations", "flowSignal", "clarifyingQuestion"]))
     let properties = try XCTUnwrap(schema["properties"] as? [String: Any])
     let operations = try XCTUnwrap(properties["operations"] as? [String: Any])
     let items = try XCTUnwrap(operations["items"] as? [String: Any])
@@ -112,6 +112,38 @@ final class OpenRouterCoachBrainTests: XCTestCase {
     XCTAssertEqual(Set(try XCTUnwrap(targetRef["enum"] as? [String])), Set(["", "P1", "S1", "T1", "T2"]))
     XCTAssertEqual(Set(try XCTUnwrap(destinationRef["enum"] as? [String])), Set(["", "D1", "D2"]))
     XCTAssertEqual(Set(try XCTUnwrap(tagItems["enum"] as? [String])), Set(["Computer", "Waiting : Reply"]))
+  }
+
+  func testEditRequestHidesPendingConfirmationOperationsWhenNoPendingRowsExist() throws {
+    let brain = OpenRouterCoachBrain(
+      configuration: .init(apiKey: "test-key", spokenInstructions: "Speak", editInstructions: "Extract")
+    )
+
+    let data = try brain.makeEditRequestData(
+      context: Self.schemaContext,
+      spokenTurn: SpokenCoachTurn(spokenReply: "Staged that.", flowSignal: .stay)
+    )
+    let object = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+    let operationValues = try Self.operationEnumValues(from: object)
+
+    XCTAssertFalse(operationValues.contains(OperationKind.confirmPending.rawValue))
+    XCTAssertFalse(operationValues.contains(OperationKind.declinePending.rawValue))
+  }
+
+  func testEditRequestExposesPendingConfirmationOperationsWhenPendingRowsExist() throws {
+    let brain = OpenRouterCoachBrain(
+      configuration: .init(apiKey: "test-key", spokenInstructions: "Speak", editInstructions: "Extract")
+    )
+
+    let data = try brain.makeEditRequestData(
+      context: Self.pendingConfirmationSchemaContext,
+      spokenTurn: SpokenCoachTurn(spokenReply: "Staged that.", flowSignal: .stay)
+    )
+    let object = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+    let operationValues = try Self.operationEnumValues(from: object)
+
+    XCTAssertTrue(operationValues.contains(OperationKind.confirmPending.rawValue))
+    XCTAssertTrue(operationValues.contains(OperationKind.declinePending.rawValue))
   }
 
   func testGoldenExemplarSelectorExcludesHeldOutFixtures() throws {
@@ -532,6 +564,36 @@ final class OpenRouterCoachBrainTests: XCTestCase {
       reviewDate: Date(timeIntervalSince1970: 1_781_289_600),
       reviewDay: "Saturday"
     )
+  }
+
+  private static var pendingConfirmationSchemaContext: TurnContextEnvelope {
+    var context = schemaContext
+    context.subStep = .confirming
+    context.stagedBuffer = [
+      LLMStagedContext(
+        ref: "S1",
+        op: .dropTask,
+        title: "Drop task",
+        state: .pendingConfirmation,
+        targetKind: .task,
+        targetID: "task-1",
+        targetName: "Call Alex"
+      )
+    ]
+    context.pendingConfirmations = context.stagedBuffer.compactMap(LLMPendingConfirmationContext.init(staged:))
+    return context
+  }
+
+  private static func operationEnumValues(from object: [String: Any]) throws -> [String] {
+    let responseFormat = try XCTUnwrap(object["response_format"] as? [String: Any])
+    let jsonSchema = try XCTUnwrap(responseFormat["json_schema"] as? [String: Any])
+    let schema = try XCTUnwrap(jsonSchema["schema"] as? [String: Any])
+    let properties = try XCTUnwrap(schema["properties"] as? [String: Any])
+    let operations = try XCTUnwrap(properties["operations"] as? [String: Any])
+    let items = try XCTUnwrap(operations["items"] as? [String: Any])
+    let operationProperties = try XCTUnwrap(items["properties"] as? [String: Any])
+    let op = try XCTUnwrap(operationProperties["op"] as? [String: Any])
+    return try XCTUnwrap(op["enum"] as? [String])
   }
 
   private static func makeTempGoldenFixture(

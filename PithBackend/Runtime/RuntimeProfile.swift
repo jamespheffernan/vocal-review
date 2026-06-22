@@ -25,7 +25,7 @@ public struct RuntimeProfile: Codable, Equatable, Identifiable, Sendable {
     schemaVersion: String = "submit-turn-v1",
     timeoutSeconds: Double = 45,
     fallbackPolicy: RuntimeFallbackPolicy = .none,
-    deterministicPolicyMode: DeterministicPolicyMode = .enabled
+    deterministicPolicyMode: DeterministicPolicyMode = .disabled
   ) {
     self.id = id
     self.displayName = displayName
@@ -69,7 +69,7 @@ public struct RuntimeProfile: Codable, Equatable, Identifiable, Sendable {
     deterministicPolicyMode = try container.decodeIfPresent(
       DeterministicPolicyMode.self,
       forKey: .deterministicPolicyMode
-    ) ?? .enabled
+    ) ?? .disabled
   }
 }
 

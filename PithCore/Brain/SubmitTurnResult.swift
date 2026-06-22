@@ -57,21 +57,25 @@ public struct SpokenCoachTurn: Codable, Equatable, Sendable {
 
 public struct EditExtractionResult: Codable, Equatable, Sendable {
   public var operations: [OperationProposal]
+  public var flowSignal: FlowSignal?
   public var clarifyingQuestion: String?
   public var providerCallTraces: [ProviderCallTrace]
 
   public init(
     operations: [OperationProposal],
+    flowSignal: FlowSignal? = nil,
     clarifyingQuestion: String?,
     providerCallTraces: [ProviderCallTrace] = []
   ) {
     self.operations = operations
+    self.flowSignal = flowSignal
     self.clarifyingQuestion = clarifyingQuestion
     self.providerCallTraces = providerCallTraces
   }
 
   private enum CodingKeys: String, CodingKey {
     case operations
+    case flowSignal
     case clarifyingQuestion
     case providerCallTraces
   }
@@ -79,6 +83,7 @@ public struct EditExtractionResult: Codable, Equatable, Sendable {
   public init(from decoder: Decoder) throws {
     let container = try decoder.container(keyedBy: CodingKeys.self)
     operations = try container.decode([OperationProposal].self, forKey: .operations)
+    flowSignal = try container.decodeIfPresent(FlowSignal.self, forKey: .flowSignal)
     clarifyingQuestion = try container.decodeOptionalStringOrBlank(forKey: .clarifyingQuestion)
     providerCallTraces = try container.decodeIfPresent([ProviderCallTrace].self, forKey: .providerCallTraces) ?? []
   }
@@ -186,6 +191,7 @@ public extension LLMBrain {
     let result = try await submitTurn(context)
     return EditExtractionResult(
       operations: result.operations,
+      flowSignal: result.flowSignal,
       clarifyingQuestion: result.clarifyingQuestion,
       providerCallTraces: result.providerCallTraces
     )

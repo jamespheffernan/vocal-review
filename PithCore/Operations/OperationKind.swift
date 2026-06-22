@@ -20,6 +20,8 @@ public enum OperationKind: String, Codable, CaseIterable, Sendable {
   case addNote
   case moveToSomeday
   case activateSomeday
+  case confirmPending
+  case declinePending
   case retract
 
   public var displayName: String {
@@ -43,6 +45,8 @@ public enum OperationKind: String, Codable, CaseIterable, Sendable {
     case .addNote: "Add project note"
     case .moveToSomeday: "Move to Someday/Maybe"
     case .activateSomeday: "Activate Someday/Maybe"
+    case .confirmPending: "Confirm pending change"
+    case .declinePending: "Decline pending change"
     case .retract: "Retract"
     }
   }

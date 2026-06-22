@@ -454,7 +454,8 @@ private extension StagedOperation {
          .updateTaskTitle, .updateProjectTitle, .addNote, .archiveReference:
       return text ?? summary
     case .markTaskDone, .dropTask, .applyTags, .setProjectStatus,
-         .markProjectReviewed, .setDueDate, .setDeferDate, .moveToSomeday, .retract:
+         .markProjectReviewed, .setDueDate, .setDeferDate, .moveToSomeday,
+         .confirmPending, .declinePending, .retract:
       return targetName ?? text ?? summary
     }
   }
@@ -519,6 +520,8 @@ private extension OperationKind {
     case .addNote: "Note appended"
     case .moveToSomeday: "Moved to Someday/Maybe"
     case .activateSomeday: "Activated Someday/Maybe"
+    case .confirmPending: "Pending change confirmed"
+    case .declinePending: "Pending change declined"
     case .retract: "Retracted"
     }
   }
@@ -532,6 +535,8 @@ private extension OperationKind {
     case .setDueDate, .setDeferDate: "calendar"
     case .archiveReference, .addNote: "note.text"
     case .updateTaskTitle, .updateProjectTitle, .setProjectStatus, .activateSomeday: "pencil"
+    case .confirmPending: "checkmark.seal"
+    case .declinePending: "xmark.seal"
     case .retract: "arrow.uturn.backward"
     }
   }

@@ -188,7 +188,7 @@ public struct OmniFocusAutomationClient: OmniFocusClient, OperationApplier {
       return try await setDate(operation, keyPath: "dueDate")
     case .archiveReference, .addNote, .moveToSomeday:
       throw OmniFocusAutomationError.unsupportedOperation(operation.kind)
-    case .captureInbox, .resolveWaitingFor, .activateSomeday, .retract:
+    case .captureInbox, .resolveWaitingFor, .activateSomeday, .confirmPending, .declinePending, .retract:
       throw OmniFocusAutomationError.unsupportedOperation(operation.kind)
     }
   }

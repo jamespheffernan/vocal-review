@@ -171,6 +171,48 @@ public struct FixtureCoachBrain: LLMBrain {
         clarifyingQuestion: nil
       )
     }
+    if utterance.contains("project called redacted framed-photo plan"),
+       utterance.contains("look up the photo size") {
+      return SubmitTurnResult(
+        operations: [
+          OperationProposal(
+            op: .createProject,
+            targetRef: context.focus.tasks.first?.ref,
+            title: "Redacted framed-photo plan",
+            confidence: 0.9
+          ),
+          OperationProposal(
+            op: .createNextAction,
+            title: "Look up the photo size",
+            confidence: 0.9
+          )
+        ],
+        flowSignal: .advance,
+        spokenReply: "Project and first action are staged.",
+        clarifyingQuestion: nil
+      )
+    }
+    if utterance.contains("project called redacted gift plan"),
+       utterance.contains("first action is open the retailer site") {
+      return SubmitTurnResult(
+        operations: [
+          OperationProposal(
+            op: .createProject,
+            targetRef: context.focus.tasks.first?.ref,
+            title: "Redacted gift plan",
+            confidence: 0.9
+          ),
+          OperationProposal(
+            op: .createNextAction,
+            title: "Open the retailer site",
+            confidence: 0.9
+          )
+        ],
+        flowSignal: .advance,
+        spokenReply: "Project and first action are staged.",
+        clarifyingQuestion: nil
+      )
+    }
     if utterance == "this is a project." || utterance == "this is a project" {
       return SubmitTurnResult(
         operations: [],
@@ -347,7 +389,7 @@ public struct FixtureCoachBrain: LLMBrain {
             op: .addWaitingFor,
             targetRef: context.focus.project?.ref,
             title: "Waiting on reply from the accountant",
-            tags: ["Waiting"],
+            tags: ["Waiting on : Reply"],
             confidence: 0.9
           )
         ],
@@ -393,7 +435,65 @@ public struct FixtureCoachBrain: LLMBrain {
         clarifyingQuestion: nil
       )
     }
+    if utterance == "yes." || utterance == "yes" {
+      let pendingRefs = context.pendingConfirmations.map(\.ref)
+      if !pendingRefs.isEmpty {
+        return SubmitTurnResult(
+          operations: pendingRefs.map { ref in
+            OperationProposal(op: .confirmPending, targetRef: ref, confidence: 0.95)
+          },
+          flowSignal: .stay,
+          spokenReply: "Confirmed the pending changes.",
+          clarifyingQuestion: nil
+        )
+      }
+    }
+    if utterance == "drop it." || utterance == "drop it" {
+      if let pendingRef = context.pendingConfirmations.last?.ref {
+        return SubmitTurnResult(
+          operations: [
+            OperationProposal(op: .declinePending, targetRef: pendingRef, confidence: 0.95),
+            OperationProposal(op: .dropTask, targetRef: context.focus.tasks.first?.ref, confidence: 0.9)
+          ],
+          flowSignal: .stay,
+          spokenReply: "Ready to drop that instead.",
+          clarifyingQuestion: nil
+        )
+      }
+      return SubmitTurnResult(
+        operations: [
+          OperationProposal(op: .retract, targetRef: context.stagedBuffer.last?.ref, confidence: 0.95),
+          OperationProposal(op: .dropTask, targetRef: context.focus.tasks.first?.ref, confidence: 0.9)
+        ],
+        flowSignal: .stay,
+        spokenReply: "Ready to drop that instead.",
+        clarifyingQuestion: nil
+      )
+    }
     if utterance.contains("someday") || utterance.contains("maybe list") {
+      if utterance.contains("no, i mean") || utterance.contains("no i mean") || utterance.contains("actually") {
+        if let pendingRef = context.pendingConfirmations.last?.ref {
+          return SubmitTurnResult(
+            operations: [
+              OperationProposal(op: .declinePending, targetRef: pendingRef, confidence: 0.95),
+              OperationProposal(op: .moveToSomeday, targetRef: context.focus.tasks.first?.ref, confidence: 0.9)
+            ],
+            flowSignal: .stay,
+            spokenReply: "Ready to move that to Someday/Maybe instead.",
+            clarifyingQuestion: nil
+          )
+        }
+        return SubmitTurnResult(
+          operations: [
+            OperationProposal(op: .retract, targetRef: context.stagedBuffer.last?.ref, confidence: 0.95),
+            OperationProposal(op: .moveToSomeday, targetRef: context.focus.tasks.first?.ref, confidence: 0.9)
+          ],
+          flowSignal: .stay,
+          spokenReply: "Ready to move that to Someday/Maybe instead.",
+          clarifyingQuestion: nil
+        )
+      }
+      let flowSignal: FlowSignal = utterance.contains("i think") ? .stay : .advance
       return SubmitTurnResult(
         operations: [
           OperationProposal(
@@ -402,7 +502,7 @@ public struct FixtureCoachBrain: LLMBrain {
             confidence: 0.9
           )
         ],
-        flowSignal: .advance,
+        flowSignal: flowSignal,
         spokenReply: "Ready to move this to Someday/Maybe.",
         clarifyingQuestion: nil
       )

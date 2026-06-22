@@ -1,51 +1,79 @@
 import Foundation
 
+public struct ValidationIssue: Codable, Equatable, Sendable {
+  public var operationIndex: Int?
+  public var operation: OperationKind?
+  public var message: String
+
+  public init(
+    operationIndex: Int? = nil,
+    operation: OperationKind? = nil,
+    message: String
+  ) {
+    self.operationIndex = operationIndex
+    self.operation = operation
+    self.message = message
+  }
+}
+
 public struct TurnContextEnvelope: Codable, Equatable, Sendable {
   public var stage: ReviewStage
   public var subStep: ReviewSubStep
   public var progress: ReviewProgress
   public var focus: LLMFocusContext
+  public var focusSourceID: String?
+  public var focusSourceKind: FocusKind?
   public var availableTags: [OmniFocusTagSnapshot]
   public var routingDestinations: [LLMRoutingDestinationContext]
   public var githubRepositories: [GitHubRepositorySnapshot]
   public var stagedBuffer: [LLMStagedContext]
+  public var pendingConfirmations: [LLMPendingConfirmationContext]
   public var recentTurns: [TranscriptTurn]
   public var utterance: String
   public var asrConfidence: Double
   public var reviewDate: Date
   public var reviewDay: String
   public var signals: [ReviewSignal]
+  public var validationFeedback: [ValidationIssue]
 
   public init(
     stage: ReviewStage,
     subStep: ReviewSubStep,
     progress: ReviewProgress,
     focus: LLMFocusContext,
+    focusSourceID: String? = nil,
+    focusSourceKind: FocusKind? = nil,
     availableTags: [OmniFocusTagSnapshot] = [],
     routingDestinations: [LLMRoutingDestinationContext] = [],
     githubRepositories: [GitHubRepositorySnapshot] = [],
     stagedBuffer: [LLMStagedContext],
+    pendingConfirmations: [LLMPendingConfirmationContext]? = nil,
     recentTurns: [TranscriptTurn],
     utterance: String,
     asrConfidence: Double,
     reviewDate: Date = Date(),
     reviewDay: String? = nil,
-    signals: [ReviewSignal] = []
+    signals: [ReviewSignal] = [],
+    validationFeedback: [ValidationIssue] = []
   ) {
     self.stage = stage
     self.subStep = subStep
     self.progress = progress
     self.focus = focus
+    self.focusSourceID = focusSourceID ?? Self.inferredFocusSourceID(from: focus)
+    self.focusSourceKind = focusSourceKind ?? Self.inferredFocusSourceKind(from: focus)
     self.availableTags = availableTags
     self.routingDestinations = routingDestinations
     self.githubRepositories = githubRepositories
     self.stagedBuffer = stagedBuffer
+    self.pendingConfirmations = pendingConfirmations ?? stagedBuffer.compactMap(LLMPendingConfirmationContext.init(staged:))
     self.recentTurns = recentTurns
     self.utterance = utterance
     self.asrConfidence = asrConfidence
     self.reviewDate = reviewDate
     self.reviewDay = reviewDay ?? Self.dayName(for: reviewDate)
     self.signals = signals
+    self.validationFeedback = validationFeedback
   }
 
   private enum CodingKeys: String, CodingKey {
@@ -53,16 +81,20 @@ public struct TurnContextEnvelope: Codable, Equatable, Sendable {
     case subStep
     case progress
     case focus
+    case focusSourceID
+    case focusSourceKind
     case availableTags
     case routingDestinations
     case githubRepositories
     case stagedBuffer
+    case pendingConfirmations
     case recentTurns
     case utterance
     case asrConfidence
     case reviewDate
     case reviewDay
     case signals
+    case validationFeedback
   }
 
   public init(from decoder: Decoder) throws {
@@ -71,20 +103,59 @@ public struct TurnContextEnvelope: Codable, Equatable, Sendable {
     subStep = try container.decode(ReviewSubStep.self, forKey: .subStep)
     progress = try container.decode(ReviewProgress.self, forKey: .progress)
     focus = try container.decode(LLMFocusContext.self, forKey: .focus)
+    focusSourceID = try container.decodeIfPresent(String.self, forKey: .focusSourceID)
+      ?? Self.inferredFocusSourceID(from: focus)
+    focusSourceKind = try container.decodeIfPresent(FocusKind.self, forKey: .focusSourceKind)
+      ?? Self.inferredFocusSourceKind(from: focus)
     availableTags = try container.decodeIfPresent([OmniFocusTagSnapshot].self, forKey: .availableTags) ?? []
     routingDestinations = try container.decodeIfPresent([LLMRoutingDestinationContext].self, forKey: .routingDestinations) ?? []
     githubRepositories = try container.decodeIfPresent([GitHubRepositorySnapshot].self, forKey: .githubRepositories) ?? []
     stagedBuffer = try container.decodeIfPresent([LLMStagedContext].self, forKey: .stagedBuffer) ?? []
+    pendingConfirmations = try container.decodeIfPresent([LLMPendingConfirmationContext].self, forKey: .pendingConfirmations)
+      ?? stagedBuffer.compactMap(LLMPendingConfirmationContext.init(staged:))
     recentTurns = try container.decodeIfPresent([TranscriptTurn].self, forKey: .recentTurns) ?? []
     utterance = try container.decode(String.self, forKey: .utterance)
     asrConfidence = try container.decodeIfPresent(Double.self, forKey: .asrConfidence) ?? 1
     reviewDate = try container.decodeIfPresent(Date.self, forKey: .reviewDate) ?? Date()
     reviewDay = try container.decodeIfPresent(String.self, forKey: .reviewDay) ?? Self.dayName(for: reviewDate)
     signals = try container.decodeIfPresent([ReviewSignal].self, forKey: .signals) ?? []
+    validationFeedback = try container.decodeIfPresent([ValidationIssue].self, forKey: .validationFeedback) ?? []
   }
 
   public var signalLines: [String] {
     signals.map(\.signalLine)
+  }
+
+  public func withValidationFeedback(_ issues: [ValidationIssue]) -> TurnContextEnvelope {
+    var context = self
+    context.validationFeedback = issues
+    return context
+  }
+
+  public func pendingConfirmation(ref: String?) -> LLMPendingConfirmationContext? {
+    guard let ref else { return nil }
+    return pendingConfirmations.first(where: { $0.ref == ref })
+  }
+
+  public var latestStagedCreateProjectRefForCurrentFocus: String? {
+    guard let focusSourceID else { return nil }
+    return stagedBuffer.last(where: {
+      $0.op == .createProject && $0.sourceFocusID == focusSourceID
+    })?.ref
+  }
+
+  private static func inferredFocusSourceID(from focus: LLMFocusContext) -> String? {
+    focus.project?.id ?? focus.tasks.first?.id
+  }
+
+  private static func inferredFocusSourceKind(from focus: LLMFocusContext) -> FocusKind? {
+    if focus.project != nil {
+      return .project
+    }
+    if !focus.tasks.isEmpty {
+      return .inboxItem
+    }
+    return nil
   }
 
   private static func dayName(for date: Date) -> String {
@@ -394,4 +465,104 @@ public struct LLMStagedContext: Codable, Equatable, Sendable {
   public var ref: String
   public var op: OperationKind
   public var title: String
+  public var state: StagedOperationState
+  public var targetKind: StagedOperationTargetKind?
+  public var targetID: String?
+  public var targetName: String?
+  public var sourceFocusID: String?
+  public var sourceFocusKind: FocusKind?
+
+  public init(
+    ref: String,
+    op: OperationKind,
+    title: String,
+    state: StagedOperationState = .staged,
+    targetKind: StagedOperationTargetKind? = nil,
+    targetID: String? = nil,
+    targetName: String? = nil,
+    sourceFocusID: String? = nil,
+    sourceFocusKind: FocusKind? = nil
+  ) {
+    self.ref = ref
+    self.op = op
+    self.title = title
+    self.state = state
+    self.targetKind = targetKind
+    self.targetID = targetID
+    self.targetName = targetName
+    self.sourceFocusID = sourceFocusID
+    self.sourceFocusKind = sourceFocusKind
+  }
+
+  private enum CodingKeys: String, CodingKey {
+    case ref
+    case op
+    case title
+    case state
+    case targetKind
+    case targetID
+    case targetName
+    case sourceFocusID
+    case sourceFocusKind
+  }
+
+  public init(from decoder: Decoder) throws {
+    let container = try decoder.container(keyedBy: CodingKeys.self)
+    ref = try container.decode(String.self, forKey: .ref)
+    op = try container.decode(OperationKind.self, forKey: .op)
+    title = try container.decode(String.self, forKey: .title)
+    state = try container.decodeIfPresent(StagedOperationState.self, forKey: .state) ?? .staged
+    targetKind = try container.decodeIfPresent(StagedOperationTargetKind.self, forKey: .targetKind)
+    targetID = try container.decodeIfPresent(String.self, forKey: .targetID)
+    targetName = try container.decodeIfPresent(String.self, forKey: .targetName)
+    sourceFocusID = try container.decodeIfPresent(String.self, forKey: .sourceFocusID)
+    sourceFocusKind = try container.decodeIfPresent(FocusKind.self, forKey: .sourceFocusKind)
+  }
+}
+
+public struct LLMPendingConfirmationContext: Codable, Equatable, Sendable {
+  public var ref: String
+  public var op: OperationKind
+  public var title: String
+  public var targetKind: StagedOperationTargetKind?
+  public var targetID: String?
+  public var targetName: String?
+  public var sourceFocusID: String?
+  public var sourceFocusKind: FocusKind?
+
+  public init(
+    ref: String,
+    op: OperationKind,
+    title: String,
+    targetKind: StagedOperationTargetKind? = nil,
+    targetID: String? = nil,
+    targetName: String? = nil,
+    sourceFocusID: String? = nil,
+    sourceFocusKind: FocusKind? = nil
+  ) {
+    self.ref = ref
+    self.op = op
+    self.title = title
+    self.targetKind = targetKind
+    self.targetID = targetID
+    self.targetName = targetName
+    self.sourceFocusID = sourceFocusID
+    self.sourceFocusKind = sourceFocusKind
+  }
+
+  public init?(staged: LLMStagedContext) {
+    guard staged.state == .pendingConfirmation else {
+      return nil
+    }
+    self.init(
+      ref: staged.ref,
+      op: staged.op,
+      title: staged.title,
+      targetKind: staged.targetKind,
+      targetID: staged.targetID,
+      targetName: staged.targetName,
+      sourceFocusID: staged.sourceFocusID,
+      sourceFocusKind: staged.sourceFocusKind
+    )
+  }
 }

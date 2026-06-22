@@ -112,6 +112,8 @@ public enum SubmitTurnPrompt {
   Use only refs from context: project.ref, tasks[].ref, stagedBuffer[].ref, and routingDestinations[].ref. Never invent raw OmniFocus ids.
   Use destinationRef only for operations that route an item to a destination, especially processInboxItem. Otherwise set destinationRef=null.
   addNote targets the current project page. Use targetRef=project.ref or null, never a routingDestinations[].ref.
+  If context.validationFeedback is non-empty, repair the listed validation issue exactly once. Return corrected operations when possible. If the issue needs human input, return operations=[], flowSignal="clarify", and one clarifyingQuestion.
+  Support decline-plus-counter turns. For "no, reschedule it for Tuesday", declinePending the pending staged operation and add the requested replacement operation. Use confirmPending or declinePending only with refs from context.pendingConfirmations. Do not auto-promote a new destructive replacement; only a separate bare approval may do that.
 
   [SPOKEN STYLE]
   spokenReply is read aloud by TTS. Keep it to 1-2 sentences and about 30 words or fewer.
@@ -198,6 +200,8 @@ public enum SubmitTurnPrompt {
   addWaitingFor: create a normal OmniFocus task on the current project when someone else owns the next move; the app applies the existing Waiting tag deterministically.
   addNote: append a timestamped Obsidian note to the current project page, not an OmniFocus note. Use targetRef=project.ref or null and destinationRef=null.
   moveToSomeday: shelve the current project or Inbox capture to the Obsidian Someday/Maybe database, then drop the OmniFocus source after confirmation or explicit Inbox direction.
+  confirmPending: confirm one pending staged operation by context.pendingConfirmations ref. This changes only Pith's staged ledger and never writes externally.
+  declinePending: decline one pending staged operation by context.pendingConfirmations ref. Use this for rich corrections before adding replacement operations. Destructive replacements still require their own later confirmation.
   retract: remove a staged operation by stagedBuffer ref, or the latest staged op if the user says "scratch that" and the target is clear.
 
   [EXAMPLES]

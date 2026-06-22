@@ -79,7 +79,7 @@ public struct OpenRouterCoachBrain: CoachBrain {
     )
     return SpokenCoachTurn(
       spokenReply: response.content.trimmingCharacters(in: .whitespacesAndNewlines),
-      flowSignal: Self.inferredFlowSignal(from: context.utterance),
+      flowSignal: .stay,
       providerCallTraces: [response.trace]
     )
   }
@@ -420,6 +420,8 @@ public struct OpenRouterCoachBrain: CoachBrain {
     \(exemplarBlock)
 
     Extract only edits the user explicitly requested. Return JSON matching the schema. Use empty strings for missing optional scalar fields, not null. Use an empty array for missing tags. Do not infer status changes, review marks, or tags that are not present in context.
+    Return flowSignal from your interpretation of the full turn. Support multiple operations in one turn. For a correction like "no, reschedule it for Tuesday", declinePending the pending staged operation and add the requested replacement operation. Use confirmPending or declinePending only with refs from context.pendingConfirmations. Do not auto-promote a new destructive replacement; only a separate bare approval should do that.
+    If Context JSON contains validationFeedback, repair the listed issue exactly once by returning corrected operations. If the issue needs human input, return operations=[] with flowSignal="clarify" and one clarifyingQuestion.
     """
   }
 
@@ -440,24 +442,6 @@ public struct OpenRouterCoachBrain: CoachBrain {
     formatter.timeZone = TimeZone(secondsFromGMT: 0)
     formatter.dateFormat = "yyyy-MM-dd"
     return formatter.string(from: date)
-  }
-
-  private static func inferredFlowSignal(from utterance: String) -> FlowSignal {
-    let lowercased = utterance.lowercased()
-    if containsAny(["finish review", "wrap", "finish up", "commit gate"], in: lowercased) {
-      return .wrap
-    }
-    if containsAny(["go back", "previous project", "last project"], in: lowercased) {
-      return .goBack
-    }
-    if containsAny(["next project", "move on", "next one", "this is current", "feels current", "looks current"], in: lowercased) {
-      return .advance
-    }
-    return .stay
-  }
-
-  private static func containsAny(_ needles: [String], in haystack: String) -> Bool {
-    needles.contains { haystack.contains($0) }
   }
 
   private static func errorClass(forStatusCode statusCode: Int) -> String {
@@ -582,7 +566,7 @@ public enum CoachPromptLoader {
 
   public static let defaultEditInstructions = """
   You extract structured Pith edits from one user utterance. Return only JSON matching the supplied schema.
-  Ops use the app operation names: captureInbox, archiveReference, createNextAction, createProject, processInboxItem, markTaskDone, dropTask, updateTaskTitle, updateProjectTitle, applyTags, setProjectStatus, markProjectReviewed, setDeferDate, setDueDate, addWaitingFor, resolveWaitingFor, addNote, moveToSomeday, activateSomeday, retract.
+  Ops use the app operation names: captureInbox, archiveReference, createNextAction, createProject, processInboxItem, markTaskDone, dropTask, updateTaskTitle, updateProjectTitle, applyTags, setProjectStatus, markProjectReviewed, setDeferDate, setDueDate, addWaitingFor, resolveWaitingFor, addNote, moveToSomeday, activateSomeday, confirmPending, declinePending, retract.
   Use CONTEXT.md language: an Inbox Item is a Captured Object until clarified; a Single-Action List holds standalone one-off actions; Reference Material leaves OmniFocus for Obsidian; a Waiting-For Item uses one known Waiting Tag. Prefer the user's verbatim wording.
   The schema restricts target refs to visible or staged refs, destination refs to known routing destinations, and tags to availableTags.path. Do not emit markProjectReviewed or status changes unless the utterance explicitly asks for that status move.
   confidence is parse certainty only, from 0 to 1. The app multiplies it by STT confidence before staging.
@@ -591,6 +575,7 @@ public enum CoachPromptLoader {
   General reference from Inbox is archiveReference. Obsidian is always the reference destination; do not ask which Obsidian note, Obsidian folder, or outside-OmniFocus location should hold it.
   Someday/Maybe from Inbox is moveToSomeday with the current inbox task ref. The app writes the Obsidian Someday item before it drops the inbox capture.
   For addNote, targetRef is the current project ref or empty; destinationRef must be empty. Do not use routingDestinations refs for project-page notes.
+  For pending destructive rows, use confirmPending or declinePending with a staged ref from context.pendingConfirmations. Rich correction turns should declinePending the old row and add any replacement operation; destructive replacements still require their own later confirmation.
   Capture dates the user states. A stated date defaults to a due date. Use setDeferDate only when the phrasing means start/defer/not-before, such as "start Monday", "not until next week", "can't begin before the 10th", or "defer it to Friday". Do not invent dates.
   Dates may be empty when the user used relative language; the app resolves relative dates in code. For createNextAction or processInboxItem, put the stated due date on that operation's date field. For existing tasks or projects, use setDueDate or setDeferDate.
   If a status change includes timing language such as "until spring", "until next week", or "after the launch", include setProjectStatus and the matching setDeferDate together. For bare seasons, use the next upcoming season start unless context gives a better date: spring March 1, summer June 1, autumn September 1, winter December 1.

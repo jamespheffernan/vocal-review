@@ -15,7 +15,7 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "D7CCD8FF74E8DAF658790100"
+               BlueprintIdentifier = "593CD57C6E3EE54321226563"
                BuildableName = "Pith.app"
                BlueprintName = "Pith"
                ReferencedContainer = "container:Pith.xcodeproj">
@@ -29,7 +29,7 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "C794B4549E3AF931C00C9BE5"
+               BlueprintIdentifier = "6F634D3D1F685A5826ED2243"
                BuildableName = "PithBackend.framework"
                BlueprintName = "PithBackend"
                ReferencedContainer = "container:Pith.xcodeproj">
@@ -43,7 +43,7 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "FE6D34C2BF4D35C767E43FE8"
+               BlueprintIdentifier = "EAD1B6F2EF8CF06406BF2740"
                BuildableName = "PithCore.framework"
                BlueprintName = "PithCore"
                ReferencedContainer = "container:Pith.xcodeproj">
@@ -57,7 +57,7 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "9E7859822F11889C410F766C"
+               BlueprintIdentifier = "06774422A2F01929146691C8"
                BuildableName = "PithIntegrations.framework"
                BlueprintName = "PithIntegrations"
                ReferencedContainer = "container:Pith.xcodeproj">
@@ -71,7 +71,7 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "0A20EF31DDE2E8E1C7EB4093"
+               BlueprintIdentifier = "59A6B48279281A73EBA7F21F"
                BuildableName = "PithReplay"
                BlueprintName = "PithReplay"
                ReferencedContainer = "container:Pith.xcodeproj">
@@ -88,7 +88,7 @@
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "D7CCD8FF74E8DAF658790100"
+            BlueprintIdentifier = "593CD57C6E3EE54321226563"
             BuildableName = "Pith.app"
             BlueprintName = "Pith"
             ReferencedContainer = "container:Pith.xcodeproj">
@@ -100,7 +100,7 @@
             parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "566499C5B53FF32E3B2B397E"
+               BlueprintIdentifier = "012D62F136CFA6AA5692C9C1"
                BuildableName = "PithCoreTests.xctest"
                BlueprintName = "PithCoreTests"
                ReferencedContainer = "container:Pith.xcodeproj">
@@ -111,7 +111,7 @@
             parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "A65FF16856BF2E3B9A739889"
+               BlueprintIdentifier = "76C4C27AA35F7D72C1576A68"
                BuildableName = "PithTests.xctest"
                BlueprintName = "PithTests"
                ReferencedContainer = "container:Pith.xcodeproj">
@@ -122,7 +122,7 @@
             parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "29F5ACD69A6A25F16D2C9EF0"
+               BlueprintIdentifier = "DC06119AF8C554161374D043"
                BuildableName = "PithBackendTests.xctest"
                BlueprintName = "PithBackendTests"
                ReferencedContainer = "container:Pith.xcodeproj">
@@ -146,7 +146,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "D7CCD8FF74E8DAF658790100"
+            BlueprintIdentifier = "593CD57C6E3EE54321226563"
             BuildableName = "Pith.app"
             BlueprintName = "Pith"
             ReferencedContainer = "container:Pith.xcodeproj">
@@ -163,7 +163,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "D7CCD8FF74E8DAF658790100"
+            BlueprintIdentifier = "593CD57C6E3EE54321226563"
             BuildableName = "Pith.app"
             BlueprintName = "Pith"
             ReferencedContainer = "container:Pith.xcodeproj">

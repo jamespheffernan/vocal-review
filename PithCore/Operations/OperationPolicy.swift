@@ -23,10 +23,12 @@ public enum OperationPolicy {
         .addWaitingFor,
         .addNote,
         .moveToSomeday,
+        .confirmPending,
+        .declinePending,
         .retract
       ]
     case .getClear:
-      return [.captureInbox, .archiveReference, .createProject, .createNextAction, .processInboxItem, .markTaskDone, .dropTask, .updateTaskTitle, .updateProjectTitle, .applyTags, .addWaitingFor, .retract]
+      return [.captureInbox, .archiveReference, .createProject, .createNextAction, .processInboxItem, .markTaskDone, .dropTask, .updateTaskTitle, .updateProjectTitle, .applyTags, .addWaitingFor, .confirmPending, .declinePending, .retract]
     case .stageCommitGate, .close:
       return [.retract]
     }
@@ -41,6 +43,8 @@ public enum OperationPolicy {
     case .moveToSomeday, .activateSomeday:
       return true
     case .createProject,
+      .confirmPending,
+      .declinePending,
       .createNextAction,
       .processInboxItem,
       .archiveReference,
@@ -72,9 +76,20 @@ public enum OperationPolicy {
       return .clarify(tagClarification)
     }
     switch proposal.op {
+    case .confirmPending, .declinePending:
+      guard let ref = proposal.targetRef else {
+        return .clarify("Pending confirmation decision needs a pending staged ref.")
+      }
+      guard context.pendingConfirmation(ref: ref) != nil else {
+        return .clarify("Pending confirmation decision must target a pending staged operation.")
+      }
     case .retract:
       guard !context.stagedBuffer.isEmpty else {
         return .clarify("Nothing staged to retract.")
+      }
+      let ref = proposal.targetRef ?? context.stagedBuffer.last?.ref
+      if context.pendingConfirmation(ref: ref) != nil {
+        return .clarify("Use declinePending to decline a pending staged operation.")
       }
       if let ref = proposal.targetRef, !context.stagedBuffer.contains(where: { $0.ref == ref }) {
         return .clarify("Retract target must be a staged operation.")
@@ -83,14 +98,8 @@ public enum OperationPolicy {
       guard projectOrStagedProjectTargetIsValid(for: proposal, in: context) else {
         return .clarify("Next action needs a project target.")
       }
-      guard let nextActionText = proposal.titleIfPresent ?? proposal.textIfPresent else {
+      guard (proposal.titleIfPresent ?? proposal.textIfPresent) != nil else {
         return .clarify("Next action needs a title.")
-      }
-      if replacementLanguage(in: context.utterance) {
-        return .clarify("Which existing action should I replace?")
-      }
-      if let clarification = vagueLookupClarification(for: nextActionText) {
-        return .clarify(clarification)
       }
     case .createProject:
       guard (proposal.titleIfPresent ?? proposal.textIfPresent) != nil else {
@@ -101,7 +110,7 @@ public enum OperationPolicy {
       guard context.focus.project == nil, context.focus.tasks.count == 1, context.targetKind(for: targetRef) == .task else {
         return .clarify("Inbox processing needs the inbox item target.")
       }
-      guard let nextActionText = proposal.titleIfPresent ?? proposal.textIfPresent else {
+      guard (proposal.titleIfPresent ?? proposal.textIfPresent) != nil else {
         return .clarify("Processed inbox item needs an action title.")
       }
       guard let destinationRef = proposal.destinationRef else {
@@ -112,9 +121,6 @@ public enum OperationPolicy {
       }
       guard destinationKind == .project || destinationKind == .singleActionList else {
         return .clarify("Inbox task routing needs a project or single-action-list destination.")
-      }
-      if let clarification = vagueLookupClarification(for: nextActionText) {
-        return .clarify(clarification)
       }
     case .archiveReference:
       let targetRef = proposal.targetRef ?? context.focus.tasks.first?.ref
@@ -154,11 +160,11 @@ public enum OperationPolicy {
         return .clarify("Which OmniFocus tag should I apply?")
       }
     case .setProjectStatus:
+      guard projectTargetIsValid(for: proposal, in: context) else {
+        return .clarify("Project status needs a project target.")
+      }
       guard proposal.status != nil else {
         return .clarify("Project status operation needs a status.")
-      }
-      guard explicitStatusInstruction(for: proposal.status, utterance: context.utterance) else {
-        return .clarify("Status changes need an explicit drop, park, hold, done, or activate instruction.")
       }
     case .markProjectReviewed:
       guard projectTargetIsValid(for: proposal, in: context) else {
@@ -190,36 +196,14 @@ public enum OperationPolicy {
         return .clarify("What should I add to the reference page?")
       }
     case .moveToSomeday:
-      guard explicitMoveToSomedayInstruction(in: context.utterance) else {
-        return .clarify("Moving to Someday/Maybe needs an explicit park, shelve, or someday instruction.")
+      guard projectOrTaskTargetIsValid(for: proposal, in: context) else {
+        return .clarify("Someday/Maybe needs a task or project target.")
       }
+      break
     default:
       break
     }
     return .valid(requiresConfirmation: requiresConfirmation(proposal))
-  }
-
-  private static func explicitStatusInstruction(for status: ProjectStatus?, utterance: String) -> Bool {
-    guard let status else { return false }
-    let lowercased = utterance.lowercased()
-    switch status {
-    case .active:
-      return containsAny(["active", "activate", "reactivate", "restart", "resume"], in: lowercased)
-    case .onHold:
-      return containsAny(["on hold", "hold", "pause", "paused", "park", "not now", "until "], in: lowercased)
-    case .dropped:
-      return containsAny(["drop", "dropped", "delete", "remove", "get rid", "abandon", "not important", "no longer"], in: lowercased)
-    case .done:
-      return containsAny(["done", "complete", "completed", "finished", "ship", "shipped"], in: lowercased)
-    }
-  }
-
-  private static func explicitMoveToSomedayInstruction(in utterance: String) -> Bool {
-    containsAny(["someday", "maybe", "park", "shelve", "not now"], in: utterance.lowercased())
-  }
-
-  private static func containsAny(_ needles: [String], in haystack: String) -> Bool {
-    needles.contains { haystack.contains($0) }
   }
 
   private static func operationIsAllowed(_ operation: OperationKind, in context: TurnContextEnvelope) -> Bool {
@@ -249,71 +233,17 @@ public enum OperationPolicy {
     return context.stagedOperationKind(for: proposal.targetRef) == .createProject
   }
 
-  private static func vagueLookupClarification(for text: String) -> String? {
-    let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-    let lowercased = trimmed.lowercased()
-    let concreteLookupMarkers = [
-      " in contacts",
-      " in address book",
-      " in email",
-      " in gmail",
-      " in messages",
-      " on google",
-      " from ",
-      " ask ",
-      " search ",
-      " google "
-    ]
-    if concreteLookupMarkers.contains(where: { lowercased.contains($0) }) {
-      return nil
-    }
-    if containsAny([" on ", " at "], in: lowercased)
-      && containsAny([" website", " site"], in: lowercased) {
-      return nil
-    }
-
-    let vaguePrefixes = ["find ", "finding ", "locate ", "locating "]
-    if let prefix = vaguePrefixes.first(where: { lowercased.hasPrefix($0) }) {
-      let subject = String(trimmed.dropFirst(prefix.count))
-        .trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters))
-      guard !subject.isEmpty else {
-        return "Where will you look first?"
+  private static func projectOrTaskTargetIsValid(for proposal: OperationProposal, in context: TurnContextEnvelope) -> Bool {
+    if proposal.targetRef == nil {
+      if context.focus.project != nil && !context.focus.tasks.isEmpty {
+        return false
       }
-      return "Where will you look first for \(subject)?"
+      return context.focus.project != nil || context.focus.tasks.count == 1
     }
-
-    let weakInvestigationPrefixes = [
-      "look into ",
-      "looking into ",
-      "investigate ",
-      "investigating ",
-      "research ",
-      "researching ",
-      "explore ",
-      "exploring "
-    ]
-    guard let prefix = weakInvestigationPrefixes.first(where: { lowercased.hasPrefix($0) }) else {
-      return nil
-    }
-    let subject = String(trimmed.dropFirst(prefix.count))
-      .trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters))
-    guard !subject.isEmpty else {
-      return "What is the next concrete action?"
-    }
-    return "What is the next concrete action for \(subject)?"
+    let targetKind = context.targetKind(for: proposal.targetRef)
+    return targetKind == .project || targetKind == .task
   }
 
-  private static func replacementLanguage(in utterance: String) -> Bool {
-    let lowercased = utterance.lowercased()
-    return [
-      " instead",
-      "replace ",
-      "replacing ",
-      "rename ",
-      "make it ",
-      "make that "
-    ].contains { lowercased.contains($0) }
-  }
 }
 
 public enum OperationTagPolicy {
@@ -335,16 +265,20 @@ public enum OperationTagPolicy {
     return nil
   }
 
-  public static func appliedTags(for proposal: OperationProposal, in context: TurnContextEnvelope) -> [String] {
+  public static func normalizedTags(for proposal: OperationProposal, in context: TurnContextEnvelope) -> [String]? {
     let explicitTags = explicitTagCandidates(from: proposal)
     if proposal.op == .addWaitingFor {
-      return waitingTags(from: explicitTags, in: context)
+      let tags = waitingTags(from: explicitTags, in: context)
+      return tags.isEmpty ? proposal.tags : tags
     }
     if !explicitTags.isEmpty {
-      return deduplicated(explicitTags.compactMap { matchingTagPath(for: $0, in: context) })
+      return deduplicated(explicitTags.map { matchingTagPath(for: $0, in: context) ?? $0 })
     }
-    guard proposal.op == .createNextAction || proposal.op == .processInboxItem else { return [] }
-    return inferredTags(for: proposal, in: context)
+    return proposal.tags
+  }
+
+  public static func appliedTags(for proposal: OperationProposal, in context: TurnContextEnvelope) -> [String] {
+    normalizedTags(for: proposal, in: context) ?? []
   }
 
   private static let taggableOperations: Set<OperationKind> = [
@@ -363,38 +297,6 @@ public enum OperationTagPolicy {
         .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
         .filter { !$0.isEmpty }
     )
-  }
-
-  private static func inferredTags(for proposal: OperationProposal, in context: TurnContextEnvelope) -> [String] {
-    let text = (proposal.title ?? proposal.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !text.isEmpty else { return [] }
-    let lowercased = text.lowercased()
-    let agendaPrefixes = ["ask ", "talk to ", "tell ", "discuss with ", "review with ", "meet with "]
-    if agendaPrefixes.contains(where: { lowercased.hasPrefix($0) }), let agendaTag = agendaTagPath(in: context, matching: text) {
-      return [agendaTag]
-    }
-    if lowercased.hasPrefix("call "), let phone = exactTagPath("Phone", in: context) {
-      return [phone]
-    }
-    if lowercased.hasPrefix("email ") || lowercased.hasPrefix("send "), let email = exactTagPath("Email", in: context) {
-      return [email]
-    }
-    if lowercased.hasPrefix("search ") || lowercased.hasPrefix("look up "), let computer = exactTagPath("Computer", in: context) {
-      return [computer]
-    }
-    return []
-  }
-
-  private static func agendaTagPath(in context: TurnContextEnvelope, matching text: String) -> String? {
-    let lowercased = text.lowercased()
-    return context.availableTags
-      .filter { $0.path.hasPrefix("Agendas : ") }
-      .first { tag in lowercased.contains(tag.name.lowercased()) }?
-      .path
-  }
-
-  private static func exactTagPath(_ path: String, in context: TurnContextEnvelope) -> String? {
-    context.availableTags.first { $0.path == path }?.path
   }
 
   private static func matchingTagPath(for candidate: String, in context: TurnContextEnvelope) -> String? {

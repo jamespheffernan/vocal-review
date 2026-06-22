@@ -30,7 +30,12 @@ final class ReviewEngineTests: XCTestCase {
     let brain = FakeLLMBrain { _ in
       throw TestError.unexpectedBrainCall
     }
-    let engine = ReviewEngine(session: session, brain: brain, store: store)
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
 
     let output = try await engine.seedConversation("Guide me through my review.")
 
@@ -52,7 +57,12 @@ final class ReviewEngineTests: XCTestCase {
     let brain = FakeLLMBrain { _ in
       throw TestError.unexpectedBrainCall
     }
-    let engine = ReviewEngine(session: session, brain: brain, store: store)
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
 
     let output = try await engine.seedConversation("Guide me through my review.")
 
@@ -77,7 +87,12 @@ final class ReviewEngineTests: XCTestCase {
     let brain = FakeLLMBrain { _ in
       throw TestError.unexpectedBrainCall
     }
-    let engine = ReviewEngine(session: session, brain: brain, store: store)
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
 
     let output = try await engine.seedConversation("Guide me through my review.")
 
@@ -118,7 +133,12 @@ final class ReviewEngineTests: XCTestCase {
         clarifyingQuestion: nil
       )
     }
-    let engine = ReviewEngine(session: session, brain: brain, store: store)
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
 
     let output = try await engine.submitText("make it search gmail for the receipt under travel admin", asrConfidence: 1)
 
@@ -143,7 +163,12 @@ final class ReviewEngineTests: XCTestCase {
     let session = ReviewSession.previewStageA()
     let store = InMemorySessionStore(session: session)
     let brain = SpokenFailureThenEditBrain()
-    let engine = ReviewEngine(session: session, brain: brain, store: store)
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
 
     let output = try await engine.submitText(
       "The next action is inspect the hosted fallback path.",
@@ -256,6 +281,7 @@ final class ReviewEngineTests: XCTestCase {
             targetRef: "T1",
             destinationRef: "D1",
             title: "Search Gmail for the hotel receipt",
+            tags: ["Computer"],
             confidence: 0.9
           )
         ],
@@ -264,7 +290,12 @@ final class ReviewEngineTests: XCTestCase {
         clarifyingQuestion: nil
       )
     }
-    let engine = ReviewEngine(session: session, brain: brain, store: store)
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
 
     let output = try await engine.submitText("make it search gmail for the receipt under travel admin", asrConfidence: 1)
     let operation = try XCTUnwrap(output.snapshot.stagedOperations.first)
@@ -289,7 +320,12 @@ final class ReviewEngineTests: XCTestCase {
         clarifyingQuestion: nil
       )
     )
-    let engine = ReviewEngine(session: session, brain: brain, store: store)
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
 
     let output = try await engine.submitText("search logs for first coach reply", asrConfidence: 1)
     let callCount = await brain.callCount
@@ -317,7 +353,12 @@ final class ReviewEngineTests: XCTestCase {
         clarifyingQuestion: nil
       )
     }
-    let engine = ReviewEngine(session: session, brain: brain, store: store)
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
     let pending = try await engine.submitText("drop it", asrConfidence: 1)
 
     XCTAssertEqual(pending.flowSignal, .stay)
@@ -335,7 +376,7 @@ final class ReviewEngineTests: XCTestCase {
     )
   }
 
-  func testInlineApprovalBypassesPendingInboxDropAndAutoAdvances() async throws {
+  func testInlineApprovalDoesNotBypassPendingInboxDropConfirmation() async throws {
     let first = TaskSnapshot(id: "inbox_1", name: "market noise")
     let second = TaskSnapshot(id: "inbox_2", name: "cancel milk")
     let session = ReviewSession(stage: .projectWalk, focusObjects: [.inboxItem(first), .inboxItem(second)])
@@ -350,7 +391,12 @@ final class ReviewEngineTests: XCTestCase {
         clarifyingQuestion: nil
       )
     }
-    let engine = ReviewEngine(session: session, brain: brain, store: store)
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
 
     let output = try await engine.submitText(
       "Yeah, I don't think it's anything. Just get rid of it. You have my approval. You don't need confirmation.",
@@ -359,20 +405,20 @@ final class ReviewEngineTests: XCTestCase {
     let loaded = try await store.load(sessionID: session.id)
 
     XCTAssertEqual(output.operations, [.dropTask])
-    XCTAssertEqual(output.flowSignal, .advance)
-    XCTAssertEqual(output.snapshot.focus.tasks.first?.name, "cancel milk")
-    XCTAssertEqual(output.snapshot.stagedOperations.first?.state, .staged)
-    XCTAssertEqual(output.snapshot.stagedOperations.first?.needsConfirmation, false)
-    XCTAssertFalse(output.snapshot.stagedOperations.contains { $0.state == .pendingConfirmation })
-    XCTAssertFalse(output.spokenReply.localizedCaseInsensitiveContains("should i stage"))
+    XCTAssertEqual(output.flowSignal, .stay)
+    XCTAssertEqual(output.snapshot.focus.tasks.first?.name, "market noise")
+    XCTAssertEqual(output.snapshot.stagedOperations.first?.state, .pendingConfirmation)
+    XCTAssertEqual(output.snapshot.stagedOperations.first?.needsConfirmation, true)
+    XCTAssertTrue(output.snapshot.stagedOperations.contains { $0.state == .pendingConfirmation })
+    XCTAssertTrue(output.spokenReply.localizedCaseInsensitiveContains("should i stage"))
     XCTAssertEqual(
       output.spokenReply,
-      "Staged that for the commit gate. cancel milk. Anything to do, or just reference?"
+      "Ready to drop this task. Should I stage that?"
     )
-    XCTAssertTrue(loaded?.events.contains { $0.name == "operation.confirmationBypassed" && $0.metadata["reason"] == "inlineApproval" } == true)
+    XCTAssertFalse(loaded?.events.contains { $0.name == "operation.confirmationBypassed" } == true)
   }
 
-  func testDirectedInboxDropBypassesMiddleConfirmationAndAutoAdvances() async throws {
+  func testDirectedInboxDropRequiresMiddleConfirmation() async throws {
     let first = TaskSnapshot(id: "inbox_1", name: "stale receipt")
     let second = TaskSnapshot(id: "inbox_2", name: "book flights")
     let session = ReviewSession(stage: .projectWalk, focusObjects: [.inboxItem(first), .inboxItem(second)])
@@ -387,21 +433,26 @@ final class ReviewEngineTests: XCTestCase {
         clarifyingQuestion: nil
       )
     }
-    let engine = ReviewEngine(session: session, brain: brain, store: store)
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
 
     let output = try await engine.submitText("No, you can drop this one.", asrConfidence: 1)
     let loaded = try await store.load(sessionID: session.id)
 
     XCTAssertEqual(output.operations, [.dropTask])
-    XCTAssertEqual(output.flowSignal, .advance)
-    XCTAssertEqual(output.snapshot.focus.tasks.first?.name, "book flights")
-    XCTAssertEqual(output.snapshot.stagedOperations.first?.state, .staged)
-    XCTAssertFalse(output.snapshot.stagedOperations.contains { $0.state == .pendingConfirmation })
-    XCTAssertFalse(output.spokenReply.localizedCaseInsensitiveContains("should i stage"))
-    XCTAssertTrue(loaded?.events.contains { $0.name == "operation.confirmationBypassed" && $0.metadata["reason"] == "directInboxDrop" } == true)
+    XCTAssertEqual(output.flowSignal, .stay)
+    XCTAssertEqual(output.snapshot.focus.tasks.first?.name, "stale receipt")
+    XCTAssertEqual(output.snapshot.stagedOperations.first?.state, .pendingConfirmation)
+    XCTAssertTrue(output.snapshot.stagedOperations.contains { $0.state == .pendingConfirmation })
+    XCTAssertTrue(output.spokenReply.localizedCaseInsensitiveContains("should i stage"))
+    XCTAssertFalse(loaded?.events.contains { $0.name == "operation.confirmationBypassed" } == true)
   }
 
-  func testInboxSomedayDispositionBypassesMiddleConfirmationAndAutoAdvances() async throws {
+  func testInboxSomedayDispositionRequiresMiddleConfirmation() async throws {
     let first = TaskSnapshot(id: "inbox_1", name: "side business idea")
     let second = TaskSnapshot(id: "inbox_2", name: "order printer ink")
     let session = ReviewSession(stage: .projectWalk, focusObjects: [.inboxItem(first), .inboxItem(second)])
@@ -416,7 +467,12 @@ final class ReviewEngineTests: XCTestCase {
         clarifyingQuestion: nil
       )
     }
-    let engine = ReviewEngine(session: session, brain: brain, store: store)
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
 
     let output = try await engine.submitText(
       "Uh this is a Sunday maybe activity. Sort of a business idea.",
@@ -425,15 +481,15 @@ final class ReviewEngineTests: XCTestCase {
     let loaded = try await store.load(sessionID: session.id)
 
     XCTAssertEqual(output.operations, [.moveToSomeday])
-    XCTAssertEqual(output.flowSignal, .advance)
-    XCTAssertEqual(output.snapshot.focus.tasks.first?.name, "order printer ink")
-    XCTAssertEqual(output.snapshot.stagedOperations.first?.state, .staged)
-    XCTAssertFalse(output.snapshot.stagedOperations.contains { $0.state == .pendingConfirmation })
-    XCTAssertFalse(output.spokenReply.localizedCaseInsensitiveContains("should i stage"))
-    XCTAssertTrue(loaded?.events.contains { $0.name == "operation.confirmationBypassed" && $0.metadata["reason"] == "directInboxSomeday" } == true)
+    XCTAssertEqual(output.flowSignal, .stay)
+    XCTAssertEqual(output.snapshot.focus.tasks.first?.name, "side business idea")
+    XCTAssertEqual(output.snapshot.stagedOperations.first?.state, .pendingConfirmation)
+    XCTAssertTrue(output.snapshot.stagedOperations.contains { $0.state == .pendingConfirmation })
+    XCTAssertTrue(output.spokenReply.localizedCaseInsensitiveContains("should i stage"))
+    XCTAssertFalse(loaded?.events.contains { $0.name == "operation.confirmationBypassed" } == true)
   }
 
-  func testDirectedInboxCompletionBypassesMiddleConfirmationAndAutoAdvances() async throws {
+  func testModelRequestedInboxCompletionConfirmationIsHonored() async throws {
     let first = TaskSnapshot(id: "inbox_1", name: "Replace redacted worn items")
     let second = TaskSnapshot(id: "inbox_2", name: "Redacted app update")
     let session = ReviewSession(stage: .projectWalk, focusObjects: [.inboxItem(first), .inboxItem(second)])
@@ -448,7 +504,12 @@ final class ReviewEngineTests: XCTestCase {
         clarifyingQuestion: nil
       )
     }
-    let engine = ReviewEngine(session: session, brain: brain, store: store)
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
 
     let output = try await engine.submitText(
       "I've replaced all the worn items with clean new ones.",
@@ -457,69 +518,88 @@ final class ReviewEngineTests: XCTestCase {
     let loaded = try await store.load(sessionID: session.id)
 
     XCTAssertEqual(output.operations, [.markTaskDone])
-    XCTAssertEqual(output.flowSignal, .advance)
-    XCTAssertEqual(output.snapshot.focus.tasks.first?.name, "Redacted app update")
-    XCTAssertEqual(output.snapshot.stagedOperations.first?.state, .staged)
-    XCTAssertEqual(output.snapshot.stagedOperations.first?.needsConfirmation, false)
-    XCTAssertFalse(output.snapshot.stagedOperations.contains { $0.state == .pendingConfirmation })
-    XCTAssertFalse(output.spokenReply.localizedCaseInsensitiveContains("shall i mark"))
-    XCTAssertTrue(loaded?.events.contains { $0.name == "operation.confirmationBypassed" && $0.metadata["reason"] == "directInboxCompletion" } == true)
+    XCTAssertEqual(output.flowSignal, .stay)
+    XCTAssertEqual(output.snapshot.focus.tasks.first?.name, "Replace redacted worn items")
+    XCTAssertEqual(output.snapshot.stagedOperations.first?.state, .pendingConfirmation)
+    XCTAssertEqual(output.snapshot.stagedOperations.first?.needsConfirmation, true)
+    XCTAssertTrue(output.snapshot.stagedOperations.contains { $0.state == .pendingConfirmation })
+    XCTAssertTrue(output.spokenReply.localizedCaseInsensitiveContains("shall i mark"))
+    XCTAssertFalse(loaded?.events.contains { $0.name == "operation.confirmationBypassed" } == true)
   }
 
-  func testAhYesConfirmsPendingInboxDropWithoutBrainRoundTrip() async throws {
+  func testFillerYesDuringPendingInboxDropUsesModelConfirmPending() async throws {
     let first = TaskSnapshot(id: "inbox_1", name: "AppleCare+ Billing isue")
     let second = TaskSnapshot(id: "inbox_2", name: "Check out mlx-audio")
     let session = ReviewSession(stage: .projectWalk, focusObjects: [.inboxItem(first), .inboxItem(second)])
     let store = InMemorySessionStore(session: session)
-    let brain = FakeLLMBrain { context in
-      if context.utterance.localizedCaseInsensitiveContains("ah") {
-        XCTFail("Pending confirmation should handle filler plus yes without calling the LLM brain.")
-      }
-      return SubmitTurnResult(
-        operations: [
-          OperationProposal(op: .dropTask, targetRef: "T1", needsConfirmation: true, confidence: 0.9)
-        ],
-        flowSignal: .stay,
-        spokenReply: "Ready to drop the AppleCare billing item.",
-        clarifyingQuestion: nil
-      )
-    }
-    let engine = ReviewEngine(session: session, brain: brain, store: store)
+    let brain = SequencedCoachBrain(
+      extractionResults: [
+        EditExtractionResult(
+          operations: [
+            OperationProposal(op: .dropTask, targetRef: "T1", needsConfirmation: true, confidence: 0.9)
+          ],
+          flowSignal: .stay,
+          clarifyingQuestion: nil
+        ),
+        EditExtractionResult(
+          operations: [
+            OperationProposal(op: .confirmPending, targetRef: "S1", confidence: 0.95)
+          ],
+          flowSignal: .advance,
+          clarifyingQuestion: nil
+        )
+      ]
+    )
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
     _ = try await engine.submitText("we can drop this", asrConfidence: 1)
 
     let output = try await engine.submitText("Ah, yes.", asrConfidence: 1)
+    let extractionCallCount = await brain.extractionCallCount()
 
-    XCTAssertEqual(output.operations, [.dropTask])
+    XCTAssertEqual(extractionCallCount, 2)
+    XCTAssertEqual(output.operations, [.confirmPending])
     XCTAssertEqual(output.flowSignal, .advance)
     XCTAssertEqual(output.snapshot.focus.tasks.first?.name, "Check out mlx-audio")
     XCTAssertFalse(output.snapshot.stagedOperations.contains { $0.state == .pendingConfirmation })
     XCTAssertEqual(output.snapshot.stagedOperations.first?.state, .staged)
   }
 
-  func testRepeatedDropCommandConfirmsPendingInboxDropWithoutBrainRoundTrip() async throws {
+  func testRepeatedDropCommandDuringPendingInboxDropUsesModelConfirmPending() async throws {
     let first = TaskSnapshot(id: "inbox_1", name: "AppleCare+ Billing isue")
     let second = TaskSnapshot(id: "inbox_2", name: "Check out mlx-audio")
     let session = ReviewSession(stage: .projectWalk, focusObjects: [.inboxItem(first), .inboxItem(second)])
     let store = InMemorySessionStore(session: session)
-    let brain = FakeLLMBrain { context in
-      if context.utterance.localizedCaseInsensitiveContains("applecare plus") {
-        XCTFail("Repeated explicit drop command should confirm the pending drop without calling the LLM brain.")
-      }
-      return SubmitTurnResult(
-        operations: [
-          OperationProposal(op: .dropTask, targetRef: "T1", needsConfirmation: true, confidence: 0.9)
-        ],
-        flowSignal: .stay,
-        spokenReply: "Ready to drop the AppleCare billing item.",
-        clarifyingQuestion: nil
-      )
-    }
+    let brain = SequencedCoachBrain(
+      extractionResults: [
+        EditExtractionResult(
+          operations: [
+            OperationProposal(op: .dropTask, targetRef: "T1", needsConfirmation: true, confidence: 0.9)
+          ],
+          flowSignal: .stay,
+          clarifyingQuestion: nil
+        ),
+        EditExtractionResult(
+          operations: [
+            OperationProposal(op: .confirmPending, targetRef: "S1", confidence: 0.95)
+          ],
+          flowSignal: .advance,
+          clarifyingQuestion: nil
+        )
+      ]
+    )
     let engine = ReviewEngine(session: session, brain: brain, store: store)
     _ = try await engine.submitText("we can drop this", asrConfidence: 1)
 
     let output = try await engine.submitText("Drop the AppleCare Plus billing issue.", asrConfidence: 1)
+    let extractionCallCount = await brain.extractionCallCount()
 
-    XCTAssertEqual(output.operations, [.dropTask])
+    XCTAssertEqual(extractionCallCount, 2)
+    XCTAssertEqual(output.operations, [.confirmPending])
     XCTAssertEqual(output.flowSignal, .advance)
     XCTAssertEqual(output.snapshot.focus.tasks.first?.name, "Check out mlx-audio")
     XCTAssertFalse(output.spokenReply.localizedCaseInsensitiveContains("could not stage"))
@@ -582,12 +662,12 @@ final class ReviewEngineTests: XCTestCase {
     let loaded = try await store.load(sessionID: session.id)
 
     XCTAssertEqual(output.operations, [])
-    XCTAssertEqual(output.flowSignal, .clarify)
+    XCTAssertEqual(output.flowSignal, .stay)
     XCTAssertEqual(output.snapshot.subStep, .clarifying)
     XCTAssertTrue(output.snapshot.stagedOperations.isEmpty)
     XCTAssertEqual(
       output.spokenReply,
-      "Which GitHub repo should this issue go in? Suggestions: turfterrace-review, Pith, or FM26 Deepener."
+      "Which GitHub repo should this issue go in? Suggestions: turfterrace-review, FM26 Deepener, or Pith."
     )
     XCTAssertTrue(loaded?.events.contains { $0.name == "githubIssue.repositoryRequested" } == true)
   }
@@ -883,7 +963,13 @@ final class ReviewEngineTests: XCTestCase {
     let brain = FakeLLMBrain { _ in
       SubmitTurnResult(
         operations: [
-          OperationProposal(op: .createNextAction, targetRef: "P1", title: "Search logs for first coach reply", confidence: 0.9)
+          OperationProposal(
+            op: .createNextAction,
+            targetRef: "P1",
+            title: "Search logs for first coach reply",
+            tags: ["Computer"],
+            confidence: 0.9
+          )
         ],
         flowSignal: .stay,
         spokenReply: "Staged that.",
@@ -1269,12 +1355,13 @@ final class ReviewEngineTests: XCTestCase {
     XCTAssertEqual(output.operations, [.moveToSomeday, .createProject])
     XCTAssertEqual(output.flowSignal, .stay)
     XCTAssertEqual(output.snapshot.stage, .projectWalk)
+    XCTAssertEqual(output.snapshot.subStep, .confirming)
     XCTAssertEqual(output.snapshot.stagedOperations.map(\.kind), [.moveToSomeday, .createProject])
     XCTAssertEqual(
       output.spokenReply,
-      "Staging project reorganize your obsidian vault. Commit gate will create it. What's the next physical action for reorganize your obsidian vault?"
+      "Staging project reorganize your obsidian vault. Commit gate will create it. Ready to move this to Someday/Maybe. Should I stage that?"
     )
-    XCTAssertTrue(loaded?.events.contains { $0.name == "flow.forcedStay" } == true)
+    XCTAssertFalse(loaded?.events.contains { $0.name == "operation.confirmationBypassed" } == true)
     XCTAssertFalse(loaded?.events.contains { $0.name == "flow.autoAdvanceInboxDecision" } == true)
   }
 
@@ -1328,7 +1415,9 @@ final class ReviewEngineTests: XCTestCase {
       targetName: "Plan SendCity launch",
       targetKind: .task,
       summary: "Launch SendCity",
-      needsConfirmation: false
+      needsConfirmation: false,
+      sourceFocusID: "inbox_1",
+      sourceFocusKind: .inboxItem
     )
     let session = ReviewSession(
       stage: .stageCommitGate,
@@ -1360,7 +1449,9 @@ final class ReviewEngineTests: XCTestCase {
       targetName: "Plan SendCity launch",
       targetKind: .task,
       summary: "Launch SendCity",
-      needsConfirmation: false
+      needsConfirmation: false,
+      sourceFocusID: "inbox_1",
+      sourceFocusKind: .inboxItem
     )
     let session = ReviewSession(
       stage: .stageCommitGate,
@@ -1835,6 +1926,2714 @@ final class ReviewEngineTests: XCTestCase {
     )
   }
 
+  func testAlreadySaidYesDuringPendingProjectStatusUsesModelConfirmPending() async throws {
+    let session = ReviewSession.previewStageA()
+    let store = InMemorySessionStore(session: session)
+    let brain = SequencedCoachBrain(
+      extractionResults: [
+        EditExtractionResult(
+          operations: [
+            OperationProposal(
+              op: .setProjectStatus,
+              targetRef: "P1",
+              status: .done,
+              needsConfirmation: true,
+              confidence: 0.9
+            )
+          ],
+          flowSignal: .stay,
+          clarifyingQuestion: nil
+        ),
+        EditExtractionResult(
+          operations: [
+            OperationProposal(op: .confirmPending, targetRef: "S1", confidence: 0.95)
+          ],
+          flowSignal: .advance,
+          clarifyingQuestion: nil
+        )
+      ]
+    )
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
+    _ = try await engine.submitText("close this as done", asrConfidence: 1)
+
+    let output = try await engine.submitText("ive already said yes", asrConfidence: 1)
+    let extractionCallCount = await brain.extractionCallCount()
+
+    XCTAssertEqual(extractionCallCount, 2)
+    XCTAssertEqual(output.flowSignal, .advance)
+    XCTAssertEqual(output.operations, [.confirmPending])
+    XCTAssertEqual(output.snapshot.focus.project?.name, "Turf Review native queue and Pencil annotations")
+    XCTAssertEqual(output.snapshot.stagedOperations.first?.state, .staged)
+    XCTAssertFalse(output.snapshot.stagedOperations.contains { $0.state == .pendingConfirmation })
+  }
+
+  func testNegatedStatusPhraseDoesNotConfirmPendingProjectStatus() async throws {
+    let session = ReviewSession.previewStageA()
+    let store = InMemorySessionStore(session: session)
+    let brain = FakeLLMBrain { context in
+      if context.utterance == "it's not done yet" {
+        return SubmitTurnResult(
+          operations: [],
+          flowSignal: .stay,
+          spokenReply: "I still need a clear yes or no on the staged project status.",
+          clarifyingQuestion: nil
+        )
+      }
+      return SubmitTurnResult(
+        operations: [
+          OperationProposal(
+            op: .setProjectStatus,
+            targetRef: "P1",
+            status: .done,
+            needsConfirmation: true,
+            confidence: 0.9
+          )
+        ],
+        flowSignal: .stay,
+        spokenReply: "Ready to close this project as done.",
+        clarifyingQuestion: nil
+      )
+    }
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
+    _ = try await engine.submitText("close this as done", asrConfidence: 1)
+
+    let output = try await engine.submitText("it's not done yet", asrConfidence: 1)
+
+    XCTAssertEqual(output.operations, [])
+    XCTAssertEqual(output.flowSignal, .clarify)
+    XCTAssertEqual(output.snapshot.focus.project?.name, "Pith installed-app trust repair")
+    XCTAssertEqual(output.snapshot.stagedOperations.first?.state, .pendingConfirmation)
+    XCTAssertFalse(output.snapshot.stagedOperations.contains { $0.state == .staged })
+    XCTAssertEqual(output.snapshot.subStep, .confirming)
+  }
+
+  func testPriorConfirmationNegationsDoNotConfirmPendingProjectStatus() async throws {
+    for phrase in [
+      "I didn't say yes",
+      "I never said yes",
+      "actually I said yes instead",
+      "I said yes to the action",
+      "I said yes to the action, not the project",
+      "I said yes to the action, not to the project",
+      "I said yes to the action, not for the project",
+      "never drop the project, put it on hold",
+      "I said yesterday that this was blocked"
+    ] {
+      let session = ReviewSession.previewStageA()
+      let store = InMemorySessionStore(session: session)
+      let brain = FakeLLMBrain { context in
+        if context.utterance == phrase {
+          return SubmitTurnResult(
+            operations: [],
+            flowSignal: .stay,
+            spokenReply: "I still need a clear yes or no on the staged project status.",
+            clarifyingQuestion: nil
+          )
+        }
+        return SubmitTurnResult(
+          operations: [
+            OperationProposal(
+              op: .setProjectStatus,
+              targetRef: "P1",
+              status: .done,
+              needsConfirmation: true,
+              confidence: 0.9
+            )
+          ],
+          flowSignal: .stay,
+          spokenReply: "Ready to close this project as done.",
+          clarifyingQuestion: nil
+        )
+      }
+      let engine = ReviewEngine(
+        session: session,
+        brain: brain,
+        store: store,
+        deterministicPolicyMode: .disabled
+      )
+      _ = try await engine.submitText("close this as done", asrConfidence: 1)
+
+      let output = try await engine.submitText(phrase, asrConfidence: 1)
+
+      XCTAssertEqual(output.operations, [], phrase)
+      XCTAssertNotEqual(output.flowSignal, .advance, phrase)
+      XCTAssertEqual(output.snapshot.focus.project?.name, "Pith installed-app trust repair", phrase)
+      XCTAssertEqual(output.snapshot.stagedOperations.first?.state, .pendingConfirmation, phrase)
+      XCTAssertFalse(output.snapshot.stagedOperations.contains { $0.state == .staged }, phrase)
+      XCTAssertEqual(output.snapshot.subStep, .confirming, phrase)
+    }
+  }
+
+  func testPriorConfirmationReversalRetractsInsteadOfConfirmingPendingProjectStatus() async throws {
+    for phrase in ["I said yes but scratch that", "I said yes but cancel that"] {
+      let session = ReviewSession.previewStageA()
+      let store = InMemorySessionStore(session: session)
+      let brain = FakeLLMBrain { context in
+        if context.utterance == phrase {
+          return SubmitTurnResult(
+            operations: [
+              OperationProposal(op: .declinePending, targetRef: "S1", confidence: 0.95)
+            ],
+            flowSignal: .stay,
+            spokenReply: "Removed that from the staged changes.",
+            clarifyingQuestion: nil
+          )
+        }
+        return SubmitTurnResult(
+          operations: [
+            OperationProposal(
+              op: .setProjectStatus,
+              targetRef: "P1",
+              status: .done,
+              needsConfirmation: true,
+              confidence: 0.9
+            )
+          ],
+          flowSignal: .stay,
+          spokenReply: "Ready to close this project as done.",
+          clarifyingQuestion: nil
+        )
+      }
+      let engine = ReviewEngine(
+        session: session,
+        brain: brain,
+        store: store,
+        deterministicPolicyMode: .disabled
+      )
+      _ = try await engine.submitText("close this as done", asrConfidence: 1)
+
+      let output = try await engine.submitText(phrase, asrConfidence: 1)
+
+      XCTAssertNotEqual(output.flowSignal, .advance, phrase)
+      XCTAssertEqual(output.snapshot.focus.project?.name, "Pith installed-app trust repair", phrase)
+      XCTAssertTrue(output.snapshot.stagedOperations.isEmpty, phrase)
+      XCTAssertEqual(output.snapshot.subStep, .awaitingDecision, phrase)
+    }
+  }
+
+  func testNegatedConfirmationRetractionDoesNotRetractPendingProjectStatus() async throws {
+    for phrase in [
+      "I don't want to cancel that",
+      "do not scratch that, yes",
+      "I didn't say scratch that",
+      "I didn’t say undo that",
+      "I haven't said retract that"
+    ] {
+      let session = ReviewSession.previewStageA()
+      let store = InMemorySessionStore(session: session)
+      let brain = FakeLLMBrain { context in
+        if context.utterance == phrase {
+          return SubmitTurnResult(
+            operations: [],
+            flowSignal: .stay,
+            spokenReply: "I still need a clear yes or no on the staged project status.",
+            clarifyingQuestion: nil
+          )
+        }
+        return SubmitTurnResult(
+          operations: [
+            OperationProposal(
+              op: .setProjectStatus,
+              targetRef: "P1",
+              status: .done,
+              needsConfirmation: true,
+              confidence: 0.9
+            )
+          ],
+          flowSignal: .stay,
+          spokenReply: "Ready to close this project as done.",
+          clarifyingQuestion: nil
+        )
+      }
+      let engine = ReviewEngine(
+        session: session,
+        brain: brain,
+        store: store,
+        deterministicPolicyMode: .disabled
+      )
+      _ = try await engine.submitText("close this as done", asrConfidence: 1)
+
+      let output = try await engine.submitText(phrase, asrConfidence: 1)
+
+      XCTAssertEqual(output.operations, [], phrase)
+      XCTAssertEqual(output.flowSignal, .clarify, phrase)
+      XCTAssertEqual(output.snapshot.stagedOperations.count, 1, phrase)
+      XCTAssertEqual(output.snapshot.stagedOperations.first?.kind, .setProjectStatus, phrase)
+      XCTAssertEqual(output.snapshot.stagedOperations.first?.state, .pendingConfirmation, phrase)
+      XCTAssertEqual(output.snapshot.subStep, .confirming, phrase)
+    }
+  }
+
+  func testDropThisProjectDuringPendingProjectConfirmationTargetsProjectStatusNotTask() async throws {
+    let session = ReviewSession.previewStageA()
+    let store = InMemorySessionStore(session: session)
+    let brain = FakeLLMBrain { context in
+      if context.utterance == "drop this project." {
+        return SubmitTurnResult(
+          operations: [
+            OperationProposal(op: .declinePending, targetRef: "S2", confidence: 0.95),
+            OperationProposal(
+              op: .setProjectStatus,
+              targetRef: "P1",
+              status: .dropped,
+              needsConfirmation: true,
+              confidence: 0.9
+            )
+          ],
+          flowSignal: .stay,
+          spokenReply: "Updated the staged project decision.",
+          clarifyingQuestion: nil
+        )
+      }
+      return SubmitTurnResult(
+        operations: [
+          OperationProposal(op: .markTaskDone, targetRef: "T1", confidence: 0.9),
+          OperationProposal(
+            op: .setProjectStatus,
+            targetRef: "P1",
+            status: .done,
+            needsConfirmation: true,
+            confidence: 0.9
+          )
+        ],
+        flowSignal: .stay,
+        spokenReply: "Ready to close the action and project as done.",
+        clarifyingQuestion: nil
+      )
+    }
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
+    _ = try await engine.submitText("it's complete. let's move on", asrConfidence: 1)
+
+    let output = try await engine.submitText("drop this project.", asrConfidence: 1)
+
+    XCTAssertEqual(output.operations, [.declinePending, .setProjectStatus])
+    XCTAssertEqual(output.affectedStagedRefs.count, 2)
+    XCTAssertEqual(output.snapshot.stagedOperations[0].kind, .markTaskDone)
+    XCTAssertEqual(output.snapshot.stagedOperations[0].state, .staged)
+    let activeProjectStatuses = output.snapshot.stagedOperations.filter { operation in
+      operation.kind == .setProjectStatus && operation.targetRef == "P1"
+    }
+    XCTAssertEqual(activeProjectStatuses.count, 1)
+    let replacement = try XCTUnwrap(activeProjectStatuses.first)
+    XCTAssertEqual(replacement.kind, .setProjectStatus)
+    XCTAssertEqual(replacement.targetRef, "P1")
+    XCTAssertEqual(replacement.targetKind, .project)
+    XCTAssertEqual(replacement.status, .dropped)
+    XCTAssertEqual(replacement.state, .pendingConfirmation)
+    XCTAssertFalse(
+      output.snapshot.stagedOperations.contains { operation in
+        operation.kind == .dropTask
+          && operation.targetRef == "T1"
+          && operation.state != .retracted
+      }
+    )
+  }
+
+  func testLeadingNoProjectReplacementDuringPendingProjectConfirmationTargetsProjectStatus() async throws {
+    let session = ReviewSession.previewStageA()
+    let store = InMemorySessionStore(session: session)
+    let brain = FakeLLMBrain { context in
+      if context.utterance == "No, drop this project." {
+        return SubmitTurnResult(
+          operations: [
+            OperationProposal(op: .declinePending, targetRef: "S2", confidence: 0.95),
+            OperationProposal(
+              op: .setProjectStatus,
+              targetRef: "P1",
+              status: .dropped,
+              needsConfirmation: true,
+              confidence: 0.9
+            )
+          ],
+          flowSignal: .stay,
+          spokenReply: "Updated the staged project decision.",
+          clarifyingQuestion: nil
+        )
+      }
+      return SubmitTurnResult(
+        operations: [
+          OperationProposal(op: .markTaskDone, targetRef: "T1", confidence: 0.9),
+          OperationProposal(
+            op: .setProjectStatus,
+            targetRef: "P1",
+            status: .done,
+            needsConfirmation: true,
+            confidence: 0.9
+          )
+        ],
+        flowSignal: .stay,
+        spokenReply: "Ready to close the action and project as done.",
+        clarifyingQuestion: nil
+      )
+    }
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
+    _ = try await engine.submitText("it's complete. let's move on", asrConfidence: 1)
+
+    let output = try await engine.submitText("No, drop this project.", asrConfidence: 1)
+
+    XCTAssertEqual(output.operations, [.declinePending, .setProjectStatus])
+    let replacement = try XCTUnwrap(
+      output.snapshot.stagedOperations.first { operation in
+        operation.kind == .setProjectStatus
+          && operation.targetRef == "P1"
+          && operation.state != .retracted
+      }
+    )
+    XCTAssertEqual(replacement.targetKind, .project)
+    XCTAssertEqual(replacement.status, .dropped)
+    XCTAssertFalse(
+      output.snapshot.stagedOperations.contains { operation in
+        operation.kind == .dropTask
+          && operation.targetRef == "T1"
+          && operation.state != .retracted
+      }
+    )
+  }
+
+  func testDropItDuringPendingProjectConfirmationTargetsProjectStatusNotTask() async throws {
+    let session = ReviewSession.previewStageA()
+    let store = InMemorySessionStore(session: session)
+    let brain = FakeLLMBrain { context in
+      if context.utterance == "drop it" {
+        return SubmitTurnResult(
+          operations: [
+            OperationProposal(op: .declinePending, targetRef: "S2", confidence: 0.95),
+            OperationProposal(
+              op: .setProjectStatus,
+              targetRef: "P1",
+              status: .dropped,
+              needsConfirmation: true,
+              confidence: 0.9
+            )
+          ],
+          flowSignal: .stay,
+          spokenReply: "Updated the staged project decision.",
+          clarifyingQuestion: nil
+        )
+      }
+      return SubmitTurnResult(
+        operations: [
+          OperationProposal(op: .markTaskDone, targetRef: "T1", confidence: 0.9),
+          OperationProposal(
+            op: .setProjectStatus,
+            targetRef: "P1",
+            status: .done,
+            needsConfirmation: true,
+            confidence: 0.9
+          )
+        ],
+        flowSignal: .stay,
+        spokenReply: "Ready to close the action and project as done.",
+        clarifyingQuestion: nil
+      )
+    }
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
+    _ = try await engine.submitText("it's complete. let's move on", asrConfidence: 1)
+
+    let output = try await engine.submitText("drop it", asrConfidence: 1)
+
+    XCTAssertEqual(output.operations, [.declinePending, .setProjectStatus])
+    XCTAssertEqual(output.affectedStagedRefs.count, 2)
+    XCTAssertEqual(output.snapshot.stagedOperations[0].kind, .markTaskDone)
+    let activeProjectStatuses = output.snapshot.stagedOperations.filter { operation in
+      operation.kind == .setProjectStatus && operation.targetRef == "P1"
+    }
+    XCTAssertEqual(activeProjectStatuses.count, 1)
+    let replacement = try XCTUnwrap(activeProjectStatuses.first)
+    XCTAssertEqual(replacement.targetKind, .project)
+    XCTAssertEqual(replacement.status, .dropped)
+    XCTAssertEqual(replacement.state, .pendingConfirmation)
+    XCTAssertFalse(
+      output.snapshot.stagedOperations.contains { operation in
+        operation.kind == .dropTask
+          && operation.targetRef == "T1"
+          && operation.state != .retracted
+      }
+    )
+  }
+
+  func testRichPendingProjectDropUsesModelSelectedPendingProjectRef() async throws {
+    var session = ReviewSession.previewStageA()
+    if var project = session.currentFocus.project,
+       let currentTask = project.tasks.first {
+      project.tasks = [currentTask]
+      project.remainingTaskCount = 1
+      session.focusObjects[session.focusIndex] = .project(project)
+    }
+    session.subStep = .confirming
+    session.stagedOperations = [
+      StagedOperation(
+        ref: "S1",
+        kind: .setProjectStatus,
+        targetRef: "P1",
+        targetID: "p_91",
+        targetName: "Pith installed-app trust repair",
+        targetKind: .project,
+        status: .dropped,
+        summary: "Drop project",
+        needsConfirmation: true,
+        confidence: 0.9,
+        state: .pendingConfirmation
+      )
+    ]
+    let store = InMemorySessionStore(session: session)
+    let brain = SequencedCoachBrain(
+      extractionResults: [
+        EditExtractionResult(
+          operations: [
+            OperationProposal(op: .confirmPending, targetRef: "S1", confidence: 0.95)
+          ],
+          flowSignal: .stay,
+          clarifyingQuestion: nil
+        )
+      ]
+    )
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
+
+    let output = try await engine.submitText("drop this project", asrConfidence: 1)
+    let extractionCallCount = await brain.extractionCallCount()
+
+    XCTAssertEqual(extractionCallCount, 1)
+    XCTAssertEqual(output.operations, [.confirmPending])
+    XCTAssertEqual(output.affectedStagedRefs, ["S1"])
+    XCTAssertEqual(output.snapshot.stagedOperations.count, 1)
+    XCTAssertEqual(output.snapshot.stagedOperations.first?.kind, .setProjectStatus)
+    XCTAssertEqual(output.snapshot.stagedOperations.first?.targetRef, "P1")
+    XCTAssertEqual(output.snapshot.stagedOperations.first?.state, .staged)
+  }
+
+  func testNegatedPronounDropDuringPendingProjectConfirmationDoesNotStageTaskDrop() async throws {
+    for phrase in ["never drop it", "not drop it", "cannot drop it", "I didn't say drop it"] {
+      let session = ReviewSession.previewStageA()
+      let store = InMemorySessionStore(session: session)
+      let brain = FakeLLMBrain { context in
+        if context.utterance == phrase {
+          return SubmitTurnResult(
+            operations: [],
+            flowSignal: .stay,
+            spokenReply: "I still need a clear yes or no on the staged project status.",
+            clarifyingQuestion: nil
+          )
+        }
+        return SubmitTurnResult(
+          operations: [
+            OperationProposal(
+              op: .setProjectStatus,
+              targetRef: "P1",
+              status: .done,
+              needsConfirmation: true,
+              confidence: 0.9
+            )
+          ],
+          flowSignal: .stay,
+          spokenReply: "Ready to close this project as done.",
+          clarifyingQuestion: nil
+        )
+      }
+      let engine = ReviewEngine(
+        session: session,
+        brain: brain,
+        store: store,
+        deterministicPolicyMode: .disabled
+      )
+      _ = try await engine.submitText("close this as done", asrConfidence: 1)
+
+      let output = try await engine.submitText(phrase, asrConfidence: 1)
+
+      XCTAssertEqual(output.operations, [], phrase)
+      XCTAssertEqual(output.flowSignal, .clarify, phrase)
+      XCTAssertEqual(output.snapshot.stagedOperations.count, 1, phrase)
+      XCTAssertEqual(output.snapshot.stagedOperations.first?.kind, .setProjectStatus, phrase)
+      XCTAssertEqual(output.snapshot.stagedOperations.first?.targetRef, "P1", phrase)
+      XCTAssertEqual(output.snapshot.stagedOperations.first?.state, .pendingConfirmation, phrase)
+      XCTAssertFalse(
+        output.snapshot.stagedOperations.contains { operation in
+          operation.kind == .dropTask
+            && operation.targetRef == "T1"
+            && operation.state != .retracted
+        },
+        phrase
+      )
+      XCTAssertEqual(output.snapshot.subStep, .confirming, phrase)
+    }
+  }
+
+  func testNegatedDropWordingDoesNotConfirmPendingProjectDrop() async throws {
+    for phrase in [
+      "I dont think we should drop it",
+      "I dont think I need to drop it",
+      "I don't think I should drop it",
+      "I don’t think I need to drop it",
+      "I dont think this project should be dropped",
+      "I dont think this project needs to be dropped",
+      "I dont think I need to delete it",
+      "we dont need to drop it",
+      "we should not drop it",
+      "we shouldn't drop it",
+      "we shouldn’t drop it"
+    ] {
+      var session = ReviewSession.previewStageA()
+      if var project = session.currentFocus.project,
+         let currentTask = project.tasks.first {
+        project.tasks = [currentTask]
+        project.remainingTaskCount = 1
+        session.focusObjects[session.focusIndex] = .project(project)
+      }
+      session.subStep = .confirming
+      session.stagedOperations = [
+        StagedOperation(
+          ref: "S1",
+          kind: .setProjectStatus,
+          targetRef: "P1",
+          targetID: "p_91",
+          targetName: "Pith installed-app trust repair",
+          targetKind: .project,
+          status: .dropped,
+          summary: "Drop project",
+          needsConfirmation: true,
+          confidence: 0.9,
+          state: .pendingConfirmation
+        )
+      ]
+      let store = InMemorySessionStore(session: session)
+      let brain = FakeLLMBrain { context in
+        XCTAssertEqual(context.utterance, phrase)
+        return SubmitTurnResult(
+          operations: [],
+          flowSignal: .stay,
+          spokenReply: "I still need a clear yes or no on the staged project status.",
+          clarifyingQuestion: nil
+        )
+      }
+      let engine = ReviewEngine(
+        session: session,
+        brain: brain,
+        store: store,
+        deterministicPolicyMode: .disabled
+      )
+
+      let output = try await engine.submitText(phrase, asrConfidence: 1)
+
+      XCTAssertEqual(output.operations, [], phrase)
+      XCTAssertEqual(output.snapshot.stagedOperations.count, 1, phrase)
+      XCTAssertEqual(output.snapshot.stagedOperations.first?.kind, .setProjectStatus, phrase)
+      XCTAssertEqual(output.snapshot.stagedOperations.first?.targetRef, "P1", phrase)
+      XCTAssertEqual(output.snapshot.stagedOperations.first?.status, .dropped, phrase)
+      XCTAssertEqual(output.snapshot.stagedOperations.first?.state, .pendingConfirmation, phrase)
+      XCTAssertEqual(output.snapshot.subStep, .confirming, phrase)
+    }
+  }
+
+  func testDropThisProjectWithIncidentalActionTextStillTargetsProjectStatus() async throws {
+    let session = ReviewSession.previewStageA()
+    let store = InMemorySessionStore(session: session)
+    let brain = FakeLLMBrain { context in
+      if context.utterance == "drop this project, no further action" {
+        return SubmitTurnResult(
+          operations: [
+            OperationProposal(op: .declinePending, targetRef: "S2", confidence: 0.95),
+            OperationProposal(
+              op: .setProjectStatus,
+              targetRef: "P1",
+              status: .dropped,
+              needsConfirmation: true,
+              confidence: 0.9
+            )
+          ],
+          flowSignal: .stay,
+          spokenReply: "Updated the staged project decision.",
+          clarifyingQuestion: nil
+        )
+      }
+      return SubmitTurnResult(
+        operations: [
+          OperationProposal(op: .markTaskDone, targetRef: "T1", confidence: 0.9),
+          OperationProposal(
+            op: .setProjectStatus,
+            targetRef: "P1",
+            status: .done,
+            needsConfirmation: true,
+            confidence: 0.9
+          )
+        ],
+        flowSignal: .stay,
+        spokenReply: "Ready to close the action and project as done.",
+        clarifyingQuestion: nil
+      )
+    }
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
+    _ = try await engine.submitText("it's complete. let's move on", asrConfidence: 1)
+
+    let output = try await engine.submitText("drop this project, no further action", asrConfidence: 1)
+
+    XCTAssertEqual(output.operations, [.declinePending, .setProjectStatus])
+    XCTAssertEqual(output.affectedStagedRefs.count, 2)
+    let activeProjectStatuses = output.snapshot.stagedOperations.filter { operation in
+      operation.kind == .setProjectStatus && operation.targetRef == "P1"
+    }
+    XCTAssertEqual(activeProjectStatuses.count, 1)
+    let replacement = try XCTUnwrap(activeProjectStatuses.first)
+    XCTAssertEqual(replacement.targetKind, .project)
+    XCTAssertEqual(replacement.status, .dropped)
+    XCTAssertEqual(replacement.state, .pendingConfirmation)
+    XCTAssertFalse(
+      output.snapshot.stagedOperations.contains { operation in
+        operation.kind == .dropTask
+          && operation.targetRef == "T1"
+          && operation.state != .retracted
+      }
+    )
+  }
+
+  func testNegatedDescriptionDoesNotBlockPendingProjectDropReplacement() async throws {
+    for phrase in ["this is not needed, drop it", "not important, drop this project"] {
+      let session = ReviewSession.previewStageA()
+      let store = InMemorySessionStore(session: session)
+      let brain = FakeLLMBrain { context in
+        if context.utterance == phrase {
+          return SubmitTurnResult(
+            operations: [
+              OperationProposal(op: .declinePending, targetRef: "S1", confidence: 0.95),
+              OperationProposal(
+                op: .setProjectStatus,
+                targetRef: "P1",
+                status: .dropped,
+                needsConfirmation: true,
+                confidence: 0.9
+              )
+            ],
+            flowSignal: .stay,
+            spokenReply: "Updated the staged project decision.",
+            clarifyingQuestion: nil
+          )
+        }
+        return SubmitTurnResult(
+          operations: [
+            OperationProposal(
+              op: .setProjectStatus,
+              targetRef: "P1",
+              status: .done,
+              needsConfirmation: true,
+              confidence: 0.9
+            )
+          ],
+          flowSignal: .stay,
+          spokenReply: "Ready to close this project as done.",
+          clarifyingQuestion: nil
+        )
+      }
+      let engine = ReviewEngine(
+        session: session,
+        brain: brain,
+        store: store,
+        deterministicPolicyMode: .disabled
+      )
+      _ = try await engine.submitText("close this as done", asrConfidence: 1)
+
+      let output = try await engine.submitText(phrase, asrConfidence: 1)
+
+      XCTAssertEqual(output.operations, [.declinePending, .setProjectStatus], phrase)
+      XCTAssertEqual(output.affectedStagedRefs.count, 2, phrase)
+      let activeProjectStatuses = output.snapshot.stagedOperations.filter { operation in
+        operation.kind == .setProjectStatus && operation.targetRef == "P1"
+      }
+      XCTAssertEqual(activeProjectStatuses.count, 1, phrase)
+      let replacement = try XCTUnwrap(activeProjectStatuses.first, phrase)
+      XCTAssertEqual(replacement.targetKind, .project, phrase)
+      XCTAssertEqual(replacement.status, .dropped, phrase)
+      XCTAssertEqual(replacement.state, .pendingConfirmation, phrase)
+      XCTAssertFalse(
+        output.snapshot.stagedOperations.contains { operation in
+          operation.kind == .dropTask
+            && operation.targetRef == "T1"
+            && operation.state != .retracted
+        },
+        phrase
+      )
+    }
+  }
+
+  func testNextActionLanguageDuringPendingProjectConfirmationTargetsTaskDrop() async throws {
+    for phrase in [
+      "remove this next action",
+      "remove this action item",
+      "remove this next action from this project",
+      "remove this project's next action",
+      "dont keep this task, drop it",
+      "don't keep this action, drop it"
+    ] {
+      var session = ReviewSession.previewStageA()
+      if var project = session.currentFocus.project,
+         let currentTask = project.tasks.first {
+        project.tasks = [currentTask]
+        project.remainingTaskCount = 1
+        session.focusObjects[session.focusIndex] = .project(project)
+      }
+      let store = InMemorySessionStore(session: session)
+      let brain = FakeLLMBrain { context in
+        if context.utterance == phrase {
+          return SubmitTurnResult(
+            operations: [
+              OperationProposal(op: .declinePending, targetRef: "S1", confidence: 0.95),
+              OperationProposal(op: .dropTask, targetRef: "T1", needsConfirmation: true, confidence: 0.9)
+            ],
+            flowSignal: .stay,
+            spokenReply: "Updated the staged task decision.",
+            clarifyingQuestion: nil
+          )
+        }
+        return SubmitTurnResult(
+          operations: [
+            OperationProposal(
+              op: .setProjectStatus,
+              targetRef: "P1",
+              status: .done,
+              needsConfirmation: true,
+              confidence: 0.9
+            )
+          ],
+          flowSignal: .stay,
+          spokenReply: "Ready to close this project as done.",
+          clarifyingQuestion: nil
+        )
+      }
+      let engine = ReviewEngine(
+        session: session,
+        brain: brain,
+        store: store,
+        deterministicPolicyMode: .disabled
+      )
+      _ = try await engine.submitText("close this as done", asrConfidence: 1)
+
+      let output = try await engine.submitText(phrase, asrConfidence: 1)
+
+      XCTAssertEqual(output.operations, [.declinePending, .dropTask], phrase)
+      XCTAssertEqual(output.affectedStagedRefs.count, 2, phrase)
+      let activeTaskReplacements = output.snapshot.stagedOperations.filter { operation in
+        operation.kind == .dropTask
+          && operation.targetRef == "T1"
+          && operation.state != .retracted
+      }
+      XCTAssertEqual(activeTaskReplacements.count, 1, phrase)
+      let replacement = try XCTUnwrap(activeTaskReplacements.first, phrase)
+      XCTAssertEqual(replacement.targetKind, .task, phrase)
+      XCTAssertFalse(
+        output.snapshot.stagedOperations.contains { operation in
+          operation.kind == .setProjectStatus
+            && operation.targetRef == "P1"
+            && operation.status == .dropped
+            && operation.state != .retracted
+        },
+        phrase
+      )
+    }
+  }
+
+  func testExplicitProjectReplacementWinsOverIncidentalNextActionText() async throws {
+    struct Case {
+      let phrase: String
+      let expectedOperation: OperationKind
+      let expectedStatus: ProjectStatus?
+    }
+
+    for testCase in [
+      Case(
+        phrase: "drop this project, the next action is not needed",
+        expectedOperation: .setProjectStatus,
+        expectedStatus: .dropped
+      ),
+      Case(
+        phrase: "there is no next action, move this project to someday",
+        expectedOperation: .moveToSomeday,
+        expectedStatus: nil
+      )
+    ] {
+      var session = ReviewSession.previewStageA()
+      if var project = session.currentFocus.project,
+         let currentTask = project.tasks.first {
+        project.tasks = [currentTask]
+        project.remainingTaskCount = 1
+        session.focusObjects[session.focusIndex] = .project(project)
+      }
+      let store = InMemorySessionStore(session: session)
+      let brain = FakeLLMBrain { context in
+        if context.utterance == testCase.phrase {
+          return SubmitTurnResult(
+            operations: [
+              OperationProposal(op: .declinePending, targetRef: "S1", confidence: 0.95),
+              OperationProposal(
+                op: testCase.expectedOperation,
+                targetRef: "P1",
+                status: testCase.expectedStatus,
+                needsConfirmation: true,
+                confidence: 0.9
+              )
+            ],
+            flowSignal: .stay,
+            spokenReply: "Updated the staged project decision.",
+            clarifyingQuestion: nil
+          )
+        }
+        return SubmitTurnResult(
+          operations: [
+            OperationProposal(
+              op: .setProjectStatus,
+              targetRef: "P1",
+              status: .done,
+              needsConfirmation: true,
+              confidence: 0.9
+            )
+          ],
+          flowSignal: .stay,
+          spokenReply: "Ready to close this project as done.",
+          clarifyingQuestion: nil
+        )
+      }
+      let engine = ReviewEngine(
+        session: session,
+        brain: brain,
+        store: store,
+        deterministicPolicyMode: .disabled
+      )
+      _ = try await engine.submitText("close this as done", asrConfidence: 1)
+
+      let output = try await engine.submitText(testCase.phrase, asrConfidence: 1)
+
+      XCTAssertEqual(output.operations, [.declinePending, testCase.expectedOperation], testCase.phrase)
+      XCTAssertEqual(output.affectedStagedRefs.count, 2, testCase.phrase)
+      let projectReplacements = output.snapshot.stagedOperations.filter { operation in
+        operation.kind == testCase.expectedOperation
+          && operation.targetRef == "P1"
+          && operation.state != .retracted
+      }
+      XCTAssertEqual(projectReplacements.count, 1, testCase.phrase)
+      let replacement = try XCTUnwrap(projectReplacements.first, testCase.phrase)
+      XCTAssertEqual(replacement.targetKind, .project, testCase.phrase)
+      XCTAssertEqual(replacement.status, testCase.expectedStatus, testCase.phrase)
+      XCTAssertFalse(
+        output.snapshot.stagedOperations.contains { operation in
+          (operation.kind == .dropTask || operation.kind == .moveToSomeday)
+            && operation.targetRef == "T1"
+            && operation.state != .retracted
+        },
+        testCase.phrase
+      )
+    }
+  }
+
+  func testTaskCorrectionDoesNotConfirmPendingProjectDrop() async throws {
+    var session = ReviewSession.previewStageA()
+    if var project = session.currentFocus.project,
+       let currentTask = project.tasks.first {
+      project.tasks = [currentTask]
+      project.remainingTaskCount = 1
+      session.focusObjects[session.focusIndex] = .project(project)
+    }
+    let store = InMemorySessionStore(session: session)
+    let brain = FakeLLMBrain { context in
+      if context.utterance == "remove this next action from this project" {
+        return SubmitTurnResult(
+          operations: [
+            OperationProposal(op: .declinePending, targetRef: "S1", confidence: 0.95),
+            OperationProposal(op: .dropTask, targetRef: "T1", needsConfirmation: true, confidence: 0.9)
+          ],
+          flowSignal: .stay,
+          spokenReply: "Updated the staged task decision.",
+          clarifyingQuestion: nil
+        )
+      }
+      return SubmitTurnResult(
+        operations: [
+          OperationProposal(
+            op: .setProjectStatus,
+            targetRef: "P1",
+            status: .dropped,
+            needsConfirmation: true,
+            confidence: 0.9
+          )
+        ],
+        flowSignal: .stay,
+        spokenReply: "Ready to drop this project.",
+        clarifyingQuestion: nil
+      )
+    }
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
+    _ = try await engine.submitText("drop this project", asrConfidence: 1)
+
+    let output = try await engine.submitText("remove this next action from this project", asrConfidence: 1)
+
+    XCTAssertEqual(output.operations, [.declinePending, .dropTask])
+    let taskDrop = try XCTUnwrap(
+      output.snapshot.stagedOperations.first { operation in
+        operation.kind == .dropTask
+          && operation.targetRef == "T1"
+          && operation.state != .retracted
+      }
+    )
+    XCTAssertEqual(taskDrop.targetKind, .task)
+    XCTAssertFalse(
+      output.snapshot.stagedOperations.contains { operation in
+        operation.kind == .setProjectStatus
+          && operation.targetRef == "P1"
+          && operation.status == .dropped
+          && operation.state != .retracted
+      }
+    )
+  }
+
+  func testProjectCorrectionDoesNotConfirmPendingTaskDrop() async throws {
+    for phrase in [
+      "drop this project",
+      "dont keep this project, drop it",
+      "don't keep this project, drop it",
+      "this project is not needed, drop it",
+      "this project should be dropped",
+      "this project needs to be dropped"
+    ] {
+      var session = ReviewSession.previewStageA()
+      if var project = session.currentFocus.project,
+         let currentTask = project.tasks.first {
+        project.tasks = [currentTask]
+        project.remainingTaskCount = 1
+        session.focusObjects[session.focusIndex] = .project(project)
+      }
+      let store = InMemorySessionStore(session: session)
+      let brain = FakeLLMBrain { context in
+        if context.utterance == phrase {
+          return SubmitTurnResult(
+            operations: [
+              OperationProposal(op: .declinePending, targetRef: "S1", confidence: 1),
+              OperationProposal(
+                op: .setProjectStatus,
+                targetRef: "P1",
+                status: .dropped,
+                needsConfirmation: true,
+                confidence: 0.9
+              )
+            ],
+            flowSignal: .stay,
+            spokenReply: "Updated the staged decision.",
+            clarifyingQuestion: nil
+          )
+        }
+        return SubmitTurnResult(
+          operations: [
+            OperationProposal(op: .dropTask, targetRef: "T1", needsConfirmation: true, confidence: 0.9)
+          ],
+          flowSignal: .stay,
+          spokenReply: "Ready to drop this action.",
+          clarifyingQuestion: nil
+        )
+      }
+      let engine = ReviewEngine(
+        session: session,
+        brain: brain,
+        store: store,
+        deterministicPolicyMode: .disabled
+      )
+      _ = try await engine.submitText("drop this action", asrConfidence: 1)
+
+      let output = try await engine.submitText(phrase, asrConfidence: 1)
+
+      XCTAssertEqual(output.operations, [.declinePending, .setProjectStatus], phrase)
+      let projectDrop = try XCTUnwrap(
+        output.snapshot.stagedOperations.first { operation in
+          operation.kind == .setProjectStatus
+            && operation.targetRef == "P1"
+            && operation.state != .retracted
+        },
+        phrase
+      )
+      XCTAssertEqual(projectDrop.targetKind, .project, phrase)
+      XCTAssertEqual(projectDrop.status, .dropped, phrase)
+      XCTAssertFalse(
+        output.snapshot.stagedOperations.contains { operation in
+          operation.kind == .dropTask
+            && operation.targetRef == "T1"
+            && operation.state != .retracted
+        },
+        phrase
+      )
+    }
+  }
+
+  func testProjectCorrectionRetractsProjectPendingWhenTaskPendingIsLatest() async throws {
+    var session = ReviewSession.previewStageA()
+    if var project = session.currentFocus.project,
+       let currentTask = project.tasks.first {
+      project.tasks = [currentTask]
+      project.remainingTaskCount = 1
+      session.focusObjects[session.focusIndex] = .project(project)
+    }
+    session.subStep = .confirming
+    session.stagedOperations = [
+      StagedOperation(
+        ref: "S1",
+        kind: .setProjectStatus,
+        targetRef: "P1",
+        targetID: "p_91",
+        targetName: "Pith installed-app trust repair",
+        targetKind: .project,
+        status: .done,
+        summary: "Mark project done",
+        needsConfirmation: true,
+        confidence: 0.9,
+        state: .pendingConfirmation
+      ),
+      StagedOperation(
+        ref: "S2",
+        kind: .dropTask,
+        targetRef: "T1",
+        targetID: "t_1",
+        targetName: "Verify installed app gets the first coach reply",
+        targetKind: .task,
+        summary: "Drop task",
+        needsConfirmation: true,
+        confidence: 0.9,
+        state: .pendingConfirmation
+      )
+    ]
+    let store = InMemorySessionStore(session: session)
+    let brain = FakeLLMBrain { _ in
+      SubmitTurnResult(
+        operations: [
+          OperationProposal(op: .declinePending, targetRef: "S1", confidence: 0.95),
+          OperationProposal(
+            op: .setProjectStatus,
+            targetRef: "P1",
+            status: .dropped,
+            needsConfirmation: true,
+            confidence: 0.9
+          )
+        ],
+        flowSignal: .stay,
+        spokenReply: "Updated the staged decision.",
+        clarifyingQuestion: nil
+      )
+    }
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
+
+    let output = try await engine.submitText("drop this project", asrConfidence: 1)
+
+    XCTAssertEqual(output.operations, [.declinePending, .setProjectStatus])
+    XCTAssertEqual(output.snapshot.stagedOperations.first { $0.ref == "S2" }?.state, .pendingConfirmation)
+    XCTAssertFalse(
+      output.snapshot.stagedOperations.contains { operation in
+        operation.kind == .setProjectStatus
+          && operation.targetRef == "P1"
+          && operation.status == .done
+          && operation.state != .retracted
+      }
+    )
+    let activeProjectStatuses = output.snapshot.stagedOperations.filter { operation in
+      operation.kind == .setProjectStatus
+        && operation.targetRef == "P1"
+        && operation.state != .retracted
+    }
+    XCTAssertEqual(activeProjectStatuses.count, 1)
+    XCTAssertEqual(activeProjectStatuses.first?.status, .dropped)
+    XCTAssertEqual(activeProjectStatuses.first?.targetKind, .project)
+  }
+
+  func testModelSelectedProjectPendingRefDoesNotStagePendingTaskConfirmation() async throws {
+    var session = ReviewSession.previewStageA()
+    if var project = session.currentFocus.project,
+       let currentTask = project.tasks.first {
+      project.tasks = [currentTask]
+      project.remainingTaskCount = 1
+      session.focusObjects[session.focusIndex] = .project(project)
+    }
+    session.subStep = .confirming
+    session.stagedOperations = [
+      StagedOperation(
+        ref: "S1",
+        kind: .setProjectStatus,
+        targetRef: "P1",
+        targetID: "p_91",
+        targetName: "Pith installed-app trust repair",
+        targetKind: .project,
+        status: .dropped,
+        summary: "Drop project",
+        needsConfirmation: true,
+        confidence: 0.9,
+        state: .pendingConfirmation
+      ),
+      StagedOperation(
+        ref: "S2",
+        kind: .dropTask,
+        targetRef: "T1",
+        targetID: "t_1",
+        targetName: "Verify installed app gets the first coach reply",
+        targetKind: .task,
+        summary: "Drop task",
+        needsConfirmation: true,
+        confidence: 0.9,
+        state: .pendingConfirmation
+      )
+    ]
+    let store = InMemorySessionStore(session: session)
+    let brain = FakeLLMBrain { _ in
+      SubmitTurnResult(
+        operations: [
+          OperationProposal(op: .confirmPending, targetRef: "S1", confidence: 0.95)
+        ],
+        flowSignal: .stay,
+        spokenReply: "Updated the staged decision.",
+        clarifyingQuestion: nil
+      )
+    }
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
+
+    let output = try await engine.submitText("drop this project", asrConfidence: 1)
+
+    XCTAssertEqual(output.operations, [.confirmPending])
+    XCTAssertEqual(output.affectedStagedRefs, ["S1"])
+    XCTAssertEqual(output.snapshot.stagedOperations.first { $0.ref == "S1" }?.state, .staged)
+    XCTAssertEqual(output.snapshot.stagedOperations.first { $0.ref == "S2" }?.state, .pendingConfirmation)
+    XCTAssertEqual(output.snapshot.subStep, .confirming)
+    XCTAssertEqual(output.flowSignal, .stay)
+    XCTAssertEqual(output.snapshot.focus.project?.name, "Pith installed-app trust repair")
+  }
+
+  func testModelSelectedTaskPendingRefDoesNotStagePendingProjectConfirmation() async throws {
+    var session = ReviewSession.previewStageA()
+    if var project = session.currentFocus.project,
+       let currentTask = project.tasks.first {
+      project.tasks = [currentTask]
+      project.remainingTaskCount = 1
+      session.focusObjects[session.focusIndex] = .project(project)
+    }
+    session.subStep = .confirming
+    session.stagedOperations = [
+      StagedOperation(
+        ref: "S1",
+        kind: .setProjectStatus,
+        targetRef: "P1",
+        targetID: "p_91",
+        targetName: "Pith installed-app trust repair",
+        targetKind: .project,
+        status: .dropped,
+        summary: "Drop project",
+        needsConfirmation: true,
+        confidence: 0.9,
+        state: .pendingConfirmation
+      ),
+      StagedOperation(
+        ref: "S2",
+        kind: .dropTask,
+        targetRef: "T1",
+        targetID: "t_1",
+        targetName: "Verify installed app gets the first coach reply",
+        targetKind: .task,
+        summary: "Drop task",
+        needsConfirmation: true,
+        confidence: 0.9,
+        state: .pendingConfirmation
+      )
+    ]
+    let store = InMemorySessionStore(session: session)
+    let brain = FakeLLMBrain { _ in
+      SubmitTurnResult(
+        operations: [
+          OperationProposal(op: .confirmPending, targetRef: "S2", confidence: 0.95)
+        ],
+        flowSignal: .stay,
+        spokenReply: "Updated the staged decision.",
+        clarifyingQuestion: nil
+      )
+    }
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
+
+    let output = try await engine.submitText("drop this action", asrConfidence: 1)
+
+    XCTAssertEqual(output.operations, [.confirmPending])
+    XCTAssertEqual(output.affectedStagedRefs, ["S2"])
+    XCTAssertEqual(output.snapshot.stagedOperations.first { $0.ref == "S1" }?.state, .pendingConfirmation)
+    XCTAssertEqual(output.snapshot.stagedOperations.first { $0.ref == "S2" }?.state, .staged)
+    XCTAssertEqual(output.snapshot.subStep, .confirming)
+    XCTAssertEqual(output.flowSignal, .stay)
+  }
+
+  func testModelSelectedTaskDropPendingRefOnlyStagesThatPendingTaskDrop() async throws {
+    var session = ReviewSession.previewStageA()
+    if var project = session.currentFocus.project,
+       let currentTask = project.tasks.first {
+      let secondTask = TaskSnapshot(id: "t_2", name: "Run second proof")
+      project.tasks = [currentTask, secondTask]
+      project.remainingTaskCount = 2
+      session.focusObjects[session.focusIndex] = .project(project)
+    }
+    session.subStep = .confirming
+    session.stagedOperations = [
+      StagedOperation(
+        ref: "S1",
+        kind: .dropTask,
+        targetRef: "T1",
+        targetID: "t_1",
+        targetName: "Verify installed app gets the first coach reply",
+        targetKind: .task,
+        summary: "Drop first task",
+        needsConfirmation: true,
+        confidence: 0.9,
+        state: .pendingConfirmation
+      ),
+      StagedOperation(
+        ref: "S2",
+        kind: .dropTask,
+        targetRef: "T2",
+        targetID: "t_2",
+        targetName: "Run second proof",
+        targetKind: .task,
+        summary: "Drop second task",
+        needsConfirmation: true,
+        confidence: 0.9,
+        state: .pendingConfirmation
+      )
+    ]
+    let store = InMemorySessionStore(session: session)
+    let brain = FakeLLMBrain { _ in
+      SubmitTurnResult(
+        operations: [
+          OperationProposal(op: .confirmPending, targetRef: "S1", confidence: 0.95)
+        ],
+        flowSignal: .stay,
+        spokenReply: "Updated the staged decision.",
+        clarifyingQuestion: nil
+      )
+    }
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
+
+    let output = try await engine.submitText("drop this action", asrConfidence: 1)
+
+    XCTAssertEqual(output.operations, [.confirmPending])
+    XCTAssertEqual(output.affectedStagedRefs, ["S1"])
+    XCTAssertEqual(output.snapshot.stagedOperations.first { $0.ref == "S1" }?.state, .staged)
+    XCTAssertEqual(output.snapshot.stagedOperations.first { $0.ref == "S2" }?.state, .pendingConfirmation)
+    XCTAssertEqual(output.snapshot.subStep, .confirming)
+  }
+
+  func testModelSelectedTaskSomedayPendingRefOnlyStagesThatPendingTaskSomeday() async throws {
+    var session = ReviewSession.previewStageA()
+    if var project = session.currentFocus.project,
+       let currentTask = project.tasks.first {
+      let secondTask = TaskSnapshot(id: "t_2", name: "Run second proof")
+      project.tasks = [currentTask, secondTask]
+      project.remainingTaskCount = 2
+      session.focusObjects[session.focusIndex] = .project(project)
+    }
+    session.subStep = .confirming
+    session.stagedOperations = [
+      StagedOperation(
+        ref: "S1",
+        kind: .moveToSomeday,
+        targetRef: "T1",
+        targetID: "t_1",
+        targetName: "Verify installed app gets the first coach reply",
+        targetKind: .task,
+        summary: "Move first task to Someday",
+        needsConfirmation: true,
+        confidence: 0.9,
+        state: .pendingConfirmation
+      ),
+      StagedOperation(
+        ref: "S2",
+        kind: .moveToSomeday,
+        targetRef: "T2",
+        targetID: "t_2",
+        targetName: "Run second proof",
+        targetKind: .task,
+        summary: "Move second task to Someday",
+        needsConfirmation: true,
+        confidence: 0.9,
+        state: .pendingConfirmation
+      )
+    ]
+    let store = InMemorySessionStore(session: session)
+    let brain = FakeLLMBrain { _ in
+      SubmitTurnResult(
+        operations: [
+          OperationProposal(op: .confirmPending, targetRef: "S1", confidence: 0.95)
+        ],
+        flowSignal: .stay,
+        spokenReply: "Updated the staged decision.",
+        clarifyingQuestion: nil
+      )
+    }
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
+
+    let output = try await engine.submitText("move this action to someday", asrConfidence: 1)
+
+    XCTAssertEqual(output.operations, [.confirmPending])
+    XCTAssertEqual(output.affectedStagedRefs, ["S1"])
+    XCTAssertEqual(output.snapshot.stagedOperations.first { $0.ref == "S1" }?.state, .staged)
+    XCTAssertEqual(output.snapshot.stagedOperations.first { $0.ref == "S2" }?.state, .pendingConfirmation)
+    XCTAssertEqual(output.snapshot.subStep, .confirming)
+  }
+
+  func testAllTaskDropConfirmationUsesOneModelPendingDecisionPerStagedRef() async throws {
+    var session = ReviewSession.previewStageA()
+    if var project = session.currentFocus.project,
+       let currentTask = project.tasks.first {
+      let secondTask = TaskSnapshot(id: "t_2", name: "Run second proof")
+      project.tasks = [currentTask, secondTask]
+      project.remainingTaskCount = 2
+      session.focusObjects[session.focusIndex] = .project(project)
+    }
+    session.subStep = .confirming
+    session.stagedOperations = [
+      StagedOperation(
+        ref: "S1",
+        kind: .dropTask,
+        targetRef: "T1",
+        targetID: "t_1",
+        targetName: "Verify installed app gets the first coach reply",
+        targetKind: .task,
+        summary: "Drop first task",
+        needsConfirmation: true,
+        confidence: 0.9,
+        state: .pendingConfirmation
+      ),
+      StagedOperation(
+        ref: "S2",
+        kind: .dropTask,
+        targetRef: "T2",
+        targetID: "t_2",
+        targetName: "Run second proof",
+        targetKind: .task,
+        summary: "Drop second task",
+        needsConfirmation: true,
+        confidence: 0.9,
+        state: .pendingConfirmation
+      )
+    ]
+    let store = InMemorySessionStore(session: session)
+    let brain = FakeLLMBrain { _ in
+      SubmitTurnResult(
+        operations: [
+          OperationProposal(op: .confirmPending, targetRef: "S1", confidence: 0.95),
+          OperationProposal(op: .confirmPending, targetRef: "S2", confidence: 0.95)
+        ],
+        flowSignal: .stay,
+        spokenReply: "Updated the staged decisions.",
+        clarifyingQuestion: nil
+      )
+    }
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
+
+    let output = try await engine.submitText("drop all open actions", asrConfidence: 1)
+
+    XCTAssertEqual(output.operations, [.confirmPending, .confirmPending])
+    XCTAssertEqual(output.affectedStagedRefs, ["S1", "S2"])
+    XCTAssertEqual(output.snapshot.stagedOperations.first { $0.ref == "S1" }?.state, .staged)
+    XCTAssertEqual(output.snapshot.stagedOperations.first { $0.ref == "S2" }?.state, .staged)
+    XCTAssertEqual(output.snapshot.subStep, .awaitingDecision)
+  }
+
+  func testResolvingRemainingPendingConfirmationAdvancesWhenProjectCloseAlreadyStaged() async throws {
+    for phrase in ["yes", "no"] {
+      var session = ReviewSession.previewStageA()
+      if var project = session.currentFocus.project,
+         let currentTask = project.tasks.first {
+        project.tasks = [currentTask]
+        project.remainingTaskCount = 1
+        session.focusObjects[session.focusIndex] = .project(project)
+      }
+      session.subStep = .confirming
+      session.stagedOperations = [
+        StagedOperation(
+          ref: "S1",
+          kind: .setProjectStatus,
+          targetRef: "P1",
+          targetID: "p_91",
+          targetName: "Pith installed-app trust repair",
+          targetKind: .project,
+          status: .dropped,
+          summary: "Drop project",
+          needsConfirmation: true,
+          confidence: 0.9,
+          state: .staged
+        ),
+        StagedOperation(
+          ref: "S2",
+          kind: .dropTask,
+          targetRef: "T1",
+          targetID: "t_1",
+          targetName: "Verify installed app gets the first coach reply",
+          targetKind: .task,
+          summary: "Drop task",
+          needsConfirmation: true,
+          confidence: 0.9,
+          state: .pendingConfirmation
+        )
+      ]
+      let store = InMemorySessionStore(session: session)
+      let brain = FakeLLMBrain { _ in
+        SubmitTurnResult(
+          operations: [
+            OperationProposal(op: .retract, targetRef: "S1", confidence: 1),
+            OperationProposal(op: .moveToSomeday, targetRef: "T1", needsConfirmation: true, confidence: 0.9)
+          ],
+          flowSignal: .stay,
+          spokenReply: "Updated the staged decision.",
+          clarifyingQuestion: nil
+        )
+      }
+      let engine = ReviewEngine(session: session, brain: brain, store: store)
+
+      let output = try await engine.submitText(phrase, asrConfidence: 1)
+
+      XCTAssertEqual(output.flowSignal, .advance, phrase)
+      XCTAssertEqual(output.affectedStagedRefs, ["S2"], phrase)
+      XCTAssertEqual(output.snapshot.focus.project?.name, "Turf Review native queue and Pencil annotations", phrase)
+      XCTAssertFalse(output.snapshot.stagedOperations.contains { $0.state == .pendingConfirmation }, phrase)
+      XCTAssertEqual(
+        output.snapshot.stagedOperations.first { $0.ref == "S1" }?.state,
+        .staged,
+        phrase
+      )
+    }
+  }
+
+  func testAcceptingProjectClosingConfirmationKeepsFocusPinnedWithUnrelatedPendingTaskRemaining() async throws {
+    var session = ReviewSession.previewStageA()
+    if var project = session.currentFocus.project,
+       let currentTask = project.tasks.first {
+      project.tasks = [currentTask]
+      project.remainingTaskCount = 1
+      session.focusObjects[session.focusIndex] = .project(project)
+    }
+    session.subStep = .confirming
+    session.stagedOperations = [
+      StagedOperation(
+        ref: "S1",
+        kind: .setProjectStatus,
+        targetRef: "P1",
+        targetID: "p_91",
+        targetName: "Pith installed-app trust repair",
+        targetKind: .project,
+        status: .dropped,
+        summary: "Drop project",
+        needsConfirmation: true,
+        confidence: 0.9,
+        state: .pendingConfirmation
+      ),
+      StagedOperation(
+        ref: "S2",
+        kind: .dropTask,
+        targetRef: "T1",
+        targetID: "t_1",
+        targetName: "Verify installed app gets the first coach reply",
+        targetKind: .task,
+        summary: "Drop task",
+        needsConfirmation: true,
+        confidence: 0.9,
+        state: .pendingConfirmation
+      )
+    ]
+    let store = InMemorySessionStore(session: session)
+    let brain = FakeLLMBrain { _ in
+      SubmitTurnResult(
+        operations: [
+          OperationProposal(op: .confirmPending, targetRef: "S1", confidence: 0.95)
+        ],
+        flowSignal: .advance,
+        spokenReply: "Updated the staged decision.",
+        clarifyingQuestion: nil
+      )
+    }
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
+
+    let output = try await engine.submitText("drop this project", asrConfidence: 1)
+
+    XCTAssertEqual(output.flowSignal, .stay)
+    XCTAssertEqual(output.operations, [.confirmPending])
+    XCTAssertEqual(output.affectedStagedRefs, ["S1"])
+    XCTAssertEqual(output.snapshot.focus.project?.name, "Pith installed-app trust repair")
+    XCTAssertEqual(output.snapshot.subStep, .confirming)
+    XCTAssertEqual(output.snapshot.stagedOperations.first { $0.ref == "S1" }?.state, .staged)
+    XCTAssertEqual(output.snapshot.stagedOperations.first { $0.ref == "S2" }?.state, .pendingConfirmation)
+  }
+
+  func testTaskCorrectionRetractsTaskPendingWhenProjectPendingIsLatest() async throws {
+    var session = ReviewSession.previewStageA()
+    if var project = session.currentFocus.project,
+       let currentTask = project.tasks.first {
+      project.tasks = [currentTask]
+      project.remainingTaskCount = 1
+      session.focusObjects[session.focusIndex] = .project(project)
+    }
+    session.subStep = .confirming
+    session.stagedOperations = [
+      StagedOperation(
+        ref: "S1",
+        kind: .moveToSomeday,
+        targetRef: "T1",
+        targetID: "t_1",
+        targetName: "Verify installed app gets the first coach reply",
+        targetKind: .task,
+        summary: "Move task to Someday/Maybe",
+        needsConfirmation: true,
+        confidence: 0.9,
+        state: .pendingConfirmation
+      ),
+      StagedOperation(
+        ref: "S2",
+        kind: .setProjectStatus,
+        targetRef: "P1",
+        targetID: "p_91",
+        targetName: "Pith installed-app trust repair",
+        targetKind: .project,
+        status: .done,
+        summary: "Mark project done",
+        needsConfirmation: true,
+        confidence: 0.9,
+        state: .pendingConfirmation
+      )
+    ]
+    let store = InMemorySessionStore(session: session)
+    let brain = FakeLLMBrain { _ in
+      SubmitTurnResult(
+        operations: [
+          OperationProposal(op: .declinePending, targetRef: "S1", confidence: 0.95),
+          OperationProposal(op: .dropTask, targetRef: "T1", needsConfirmation: true, confidence: 0.9)
+        ],
+        flowSignal: .stay,
+        spokenReply: "Updated the staged task decision.",
+        clarifyingQuestion: nil
+      )
+    }
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
+
+    let output = try await engine.submitText("remove this action", asrConfidence: 1)
+
+    XCTAssertEqual(output.operations, [.declinePending, .dropTask])
+    XCTAssertEqual(output.snapshot.stagedOperations.first { $0.ref == "S2" }?.state, .pendingConfirmation)
+    let taskDrop = try XCTUnwrap(
+      output.snapshot.stagedOperations.first { operation in
+        operation.kind == .dropTask
+          && operation.targetRef == "T1"
+          && operation.state != .retracted
+      }
+    )
+    XCTAssertEqual(taskDrop.targetKind, .task)
+    XCTAssertFalse(
+      output.snapshot.stagedOperations.contains { operation in
+        operation.kind == .moveToSomeday
+          && operation.targetRef == "T1"
+          && operation.state != .retracted
+      }
+    )
+  }
+
+  func testLeadingNoProjectReplacementDuringPendingTaskConfirmationTargetsProjectStatus() async throws {
+    var session = ReviewSession.previewStageA()
+    if var project = session.currentFocus.project,
+       let currentTask = project.tasks.first {
+      project.tasks = [currentTask]
+      project.remainingTaskCount = 1
+      session.focusObjects[session.focusIndex] = .project(project)
+    }
+    let store = InMemorySessionStore(session: session)
+    let brain = FakeLLMBrain { context in
+      if context.utterance == "No, drop this project" {
+        return SubmitTurnResult(
+          operations: [
+            OperationProposal(op: .declinePending, targetRef: "S1", confidence: 0.95),
+            OperationProposal(
+              op: .setProjectStatus,
+              targetRef: "P1",
+              status: .dropped,
+              needsConfirmation: true,
+              confidence: 0.9
+            )
+          ],
+          flowSignal: .stay,
+          spokenReply: "Updated the staged project decision.",
+          clarifyingQuestion: nil
+        )
+      }
+      return SubmitTurnResult(
+        operations: [
+          OperationProposal(op: .dropTask, targetRef: "T1", needsConfirmation: true, confidence: 0.9)
+        ],
+        flowSignal: .stay,
+        spokenReply: "Ready to drop this action.",
+        clarifyingQuestion: nil
+      )
+    }
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
+    _ = try await engine.submitText("drop this action", asrConfidence: 1)
+
+    let output = try await engine.submitText("No, drop this project", asrConfidence: 1)
+
+    XCTAssertEqual(output.operations, [.declinePending, .setProjectStatus])
+    let projectDrop = try XCTUnwrap(
+      output.snapshot.stagedOperations.first { operation in
+        operation.kind == .setProjectStatus
+          && operation.targetRef == "P1"
+          && operation.state != .retracted
+      }
+    )
+    XCTAssertEqual(projectDrop.targetKind, .project)
+    XCTAssertEqual(projectDrop.status, .dropped)
+    XCTAssertFalse(
+      output.snapshot.stagedOperations.contains { operation in
+        operation.kind == .dropTask
+          && operation.targetRef == "T1"
+          && operation.state != .retracted
+      }
+    )
+  }
+
+  func testNegatedKeepProjectDropCorrectionReplacesPendingProjectCompletion() async throws {
+    var session = ReviewSession.previewStageA()
+    if var project = session.currentFocus.project,
+       let currentTask = project.tasks.first {
+      project.tasks = [currentTask]
+      project.remainingTaskCount = 1
+      session.focusObjects[session.focusIndex] = .project(project)
+    }
+    session.subStep = .confirming
+    session.stagedOperations = [
+      StagedOperation(
+        ref: "S1",
+        kind: .setProjectStatus,
+        targetRef: "P1",
+        targetID: "p_91",
+        targetName: "Pith installed-app trust repair",
+        targetKind: .project,
+        status: .done,
+        summary: "Mark project done",
+        needsConfirmation: true,
+        confidence: 0.9,
+        state: .pendingConfirmation
+      )
+    ]
+    let store = InMemorySessionStore(session: session)
+    let brain = FakeLLMBrain { _ in
+      SubmitTurnResult(
+        operations: [
+          OperationProposal(op: .declinePending, targetRef: "S1", confidence: 0.95),
+          OperationProposal(
+            op: .setProjectStatus,
+            targetRef: "P1",
+            status: .dropped,
+            needsConfirmation: true,
+            confidence: 0.9
+          )
+        ],
+        flowSignal: .stay,
+        spokenReply: "Updated the staged project decision.",
+        clarifyingQuestion: nil
+      )
+    }
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
+
+    let output = try await engine.submitText("dont keep this, drop it", asrConfidence: 1)
+
+    XCTAssertEqual(output.operations, [.declinePending, .setProjectStatus])
+    let projectDrop = try XCTUnwrap(
+      output.snapshot.stagedOperations.first { operation in
+        operation.kind == .setProjectStatus
+          && operation.targetRef == "P1"
+          && operation.status == .dropped
+          && operation.state != .retracted
+      }
+    )
+    XCTAssertEqual(projectDrop.targetKind, .project)
+    XCTAssertFalse(
+      output.snapshot.stagedOperations.contains { operation in
+        operation.kind == .setProjectStatus
+          && operation.targetRef == "P1"
+          && operation.status == .done
+          && operation.state != .retracted
+      }
+    )
+  }
+
+  func testProjectSomedayCorrectionReplacesPendingTaskSomeday() async throws {
+    var session = ReviewSession.previewStageA()
+    if var project = session.currentFocus.project,
+       let currentTask = project.tasks.first {
+      project.tasks = [currentTask]
+      project.remainingTaskCount = 1
+      session.focusObjects[session.focusIndex] = .project(project)
+    }
+    session.subStep = .confirming
+    session.stagedOperations = [
+      StagedOperation(
+        ref: "S1",
+        kind: .moveToSomeday,
+        targetRef: "T1",
+        targetID: "t_1",
+        targetName: "Verify installed app gets the first coach reply",
+        targetKind: .task,
+        summary: "Move to Someday/Maybe",
+        needsConfirmation: true,
+        confidence: 0.9,
+        state: .pendingConfirmation
+      )
+    ]
+    let store = InMemorySessionStore(session: session)
+    let brain = FakeLLMBrain { _ in
+        SubmitTurnResult(
+          operations: [
+            OperationProposal(op: .declinePending, targetRef: "S1", confidence: 1),
+            OperationProposal(op: .moveToSomeday, targetRef: "P1", needsConfirmation: true, confidence: 0.9)
+          ],
+        flowSignal: .stay,
+        spokenReply: "Updated the staged decision.",
+        clarifyingQuestion: nil
+      )
+    }
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
+
+    let output = try await engine.submitText("move this project to someday", asrConfidence: 1)
+
+    XCTAssertEqual(output.operations, [.declinePending, .moveToSomeday])
+    let projectMove = try XCTUnwrap(
+      output.snapshot.stagedOperations.first { operation in
+        operation.kind == .moveToSomeday
+          && operation.targetRef == "P1"
+          && operation.state != .retracted
+      }
+    )
+    XCTAssertEqual(projectMove.targetKind, .project)
+    XCTAssertFalse(
+      output.snapshot.stagedOperations.contains { operation in
+        operation.kind == .moveToSomeday
+          && operation.targetRef == "T1"
+          && operation.state != .retracted
+      }
+    )
+  }
+
+  func testRichPendingProjectSomedayUsesModelSelectedPendingProjectRef() async throws {
+    var session = ReviewSession.previewStageA()
+    if var project = session.currentFocus.project,
+       let currentTask = project.tasks.first {
+      project.tasks = [currentTask]
+      project.remainingTaskCount = 1
+      session.focusObjects[session.focusIndex] = .project(project)
+    }
+    session.subStep = .confirming
+    session.stagedOperations = [
+      StagedOperation(
+        ref: "S1",
+        kind: .moveToSomeday,
+        targetRef: "P1",
+        targetID: "p_91",
+        targetName: "Pith installed-app trust repair",
+        targetKind: .project,
+        summary: "Move to Someday/Maybe",
+        needsConfirmation: true,
+        confidence: 0.9,
+        state: .pendingConfirmation
+      )
+    ]
+    let store = InMemorySessionStore(session: session)
+    let brain = FakeLLMBrain { _ in
+      SubmitTurnResult(
+        operations: [
+          OperationProposal(op: .confirmPending, targetRef: "S1", confidence: 0.95)
+        ],
+        flowSignal: .stay,
+        spokenReply: "Updated the staged decision.",
+        clarifyingQuestion: nil
+      )
+    }
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
+
+    let output = try await engine.submitText("move this project to someday", asrConfidence: 1)
+
+    XCTAssertEqual(output.operations, [.confirmPending])
+    XCTAssertEqual(output.snapshot.stagedOperations.count, 1)
+    XCTAssertEqual(output.snapshot.stagedOperations.first?.kind, .moveToSomeday)
+    XCTAssertEqual(output.snapshot.stagedOperations.first?.targetRef, "P1")
+    XCTAssertEqual(output.snapshot.stagedOperations.first?.targetKind, .project)
+    XCTAssertEqual(output.snapshot.stagedOperations.first?.state, .staged)
+    XCTAssertFalse(
+      output.snapshot.stagedOperations.contains { operation in
+        operation.kind == .moveToSomeday
+          && operation.targetRef == "T1"
+          && operation.state != .retracted
+      }
+    )
+  }
+
+  func testProjectDropCorrectionReplacesPendingProjectSomeday() async throws {
+    var session = ReviewSession.previewStageA()
+    if var project = session.currentFocus.project,
+       let currentTask = project.tasks.first {
+      project.tasks = [currentTask]
+      project.remainingTaskCount = 1
+      session.focusObjects[session.focusIndex] = .project(project)
+    }
+    session.subStep = .confirming
+    session.stagedOperations = [
+      StagedOperation(
+        ref: "S1",
+        kind: .moveToSomeday,
+        targetRef: "P1",
+        targetID: "p_91",
+        targetName: "Pith installed-app trust repair",
+        targetKind: .project,
+        summary: "Move to Someday/Maybe",
+        needsConfirmation: true,
+        confidence: 0.9,
+        state: .pendingConfirmation
+      )
+    ]
+    let store = InMemorySessionStore(session: session)
+    let brain = FakeLLMBrain { _ in
+      SubmitTurnResult(
+        operations: [
+          OperationProposal(op: .declinePending, targetRef: "S1", confidence: 0.95),
+          OperationProposal(
+            op: .setProjectStatus,
+            targetRef: "P1",
+            status: .dropped,
+            needsConfirmation: true,
+            confidence: 0.9
+          )
+        ],
+        flowSignal: .stay,
+        spokenReply: "Updated the staged project decision.",
+        clarifyingQuestion: nil
+      )
+    }
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
+
+    let output = try await engine.submitText("drop this project", asrConfidence: 1)
+
+    XCTAssertEqual(output.operations, [.declinePending, .setProjectStatus])
+    let projectDrop = try XCTUnwrap(
+      output.snapshot.stagedOperations.first { operation in
+        operation.kind == .setProjectStatus
+          && operation.targetRef == "P1"
+          && operation.status == .dropped
+          && operation.state != .retracted
+      }
+    )
+    XCTAssertEqual(projectDrop.targetKind, .project)
+    XCTAssertFalse(
+      output.snapshot.stagedOperations.contains { operation in
+        operation.kind == .moveToSomeday
+          && operation.targetRef == "P1"
+          && operation.state != .retracted
+      }
+    )
+  }
+
+  func testTaskDropCorrectionReplacesPendingTaskSomeday() async throws {
+    for phrase in ["drop this task", "No, drop it", "dont keep this, drop it"] {
+      var session = ReviewSession.previewStageA()
+      if var project = session.currentFocus.project,
+         let currentTask = project.tasks.first {
+        project.tasks = [currentTask]
+        project.remainingTaskCount = 1
+        session.focusObjects[session.focusIndex] = .project(project)
+      }
+      session.subStep = .confirming
+      session.stagedOperations = [
+        StagedOperation(
+          ref: "S1",
+          kind: .moveToSomeday,
+          targetRef: "T1",
+          targetID: "t_1",
+          targetName: "Verify installed app gets the first coach reply",
+          targetKind: .task,
+          summary: "Move to Someday/Maybe",
+          needsConfirmation: true,
+          confidence: 0.9,
+          state: .pendingConfirmation
+        )
+      ]
+      let store = InMemorySessionStore(session: session)
+      let brain = FakeLLMBrain { _ in
+        SubmitTurnResult(
+          operations: [
+            OperationProposal(op: .declinePending, targetRef: "S1", confidence: 1),
+            OperationProposal(op: .dropTask, targetRef: "T1", needsConfirmation: true, confidence: 0.9)
+          ],
+          flowSignal: .stay,
+          spokenReply: "Updated the staged decision.",
+          clarifyingQuestion: nil
+        )
+      }
+      let engine = ReviewEngine(
+        session: session,
+        brain: brain,
+        store: store,
+        deterministicPolicyMode: .disabled
+      )
+
+      let output = try await engine.submitText(phrase, asrConfidence: 1)
+
+      XCTAssertEqual(output.operations, [.declinePending, .dropTask], phrase)
+      let taskDrop = try XCTUnwrap(
+        output.snapshot.stagedOperations.first { operation in
+          operation.kind == .dropTask
+            && operation.targetRef == "T1"
+            && operation.state != .retracted
+        },
+        phrase
+      )
+      XCTAssertEqual(taskDrop.targetKind, .task, phrase)
+      XCTAssertFalse(
+        output.snapshot.stagedOperations.contains { operation in
+          operation.kind == .moveToSomeday
+            && operation.targetRef == "T1"
+            && operation.state != .retracted
+        },
+        phrase
+      )
+    }
+  }
+
+  func testTaskSomedayCorrectionReplacesPendingProjectSomeday() async throws {
+    var session = ReviewSession.previewStageA()
+    if var project = session.currentFocus.project,
+       let currentTask = project.tasks.first {
+      project.tasks = [currentTask]
+      project.remainingTaskCount = 1
+      session.focusObjects[session.focusIndex] = .project(project)
+    }
+    session.subStep = .confirming
+    session.stagedOperations = [
+      StagedOperation(
+        ref: "S1",
+        kind: .moveToSomeday,
+        targetRef: "P1",
+        targetID: "p_91",
+        targetName: "Pith installed-app trust repair",
+        targetKind: .project,
+        summary: "Move to Someday/Maybe",
+        needsConfirmation: true,
+        confidence: 0.9,
+        state: .pendingConfirmation
+      )
+    ]
+    let store = InMemorySessionStore(session: session)
+    let brain = FakeLLMBrain { _ in
+      SubmitTurnResult(
+        operations: [
+          OperationProposal(op: .declinePending, targetRef: "S1", confidence: 1),
+          OperationProposal(op: .moveToSomeday, targetRef: "T1", needsConfirmation: true, confidence: 0.9)
+        ],
+        flowSignal: .stay,
+        spokenReply: "Updated the staged decision.",
+        clarifyingQuestion: nil
+      )
+    }
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
+
+    let output = try await engine.submitText("move this next action for this project to someday", asrConfidence: 1)
+
+    XCTAssertEqual(output.operations, [.declinePending, .moveToSomeday])
+    let taskMove = try XCTUnwrap(
+      output.snapshot.stagedOperations.first { operation in
+        operation.kind == .moveToSomeday
+          && operation.targetRef == "T1"
+          && operation.state != .retracted
+      }
+    )
+    XCTAssertEqual(taskMove.targetKind, .task)
+    XCTAssertFalse(
+      output.snapshot.stagedOperations.contains { operation in
+        operation.kind == .moveToSomeday
+          && operation.targetRef == "P1"
+          && operation.state != .retracted
+      }
+    )
+  }
+
+  func testParkShelveTaskCorrectionReplacesPendingProjectSomeday() async throws {
+    for phrase in ["park this action", "shelve this task"] {
+      var session = ReviewSession.previewStageA()
+      if var project = session.currentFocus.project,
+         let currentTask = project.tasks.first {
+        project.tasks = [currentTask]
+        project.remainingTaskCount = 1
+        session.focusObjects[session.focusIndex] = .project(project)
+      }
+      session.subStep = .confirming
+      session.stagedOperations = [
+        StagedOperation(
+          ref: "S1",
+          kind: .moveToSomeday,
+          targetRef: "P1",
+          targetID: "p_91",
+          targetName: "Pith installed-app trust repair",
+          targetKind: .project,
+          summary: "Move to Someday/Maybe",
+          needsConfirmation: true,
+          confidence: 0.9,
+          state: .pendingConfirmation
+        )
+      ]
+      let store = InMemorySessionStore(session: session)
+      let brain = FakeLLMBrain { _ in
+        SubmitTurnResult(
+          operations: [
+            OperationProposal(op: .declinePending, targetRef: "S1", confidence: 1),
+            OperationProposal(op: .moveToSomeday, targetRef: "T1", needsConfirmation: true, confidence: 0.9)
+          ],
+          flowSignal: .stay,
+          spokenReply: "Updated the staged decision.",
+          clarifyingQuestion: nil
+        )
+      }
+      let engine = ReviewEngine(
+        session: session,
+        brain: brain,
+        store: store,
+        deterministicPolicyMode: .disabled
+      )
+
+      let output = try await engine.submitText(phrase, asrConfidence: 1)
+
+      XCTAssertEqual(output.operations, [.declinePending, .moveToSomeday], phrase)
+      let taskMove = try XCTUnwrap(
+        output.snapshot.stagedOperations.first { operation in
+          operation.kind == .moveToSomeday
+            && operation.targetRef == "T1"
+            && operation.state != .retracted
+        },
+        phrase
+      )
+      XCTAssertEqual(taskMove.targetKind, .task, phrase)
+      XCTAssertFalse(
+        output.snapshot.stagedOperations.contains { operation in
+          operation.kind == .moveToSomeday
+            && operation.targetRef == "P1"
+            && operation.state != .retracted
+        },
+        phrase
+      )
+    }
+  }
+
+  func testPriorConfirmationProjectReplacementDoesNotConfirmPendingTaskDrop() async throws {
+    var session = ReviewSession.previewStageA()
+    if var project = session.currentFocus.project,
+       let currentTask = project.tasks.first {
+      project.tasks = [currentTask]
+      project.remainingTaskCount = 1
+      session.focusObjects[session.focusIndex] = .project(project)
+    }
+    session.subStep = .confirming
+    session.stagedOperations = [
+      StagedOperation(
+        ref: "S1",
+        kind: .dropTask,
+        targetRef: "T1",
+        targetID: "t_1",
+        targetName: "Verify installed app gets the first coach reply",
+        targetKind: .task,
+        summary: "Drop task",
+        needsConfirmation: true,
+        confidence: 0.9,
+        state: .pendingConfirmation
+      )
+    ]
+    let store = InMemorySessionStore(session: session)
+    let brain = FakeLLMBrain { _ in
+      SubmitTurnResult(
+        operations: [
+          OperationProposal(op: .declinePending, targetRef: "S1", confidence: 0.95),
+          OperationProposal(
+            op: .setProjectStatus,
+            targetRef: "P1",
+            status: .dropped,
+            needsConfirmation: true,
+            confidence: 0.9
+          )
+        ],
+        flowSignal: .stay,
+        spokenReply: "Updated the staged project decision.",
+        clarifyingQuestion: nil
+      )
+    }
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
+
+    let output = try await engine.submitText("ive already said yes drop this project", asrConfidence: 1)
+
+    XCTAssertEqual(output.operations, [.declinePending, .setProjectStatus])
+    let projectDrop = try XCTUnwrap(
+      output.snapshot.stagedOperations.first { operation in
+        operation.kind == .setProjectStatus
+          && operation.targetRef == "P1"
+          && operation.status == .dropped
+          && operation.state != .retracted
+      }
+    )
+    XCTAssertEqual(projectDrop.targetKind, .project)
+    XCTAssertFalse(
+      output.snapshot.stagedOperations.contains { operation in
+        operation.kind == .dropTask
+          && operation.targetRef == "T1"
+          && operation.state != .retracted
+      }
+    )
+  }
+
+  func testTaskSomedayCorrectionWithContextualProjectTargetsTask() async throws {
+    for phrase in [
+      "move this next action for this project to someday",
+      "move this action for this project to someday",
+      "move this task for this project to someday",
+      "put this task on someday",
+      "put the action on someday"
+    ] {
+      var session = ReviewSession.previewStageA()
+      if var project = session.currentFocus.project,
+         let currentTask = project.tasks.first {
+        project.tasks = [currentTask]
+        project.remainingTaskCount = 1
+        session.focusObjects[session.focusIndex] = .project(project)
+      }
+      let store = InMemorySessionStore(session: session)
+      let brain = FakeLLMBrain { context in
+        if context.utterance == phrase {
+          return SubmitTurnResult(
+            operations: [
+              OperationProposal(op: .declinePending, targetRef: "S1", confidence: 0.95),
+              OperationProposal(op: .moveToSomeday, targetRef: "T1", needsConfirmation: true, confidence: 0.9)
+            ],
+            flowSignal: .stay,
+            spokenReply: "Updated the staged task decision.",
+            clarifyingQuestion: nil
+          )
+        }
+        return SubmitTurnResult(
+          operations: [
+            OperationProposal(
+              op: .setProjectStatus,
+              targetRef: "P1",
+              status: .done,
+              needsConfirmation: true,
+              confidence: 0.9
+            )
+          ],
+          flowSignal: .stay,
+          spokenReply: "Ready to close this project as done.",
+          clarifyingQuestion: nil
+        )
+      }
+      let engine = ReviewEngine(
+        session: session,
+        brain: brain,
+        store: store,
+        deterministicPolicyMode: .disabled
+      )
+      _ = try await engine.submitText("close this as done", asrConfidence: 1)
+
+      let output = try await engine.submitText(phrase, asrConfidence: 1)
+
+      XCTAssertEqual(output.operations, [.declinePending, .moveToSomeday], phrase)
+      let taskMove = try XCTUnwrap(
+        output.snapshot.stagedOperations.first { operation in
+          operation.kind == .moveToSomeday
+            && operation.targetRef == "T1"
+            && operation.state != .retracted
+        },
+        phrase
+      )
+      XCTAssertEqual(taskMove.targetKind, .task, phrase)
+      XCTAssertFalse(
+        output.snapshot.stagedOperations.contains { operation in
+          operation.kind == .moveToSomeday
+            && operation.targetRef == "P1"
+            && operation.state != .retracted
+        },
+        phrase
+      )
+    }
+  }
+
+  func testProjectWalkParkActionPolicyKeepsTaskSomedayTarget() async throws {
+    var session = ReviewSession.previewStageA()
+    if var project = session.currentFocus.project,
+       let currentTask = project.tasks.first {
+      project.tasks = [currentTask]
+      project.remainingTaskCount = 1
+      session.focusObjects[session.focusIndex] = .project(project)
+    }
+    let store = InMemorySessionStore(session: session)
+    let brain = FakeLLMBrain { context in
+      XCTAssertEqual(context.utterance, "park this action")
+      return SubmitTurnResult(
+        operations: [
+          OperationProposal(op: .moveToSomeday, targetRef: "T1", confidence: 0.9)
+        ],
+        flowSignal: .stay,
+        spokenReply: "Ready to move this action to Someday/Maybe.",
+        clarifyingQuestion: nil
+      )
+    }
+    let engine = ReviewEngine(session: session, brain: brain, store: store)
+
+    let output = try await engine.submitText("park this action", asrConfidence: 1)
+
+    XCTAssertEqual(output.operations, [.moveToSomeday])
+    XCTAssertEqual(output.flowSignal, .stay)
+    XCTAssertEqual(output.snapshot.subStep, .confirming)
+    let taskMove = try XCTUnwrap(
+      output.snapshot.stagedOperations.first { operation in
+        operation.kind == .moveToSomeday
+          && operation.targetRef == "T1"
+          && operation.state != .retracted
+      }
+    )
+    XCTAssertEqual(taskMove.targetKind, .task)
+    XCTAssertFalse(
+      output.snapshot.stagedOperations.contains { operation in
+        operation.kind == .moveToSomeday
+          && operation.targetRef == "P1"
+          && operation.state != .retracted
+      }
+    )
+  }
+
+  func testTaskSomedayCorrectionReplacesPendingTaskDrop() async throws {
+    for phrase in ["move this task to someday", "put this task on someday"] {
+      var session = ReviewSession.previewStageA()
+      if var project = session.currentFocus.project,
+         let currentTask = project.tasks.first {
+        project.tasks = [currentTask]
+        project.remainingTaskCount = 1
+        session.focusObjects[session.focusIndex] = .project(project)
+      }
+      session.subStep = .confirming
+      session.stagedOperations = [
+        StagedOperation(
+          ref: "S1",
+          kind: .dropTask,
+          targetRef: "T1",
+          targetID: "t_1",
+          targetName: "Verify installed app gets the first coach reply",
+          targetKind: .task,
+          summary: "Drop task",
+          needsConfirmation: true,
+          confidence: 0.9,
+          state: .pendingConfirmation
+        )
+      ]
+      let store = InMemorySessionStore(session: session)
+      let brain = FakeLLMBrain { _ in
+        SubmitTurnResult(
+          operations: [
+            OperationProposal(op: .declinePending, targetRef: "S1", confidence: 0.95),
+            OperationProposal(op: .moveToSomeday, targetRef: "T1", needsConfirmation: true, confidence: 0.9)
+          ],
+          flowSignal: .stay,
+          spokenReply: "Updated the staged task decision.",
+          clarifyingQuestion: nil
+        )
+      }
+      let engine = ReviewEngine(
+        session: session,
+        brain: brain,
+        store: store,
+        deterministicPolicyMode: .disabled
+      )
+
+      let output = try await engine.submitText(phrase, asrConfidence: 1)
+
+      XCTAssertEqual(output.operations, [.declinePending, .moveToSomeday], phrase)
+      let taskMove = try XCTUnwrap(
+        output.snapshot.stagedOperations.first { operation in
+          operation.kind == .moveToSomeday
+            && operation.targetRef == "T1"
+            && operation.state != .retracted
+        },
+        phrase
+      )
+      XCTAssertEqual(taskMove.targetKind, .task, phrase)
+      XCTAssertFalse(
+        output.snapshot.stagedOperations.contains { operation in
+          operation.kind == .dropTask
+            && operation.targetRef == "T1"
+            && operation.state != .retracted
+        },
+        phrase
+      )
+    }
+  }
+
+  func testSomedayDuringPendingProjectConfirmationTargetsProjectNotTask() async throws {
+    let session = ReviewSession.previewStageA()
+      let store = InMemorySessionStore(session: session)
+      let brain = FakeLLMBrain { context in
+        if context.utterance == "move this project to someday" {
+        return SubmitTurnResult(
+          operations: [
+            OperationProposal(op: .declinePending, targetRef: "S2", confidence: 0.95),
+            OperationProposal(op: .moveToSomeday, targetRef: "P1", needsConfirmation: true, confidence: 0.9)
+          ],
+          flowSignal: .stay,
+          spokenReply: "Updated the staged project decision.",
+          clarifyingQuestion: nil
+        )
+      }
+      return SubmitTurnResult(
+        operations: [
+          OperationProposal(op: .markTaskDone, targetRef: "T1", confidence: 0.9),
+          OperationProposal(
+            op: .setProjectStatus,
+            targetRef: "P1",
+            status: .done,
+            needsConfirmation: true,
+            confidence: 0.9
+          )
+        ],
+        flowSignal: .stay,
+        spokenReply: "Ready to close the action and project as done.",
+        clarifyingQuestion: nil
+      )
+    }
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
+    _ = try await engine.submitText("it's complete. let's move on", asrConfidence: 1)
+
+    let output = try await engine.submitText("move this project to someday", asrConfidence: 1)
+
+    XCTAssertEqual(output.operations, [.declinePending, .moveToSomeday])
+    XCTAssertEqual(output.affectedStagedRefs.count, 2)
+    XCTAssertEqual(output.snapshot.stagedOperations[0].kind, .markTaskDone)
+    XCTAssertEqual(output.snapshot.stagedOperations[0].state, .staged)
+    let activeSomedayMoves = output.snapshot.stagedOperations.filter { operation in
+      operation.kind == .moveToSomeday && operation.targetRef == "P1"
+    }
+    XCTAssertEqual(activeSomedayMoves.count, 1)
+    let replacement = try XCTUnwrap(activeSomedayMoves.first)
+    XCTAssertEqual(replacement.targetKind, .project)
+    XCTAssertEqual(replacement.state, .pendingConfirmation)
+    XCTAssertFalse(
+      output.snapshot.stagedOperations.contains { operation in
+        operation.kind == .moveToSomeday
+          && operation.targetRef == "T1"
+          && operation.state != .retracted
+      }
+    )
+  }
+
+  func testConflictingTaskTerminalOperationClarifiesInsteadOfStaging() async throws {
+    let session = ReviewSession.previewStageA()
+    let store = InMemorySessionStore(session: session)
+    let brain = FakeLLMBrain { context in
+      if context.utterance == "drop it" {
+        return SubmitTurnResult(
+          operations: [
+            OperationProposal(op: .dropTask, targetRef: "T1", needsConfirmation: true, confidence: 0.9)
+          ],
+          flowSignal: .stay,
+          spokenReply: "Ready to drop that action.",
+          clarifyingQuestion: nil
+        )
+      }
+      return SubmitTurnResult(
+        operations: [
+          OperationProposal(op: .markTaskDone, targetRef: "T1", confidence: 0.9)
+        ],
+        flowSignal: .stay,
+        spokenReply: "Marked complete.",
+        clarifyingQuestion: nil
+      )
+    }
+    let engine = ReviewEngine(session: session, brain: brain, store: store)
+    _ = try await engine.submitText("complete it", asrConfidence: 1)
+
+    let output = try await engine.submitText("drop it", asrConfidence: 1)
+
+    XCTAssertEqual(output.operations, [])
+    XCTAssertEqual(output.flowSignal, .clarify)
+    XCTAssertEqual(output.snapshot.stagedOperations.count, 1)
+    XCTAssertEqual(output.snapshot.stagedOperations.first?.kind, .markTaskDone)
+    XCTAssertEqual(output.snapshot.subStep, .clarifying)
+    XCTAssertEqual(
+      output.spokenReply,
+      "That action already has a staged completion. Retract it before dropping the action."
+    )
+  }
+
+  func testReverseConflictingTaskTerminalOperationClarifiesInsteadOfStaging() async throws {
+    let session = ReviewSession.previewStageA()
+    let store = InMemorySessionStore(session: session)
+    let brain = FakeLLMBrain { context in
+      if context.utterance == "complete it" {
+        return SubmitTurnResult(
+          operations: [
+            OperationProposal(op: .markTaskDone, targetRef: "T1", confidence: 0.9)
+          ],
+          flowSignal: .stay,
+          spokenReply: "Marked complete.",
+          clarifyingQuestion: nil
+        )
+      }
+      return SubmitTurnResult(
+        operations: [
+          OperationProposal(op: .dropTask, targetRef: "T1", needsConfirmation: true, confidence: 0.9)
+        ],
+        flowSignal: .stay,
+        spokenReply: "Ready to drop that action.",
+        clarifyingQuestion: nil
+      )
+    }
+    let engine = ReviewEngine(session: session, brain: brain, store: store)
+    _ = try await engine.submitText("drop it", asrConfidence: 1)
+
+    let output = try await engine.submitText("complete it", asrConfidence: 1)
+
+    XCTAssertEqual(output.operations, [])
+    XCTAssertEqual(output.flowSignal, .clarify)
+    XCTAssertEqual(output.snapshot.stagedOperations.count, 1)
+    XCTAssertEqual(output.snapshot.stagedOperations.first?.kind, .dropTask)
+    XCTAssertEqual(output.snapshot.stagedOperations.first?.state, .pendingConfirmation)
+    XCTAssertEqual(output.snapshot.subStep, .confirming)
+
+    let declined = try await engine.submitText("no", asrConfidence: 1)
+
+    XCTAssertEqual(declined.operations, [.dropTask])
+    XCTAssertEqual(declined.flowSignal, .stay)
+    XCTAssertTrue(declined.snapshot.stagedOperations.isEmpty)
+    XCTAssertEqual(declined.snapshot.subStep, .awaitingDecision)
+  }
+
+  func testSomedayConflictsWithStagedTaskCompletion() async throws {
+    let session = ReviewSession.previewStageA()
+    let store = InMemorySessionStore(session: session)
+    let brain = FakeLLMBrain { context in
+      if context.utterance == "move this task to someday" {
+        return SubmitTurnResult(
+          operations: [
+            OperationProposal(op: .moveToSomeday, targetRef: "T1", needsConfirmation: true, confidence: 0.9)
+          ],
+          flowSignal: .stay,
+          spokenReply: "Ready to move that action to Someday/Maybe.",
+          clarifyingQuestion: nil
+        )
+      }
+      return SubmitTurnResult(
+        operations: [
+          OperationProposal(op: .markTaskDone, targetRef: "T1", confidence: 0.9)
+        ],
+        flowSignal: .stay,
+        spokenReply: "Marked complete.",
+        clarifyingQuestion: nil
+      )
+    }
+    let engine = ReviewEngine(session: session, brain: brain, store: store)
+    _ = try await engine.submitText("complete it", asrConfidence: 1)
+
+    let output = try await engine.submitText("move this task to someday", asrConfidence: 1)
+
+    XCTAssertEqual(output.operations, [])
+    XCTAssertEqual(output.flowSignal, .clarify)
+    XCTAssertEqual(output.snapshot.stagedOperations.count, 1)
+    XCTAssertEqual(output.snapshot.stagedOperations.first?.kind, .markTaskDone)
+    XCTAssertEqual(output.snapshot.subStep, .clarifying)
+    XCTAssertEqual(
+      output.spokenReply,
+      "That action already has a staged completion. Retract it before moving the action to Someday/Maybe."
+    )
+  }
+
+  func testSingleTurnConflictingTaskTerminalOperationsClarifyWithoutStagingEitherOperation() async throws {
+    let cases: [(String, [OperationProposal], String)] = [
+      (
+        "complete and drop it",
+        [
+          OperationProposal(op: .markTaskDone, targetRef: "T1", confidence: 0.9),
+          OperationProposal(op: .dropTask, targetRef: "T1", needsConfirmation: true, confidence: 0.9)
+        ],
+        "That action already has a staged completion. Retract it before dropping the action."
+      ),
+      (
+        "drop and complete it",
+        [
+          OperationProposal(op: .dropTask, targetRef: "T1", needsConfirmation: true, confidence: 0.9),
+          OperationProposal(op: .markTaskDone, targetRef: "T1", confidence: 0.9)
+        ],
+        "That action already has a staged drop. Retract it before marking the action complete."
+      ),
+      (
+        "complete and move this task to someday",
+        [
+          OperationProposal(op: .markTaskDone, targetRef: "T1", confidence: 0.9),
+          OperationProposal(op: .moveToSomeday, targetRef: "T1", needsConfirmation: true, confidence: 0.9)
+        ],
+        "That action already has a staged completion. Retract it before moving the action to Someday/Maybe."
+      ),
+      (
+        "move this task to someday and drop this task",
+        [
+          OperationProposal(op: .moveToSomeday, targetRef: "T1", needsConfirmation: true, confidence: 0.9),
+          OperationProposal(op: .dropTask, targetRef: "T1", needsConfirmation: true, confidence: 0.9)
+        ],
+        "That action already has a staged Someday/Maybe move. Retract it before dropping the action."
+      ),
+      (
+        "complete, drop, and close the project",
+        [
+          OperationProposal(op: .markTaskDone, targetRef: "T1", confidence: 0.9),
+          OperationProposal(op: .dropTask, targetRef: "T1", needsConfirmation: true, confidence: 0.9),
+          OperationProposal(
+            op: .setProjectStatus,
+            targetRef: "P1",
+            status: .done,
+            needsConfirmation: true,
+            confidence: 0.9
+          )
+        ],
+        "That action already has a staged completion. Retract it before dropping the action."
+      )
+    ]
+
+    for (utterance, proposals, expectedReply) in cases {
+      let session = ReviewSession.previewStageA()
+      let store = InMemorySessionStore(session: session)
+      let brain = FakeLLMBrain { context in
+        XCTAssertEqual(context.utterance, utterance)
+        return SubmitTurnResult(
+          operations: proposals,
+          flowSignal: .stay,
+          spokenReply: "Staged both.",
+          clarifyingQuestion: nil
+        )
+      }
+      let engine = ReviewEngine(session: session, brain: brain, store: store)
+
+      let output = try await engine.submitText(utterance, asrConfidence: 1)
+
+      XCTAssertEqual(output.operations, [], utterance)
+      XCTAssertEqual(output.flowSignal, .clarify, utterance)
+      XCTAssertTrue(output.snapshot.stagedOperations.isEmpty, utterance)
+      XCTAssertEqual(output.snapshot.subStep, .clarifying, utterance)
+      XCTAssertEqual(output.spokenReply, expectedReply, utterance)
+    }
+  }
+
   func testEmptyRecoveryPreservesPendingConfirmationForNextYes() async throws {
     let session = ReviewSession.previewStageA()
     let store = InMemorySessionStore(session: session)
@@ -1910,7 +4709,7 @@ final class ReviewEngineTests: XCTestCase {
     XCTAssertEqual(output.spokenReply, "Okay, I retracted that staged change. What should we do instead for Pith installed-app trust repair?")
   }
 
-  func testVagueLookupNextActionClarifiesInsteadOfStaging() async throws {
+  func testVagueLookupNextActionStagesWhenModelReturnsValidOperation() async throws {
     let session = ReviewSession.previewStageA()
     let store = InMemorySessionStore(session: session)
     let brain = FakeLLMBrain { _ in
@@ -1932,11 +4731,11 @@ final class ReviewEngineTests: XCTestCase {
 
     let output = try await engine.submitText("finding the installed-app proof", asrConfidence: 1)
 
-    XCTAssertEqual(output.operations, [])
-    XCTAssertEqual(output.flowSignal, .clarify)
-    XCTAssertEqual(output.spokenReply, "Where will you look first for the installed-app proof?")
-    XCTAssertEqual(output.snapshot.subStep, .clarifying)
-    XCTAssertTrue(output.snapshot.stagedOperations.isEmpty)
+    XCTAssertEqual(output.operations, [.createNextAction])
+    XCTAssertEqual(output.flowSignal, .stay)
+    XCTAssertEqual(output.spokenReply, "Staged that.")
+    XCTAssertEqual(output.snapshot.subStep, .awaitingDecision)
+    XCTAssertEqual(output.snapshot.stagedOperations.map(\.kind), [.createNextAction])
   }
 
   func testProjectWalkVagueLookupPreflightClarifiesWithoutBrainRoundTrip() async throws {
@@ -2121,7 +4920,7 @@ final class ReviewEngineTests: XCTestCase {
     XCTAssertTrue(output.snapshot.stagedOperations.isEmpty)
   }
 
-  func testInferredProjectStatusWithoutExplicitUserInstructionClarifies() async throws {
+  func testModelOwnedProjectStatusWithoutUtteranceGateStaysPendingConfirmation() async throws {
     let session = ReviewSession.previewStageA()
     let store = InMemorySessionStore(session: session)
     let brain = FakeLLMBrain { _ in
@@ -2138,10 +4937,11 @@ final class ReviewEngineTests: XCTestCase {
 
     let output = try await engine.submitText("I feel stuck", asrConfidence: 1)
 
-    XCTAssertEqual(output.operations, [])
-    XCTAssertEqual(output.flowSignal, .clarify)
-    XCTAssertEqual(output.spokenReply, "Status changes need an explicit drop, park, hold, done, or activate instruction.")
-    XCTAssertTrue(output.snapshot.stagedOperations.isEmpty)
+    XCTAssertEqual(output.operations, [.setProjectStatus])
+    XCTAssertEqual(output.flowSignal, .stay)
+    XCTAssertEqual(output.spokenReply, "Ready to drop this. Should I stage that?")
+    XCTAssertEqual(output.snapshot.stagedOperations.map(\.kind), [.setProjectStatus])
+    XCTAssertEqual(output.snapshot.stagedOperations.first?.state, .pendingConfirmation)
   }
 
   func testAgendaTagIsAppliedFromAvailableOmniFocusTags() async throws {
@@ -2154,6 +4954,7 @@ final class ReviewEngineTests: XCTestCase {
             op: .createNextAction,
             targetRef: "P1",
             title: "Ask Manon to check her purse for the installed-app proof",
+            tags: ["Agendas : Manon"],
             confidence: 0.9
           )
         ],
@@ -2402,7 +5203,13 @@ final class ReviewEngineTests: XCTestCase {
     let brain = FakeLLMBrain { _ in
       SubmitTurnResult(
         operations: [
-          OperationProposal(op: .createNextAction, targetRef: "P1", title: "Search logs for first coach reply", confidence: 0.9)
+          OperationProposal(
+            op: .createNextAction,
+            targetRef: "P1",
+            title: "Search logs for first coach reply",
+            tags: ["Computer"],
+            confidence: 0.9
+          )
         ],
         flowSignal: .stay,
         spokenReply: "Saved that.",
@@ -2547,7 +5354,7 @@ final class ReviewEngineTests: XCTestCase {
     let engine = ReviewEngine(session: session, brain: brain, store: store)
     _ = try await engine.submitText("next action search logs for first coach reply", asrConfidence: 1)
 
-    let output = try await engine.submitText("scratch that", asrConfidence: 1)
+    let output = try await engine.submitText("model explicit retract fixture", asrConfidence: 1)
 
     XCTAssertEqual(output.operations, [.retract])
     XCTAssertEqual(output.affectedStagedRefs, ["S1"])
@@ -2622,14 +5429,14 @@ final class ReviewEngineTests: XCTestCase {
     XCTAssertEqual(output.snapshot.stagedOperations.map(\.ref), ["S1"])
   }
 
-  func testCorrectionTurnCanRetractPendingDropAndRenameProject() async throws {
+  func testCorrectionTurnCanDeclinePendingDropAndRenameProject() async throws {
     let session = ReviewSession.previewStageA()
     let store = InMemorySessionStore(session: session)
     let brain = FakeLLMBrain { context in
       if let staged = context.stagedBuffer.last {
         return SubmitTurnResult(
           operations: [
-            OperationProposal(op: .retract, targetRef: staged.ref, confidence: 0.95),
+            OperationProposal(op: .declinePending, targetRef: staged.ref, confidence: 0.95),
             OperationProposal(
               op: .updateProjectTitle,
               targetRef: context.focus.project?.ref,
@@ -2665,7 +5472,7 @@ final class ReviewEngineTests: XCTestCase {
       asrConfidence: 1
     )
 
-    XCTAssertEqual(output.operations, [.retract, .updateProjectTitle])
+    XCTAssertEqual(output.operations, [.declinePending, .updateProjectTitle])
     XCTAssertEqual(output.affectedStagedRefs, ["S1", "S2"])
     XCTAssertEqual(output.snapshot.subStep, .awaitingDecision)
     XCTAssertEqual(output.snapshot.stagedOperations.count, 1)
@@ -2708,7 +5515,7 @@ final class ReviewEngineTests: XCTestCase {
     XCTAssertEqual(output.snapshot.stagedOperations.map(\.targetName), ["Pith installed-app trust repair", "Pith installed-app trust repair"])
   }
 
-  func testDuplicateRetractsOnlyRetractOneStagedChange() async throws {
+  func testMultipleExplicitRetractsClearMultipleStagedChanges() async throws {
     let session = ReviewSession.previewStageA()
     let store = InMemorySessionStore(session: session)
     let brain = FakeLLMBrain { context in
@@ -2736,12 +5543,92 @@ final class ReviewEngineTests: XCTestCase {
     let engine = ReviewEngine(session: session, brain: brain, store: store)
     _ = try await engine.submitText("search logs for first coach reply and first is done", asrConfidence: 1)
 
+    let output = try await engine.submitText("model duplicate retract fixture", asrConfidence: 1)
+
+    XCTAssertEqual(output.operations, [.retract, .retract])
+    XCTAssertEqual(output.affectedStagedRefs, ["S2", "S1"])
+    XCTAssertEqual(output.snapshot.stagedOperations, [])
+  }
+
+  func testDuplicateUntargetedRetractsOnlyRetractLatestStagedChange() async throws {
+    let session = ReviewSession.previewStageA()
+    let store = InMemorySessionStore(session: session)
+    let brain = FakeLLMBrain { context in
+      if context.stagedBuffer.count >= 2 {
+        return SubmitTurnResult(
+          operations: [
+            OperationProposal(op: .retract, confidence: 0.95),
+            OperationProposal(op: .retract, confidence: 0.95)
+          ],
+          flowSignal: .stay,
+          spokenReply: "Staged retracting that last decision.",
+          clarifyingQuestion: nil
+        )
+      }
+      return SubmitTurnResult(
+        operations: [
+          OperationProposal(op: .createNextAction, targetRef: "P1", title: "Search logs for first coach reply", confidence: 0.9),
+          OperationProposal(op: .markTaskDone, targetRef: "T1", confidence: 0.9)
+        ],
+        flowSignal: .stay,
+        spokenReply: "Staged that.",
+        clarifyingQuestion: nil
+      )
+    }
+    let engine = ReviewEngine(session: session, brain: brain, store: store)
+    _ = try await engine.submitText("search logs for first coach reply and first is done", asrConfidence: 1)
+
     let output = try await engine.submitText("scratch that", asrConfidence: 1)
 
     XCTAssertEqual(output.operations, [.retract])
     XCTAssertEqual(output.affectedStagedRefs, ["S2"])
-    XCTAssertEqual(output.spokenReply, "Retracted the latest staged change.")
     XCTAssertEqual(output.snapshot.stagedOperations.map(\.ref), ["S1"])
+  }
+
+  func testValidationSimulationRemovesRetractedRefsBeforeLaterOperations() async throws {
+    let inboxTask = TaskSnapshot(id: "inbox_1", name: "Plan SendCity launch")
+    let session = ReviewSession(stage: .projectWalk, focusObjects: [.inboxItem(inboxTask)])
+    let store = InMemorySessionStore(session: session)
+    let brain = FakeLLMBrain { context in
+      if !context.validationFeedback.isEmpty {
+        XCTAssertEqual(context.validationFeedback.first?.message, "Unknown reference S1.")
+        return SubmitTurnResult(
+          operations: [
+            OperationProposal(op: .retract, targetRef: "S1", confidence: 0.95)
+          ],
+          flowSignal: .stay,
+          spokenReply: "Retracted the staged project.",
+          clarifyingQuestion: nil
+        )
+      }
+      if context.stagedBuffer.contains(where: { $0.ref == "S1" }) {
+        return SubmitTurnResult(
+          operations: [
+            OperationProposal(op: .retract, targetRef: "S1", confidence: 0.95),
+            OperationProposal(op: .createNextAction, targetRef: "S1", title: "Call the launch partner", confidence: 0.9)
+          ],
+          flowSignal: .stay,
+          spokenReply: "Replacing the staged project.",
+          clarifyingQuestion: nil
+        )
+      }
+      return SubmitTurnResult(
+        operations: [
+          OperationProposal(op: .createProject, targetRef: "T1", title: "Launch SendCity", confidence: 0.9)
+        ],
+        flowSignal: .stay,
+        spokenReply: "Staged the project.",
+        clarifyingQuestion: nil
+      )
+    }
+    let engine = ReviewEngine(session: session, brain: brain, store: store)
+    _ = try await engine.submitText("make this a project called Launch SendCity", asrConfidence: 1)
+
+    let output = try await engine.submitText("model owned repair fixture", asrConfidence: 1)
+
+    XCTAssertEqual(output.operations, [.retract])
+    XCTAssertEqual(output.affectedStagedRefs, ["S1"])
+    XCTAssertEqual(output.snapshot.stagedOperations, [])
   }
 
   func testCommitStageAppliesVerifiedOperationsAndClearsActiveBuffer() async throws {
@@ -2837,6 +5724,52 @@ final class ReviewEngineTests: XCTestCase {
     XCTAssertEqual(output.flowSignal, .checkpointResponse)
     XCTAssertEqual(output.snapshot.subStep, .committing)
     XCTAssertFalse(output.spokenReply.localizedCaseInsensitiveContains("could not stage"))
+  }
+
+  func testCommitGateApprovalCannotResolvePendingConfirmationRow() async throws {
+    let inboxTask = TaskSnapshot(id: "inbox_1", name: "Plan computer use tasks")
+    let pending = StagedOperation(
+      ref: "S1",
+      kind: .dropTask,
+      targetRef: "T1",
+      targetID: "inbox_1",
+      targetName: "Plan computer use tasks",
+      targetKind: .task,
+      summary: "Drop task",
+      needsConfirmation: true,
+      state: .pendingConfirmation
+    )
+    let session = ReviewSession(
+      stage: .stageCommitGate,
+      subStep: .confirming,
+      focusObjects: [.inboxItem(inboxTask)],
+      stagedOperations: [pending]
+    )
+    let brain = SequencedCoachBrain(
+      extractionResults: [
+        EditExtractionResult(operations: [], flowSignal: .stay, clarifyingQuestion: nil)
+      ]
+    )
+    let store = InMemorySessionStore(session: session)
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
+
+    let output = try await engine.submitText("yes", asrConfidence: 1)
+    let extractionCallCount = await brain.extractionCallCount()
+    let loadedSession = try await store.load(sessionID: session.id)
+    let loaded = try XCTUnwrap(loadedSession)
+
+    XCTAssertEqual(extractionCallCount, 1)
+    XCTAssertFalse(output.requestsCommit)
+    XCTAssertTrue(output.operations.isEmpty)
+    XCTAssertTrue(output.affectedStagedRefs.isEmpty)
+    XCTAssertEqual(loaded.stagedOperations.first?.state, .pendingConfirmation)
+    XCTAssertEqual(loaded.stage, .stageCommitGate)
+    XCTAssertEqual(loaded.subStep, .confirming)
   }
 
   func testCommitErrorHasUserReadableLocalizedDescription() {
@@ -3040,6 +5973,786 @@ final class ReviewEngineTests: XCTestCase {
     XCTAssertEqual(output.snapshot.subStep, .awaitingDecision)
   }
 
+  func testModelOwnedNilTargetSomedayClarifiesBeforeNormalizationDefaultsToProject() async throws {
+    let session = ReviewSession.previewStageA()
+    let brain = SequencedCoachBrain(
+      extractionResults: [
+        EditExtractionResult(
+          operations: [
+            OperationProposal(op: .moveToSomeday, targetRef: nil, confidence: 0.9)
+          ],
+          flowSignal: .stay,
+          clarifyingQuestion: nil
+        ),
+        EditExtractionResult(
+          operations: [
+            OperationProposal(op: .moveToSomeday, targetRef: nil, confidence: 0.9)
+          ],
+          flowSignal: .stay,
+          clarifyingQuestion: nil
+        )
+      ]
+    )
+    let store = InMemorySessionStore(session: session)
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
+
+    let output = try await engine.submitText("move this to someday", asrConfidence: 1)
+    let contexts = await brain.capturedExtractionContexts()
+    let extractionCallCount = await brain.extractionCallCount()
+    let loadedSession = try await store.load(sessionID: session.id)
+    let loaded = try XCTUnwrap(loadedSession)
+
+    XCTAssertEqual(extractionCallCount, 2)
+    XCTAssertTrue(contexts[0].validationFeedback.isEmpty)
+    XCTAssertEqual(contexts[1].validationFeedback.first?.message, "Someday/Maybe needs a task or project target.")
+    XCTAssertTrue(output.operations.isEmpty)
+    XCTAssertEqual(output.flowSignal, .clarify)
+    XCTAssertTrue(output.spokenReply.contains("Someday/Maybe needs a task or project target."))
+    XCTAssertFalse(output.snapshot.stagedOperations.contains { $0.kind == .moveToSomeday })
+    XCTAssertEqual(
+      loaded.events.last(where: { $0.name == "operation.validationFailed" })?.metadata["reason"],
+      "Someday/Maybe needs a task or project target."
+    )
+  }
+
+  func testModelOwnedProjectTerminalConflictClarifiesInsteadOfStagingSecondPendingOperation() async throws {
+    var session = ReviewSession.previewStageA()
+    session.subStep = .confirming
+    session.stagedOperations = [
+      StagedOperation(
+        ref: "S1",
+        kind: .moveToSomeday,
+        targetRef: "P1",
+        targetID: "p_91",
+        targetName: "Pith installed-app trust repair",
+        targetKind: .project,
+        summary: "Move project to Someday",
+        needsConfirmation: true,
+        state: .pendingConfirmation
+      )
+    ]
+    let brain = SequencedCoachBrain(
+      extractionResults: [
+        EditExtractionResult(
+          operations: [
+            OperationProposal(
+              op: .setProjectStatus,
+              targetRef: "P1",
+              status: .dropped,
+              needsConfirmation: true,
+              confidence: 0.9
+            )
+          ],
+          flowSignal: .stay,
+          clarifyingQuestion: nil
+        )
+      ]
+    )
+    let store = InMemorySessionStore(session: session)
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
+
+    let output = try await engine.submitText("drop this project", asrConfidence: 1)
+    let extractionCallCount = await brain.extractionCallCount()
+
+    XCTAssertEqual(extractionCallCount, 1)
+    XCTAssertTrue(output.operations.isEmpty)
+    XCTAssertEqual(output.flowSignal, .clarify)
+    XCTAssertTrue(output.spokenReply.contains("That project already has a staged Someday/Maybe move."))
+    XCTAssertEqual(output.snapshot.stagedOperations.count, 1)
+    XCTAssertEqual(output.snapshot.stagedOperations.first?.kind, .moveToSomeday)
+    XCTAssertEqual(output.snapshot.stagedOperations.first?.state, .pendingConfirmation)
+    XCTAssertFalse(output.snapshot.stagedOperations.contains { operation in
+      operation.kind == .setProjectStatus && operation.state != .retracted
+    })
+  }
+
+  func testModelOwnedValidationFailureRequestsOneRepairBeforeStaging() async throws {
+    let session = ReviewSession.previewStageA()
+    let repairDate = try XCTUnwrap(Self.date("2026-06-23"))
+    let brain = SequencedCoachBrain(
+      extractionResults: [
+        EditExtractionResult(
+          operations: [
+            OperationProposal(op: .setDueDate, targetRef: "T1", confidence: 0.9)
+          ],
+          flowSignal: .stay,
+          clarifyingQuestion: nil
+        ),
+        EditExtractionResult(
+          operations: [
+            OperationProposal(op: .setDueDate, targetRef: "T1", date: repairDate, confidence: 0.95)
+          ],
+          flowSignal: .stay,
+          clarifyingQuestion: nil
+        )
+      ]
+    )
+    let store = InMemorySessionStore(session: session)
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
+
+    let output = try await engine.submitText("reschedule the first action", asrConfidence: 1)
+    let contexts = await brain.capturedExtractionContexts()
+    let extractionCallCount = await brain.extractionCallCount()
+    let loadedSession = try await store.load(sessionID: session.id)
+    let loaded = try XCTUnwrap(loadedSession)
+
+    XCTAssertEqual(extractionCallCount, 2)
+    XCTAssertTrue(contexts[0].validationFeedback.isEmpty)
+    XCTAssertEqual(contexts[1].validationFeedback.first?.message, "Which due date should I use?")
+    XCTAssertEqual(output.operations, [.setDueDate])
+    XCTAssertEqual(output.snapshot.stagedOperations.map(\.kind), [.setDueDate])
+    XCTAssertEqual(output.snapshot.stagedOperations.first?.date, repairDate)
+    XCTAssertEqual(output.operationAttributions.first?.source, .repair)
+    XCTAssertTrue(loaded.events.contains { $0.name == "brain.repair.requested" })
+    XCTAssertEqual(
+      loaded.events.last(where: { $0.name == "turn.finished" })?.metadata["repairCount"],
+      "1"
+    )
+  }
+
+  func testModelOwnedPendingConfirmationCorrectionDoesNotPromotePendingDrop() async throws {
+    let session = ReviewSession.previewStageA()
+    let replacementDate = try XCTUnwrap(Self.date("2026-06-23"))
+    let brain = SequencedCoachBrain(
+      extractionResults: [
+        EditExtractionResult(
+          operations: [
+            OperationProposal(
+              op: .dropTask,
+              targetRef: "T1",
+              needsConfirmation: true,
+              confidence: 0.9
+            )
+          ],
+          flowSignal: .stay,
+          clarifyingQuestion: nil
+        ),
+        EditExtractionResult(
+          operations: [
+            OperationProposal(op: .declinePending, targetRef: "S1", confidence: 0.95),
+            OperationProposal(op: .setDueDate, targetRef: "T1", date: replacementDate, confidence: 0.95)
+          ],
+          flowSignal: .stay,
+          clarifyingQuestion: nil
+        )
+      ]
+    )
+    let store = InMemorySessionStore(session: session)
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
+    let pending = try await engine.submitText("drop the first action", asrConfidence: 1)
+
+    let output = try await engine.submitText("no, reschedule it for Tuesday", asrConfidence: 1)
+    let extractionCallCount = await brain.extractionCallCount()
+    let loadedSession = try await store.load(sessionID: session.id)
+    let loaded = try XCTUnwrap(loadedSession)
+
+    XCTAssertEqual(pending.snapshot.stagedOperations.first?.state, .pendingConfirmation)
+    XCTAssertEqual(extractionCallCount, 2)
+    XCTAssertEqual(output.operations, [.declinePending, .setDueDate])
+    XCTAssertEqual(loaded.stagedOperations.first { $0.ref == "S1" }?.state, .retracted)
+    XCTAssertEqual(output.snapshot.stagedOperations.first { $0.kind == .setDueDate }?.date, replacementDate)
+    XCTAssertEqual(output.operationAttributions.first?.source, .confirmation)
+  }
+
+  func testModelOwnedPendingCorrectionCreatesNewPendingRowForDestructiveReplacement() async throws {
+    var session = ReviewSession.previewStageA()
+    session.subStep = .confirming
+    session.stagedOperations = [
+      StagedOperation(
+        ref: "S1",
+        kind: .dropTask,
+        targetRef: "T1",
+        targetID: "t_1",
+        targetName: "Verify installed app gets the first coach reply",
+        targetKind: .task,
+        summary: "Drop task",
+        needsConfirmation: true,
+        state: .pendingConfirmation
+      )
+    ]
+    let brain = SequencedCoachBrain(
+      extractionResults: [
+        EditExtractionResult(
+          operations: [
+            OperationProposal(op: .declinePending, targetRef: "S1", confidence: 0.95),
+            OperationProposal(op: .moveToSomeday, targetRef: "P1", confidence: 0.95)
+          ],
+          flowSignal: .stay,
+          clarifyingQuestion: nil
+        )
+      ]
+    )
+    let store = InMemorySessionStore(session: session)
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
+
+    let output = try await engine.submitText("no, move the project to someday instead", asrConfidence: 1)
+    let extractionCallCount = await brain.extractionCallCount()
+    let loadedSession = try await store.load(sessionID: session.id)
+    let loaded = try XCTUnwrap(loadedSession)
+
+    XCTAssertEqual(extractionCallCount, 1)
+    XCTAssertEqual(output.operations, [.declinePending, .moveToSomeday])
+    XCTAssertEqual(loaded.stagedOperations.first { $0.ref == "S1" }?.state, .retracted)
+    let replacement = try XCTUnwrap(output.snapshot.stagedOperations.first { $0.kind == .moveToSomeday })
+    XCTAssertEqual(replacement.ref, "S2")
+    XCTAssertEqual(replacement.targetRef, "P1")
+    XCTAssertEqual(replacement.state, .pendingConfirmation)
+    XCTAssertEqual(output.operationAttributions.first?.source, .confirmation)
+  }
+
+  func testModelOwnedMixedPendingBatchWaitsForValidRepairBeforeMutatingLedger() async throws {
+    var session = ReviewSession.previewStageA()
+    session.subStep = .confirming
+    session.stagedOperations = [
+      StagedOperation(
+        ref: "S1",
+        kind: .dropTask,
+        targetRef: "T1",
+        targetID: "t_1",
+        targetName: "Verify installed app gets the first coach reply",
+        targetKind: .task,
+        summary: "Drop task",
+        needsConfirmation: true,
+        state: .pendingConfirmation
+      )
+    ]
+    let brain = SequencedCoachBrain(
+      extractionResults: [
+        EditExtractionResult(
+          operations: [
+            OperationProposal(op: .declinePending, targetRef: "S1", confidence: 0.95),
+            OperationProposal(op: .setDueDate, targetRef: "T99", confidence: 0.95)
+          ],
+          flowSignal: .stay,
+          clarifyingQuestion: nil
+        ),
+        EditExtractionResult(
+          operations: [
+            OperationProposal(op: .declinePending, targetRef: "S1", confidence: 0.95),
+            OperationProposal(
+              op: .setDueDate,
+              targetRef: "T1",
+              date: try XCTUnwrap(Self.date("2026-06-23")),
+              confidence: 0.95
+            )
+          ],
+          flowSignal: .stay,
+          clarifyingQuestion: nil
+        )
+      ]
+    )
+    let store = InMemorySessionStore(session: session)
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
+
+    let output = try await engine.submitText("no, reschedule it for Tuesday", asrConfidence: 1)
+    let contexts = await brain.capturedExtractionContexts()
+    let loadedSession = try await store.load(sessionID: session.id)
+    let loaded = try XCTUnwrap(loadedSession)
+
+    XCTAssertEqual(contexts.count, 2)
+    XCTAssertTrue(contexts[0].validationFeedback.isEmpty)
+    XCTAssertEqual(contexts[1].validationFeedback.first?.message, "Unknown reference T99.")
+    XCTAssertEqual(contexts[1].pendingConfirmations.map(\.ref), ["S1"])
+    XCTAssertEqual(contexts[1].stagedBuffer.first { $0.ref == "S1" }?.state, .pendingConfirmation)
+    XCTAssertEqual(output.operations, [.declinePending, .setDueDate])
+    XCTAssertEqual(loaded.stagedOperations.first { $0.ref == "S1" }?.state, .retracted)
+    XCTAssertEqual(output.snapshot.stagedOperations.first { $0.kind == .setDueDate }?.ref, "S2")
+  }
+
+  func testModelOwnedFailedMixedPendingRepairLeavesLedgerUnchanged() async throws {
+    var session = ReviewSession.previewStageA()
+    session.subStep = .confirming
+    session.stagedOperations = [
+      StagedOperation(
+        ref: "S1",
+        kind: .dropTask,
+        targetRef: "T1",
+        targetID: "t_1",
+        targetName: "Verify installed app gets the first coach reply",
+        targetKind: .task,
+        summary: "Drop task",
+        needsConfirmation: true,
+        state: .pendingConfirmation
+      )
+    ]
+    let brain = SequencedCoachBrain(
+      extractionResults: [
+        EditExtractionResult(
+          operations: [
+            OperationProposal(op: .declinePending, targetRef: "S1", confidence: 0.95),
+            OperationProposal(op: .setDueDate, targetRef: "T99", confidence: 0.95)
+          ],
+          flowSignal: .stay,
+          clarifyingQuestion: nil
+        ),
+        EditExtractionResult(
+          operations: [
+            OperationProposal(op: .declinePending, targetRef: "S1", confidence: 0.95),
+            OperationProposal(op: .setDueDate, targetRef: "T99", confidence: 0.95)
+          ],
+          flowSignal: .stay,
+          clarifyingQuestion: nil
+        )
+      ]
+    )
+    let store = InMemorySessionStore(session: session)
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
+
+    let output = try await engine.submitText("no, reschedule it for Tuesday", asrConfidence: 1)
+    let loadedSession = try await store.load(sessionID: session.id)
+    let loaded = try XCTUnwrap(loadedSession)
+
+    XCTAssertTrue(output.operations.isEmpty)
+    XCTAssertEqual(output.flowSignal, .clarify)
+    XCTAssertTrue(output.spokenReply.contains("Unknown reference T99."))
+    XCTAssertEqual(loaded.stagedOperations.count, 1)
+    XCTAssertEqual(loaded.stagedOperations.first?.ref, "S1")
+    XCTAssertEqual(loaded.stagedOperations.first?.state, .pendingConfirmation)
+    XCTAssertFalse(loaded.stagedOperations.contains { $0.kind == .setDueDate })
+  }
+
+  func testModelOwnedRichPendingProjectRepeatUsesModelOwnedConfirmPendingOperation() async throws {
+    var session = ReviewSession.previewStageA()
+    session.subStep = .confirming
+    session.stagedOperations = [
+      StagedOperation(
+        ref: "S1",
+        kind: .setProjectStatus,
+        targetRef: "P1",
+        targetID: "p_91",
+        targetName: "Pith installed-app trust repair",
+        targetKind: .project,
+        status: .dropped,
+        summary: "Drop project",
+        needsConfirmation: true,
+        state: .pendingConfirmation
+      )
+    ]
+    let brain = SequencedCoachBrain(
+      extractionResults: [
+        EditExtractionResult(
+          operations: [
+            OperationProposal(op: .confirmPending, targetRef: "S1", confidence: 0.95)
+          ],
+          flowSignal: .stay,
+          clarifyingQuestion: nil
+        )
+      ]
+    )
+    let store = InMemorySessionStore(session: session)
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
+
+    let output = try await engine.submitText("drop this project", asrConfidence: 1)
+    let extractionCallCount = await brain.extractionCallCount()
+    let contexts = await brain.capturedExtractionContexts()
+
+    XCTAssertEqual(extractionCallCount, 1)
+    XCTAssertEqual(contexts.first?.pendingConfirmations.map(\.ref), ["S1"])
+    XCTAssertEqual(output.operations, [.confirmPending])
+    XCTAssertEqual(output.affectedStagedRefs, ["S1"])
+    XCTAssertEqual(output.snapshot.stagedOperations.count, 1)
+    XCTAssertEqual(output.snapshot.stagedOperations.first?.state, .staged)
+    XCTAssertEqual(output.operationAttributions.first?.source, .confirmation)
+  }
+
+  func testModelOwnedRichPendingPhrasesRouteToModelWithoutAutoPromotion() async throws {
+    for phrase in [
+      "drop this project",
+      "don't keep this project, drop it",
+      "this project shouldn't be kept, drop it",
+      "drop this action",
+      "move this action to someday",
+      "yes please",
+      "yes to the project",
+      "confirm the action",
+      "I said yesterday that this was blocked"
+    ] {
+      var session = ReviewSession.previewStageA()
+      session.subStep = .confirming
+      session.stagedOperations = [
+        StagedOperation(
+          ref: "S1",
+          kind: .setProjectStatus,
+          targetRef: "P1",
+          targetID: "p_91",
+          targetName: "Pith installed-app trust repair",
+          targetKind: .project,
+          status: .dropped,
+          summary: "Drop project",
+          needsConfirmation: true,
+          state: .pendingConfirmation
+        )
+      ]
+      let brain = SequencedCoachBrain(
+        extractionResults: [
+          EditExtractionResult(operations: [], flowSignal: .stay, clarifyingQuestion: nil)
+        ]
+      )
+      let store = InMemorySessionStore(session: session)
+      let engine = ReviewEngine(
+        session: session,
+        brain: brain,
+        store: store,
+        deterministicPolicyMode: .disabled
+      )
+
+      let output = try await engine.submitText(phrase, asrConfidence: 1)
+      let extractionCallCount = await brain.extractionCallCount()
+
+      XCTAssertEqual(extractionCallCount, 1, phrase)
+      XCTAssertTrue(output.operations.isEmpty, phrase)
+      XCTAssertTrue(output.affectedStagedRefs.isEmpty, phrase)
+      XCTAssertEqual(output.snapshot.stagedOperations.count, 1, phrase)
+      XCTAssertEqual(output.snapshot.stagedOperations.first?.state, .pendingConfirmation, phrase)
+      XCTAssertFalse(output.operationAttributions.contains { $0.source == .confirmation }, phrase)
+    }
+  }
+
+  func testModelOwnedMultiplePendingRowsRequireModelStagedRef() async throws {
+    var session = ReviewSession.previewStageA()
+    session.subStep = .confirming
+    session.stagedOperations = [
+      StagedOperation(
+        ref: "S1",
+        kind: .setProjectStatus,
+        targetRef: "P1",
+        targetID: "p_91",
+        targetName: "Pith installed-app trust repair",
+        targetKind: .project,
+        status: .dropped,
+        summary: "Drop project",
+        needsConfirmation: true,
+        state: .pendingConfirmation
+      ),
+      StagedOperation(
+        ref: "S2",
+        kind: .dropTask,
+        targetRef: "T1",
+        targetID: "t_1",
+        targetName: "Verify installed app gets the first coach reply",
+        targetKind: .task,
+        summary: "Drop task",
+        needsConfirmation: true,
+        state: .pendingConfirmation
+      )
+    ]
+    let brain = SequencedCoachBrain(
+      extractionResults: [
+        EditExtractionResult(
+          operations: [
+            OperationProposal(op: .confirmPending, targetRef: "S1", confidence: 0.95)
+          ],
+          flowSignal: .stay,
+          clarifyingQuestion: nil
+        )
+      ]
+    )
+    let store = InMemorySessionStore(session: session)
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
+
+    let output = try await engine.submitText("drop this project", asrConfidence: 1)
+    let extractionCallCount = await brain.extractionCallCount()
+    let contexts = await brain.capturedExtractionContexts()
+
+    XCTAssertEqual(extractionCallCount, 1)
+    XCTAssertEqual(contexts.first?.pendingConfirmations.map(\.ref), ["S1", "S2"])
+    XCTAssertEqual(output.operations, [.confirmPending])
+    XCTAssertEqual(output.affectedStagedRefs, ["S1"])
+    XCTAssertEqual(output.snapshot.stagedOperations.first { $0.ref == "S1" }?.state, .staged)
+    XCTAssertEqual(output.snapshot.stagedOperations.first { $0.ref == "S2" }?.state, .pendingConfirmation)
+    XCTAssertEqual(output.operationAttributions.first?.source, .confirmation)
+  }
+
+  func testModelOwnedBareYesWithMultiplePendingRowsRoutesToModel() async throws {
+    var session = ReviewSession.previewStageA()
+    session.subStep = .confirming
+    session.stagedOperations = [
+      StagedOperation(
+        ref: "S1",
+        kind: .setProjectStatus,
+        targetRef: "P1",
+        targetID: "p_91",
+        targetName: "Pith installed-app trust repair",
+        targetKind: .project,
+        status: .dropped,
+        summary: "Drop project",
+        needsConfirmation: true,
+        state: .pendingConfirmation
+      ),
+      StagedOperation(
+        ref: "S2",
+        kind: .dropTask,
+        targetRef: "T1",
+        targetID: "t_1",
+        targetName: "Verify installed app gets the first coach reply",
+        targetKind: .task,
+        summary: "Drop task",
+        needsConfirmation: true,
+        state: .pendingConfirmation
+      )
+    ]
+    let brain = SequencedCoachBrain(
+      extractionResults: [
+        EditExtractionResult(
+          operations: [
+            OperationProposal(op: .confirmPending, targetRef: "S2", confidence: 0.95)
+          ],
+          flowSignal: .stay,
+          clarifyingQuestion: nil
+        )
+      ]
+    )
+    let store = InMemorySessionStore(session: session)
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
+
+    let output = try await engine.submitText("yes", asrConfidence: 1)
+    let extractionCallCount = await brain.extractionCallCount()
+    let contexts = await brain.capturedExtractionContexts()
+
+    XCTAssertEqual(extractionCallCount, 1)
+    XCTAssertEqual(contexts.first?.pendingConfirmations.map(\.ref), ["S1", "S2"])
+    XCTAssertEqual(output.operations, [.confirmPending])
+    XCTAssertEqual(output.affectedStagedRefs, ["S2"])
+    XCTAssertEqual(output.snapshot.stagedOperations.first { $0.ref == "S1" }?.state, .pendingConfirmation)
+    XCTAssertEqual(output.snapshot.stagedOperations.first { $0.ref == "S2" }?.state, .staged)
+    XCTAssertEqual(output.operationAttributions.first?.source, .confirmation)
+  }
+
+  func testModelOwnedProjectDropRepeatDoesNotPromotePendingTaskDrop() async throws {
+    var session = ReviewSession.previewStageA()
+    session.subStep = .confirming
+    session.stagedOperations = [
+      StagedOperation(
+        ref: "S1",
+        kind: .dropTask,
+        targetRef: "T1",
+        targetID: "t_1",
+        targetName: "Verify installed app gets the first coach reply",
+        targetKind: .task,
+        summary: "Drop task",
+        needsConfirmation: true,
+        state: .pendingConfirmation
+      )
+    ]
+    let brain = SequencedCoachBrain(
+      extractionResults: [
+        EditExtractionResult(operations: [], flowSignal: .stay, clarifyingQuestion: nil)
+      ]
+    )
+    let store = InMemorySessionStore(session: session)
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
+
+    let output = try await engine.submitText("drop this project", asrConfidence: 1)
+    let extractionCallCount = await brain.extractionCallCount()
+
+    XCTAssertEqual(extractionCallCount, 1)
+    XCTAssertTrue(output.operations.isEmpty)
+    XCTAssertEqual(output.snapshot.stagedOperations.first { $0.ref == "S1" }?.state, .pendingConfirmation)
+    XCTAssertFalse(output.operationAttributions.contains { $0.source == .confirmation })
+  }
+
+  func testModelOwnedTaskDropRepeatDoesNotPromotePendingProjectDrop() async throws {
+    var session = ReviewSession.previewStageA()
+    session.subStep = .confirming
+    session.stagedOperations = [
+      StagedOperation(
+        ref: "S1",
+        kind: .setProjectStatus,
+        targetRef: "P1",
+        targetID: "p_91",
+        targetName: "Pith installed-app trust repair",
+        targetKind: .project,
+        status: .dropped,
+        summary: "Drop project",
+        needsConfirmation: true,
+        state: .pendingConfirmation
+      )
+    ]
+    let brain = SequencedCoachBrain(
+      extractionResults: [
+        EditExtractionResult(operations: [], flowSignal: .stay, clarifyingQuestion: nil)
+      ]
+    )
+    let store = InMemorySessionStore(session: session)
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
+
+    let output = try await engine.submitText("drop this action", asrConfidence: 1)
+    let extractionCallCount = await brain.extractionCallCount()
+
+    XCTAssertEqual(extractionCallCount, 1)
+    XCTAssertTrue(output.operations.isEmpty)
+    XCTAssertEqual(output.snapshot.stagedOperations.first { $0.ref == "S1" }?.state, .pendingConfirmation)
+    XCTAssertFalse(output.operationAttributions.contains { $0.source == .confirmation })
+  }
+
+  func testModelOwnedTaskSomedayRepeatDoesNotPromotePendingProjectSomeday() async throws {
+    var session = ReviewSession.previewStageA()
+    session.subStep = .confirming
+    session.stagedOperations = [
+      StagedOperation(
+        ref: "S1",
+        kind: .moveToSomeday,
+        targetRef: "P1",
+        targetID: "p_91",
+        targetName: "Pith installed-app trust repair",
+        targetKind: .project,
+        summary: "Move project to Someday",
+        needsConfirmation: true,
+        state: .pendingConfirmation
+      )
+    ]
+    let brain = SequencedCoachBrain(
+      extractionResults: [
+        EditExtractionResult(operations: [], flowSignal: .stay, clarifyingQuestion: nil)
+      ]
+    )
+    let store = InMemorySessionStore(session: session)
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
+
+    let output = try await engine.submitText("move this action to someday", asrConfidence: 1)
+    let extractionCallCount = await brain.extractionCallCount()
+
+    XCTAssertEqual(extractionCallCount, 1)
+    XCTAssertTrue(output.operations.isEmpty)
+    XCTAssertEqual(output.snapshot.stagedOperations.first { $0.ref == "S1" }?.state, .pendingConfirmation)
+    XCTAssertFalse(output.operationAttributions.contains { $0.source == .confirmation })
+  }
+
+  func testModelOwnedBareYesPromotesPendingConfirmationWithoutBrainRoundTrip() async throws {
+    var session = ReviewSession.previewStageA()
+    session.subStep = .confirming
+    session.stagedOperations = [
+      StagedOperation(
+        ref: "S1",
+        kind: .dropTask,
+        targetRef: "T1",
+        targetID: "t_1",
+        targetName: "Verify installed app gets the first coach reply",
+        targetKind: .task,
+        summary: "Verify installed app gets the first coach reply",
+        needsConfirmation: true,
+        state: .pendingConfirmation
+      )
+    ]
+    let brain = SequencedCoachBrain(extractionResults: [])
+    let store = InMemorySessionStore(session: session)
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
+
+    let output = try await engine.submitText("yes", asrConfidence: 1)
+    let extractionCallCount = await brain.extractionCallCount()
+
+    XCTAssertEqual(extractionCallCount, 0)
+    XCTAssertEqual(output.operations, [.dropTask])
+    XCTAssertEqual(output.snapshot.stagedOperations.first?.state, .staged)
+    XCTAssertEqual(output.operationAttributions.first?.source, .confirmation)
+  }
+
+  func testModelOwnedBareNoRetractsPendingConfirmationWithoutBrainRoundTrip() async throws {
+    var session = ReviewSession.previewStageA()
+    session.subStep = .confirming
+    session.stagedOperations = [
+      StagedOperation(
+        ref: "S1",
+        kind: .dropTask,
+        targetRef: "T1",
+        targetID: "t_1",
+        targetName: "Verify installed app gets the first coach reply",
+        targetKind: .task,
+        summary: "Verify installed app gets the first coach reply",
+        needsConfirmation: true,
+        state: .pendingConfirmation
+      )
+    ]
+    let brain = SequencedCoachBrain(extractionResults: [])
+    let store = InMemorySessionStore(session: session)
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
+
+    let output = try await engine.submitText("no", asrConfidence: 1)
+    let extractionCallCount = await brain.extractionCallCount()
+    let loadedSession = try await store.load(sessionID: session.id)
+    let loaded = try XCTUnwrap(loadedSession)
+
+    XCTAssertEqual(extractionCallCount, 0)
+    XCTAssertEqual(output.operations, [.dropTask])
+    XCTAssertEqual(loaded.stagedOperations.first?.state, .retracted)
+    XCTAssertEqual(output.operationAttributions.first?.source, .confirmation)
+  }
+
   private static var githubRepositoryFixtures: [GitHubRepositorySnapshot] {
     [
       GitHubRepositorySnapshot(id: "pith", name: "Pith"),
@@ -3085,6 +6798,43 @@ private actor RecordingApplier: OperationApplier {
 
   func operations() -> [StagedOperation] {
     recordedOperations
+  }
+}
+
+private actor SequencedCoachBrain: CoachBrain {
+  private let spokenTurn: SpokenCoachTurn
+  private var extractionResults: [EditExtractionResult]
+  private var extractionContexts: [TurnContextEnvelope] = []
+
+  init(
+    spokenTurn: SpokenCoachTurn = SpokenCoachTurn(
+      spokenReply: "Staged that.",
+      flowSignal: .stay
+    ),
+    extractionResults: [EditExtractionResult]
+  ) {
+    self.spokenTurn = spokenTurn
+    self.extractionResults = extractionResults
+  }
+
+  func makeSpokenTurn(_ context: TurnContextEnvelope) async throws -> SpokenCoachTurn {
+    spokenTurn
+  }
+
+  func extractEdits(_ context: TurnContextEnvelope, spokenTurn: SpokenCoachTurn) async throws -> EditExtractionResult {
+    extractionContexts.append(context)
+    guard !extractionResults.isEmpty else {
+      throw TestError.unexpectedBrainCall
+    }
+    return extractionResults.removeFirst()
+  }
+
+  func extractionCallCount() -> Int {
+    extractionContexts.count
+  }
+
+  func capturedExtractionContexts() -> [TurnContextEnvelope] {
+    extractionContexts
   }
 }
 

@@ -7,12 +7,17 @@ enum SubmitTurnJSONSchema {
     "additionalProperties": .bool(false),
     "required": .array([
       .string("operations"),
+      .string("flowSignal"),
       .string("clarifyingQuestion")
     ]),
     "properties": .object([
       "operations": .object([
         "type": .string("array"),
         "items": openRouterOperationSchema()
+      ]),
+      "flowSignal": .object([
+        "type": .string("string"),
+        "enum": .array(FlowSignal.allCases.map { .string($0.rawValue) })
       ]),
       "clarifyingQuestion": .object([
         "type": .string("string"),
@@ -25,11 +30,13 @@ enum SubmitTurnJSONSchema {
     let targetRefs = Array(context.knownRefs).sorted()
     let destinationRefs = Array(context.knownDestinationRefs).sorted()
     let tagValues = context.availableTags.map(\.path).sorted()
+    let operationKinds = operationKinds(for: context)
     return .object([
       "type": .string("object"),
       "additionalProperties": .bool(false),
       "required": .array([
         .string("operations"),
+        .string("flowSignal"),
         .string("clarifyingQuestion")
       ]),
       "properties": .object([
@@ -38,8 +45,13 @@ enum SubmitTurnJSONSchema {
           "items": openRouterOperationSchema(
             targetRefs: targetRefs,
             destinationRefs: destinationRefs,
-            tagValues: tagValues
+            tagValues: tagValues,
+            operationKinds: operationKinds
           )
+        ]),
+        "flowSignal": .object([
+          "type": .string("string"),
+          "enum": .array(FlowSignal.allCases.map { .string($0.rawValue) })
         ]),
         "clarifyingQuestion": .object([
           "type": .string("string"),
@@ -54,12 +66,17 @@ enum SubmitTurnJSONSchema {
     "additionalProperties": .bool(false),
     "required": .array([
       .string("operations"),
+      .string("flowSignal"),
       .string("clarifyingQuestion")
     ]),
     "properties": .object([
       "operations": .object([
         "type": .string("array"),
         "items": operationSchema
+      ]),
+      "flowSignal": .object([
+        "type": .string("string"),
+        "enum": .array(FlowSignal.allCases.map { .string($0.rawValue) })
       ]),
       "clarifyingQuestion": .object(["type": .array([.string("string"), .string("null")])])
     ])
@@ -129,7 +146,8 @@ enum SubmitTurnJSONSchema {
   private static func openRouterOperationSchema(
     targetRefs: [String]? = nil,
     destinationRefs: [String]? = nil,
-    tagValues: [String]? = nil
+    tagValues: [String]? = nil,
+    operationKinds: [OperationKind] = OperationKind.allCases
   ) -> JSONValue {
     .object([
       "type": .string("object"),
@@ -149,7 +167,7 @@ enum SubmitTurnJSONSchema {
       "properties": .object([
         "op": .object([
           "type": .string("string"),
-          "enum": .array(OperationKind.allCases.map { .string($0.rawValue) })
+          "enum": .array(operationKinds.map { .string($0.rawValue) })
         ]),
         "targetRef": stringSchema(
           description: "Known target ref, or an empty string when absent.",
@@ -225,6 +243,15 @@ enum SubmitTurnJSONSchema {
       deduplicated.append(value)
     }
     return deduplicated
+  }
+
+  private static func operationKinds(for context: TurnContextEnvelope) -> [OperationKind] {
+    OperationKind.allCases.filter { operation in
+      if operation == .confirmPending || operation == .declinePending {
+        return !context.pendingConfirmations.isEmpty
+      }
+      return true
+    }
   }
 }
 

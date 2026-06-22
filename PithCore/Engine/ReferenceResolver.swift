@@ -98,7 +98,19 @@ public enum ReferenceResolver {
   public static func stagedContext(from operations: [StagedOperation]) -> [LLMStagedContext] {
     operations
       .filter { $0.state == .staged || $0.state == .pendingConfirmation }
-      .map { LLMStagedContext(ref: $0.ref, op: $0.kind, title: $0.summary) }
+      .map {
+        LLMStagedContext(
+          ref: $0.ref,
+          op: $0.kind,
+          title: $0.summary,
+          state: $0.state,
+          targetKind: $0.targetKind,
+          targetID: $0.targetID,
+          targetName: $0.targetName,
+          sourceFocusID: $0.sourceFocusID,
+          sourceFocusKind: $0.sourceFocusKind
+        )
+      }
   }
 
   public static func routingContext(from destinations: [RoutingDestinationSnapshot]) -> [LLMRoutingDestinationContext] {

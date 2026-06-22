@@ -25,6 +25,8 @@ public enum OmniFocusOperationSupport {
   ]
 
   public static let internalOnly: Set<OperationKind> = [
+    .confirmPending,
+    .declinePending,
     .retract
   ]
 

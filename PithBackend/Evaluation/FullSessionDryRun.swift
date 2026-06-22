@@ -185,7 +185,7 @@ public struct FullSessionDryRun: Sendable {
     Turn(utterance: "move on"),
     Turn(utterance: "move on"),
     Turn(utterance: "not yet"),
-    Turn(utterance: "commit these changes", expectsCommitRequest: true)
+    Turn(utterance: "commit", expectsCommitRequest: true)
   ]
 
   private static func defaultSessionRootURL() -> URL {
