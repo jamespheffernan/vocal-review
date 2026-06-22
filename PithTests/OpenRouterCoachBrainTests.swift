@@ -453,6 +453,56 @@ final class OpenRouterCoachBrainTests: XCTestCase {
     XCTAssertNil(decoded.clarifyingQuestion)
   }
 
+  func testEditExtractionDecoderToleratesNonCanonicalFlowSignal() throws {
+    // Hosted glm-5.2 reproduction: the model wrapped a valid edit payload in a markdown fence and
+    // used a non-canonical flowSignal ("continue"). The decoder must keep the operations rather than
+    // throw the whole turn away over the advisory flowSignal.
+    let content = """
+    ```json
+    {
+      "operations": [
+        {
+          "op": "markTaskDone",
+          "targetRef": "T1",
+          "destinationRef": "",
+          "title": "",
+          "tags": [],
+          "date": "",
+          "note": "",
+          "projectStatus": "",
+          "deferDate": ""
+        }
+      ],
+      "flowSignal": "continue",
+      "clarifyingQuestion": ""
+    }
+    ```
+    """
+
+    let decoded = try EditExtractionResultTextDecoder.decode(content)
+
+    XCTAssertEqual(decoded.operations.map(\.op), [.markTaskDone])
+    XCTAssertEqual(decoded.operations.first?.targetRef, "T1")
+    XCTAssertNil(decoded.flowSignal)
+    XCTAssertNil(decoded.clarifyingQuestion)
+  }
+
+  func testSubmitTurnDecoderDefaultsNonCanonicalFlowSignalToStay() throws {
+    let content = """
+    {
+      "operations": [],
+      "flowSignal": "continue",
+      "spokenReply": "Okay.",
+      "clarifyingQuestion": ""
+    }
+    """
+
+    let decoded = try SubmitTurnResultTextDecoder.decode(content)
+
+    XCTAssertEqual(decoded.operations, [])
+    XCTAssertEqual(decoded.flowSignal, .stay)
+  }
+
   func testEditExtractionDecoderAcceptsOpenRouterEmptyStringSentinels() throws {
     let text = """
     {

@@ -32,7 +32,9 @@ public struct SubmitTurnResult: Codable, Equatable, Sendable {
   public init(from decoder: Decoder) throws {
     let container = try decoder.container(keyedBy: CodingKeys.self)
     operations = try container.decode([OperationProposal].self, forKey: .operations)
-    flowSignal = try container.decode(FlowSignal.self, forKey: .flowSignal)
+    // Tolerate non-canonical flowSignal values (e.g. a model emitting "continue"): default to .stay
+    // rather than discarding the whole turn. flowSignal is advisory; the operations are what matter.
+    flowSignal = container.decodeLenientFlowSignal(forKey: .flowSignal) ?? .stay
     spokenReply = try container.decode(String.self, forKey: .spokenReply)
     clarifyingQuestion = try container.decodeOptionalStringOrBlank(forKey: .clarifyingQuestion)
     providerCallTraces = try container.decodeIfPresent([ProviderCallTrace].self, forKey: .providerCallTraces) ?? []
@@ -83,7 +85,9 @@ public struct EditExtractionResult: Codable, Equatable, Sendable {
   public init(from decoder: Decoder) throws {
     let container = try decoder.container(keyedBy: CodingKeys.self)
     operations = try container.decode([OperationProposal].self, forKey: .operations)
-    flowSignal = try container.decodeIfPresent(FlowSignal.self, forKey: .flowSignal)
+    // Tolerate non-canonical flowSignal values (e.g. a model emitting "continue"): treat as absent
+    // (nil) instead of throwing away the operations. The engine falls back to the spoken-lane signal.
+    flowSignal = container.decodeLenientFlowSignal(forKey: .flowSignal)
     clarifyingQuestion = try container.decodeOptionalStringOrBlank(forKey: .clarifyingQuestion)
     providerCallTraces = try container.decodeIfPresent([ProviderCallTrace].self, forKey: .providerCallTraces) ?? []
   }
@@ -165,6 +169,16 @@ private extension KeyedDecodingContainer {
     guard contains(key), try !decodeNil(forKey: key) else { return nil }
     let value = try decode(String.self, forKey: key).trimmingCharacters(in: .whitespacesAndNewlines)
     return value.isEmpty ? nil : value
+  }
+
+  /// Decode a flowSignal, returning nil for an absent, null, or non-canonical value (e.g. a model
+  /// emitting "continue") instead of throwing. Keeps a single bad advisory field from discarding the
+  /// whole decoded payload.
+  func decodeLenientFlowSignal(forKey key: K) -> FlowSignal? {
+    guard let raw = (try? decodeIfPresent(String.self, forKey: key)) ?? nil else {
+      return nil
+    }
+    return FlowSignal(rawValue: raw)
   }
 }
 
