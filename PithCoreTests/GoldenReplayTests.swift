@@ -364,7 +364,7 @@ final class GoldenReplayTests: XCTestCase {
       GoldenTurnCase(
         utterance: "Put this on the Someday Maybe list.",
         expectedOperations: [.moveToSomeday],
-        expectedFlowSignal: .stay,
+        expectedFlowSignal: .advance,
         expectedOperationAssertions: [
           ExpectedOperationAssertion(op: .moveToSomeday, target: "currentProject", needsConfirmation: true)
         ],
@@ -386,7 +386,7 @@ final class GoldenReplayTests: XCTestCase {
     XCTAssertTrue(report.passed)
     let turn = try XCTUnwrap(report.turns.first)
     XCTAssertEqual(turn.actualOperations, [.moveToSomeday])
-    XCTAssertEqual(turn.actualFlowSignal, .stay)
+    XCTAssertEqual(turn.actualFlowSignal, .advance)
     XCTAssertTrue(turn.score.voiceBudgetPassed)
   }
 

@@ -399,7 +399,13 @@ public actor ReviewEngine {
         )
         flowSignal = .advance
       }
-      if session.subStep == .confirming, flowSignal == .advance {
+      let advancesWithPendingConfirmation = session.subStep == .confirming
+        && flowSignal == .advance
+        && (
+          pendingConfirmationsCloseCurrentFocus(applied.refs)
+            || (stagedOperationsCloseCurrentFocus() && remainingPendingConfirmationsPermitFocusAdvance())
+        )
+      if session.subStep == .confirming, flowSignal == .advance, !advancesWithPendingConfirmation {
         appendEvent(
           "flow.forcedStay",
           metadata: [
@@ -433,7 +439,14 @@ public actor ReviewEngine {
         flowSignal: flowSignal,
         allowsMomentumQuestion: flowSignal != .advance
       )
+      if advancesWithPendingConfirmation {
+        session.subStep = .awaitingDecision
+      }
       applyFlow(flowSignal)
+      if advancesWithPendingConfirmation,
+         session.stagedOperations.contains(where: { $0.state == .pendingConfirmation }) {
+        session.subStep = .confirming
+      }
       var assistantReply = replyWithTransitionKickoff(
         baseAssistantReply,
         flowSignal: flowSignal,
@@ -623,7 +636,7 @@ public actor ReviewEngine {
     if decision.accepted {
       session.stagedOperations[affectedIndex].state = .staged
       let hasRemainingPendingConfirmation = session.stagedOperations.contains { $0.state == .pendingConfirmation }
-      let shouldAdvance = !hasRemainingPendingConfirmation && stagedOperationsCloseCurrentFocus()
+      let shouldAdvance = stagedOperationsCloseCurrentFocus() && remainingPendingConfirmationsPermitFocusAdvance()
       flowSignal = shouldAdvance ? .advance : .stay
       if shouldAdvance {
         session.subStep = .awaitingDecision
@@ -646,7 +659,7 @@ public actor ReviewEngine {
       session.stagedOperations[affectedIndex].state = .retracted
       let hasRemainingPendingConfirmation = session.stagedOperations.contains { $0.state == .pendingConfirmation }
       session.subStep = hasRemainingPendingConfirmation ? .confirming : .awaitingDecision
-      let shouldAdvance = !hasRemainingPendingConfirmation && stagedOperationsCloseCurrentFocus()
+      let shouldAdvance = stagedOperationsCloseCurrentFocus() && remainingPendingConfirmationsPermitFocusAdvance()
       flowSignal = shouldAdvance ? .advance : .stay
       if shouldAdvance {
         let declineReply = confirmationDeclinedReply()
@@ -1116,6 +1129,31 @@ public actor ReviewEngine {
       }
       return operationClosesCurrentFocus(operation)
     })
+  }
+
+  private func pendingConfirmationsCloseCurrentFocus(_ refs: [String]) -> Bool {
+    let pendingOperations = session.stagedOperations.filter { $0.state == .pendingConfirmation }
+    guard pendingOperations.count == 1, let operation = pendingOperations.first else {
+      return false
+    }
+    return refs.contains(operation.ref) && isProjectSomedayMoveClosingCurrentFocus(operation)
+  }
+
+  private func remainingPendingConfirmationsPermitFocusAdvance() -> Bool {
+    let pendingOperations = session.stagedOperations.filter { $0.state == .pendingConfirmation }
+    guard let operation = pendingOperations.first else {
+      return true
+    }
+    guard pendingOperations.count == 1 else {
+      return false
+    }
+    return isProjectSomedayMoveClosingCurrentFocus(operation)
+  }
+
+  private func isProjectSomedayMoveClosingCurrentFocus(_ operation: StagedOperation) -> Bool {
+    operation.kind == .moveToSomeday
+      && operation.targetKind == .project
+      && operationClosesCurrentFocus(operation)
   }
 
   private func operationClosesCurrentFocus(_ operation: StagedOperation) -> Bool {
