@@ -144,6 +144,13 @@ same target. (U3 touched `PithIntegrations` but was first verified only against
 is `scripts/run-omni-operation-suite.sh`. Run the **hosted** sentinel
 (`--mode hosted`) only once, at the very end, as acceptance.
 
+**"Hosted off until U10" defers ONLY the hosted dry run (plan U9 step 8).** It
+does NOT excuse U9 step 9 — the *offline* no-external-write commit-gate proof
+(R11): a real pending-confirmation turn that reaches the commit gate and invokes
+no OmniFocus/Obsidian write before explicit commit approval. That proof is a
+replay/unit check (assert the applier/sync layer is not called pre-commit) and
+must be done IN U9. Only the hosted-model flavor carries to U10.
+
 ---
 
 ## Kickoff prompt (paste into the fresh session)
