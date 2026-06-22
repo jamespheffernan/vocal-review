@@ -25,7 +25,10 @@ struct ReviewCanvasView: View {
 
           StagedRailView(
             operations: model.snapshot.stagedOperations,
+            availableTags: model.snapshot.availableTags,
+            routingDestinations: model.snapshot.routingDestinations,
             onRetract: model.retract,
+            onEdit: model.editStaged,
             onUndoAll: model.undoAllEdits,
             onRetry: model.commitStage
           )

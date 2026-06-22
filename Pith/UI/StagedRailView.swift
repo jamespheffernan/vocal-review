@@ -3,7 +3,10 @@ import PithCore
 
 struct StagedRailView: View {
   let operations: [StagedOperation]
+  var availableTags: [OmniFocusTagSnapshot] = []
+  var routingDestinations: [LLMRoutingDestinationContext] = []
   let onRetract: (String) -> Void
+  var onEdit: (String, StagedOperationEdit) -> Void = { _, _ in }
   let onUndoAll: () -> Void
   var onRetry: () -> Void = {}
 
@@ -51,7 +54,10 @@ struct StagedRailView: View {
                 LedgerRow(
                   operation: operation,
                   isFresh: operation.id == mostRecentID,
+                  availableTags: availableTags,
+                  routingDestinations: routingDestinations,
                   onRetract: onRetract,
+                  onEdit: onEdit,
                   onRetry: onRetry
                 )
               case let .cluster(id, kind, ops):
@@ -157,8 +163,21 @@ private enum LedgerItem: Identifiable {
 private struct LedgerRow: View {
   let operation: StagedOperation
   let isFresh: Bool
+  var availableTags: [OmniFocusTagSnapshot] = []
+  var routingDestinations: [LLMRoutingDestinationContext] = []
   let onRetract: (String) -> Void
+  var onEdit: (String, StagedOperationEdit) -> Void = { _, _ in }
   var onRetry: () -> Void = {}
+
+  @State private var isEditingTitle = false
+  @State private var titleDraft = ""
+  @State private var showDatePopover = false
+  @State private var dateDraft = Date()
+  @FocusState private var titleFieldFocused: Bool
+
+  private var isEditable: Bool {
+    operation.state == .staged || operation.state == .pendingConfirmation
+  }
 
   var body: some View {
     let treatment = RowTreatment(operation.kind, operation.state)
@@ -184,12 +203,7 @@ private struct LedgerRow: View {
             }
           }
 
-          Text(operation.ledgerHeadline)
-            .font(.system(size: 15, weight: .medium))
-            .foregroundStyle(treatment.headline)
-            .strikethrough(operation.state == .retracted)
-            .lineLimit(3)
-            .fixedSize(horizontal: false, vertical: true)
+          headline(treatment)
 
           if let was = operation.ledgerWasTitle {
             Text("was \(was)")
@@ -198,25 +212,9 @@ private struct LedgerRow: View {
               .lineLimit(1)
           }
 
-          if !operation.ledgerTagChips.isEmpty {
-            FlowLayout(spacing: 5) {
-              ForEach(operation.ledgerTagChips, id: \.self) { tag in
-                TagChip(text: tag)
-              }
-            }
-            .padding(.top, 1)
-          }
+          tagsRow
 
-          if !operation.ledgerContextParts.isEmpty {
-            FlowLayout(spacing: Theme.Space.s2) {
-              ForEach(operation.ledgerContextParts, id: \.self) { part in
-                Text(part)
-                  .font(.system(size: 12.5))
-                  .foregroundStyle(Theme.ink2)
-                  .monospacedDigit()
-              }
-            }
-          }
+          contextRow
 
           if operation.state == .pendingConfirmation {
             Text("Confirmation required")
@@ -225,7 +223,6 @@ private struct LedgerRow: View {
               .padding(.top, 2)
           }
         }
-        .accessibilityElement(children: .combine)
 
         Spacer(minLength: Theme.Space.s1)
 
@@ -259,6 +256,218 @@ private struct LedgerRow: View {
       }
     }
     .opacity(operation.state == .retracted ? 0.55 : 1)
+  }
+
+  // MARK: Headline — click to type a correction
+
+  private var canEditTitle: Bool { isEditable && operation.supportsTitleEdit }
+
+  @ViewBuilder
+  private func headline(_ treatment: RowTreatment) -> some View {
+    if isEditingTitle {
+      TextField("Title", text: $titleDraft, axis: .vertical)
+        .textFieldStyle(.plain)
+        .font(.system(size: 15, weight: .medium))
+        .foregroundStyle(Theme.ink)
+        .focused($titleFieldFocused)
+        .onSubmit(commitTitle)
+        .onExitCommand { isEditingTitle = false }
+        .padding(.vertical, 3)
+        .padding(.horizontal, 7)
+        .background(Theme.elevated, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(Theme.accent.opacity(0.7), lineWidth: 1))
+    } else {
+      Text(operation.ledgerHeadline)
+        .font(.system(size: 15, weight: .medium))
+        .foregroundStyle(treatment.headline)
+        .strikethrough(operation.state == .retracted)
+        .lineLimit(3)
+        .fixedSize(horizontal: false, vertical: true)
+        .contentShape(Rectangle())
+        .onTapGesture { beginTitleEdit() }
+        .help(canEditTitle ? "Click to edit" : "")
+    }
+  }
+
+  private func beginTitleEdit() {
+    guard canEditTitle else { return }
+    titleDraft = operation.ledgerHeadline
+    isEditingTitle = true
+    titleFieldFocused = true
+  }
+
+  private func commitTitle() {
+    isEditingTitle = false
+    let trimmed = titleDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !trimmed.isEmpty, trimmed != operation.ledgerHeadline else { return }
+    onEdit(operation.ref, .title(trimmed))
+  }
+
+  // MARK: Tags — click to pick from the OmniFocus tag list
+
+  private var currentTags: [String] { operation.appliedTags ?? operation.targetTags ?? [] }
+
+  private var supportsTagEdit: Bool {
+    isEditable && operation.supportsTagEdit && !availableTags.isEmpty
+  }
+
+  @ViewBuilder
+  private var tagsRow: some View {
+    if supportsTagEdit {
+      Menu {
+        tagMenuContent
+      } label: {
+        tagsLabel
+      }
+      .menuStyle(.borderlessButton)
+      .menuIndicator(.hidden)
+      .fixedSize()
+      .padding(.top, 1)
+    } else if !operation.ledgerTagChips.isEmpty {
+      FlowLayout(spacing: 5) {
+        ForEach(operation.ledgerTagChips, id: \.self) { TagChip(text: $0) }
+      }
+      .padding(.top, 1)
+    }
+  }
+
+  private var tagsLabel: some View {
+    HStack(spacing: 5) {
+      let chips = operation.ledgerTagChips
+      if chips.isEmpty {
+        Label("Add tag", systemImage: "tag")
+          .font(.system(size: 11.5, weight: .medium))
+          .foregroundStyle(Theme.accentText)
+      } else {
+        ForEach(chips, id: \.self) { TagChip(text: $0) }
+        Image(systemName: "chevron.down").font(.system(size: 8, weight: .bold)).foregroundStyle(Theme.faint)
+      }
+    }
+  }
+
+  @ViewBuilder
+  private var tagMenuContent: some View {
+    let groups = Dictionary(grouping: availableTags) { tag in
+      tag.path.components(separatedBy: " : ").first ?? tag.path
+    }
+    ForEach(groups.keys.sorted(), id: \.self) { group in
+      let tags = (groups[group] ?? []).sorted { $0.path < $1.path }
+      if tags.count == 1, let only = tags.first {
+        tagToggleButton(only)
+      } else {
+        Menu(group) {
+          ForEach(tags) { tagToggleButton($0) }
+        }
+      }
+    }
+    if !currentTags.isEmpty {
+      Divider()
+      Button("Clear tags", role: .destructive) { onEdit(operation.ref, .tags([])) }
+    }
+  }
+
+  private func tagToggleButton(_ tag: OmniFocusTagSnapshot) -> some View {
+    Button {
+      var set = currentTags
+      if let index = set.firstIndex(of: tag.path) { set.remove(at: index) } else { set.append(tag.path) }
+      onEdit(operation.ref, .tags(set))
+    } label: {
+      if currentTags.contains(tag.path) {
+        Label(tag.path, systemImage: "checkmark")
+      } else {
+        Text(tag.path)
+      }
+    }
+  }
+
+  // MARK: Date / destination / status — editable chips
+
+  private var supportsStatusEdit: Bool { isEditable && operation.kind == .setProjectStatus }
+  private var supportsDateEdit: Bool { isEditable && (operation.kind == .setDueDate || operation.kind == .setDeferDate) }
+  private var supportsDestinationEdit: Bool {
+    isEditable && operation.destinationName != nil && operation.supportsDestinationEdit && !routingDestinations.isEmpty
+  }
+
+  @ViewBuilder
+  private var contextRow: some View {
+    if isEditable, supportsStatusEdit || supportsDateEdit || supportsDestinationEdit {
+      FlowLayout(spacing: Theme.Space.s2) {
+        if supportsStatusEdit { statusChip }
+        if supportsDateEdit { dateChip }
+        if supportsDestinationEdit { destinationChip }
+      }
+    } else if !operation.ledgerContextParts.isEmpty {
+      FlowLayout(spacing: Theme.Space.s2) {
+        ForEach(operation.ledgerContextParts, id: \.self) { part in
+          Text(part).font(.system(size: 12.5)).foregroundStyle(Theme.ink2).monospacedDigit()
+        }
+      }
+    }
+  }
+
+  private var statusChip: some View {
+    Menu {
+      ForEach(ProjectStatus.allCases, id: \.self) { status in
+        Button {
+          onEdit(operation.ref, .projectStatus(status))
+        } label: {
+          if operation.status == status { Label(status.displayName, systemImage: "checkmark") } else { Text(status.displayName) }
+        }
+      }
+    } label: {
+      EditableChip(text: operation.status?.displayName ?? "Status", icon: "circle.dashed")
+    }
+    .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+  }
+
+  private var destinationChip: some View {
+    Menu {
+      ForEach(routingDestinations, id: \.id) { destination in
+        Button {
+          onEdit(operation.ref, .destination(id: destination.id))
+        } label: {
+          if operation.destinationID == destination.id { Label(destination.name, systemImage: "checkmark") } else { Text(destination.name) }
+        }
+      }
+    } label: {
+      EditableChip(text: "→ \(operation.destinationName ?? "Destination")", icon: nil)
+    }
+    .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+  }
+
+  private var dateChip: some View {
+    Button {
+      dateDraft = operation.date ?? Date()
+      showDatePopover = true
+    } label: {
+      EditableChip(text: dateChipLabel, icon: "calendar")
+    }
+    .buttonStyle(.plain)
+    .popover(isPresented: $showDatePopover, arrowEdge: .bottom) {
+      VStack(spacing: 10) {
+        DatePicker("", selection: $dateDraft, displayedComponents: .date)
+          .datePickerStyle(.graphical).labelsHidden().frame(width: 260)
+        HStack {
+          Button("Clear") { commitDate(nil) }.foregroundStyle(Theme.statusRed)
+          Spacer()
+          Button("Set") { commitDate(dateDraft) }.keyboardShortcut(.defaultAction)
+        }
+      }
+      .padding(14)
+    }
+  }
+
+  private var dateChipLabel: String {
+    guard let date = operation.date else {
+      return operation.kind == .setDeferDate ? "Set defer date" : "Set due date"
+    }
+    let prefix = operation.kind == .setDeferDate ? "defer" : "due"
+    return "\(prefix) \(date.ledgerDate)"
+  }
+
+  private func commitDate(_ date: Date?) {
+    showDatePopover = false
+    onEdit(operation.ref, operation.kind == .setDeferDate ? .deferDate(date) : .dueDate(date))
   }
 
   @ViewBuilder
@@ -404,6 +613,25 @@ private struct TagChip: View {
   }
 }
 
+/// An editable context value (date / destination / status) — a chip with a pencil affordance.
+private struct EditableChip: View {
+  let text: String
+  var icon: String?
+
+  var body: some View {
+    HStack(spacing: 3) {
+      if let icon { Image(systemName: icon).font(.system(size: 9, weight: .semibold)) }
+      Text(text).font(.system(size: 12.5, weight: .medium)).monospacedDigit()
+      Image(systemName: "pencil").font(.system(size: 8, weight: .semibold)).opacity(0.55)
+    }
+    .foregroundStyle(Theme.ink2)
+    .padding(.horizontal, 7)
+    .padding(.vertical, 2)
+    .background(Theme.inset, in: Capsule())
+    .overlay(Capsule().strokeBorder(Theme.hairline2, lineWidth: 0.5))
+  }
+}
+
 private struct StatusPill: View {
   let text: String
   let tint: Color
@@ -534,6 +762,36 @@ private extension StagedOperation {
   var ledgerTagChips: [String] {
     let tags = appliedTags ?? targetTags ?? []
     return tags.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+  }
+
+  /// The headline is freshly authored content the user can retitle inline.
+  var supportsTitleEdit: Bool {
+    switch kind {
+    case .createNextAction, .createProject, .processInboxItem, .captureInbox,
+         .updateTaskTitle, .updateProjectTitle, .addWaitingFor:
+      return true
+    default:
+      return false
+    }
+  }
+
+  var supportsTagEdit: Bool {
+    switch kind {
+    case .createNextAction, .createProject, .processInboxItem, .captureInbox,
+         .updateTaskTitle, .addWaitingFor, .applyTags:
+      return true
+    default:
+      return false
+    }
+  }
+
+  var supportsDestinationEdit: Bool {
+    switch kind {
+    case .processInboxItem, .captureInbox, .createNextAction, .createProject, .addWaitingFor:
+      return true
+    default:
+      return false
+    }
   }
 
   var ledgerContextParts: [String] {

@@ -245,6 +245,92 @@ final class ReviewEngineTests: XCTestCase {
     XCTAssertEqual(due.targetID, "inbox_1")
   }
 
+  func testEditStagedOperationAppliesTitleTagsDestinationAndDate() async throws {
+    var session = ReviewSession(
+      stage: .projectWalk,
+      focusObjects: [.inboxItem(TaskSnapshot(id: "inbox_1", name: "Explain your code"))],
+      availableTags: [OmniFocusTagSnapshot(id: "t_computer", name: "Computer", path: "Tools : Computer")],
+      routingDestinations: [RoutingDestinationSnapshot(id: "p_admin", name: "Admin", kind: .project)]
+    )
+    session.stagedOperations = [
+      StagedOperation(
+        ref: "S1",
+        kind: .processInboxItem,
+        targetRef: "T1",
+        targetID: "inbox_1",
+        targetName: "Explain your code",
+        targetKind: .task,
+        destinationID: "old",
+        destinationName: "Old",
+        summary: "Explain your code",
+        needsConfirmation: false
+      )
+    ]
+    let store = InMemorySessionStore(session: session)
+    let engine = ReviewEngine(session: session, brain: FakeLLMBrain { _ in
+      throw TestError.unexpectedBrainCall
+    }, store: store)
+
+    _ = try await engine.editStagedOperation("S1", .title("transcribe your notes"))
+    _ = try await engine.editStagedOperation("S1", .tags(["Tools : Computer", "Not A Real Tag"]))
+    _ = try await engine.editStagedOperation("S1", .destination(id: "p_admin"))
+    let snapshot = try await engine.editStagedOperation("S1", .dueDate(Date(timeIntervalSince1970: 1_800_000_000)))
+
+    let op = try XCTUnwrap(snapshot.stagedOperations.first { $0.ref == "S1" })
+    XCTAssertEqual(op.summary, "Transcribe your notes")
+    XCTAssertEqual(op.appliedTags, ["Tools : Computer"])
+    XCTAssertEqual(op.destinationName, "Admin")
+    XCTAssertEqual(op.destinationID, "p_admin")
+    XCTAssertNotNil(op.date)
+    let loaded = try await store.load(sessionID: session.id)
+    XCTAssertTrue(loaded?.events.contains { $0.name == "operation.edited" && $0.metadata["field"] == "title" } == true)
+  }
+
+  func testEditStagedOperationRejectsAppliedAndUnknownRefs() async throws {
+    var session = ReviewSession(
+      stage: .projectWalk,
+      focusObjects: [.inboxItem(TaskSnapshot(id: "inbox_1", name: "Explain your code"))]
+    )
+    session.stagedOperations = [
+      StagedOperation(
+        ref: "S1",
+        kind: .markTaskDone,
+        targetRef: "T1",
+        targetID: "inbox_1",
+        targetName: "Explain your code",
+        targetKind: .task,
+        summary: "Mark task done",
+        needsConfirmation: false,
+        state: .applied
+      )
+    ]
+    let store = InMemorySessionStore(session: session)
+    let engine = ReviewEngine(session: session, brain: FakeLLMBrain { _ in
+      throw TestError.unexpectedBrainCall
+    }, store: store)
+
+    await assertThrowsReviewEngineError(.stagedOperationNotEditable("S1")) {
+      _ = try await engine.editStagedOperation("S1", .title("anything"))
+    }
+    await assertThrowsReviewEngineError(.unknownStagedRef("S99")) {
+      _ = try await engine.editStagedOperation("S99", .title("anything"))
+    }
+  }
+
+  private func assertThrowsReviewEngineError(
+    _ expected: ReviewEngineError,
+    _ body: () async throws -> Void
+  ) async {
+    do {
+      try await body()
+      XCTFail("Expected \(expected) to be thrown")
+    } catch let error as ReviewEngineError {
+      XCTAssertEqual(error, expected)
+    } catch {
+      XCTFail("Expected ReviewEngineError, got \(error)")
+    }
+  }
+
   func testSpokenProviderFailureFallsBackAndStillExtractsEdits() async throws {
     let session = ReviewSession.previewStageA()
     let store = InMemorySessionStore(session: session)

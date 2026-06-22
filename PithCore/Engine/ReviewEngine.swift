@@ -1215,6 +1215,89 @@ public actor ReviewEngine {
     return session.snapshot
   }
 
+  /// Apply a single-field user correction to a staged operation without a model round-trip.
+  /// Only staged / pending-confirmation rows are editable; applied/retracted rows are not.
+  public func editStagedOperation(_ stagedRef: String, _ edit: StagedOperationEdit) async throws -> ReviewSnapshot {
+    guard let index = session.stagedOperations.firstIndex(where: { $0.ref == stagedRef }) else {
+      appendEvent("operation.editFailed", metadata: ["stagedRef": stagedRef, "reason": "unknownStagedRef"])
+      try? await persistSession()
+      throw ReviewEngineError.unknownStagedRef(stagedRef)
+    }
+    guard session.stagedOperations[index].isActive else {
+      appendEvent("operation.editFailed", metadata: ["stagedRef": stagedRef, "reason": "notEditable"])
+      try? await persistSession()
+      throw ReviewEngineError.stagedOperationNotEditable(stagedRef)
+    }
+
+    var operation = session.stagedOperations[index]
+    let field: String
+    let value: String
+    switch edit {
+    case .title(let raw):
+      let tidied = TitleTidy.tidy(raw)
+      guard !tidied.isEmpty else {
+        appendEvent("operation.editFailed", metadata: ["stagedRef": stagedRef, "reason": "emptyTitle"])
+        try? await persistSession()
+        throw ReviewEngineError.invalidStagedOperationEdit(stagedRef)
+      }
+      operation.summary = tidied
+      field = "title"; value = tidied
+    case .tags(let tags):
+      let resolved = resolvedEditTagPaths(tags)
+      operation.appliedTags = resolved.isEmpty ? nil : resolved
+      field = "tags"; value = resolved.joined(separator: ",")
+    case .dueDate(let date):
+      operation.date = date
+      field = "dueDate"; value = date.map(Self.editDateFormatter.string(from:)) ?? "cleared"
+    case .deferDate(let date):
+      operation.date = date
+      field = "deferDate"; value = date.map(Self.editDateFormatter.string(from:)) ?? "cleared"
+    case .destination(let destinationID):
+      guard let destination = session.routingDestinations.first(where: { $0.id == destinationID }) else {
+        appendEvent("operation.editFailed", metadata: ["stagedRef": stagedRef, "reason": "unknownDestination"])
+        try? await persistSession()
+        throw ReviewEngineError.invalidStagedOperationEdit(stagedRef)
+      }
+      operation.destinationID = destination.id
+      operation.destinationName = destination.name
+      operation.destinationKind = destination.kind
+      field = "destination"; value = destination.name
+    case .projectStatus(let status):
+      operation.status = status
+      field = "status"; value = status.rawValue
+    }
+
+    session.stagedOperations[index] = operation
+    appendEvent(
+      "operation.edited",
+      metadata: [
+        "stagedRef": stagedRef,
+        "kind": operation.kind.rawValue,
+        "field": field,
+        "value": shortEventValue(value)
+      ]
+    )
+    try await persistSession()
+    return session.snapshot
+  }
+
+  private func resolvedEditTagPaths(_ tags: [String]) -> [String] {
+    let available = Set(session.availableTags.map(\.path))
+    var seen = Set<String>()
+    var result: [String] = []
+    for tag in tags where available.contains(tag) && !seen.contains(tag) {
+      seen.insert(tag)
+      result.append(tag)
+    }
+    return result
+  }
+
+  private static let editDateFormatter: ISO8601DateFormatter = {
+    let formatter = ISO8601DateFormatter()
+    formatter.formatOptions = [.withFullDate]
+    return formatter
+  }()
+
   public func updateAvailableTags(_ tags: [OmniFocusTagSnapshot]) async throws -> ReviewSnapshot {
     session.availableTags = tags
     appendEvent(
@@ -6404,6 +6487,8 @@ public actor ReviewEngine {
 
 public enum ReviewEngineError: Error, Equatable {
   case unknownStagedRef(String)
+  case stagedOperationNotEditable(String)
+  case invalidStagedOperationEdit(String)
 }
 
 private struct AppliedProposals {

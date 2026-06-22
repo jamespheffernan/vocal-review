@@ -118,6 +118,10 @@ public actor InProcessReviewBackend: ReviewBackend {
     try await engine.retract(stagedRef)
   }
 
+  public func editStagedOperation(_ stagedRef: String, _ edit: StagedOperationEdit) async throws -> ReviewSnapshot {
+    try await engine.editStagedOperation(stagedRef, edit)
+  }
+
   public func commitStage() async throws -> CommitStageOutput {
     try await engine.commitStage(using: commitCoordinator)
   }

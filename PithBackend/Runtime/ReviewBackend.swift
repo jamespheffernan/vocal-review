@@ -21,5 +21,6 @@ public protocol ReviewBackend: Sendable {
     assistantReply: String
   ) async throws -> ReviewSnapshot
   func retract(_ stagedRef: String) async throws -> ReviewSnapshot
+  func editStagedOperation(_ stagedRef: String, _ edit: StagedOperationEdit) async throws -> ReviewSnapshot
   func commitStage() async throws -> CommitStageOutput
 }

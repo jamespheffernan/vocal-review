@@ -691,6 +691,18 @@ final class ReviewCanvasModel {
     }
   }
 
+  /// Apply a single-field correction the user made by editing a staged row in the rail.
+  func editStaged(_ stagedRef: String, _ edit: StagedOperationEdit) {
+    Task {
+      do {
+        let updated = try await backend.editStagedOperation(stagedRef, edit)
+        withAnimation(Self.ledgerSpring) { snapshot = updated }
+      } catch {
+        errorMessage = error.localizedDescription
+      }
+    }
+  }
+
   /// Re-speak the coach's most recent line (no-op in text-only mode).
   func repeatLastSpokenLine() {
     guard let speechSynthesizer else { return }
@@ -1094,6 +1106,10 @@ private actor StartupBlockedReviewBackend: ReviewBackend {
   }
 
   func retract(_ stagedRef: String) async throws -> ReviewSnapshot {
+    throw startupError
+  }
+
+  func editStagedOperation(_ stagedRef: String, _ edit: StagedOperationEdit) async throws -> ReviewSnapshot {
     throw startupError
   }
 

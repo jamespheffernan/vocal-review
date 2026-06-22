@@ -162,6 +162,17 @@ public extension StagedOperation {
   }
 }
 
+/// A single-field correction the user makes by clicking a staged row in the rail. Each case is one
+/// edit; the rail commits one per interaction (type a new title, pick tags, pick a date, …).
+public enum StagedOperationEdit: Equatable, Sendable {
+  case title(String)
+  case tags([String])            // full set of tag PATHS chosen from availableTags; empty clears
+  case dueDate(Date?)            // nil clears
+  case deferDate(Date?)          // nil clears
+  case destination(id: String)   // a routing destination's real id
+  case projectStatus(ProjectStatus)
+}
+
 public struct StagedOperationDetail: Equatable, Identifiable, Sendable {
   public var label: String
   public var value: String
