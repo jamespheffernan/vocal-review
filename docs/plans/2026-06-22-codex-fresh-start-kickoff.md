@@ -1,0 +1,114 @@
+# Fresh-start kickoff: confirmation-contract rebuild
+
+**Date:** 2026-06-22
+**Why this exists:** The previous Codex session (`019eeb58`, ~17 hours, 1,759 tool
+calls, 262 failure outputs) stopped converging. It patched symptoms, added ~150+
+hardcoded "phrase exceptions," and drifted into running hosted model evals instead
+of executing the plan. This document is the clean handoff so a fresh session
+succeeds without repeating that.
+
+Do **not** resume the old thread. Start a new session. Its only inputs are this
+file, the plan it points to, and the code.
+
+---
+
+## Baseline (already committed — recoverable)
+
+- Working branch: `codex/vocal-review-native-rebuild`
+  - `30fe7b0` — Checkpoint: confirmation-contract WIP (compiles; NOT behavior-verified)
+  - `4b112b7` — docs: plans + eval artifacts
+- Safety/archive branch: `archive/codex-confirmation-wip-2026-06-22` (identical, never delete)
+- Last known-green commit before the WIP: `fbd2b9a` (project rename)
+
+The WIP **compiles** (app + test targets) but has **not** been run to behavioral
+green. Treat it as a starting point to edit down, not as correct.
+
+### Keep
+- The typed `targetKind` discriminator (`StagedOperation.swift`,
+  `TurnContextEnvelope.swift`). This is the one real structural fix: it stops a
+  project-scoped pending replacement from mis-targeting the focused task (the
+  "drop this project" → `dropTask(T1)` bug). The rebuild plan builds on it.
+- `OperationNormalizer.swift` — clean (ref-wiring / dedup / sort, no intent logic).
+
+### Remove (this is the actual job — plan units U1/U2)
+- The ~150+ hardcoded phrase tables in `ReviewEngine.swift`: drop/park/negation/
+  ordinal literal lists, `referencesPriorPositiveConfirmation`,
+  `explicitConfirmationRefs`, `scopedConfirmationOperations`, `utteranceTargets*`,
+  `replacementInstructionConfirmedRefs`, and the other phrase-matchers the plan
+  names. Intent moves to the model via typed `confirmPending` / `declinePending` ops.
+
+---
+
+## The plan to execute
+
+`docs/plans/2026-06-22-confirmation-contract-rebuild-plan.md`
+
+It is sound, vertically sliced (U1–U10), and already reviewed by `claude -p`.
+**The plan is not the problem — execution discipline was.** Follow it in order.
+
+Plain-English contract (what "done" means):
+- Bare `yes` / `no` (exact words only, no substrings) authorizes exactly one
+  pending destructive row. Nothing else is interpreted by string matching.
+- Anything richer ("yes but reschedule it", "I already said yes") goes to the
+  **model**, which expresses intent through typed `confirmPending(S#)` /
+  `declinePending(S#)` ops against stable staged refs — never via new phrase lists.
+- Declining + proposing a destructive replacement creates a **new** pending row;
+  it is never auto-confirmed.
+- Pending-confirmation and final-commit are separate gates. Nothing writes to
+  OmniFocus/Obsidian until explicit commit.
+
+---
+
+## Hard rules (these are what prevent a repeat)
+
+1. **No new phrase exceptions.** If a fix is "add this wording to a list," it is
+   wrong. The set of human phrasings is infinite — that loop never converges. Fix
+   the contract instead. (Plan U1 says this explicitly; U10 enforces it.)
+2. **Offline proof first, hosted evals last.** The per-edit signal is the
+   deterministic offline gate (below). Hosted model sentinels
+   (`--mode hosted`, DeepSeek/Gemma) are the *final* acceptance check only —
+   never the inner loop. They are slow, flaky, and partly measure model quality,
+   not your code. The last session inverted this and never got a clean green.
+3. **One slice → prove → commit.** Do U1, run the offline gate, commit. Then U2.
+   Each commit is a restore point. Never carry a huge uncommitted diff again.
+4. **The goal is the current slice, not "execute the plan."** Reframe each turn as
+   "complete U#, prove it, commit it." Do not wander into eval triage, model
+   bake-offs, or the native-task-backend design — those are separate efforts.
+5. **Stop and ask if a slice won't go green in one repair attempt.** Do not
+   patch-bug-patch. One repair try, then one human clarification.
+
+---
+
+## The deterministic offline gate (fast inner loop)
+
+```bash
+# 1. Build the replay harness (xcodegen project; there is no `swift test`)
+xcodebuild -project Pith.xcodeproj -scheme PithReplay -configuration Debug build
+
+# 2. Offline, deterministic regression (golden-opsets under Fixtures/golden-opsets/)
+REPLAY_BIN="$(ls -t "$HOME"/Library/Developer/Xcode/DerivedData/Pith-*/Build/Products/Debug/PithReplay | head -1)"
+python3 scripts/run-stage-a-sentinel.py --mode offline --replay-binary "$REPLAY_BIN"
+
+# 3. Focused unit tests for the slice you touched, e.g.
+xcodebuild -project Pith.xcodeproj -scheme PithReplay -configuration Debug \
+  test -only-testing:PithCoreTests/OperationPolicyTests
+```
+
+`scripts/run-pre-release-gates.sh` runs steps 1–2. The omni write-contract suite
+is `scripts/run-omni-operation-suite.sh`. Run the **hosted** sentinel
+(`--mode hosted`) only once, at the very end, as acceptance.
+
+---
+
+## Kickoff prompt (paste into the fresh session)
+
+> Execute `docs/plans/2026-06-22-confirmation-contract-rebuild-plan.md`, units U1
+> through U10, in order. Read `docs/plans/2026-06-22-codex-fresh-start-kickoff.md`
+> first and obey its hard rules. Keep the `targetKind` structural fix; your first
+> job (U1/U2) is to delete the ~150+ hardcoded phrase matchers in
+> `ReviewEngine.swift` and move intent to model-owned `confirmPending` /
+> `declinePending` ops. After each unit: build, run the **offline** Stage A gate
+> (`scripts/run-pre-release-gates.sh`) plus that unit's focused unit tests, and
+> commit before starting the next unit. Do not add any new phrase exceptions. Do
+> not run hosted model evals until U10 acceptance. If a unit won't pass in one
+> repair attempt, stop and ask me.
