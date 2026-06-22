@@ -3529,6 +3529,70 @@ final class ReviewEngineTests: XCTestCase {
     XCTAssertEqual(output.snapshot.stagedOperations.first { $0.ref == "S2" }?.state, .pendingConfirmation)
   }
 
+  func testAcceptingProjectSomedayConfirmationKeepsFocusPinnedWithUnrelatedPendingTaskRemaining() async throws {
+    var session = ReviewSession.previewStageA()
+    if var project = session.currentFocus.project,
+       let currentTask = project.tasks.first {
+      project.tasks = [currentTask]
+      project.remainingTaskCount = 1
+      session.focusObjects[session.focusIndex] = .project(project)
+    }
+    session.subStep = .confirming
+    session.stagedOperations = [
+      StagedOperation(
+        ref: "S1",
+        kind: .moveToSomeday,
+        targetRef: "P1",
+        targetID: "p_91",
+        targetName: "Pith installed-app trust repair",
+        targetKind: .project,
+        summary: "Move project to Someday/Maybe",
+        needsConfirmation: true,
+        confidence: 0.9,
+        state: .pendingConfirmation
+      ),
+      StagedOperation(
+        ref: "S2",
+        kind: .dropTask,
+        targetRef: "T1",
+        targetID: "t_1",
+        targetName: "Verify installed app gets the first coach reply",
+        targetKind: .task,
+        summary: "Drop task",
+        needsConfirmation: true,
+        confidence: 0.9,
+        state: .pendingConfirmation
+      )
+    ]
+    let store = InMemorySessionStore(session: session)
+    let brain = FakeLLMBrain { _ in
+      SubmitTurnResult(
+        operations: [
+          OperationProposal(op: .confirmPending, targetRef: "S1", confidence: 0.95)
+        ],
+        flowSignal: .advance,
+        spokenReply: "Updated the staged decision.",
+        clarifyingQuestion: nil
+      )
+    }
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
+
+    let output = try await engine.submitText("move this project to someday", asrConfidence: 1)
+
+    XCTAssertEqual(output.flowSignal, .stay)
+    XCTAssertEqual(output.operations, [.confirmPending])
+    XCTAssertEqual(output.affectedStagedRefs, ["S1"])
+    XCTAssertEqual(output.snapshot.focus.project?.name, "Pith installed-app trust repair")
+    XCTAssertEqual(output.snapshot.subStep, .confirming)
+    XCTAssertEqual(output.snapshot.stagedOperations.first { $0.ref == "S1" }?.state, .staged)
+    XCTAssertEqual(output.snapshot.stagedOperations.first { $0.ref == "S2" }?.state, .pendingConfirmation)
+  }
+
   func testTaskCorrectionRetractsTaskPendingWhenProjectPendingIsLatest() async throws {
     var session = ReviewSession.previewStageA()
     if var project = session.currentFocus.project,

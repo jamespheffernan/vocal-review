@@ -159,6 +159,43 @@ final class OperationNormalizerTests: XCTestCase {
     XCTAssertNil(normalized.operations.first?.targetRef)
   }
 
+  func testDoesNotWireUntargetedFollowupActionToStagedProjectWithDifferentSourceFocusKind() {
+    let currentInboxTask = TaskSnapshot(id: "shared_1", name: "Book SendCity venue")
+    let oldStagedProject = StagedOperation(
+      ref: "S1",
+      kind: .createProject,
+      targetRef: "T1",
+      targetID: "shared_1",
+      targetName: "Plan SendCity launch",
+      targetKind: .task,
+      summary: "Launch SendCity",
+      needsConfirmation: false,
+      sourceFocusID: "shared_1",
+      sourceFocusKind: .project
+    )
+    let session = ReviewSession(
+      stage: .projectWalk,
+      focusObjects: [.inboxItem(currentInboxTask)],
+      stagedOperations: [oldStagedProject]
+    )
+    let context = makeContext(from: session, utterance: "email Priya the SendCity brief")
+    let edits = EditExtractionResult(
+      operations: [
+        OperationProposal(
+          op: .createNextAction,
+          title: "Email Priya the SendCity brief",
+          confidence: 0.9
+        )
+      ],
+      flowSignal: .stay,
+      clarifyingQuestion: nil
+    )
+
+    let normalized = OperationNormalizer.normalize(edits, context: context, stagedRefBase: 1)
+
+    XCTAssertNil(normalized.operations.first?.targetRef)
+  }
+
   func testDeduplicatesEquivalentOperations() {
     let session = ReviewSession.previewStageA()
     let context = makeContext(from: session, utterance: "email Priya")

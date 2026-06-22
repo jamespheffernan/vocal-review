@@ -152,9 +152,11 @@ public struct TurnContextEnvelope: Codable, Equatable, Sendable {
   }
 
   public var latestStagedCreateProjectRefForCurrentFocus: String? {
-    guard let focusSourceID else { return nil }
+    guard let focusSourceID, let focusSourceKind else { return nil }
     return stagedBuffer.last(where: {
-      $0.op == .createProject && $0.sourceFocusID == focusSourceID
+      $0.op == .createProject
+        && $0.sourceFocusID == focusSourceID
+        && $0.sourceFocusKind == focusSourceKind
     })?.ref
   }
 
