@@ -73,6 +73,76 @@ final class OpenAIResponsesBrainTests: XCTestCase {
     )
   }
 
+  func testFlatResponsesDecodedSpoofedPendingRefFailsPolicyValidation() throws {
+    let context = TurnContextEnvelope(
+      stage: .projectWalk,
+      subStep: .confirming,
+      progress: ReviewProgress(index: 1, total: 1, reviewed: 0),
+      focus: ReviewSession.previewStageA().snapshot.focus,
+      stagedBuffer: [
+        LLMStagedContext(
+          ref: "S1",
+          op: .dropTask,
+          title: "Drop stale action",
+          state: .pendingConfirmation,
+          targetKind: .task,
+          targetID: "task-1",
+          targetName: "Stale action"
+        ),
+        LLMStagedContext(
+          ref: "S2",
+          op: .createNextAction,
+          title: "Email Priya",
+          state: .staged
+        )
+      ],
+      recentTurns: [],
+      utterance: "confirm S2",
+      asrConfidence: 1
+    )
+    let result: [String: Any] = [
+      "operations": [
+        [
+          "op": "confirmPending",
+          "targetRef": "S2",
+          "destinationRef": NSNull(),
+          "title": NSNull(),
+          "text": NSNull(),
+          "date": NSNull(),
+          "status": NSNull(),
+          "tags": [],
+          "needsConfirmation": false,
+          "confidence": 0.95
+        ]
+      ],
+      "flowSignal": "stay",
+      "spokenReply": "Confirmed.",
+      "clarifyingQuestion": NSNull()
+    ]
+    let resultData = try JSONSerialization.data(withJSONObject: result)
+    let resultText = String(decoding: resultData, as: UTF8.self)
+    let envelope: [String: Any] = [
+      "output": [
+        [
+          "type": "message",
+          "content": [
+            ["type": "output_text", "text": resultText]
+          ]
+        ]
+      ]
+    ]
+    let envelopeData = try JSONSerialization.data(withJSONObject: envelope)
+
+    let decoded = try OpenAIResponsesBrain.decodeSubmitTurnResult(from: envelopeData)
+
+    XCTAssertEqual(decoded.operations.map(\.op), [.confirmPending])
+    XCTAssertEqual(decoded.operations.first?.targetRef, "S2")
+    XCTAssertEqual(
+      OperationPolicy.validate(try XCTUnwrap(decoded.operations.first), in: context),
+      .clarify("Pending confirmation decision must target a pending staged operation.")
+    )
+  }
+
   func testResponsesInputIncludesLedgerDerivedPendingConfirmationContext() throws {
     let brain = OpenAIResponsesBrain(
       configuration: .init(apiKey: "test-key", model: "gpt-5.5", instructions: "Test instructions")

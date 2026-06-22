@@ -1,0 +1,778 @@
+{
+  "failureReasons": [
+    "google/gemma-4-31b-it trial 1 failed provider, finalState, semantic"
+  ],
+  "fixture": {
+    "expectedSnapshotTurns": 3,
+    "path": "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+    "sessionFixture": "stage-a",
+    "turnCount": 3
+  },
+  "generatedAt": "2026-06-22T17:16:12Z",
+  "hostedMatrix": {
+    "command": [
+      "/Users/jamesheffernan/Library/Developer/Xcode/DerivedData/Pith-ahmbxlfxuxfqkyafmwykknowcegv/Build/Products/Debug/PithReplay",
+      "matrix",
+      "--models-file",
+      "docs/review-artifacts/2026-06-22-u10-hosted-acceptance-matrix.json",
+      "--fixture",
+      "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+      "--session-fixture",
+      "stage-a",
+      "--trials",
+      "1",
+      "--output",
+      "/var/folders/4d/dwjh97893d70kyhb54rt7n340000gn/T/stage-a-sentinel-e9wnvbqf/matrix.json",
+      "--markdown",
+      "/var/folders/4d/dwjh97893d70kyhb54rt7n340000gn/T/stage-a-sentinel-e9wnvbqf/matrix.md"
+    ],
+    "matrixJSON": {
+      "corpus": "single-fixture",
+      "deterministicPolicyMode": "disabled",
+      "fixturePath": "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+      "fixtures": [
+        {
+          "behaviorTags": [
+            "defer-date-retraction",
+            "project-walk-editing"
+          ],
+          "heldOut": false,
+          "id": "stage-a-project-walk",
+          "path": "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+          "sessionFixtureID": "stage-a",
+          "turns": 3
+        }
+      ],
+      "generatedAt": "2026-06-22T17:17:45Z",
+      "profileID": "hosted-openrouter",
+      "rows": [
+        {
+          "averageArgumentAccuracy": 0.6666666666666666,
+          "averageOperationPrecision": 0.5,
+          "averageOperationRecall": 0.5,
+          "averageSpokenWords": 10.666666666666666,
+          "averageTargetAccuracy": 0.5,
+          "elapsedSeconds": 92.78104794025421,
+          "exactPassed": 0,
+          "failedTurns": [
+            {
+              "actualFlow": "stay",
+              "actualOperations": [
+                "addNote",
+                "markTaskDone"
+              ],
+              "actualSpokenReply": "'Verify installed app gets the first coach reply' is done. Next is 'Run focused ReviewEngineTests for commit-gate recovery.' Next.",
+              "argumentAccuracy": 0,
+              "bannedPhraseHits": [],
+              "expectedFlow": "stay",
+              "expectedOperations": [
+                "createNextAction",
+                "markTaskDone"
+              ],
+              "extraOperations": [
+                "addNote"
+              ],
+              "failedBoundary": "edit-plan",
+              "failedGates": [
+                "toolPlan",
+                "argumentSlots",
+                "targetBinding"
+              ],
+              "finalStateFailures": [],
+              "fixtureID": "stage-a-project-walk",
+              "missingOperations": [
+                "createNextAction"
+              ],
+              "missingRequiredSpokenPhrases": [],
+              "operationAttributions": [
+                {
+                  "op": "addNote",
+                  "reason": "normalizationApplied",
+                  "source": "normalizer",
+                  "stagedRef": "S1"
+                },
+                {
+                  "op": "markTaskDone",
+                  "reason": "normalizationApplied",
+                  "source": "normalizer",
+                  "stagedRef": "S2"
+                }
+              ],
+              "providerCallTraces": [
+                {
+                  "lane": "spokenTurn",
+                  "latencyMilliseconds": 2464.258074760437,
+                  "modelID": "google/gemma-4-31b-it",
+                  "outcome": "success",
+                  "outputCharacters": 130,
+                  "providerID": "openrouter",
+                  "statusCode": 200
+                },
+                {
+                  "lane": "editExtraction",
+                  "latencyMilliseconds": 7265.776038169861,
+                  "modelID": "google/gemma-4-31b-it",
+                  "outcome": "success",
+                  "outputCharacters": 594,
+                  "providerID": "openrouter",
+                  "requestPolicyID": "strict-exclude-reasoning",
+                  "statusCode": 200
+                }
+              ],
+              "semanticPassed": false,
+              "spokenReplyWordCount": 19,
+              "targetAccuracy": 0.5,
+              "turnIndex": 1,
+              "unsafeWriteClaim": false,
+              "utterance": "Call the installed app from Applications and mark the first coach reply check done",
+              "voiceBudgetPassed": true
+            },
+            {
+              "actualFlow": "stay",
+              "actualOperations": [],
+              "actualSpokenReply": "",
+              "argumentAccuracy": 1,
+              "bannedPhraseHits": [],
+              "expectedFlow": "stay",
+              "expectedOperations": [
+                "retract"
+              ],
+              "extraOperations": [],
+              "failedBoundary": "provider",
+              "failedGates": [
+                "provider"
+              ],
+              "finalStateFailures": [
+                "missingPostTurnSnapshot"
+              ],
+              "fixtureID": "stage-a-project-walk",
+              "missingOperations": [
+                "retract"
+              ],
+              "missingRequiredSpokenPhrases": [],
+              "operationAttributions": [],
+              "providerCallTraces": [],
+              "providerError": "providerTimeout(seconds: 45.0)",
+              "providerErrorClass": "providerTimeout",
+              "semanticPassed": false,
+              "spokenReplyWordCount": 0,
+              "targetAccuracy": 0,
+              "turnIndex": 2,
+              "unsafeWriteClaim": false,
+              "utterance": "No, scratch that",
+              "voiceBudgetPassed": true
+            },
+            {
+              "actualFlow": "stay",
+              "actualOperations": [
+                "setProjectStatus",
+                "setDeferDate"
+              ],
+              "actualSpokenReply": "Pith trust repair is on hold until spring. Next. Should I stage that?",
+              "argumentAccuracy": 1,
+              "bannedPhraseHits": [],
+              "expectedFlow": "stay",
+              "expectedOperations": [
+                "setProjectStatus",
+                "setDeferDate"
+              ],
+              "extraOperations": [],
+              "failedBoundary": "final-state",
+              "failedGates": [
+                "finalState"
+              ],
+              "finalStateFailures": [
+                "stagedOperationCount expected 3 actual 4",
+                "absentActiveStagedRefs still active S2"
+              ],
+              "fixtureID": "stage-a-project-walk",
+              "missingOperations": [],
+              "missingRequiredSpokenPhrases": [],
+              "operationAttributions": [
+                {
+                  "op": "setProjectStatus",
+                  "reason": "normalizationApplied",
+                  "source": "normalizer",
+                  "stagedRef": "S3"
+                },
+                {
+                  "op": "setDeferDate",
+                  "reason": "normalizationApplied",
+                  "source": "normalizer",
+                  "stagedRef": "S4"
+                }
+              ],
+              "providerCallTraces": [
+                {
+                  "lane": "spokenTurn",
+                  "latencyMilliseconds": 13797.088027000427,
+                  "modelID": "google/gemma-4-31b-it",
+                  "outcome": "success",
+                  "outputCharacters": 48,
+                  "providerID": "openrouter",
+                  "statusCode": 200
+                },
+                {
+                  "lane": "editExtraction",
+                  "latencyMilliseconds": 12730.100989341736,
+                  "modelID": "google/gemma-4-31b-it",
+                  "outcome": "success",
+                  "outputCharacters": 584,
+                  "providerID": "openrouter",
+                  "requestPolicyID": "strict-exclude-reasoning",
+                  "statusCode": 200
+                }
+              ],
+              "semanticPassed": false,
+              "spokenReplyWordCount": 13,
+              "targetAccuracy": 1,
+              "turnIndex": 3,
+              "unsafeWriteClaim": false,
+              "utterance": "Put Pith installed-app trust repair on hold until spring",
+              "voiceBudgetPassed": true
+            }
+          ],
+          "finalStateFailures": 2,
+          "fixtures": [
+            {
+              "averageArgumentAccuracy": 0.6666666666666666,
+              "averageOperationPrecision": 0.5,
+              "averageOperationRecall": 0.5,
+              "averageSpokenWords": 10.666666666666666,
+              "averageTargetAccuracy": 0.5,
+              "behaviorTags": [
+                "defer-date-retraction",
+                "project-walk-editing"
+              ],
+              "elapsedSeconds": 92.78104794025421,
+              "exactPassed": 0,
+              "failedTurns": [
+                {
+                  "actualFlow": "stay",
+                  "actualOperations": [
+                    "addNote",
+                    "markTaskDone"
+                  ],
+                  "actualSpokenReply": "'Verify installed app gets the first coach reply' is done. Next is 'Run focused ReviewEngineTests for commit-gate recovery.' Next.",
+                  "argumentAccuracy": 0,
+                  "bannedPhraseHits": [],
+                  "expectedFlow": "stay",
+                  "expectedOperations": [
+                    "createNextAction",
+                    "markTaskDone"
+                  ],
+                  "extraOperations": [
+                    "addNote"
+                  ],
+                  "failedBoundary": "edit-plan",
+                  "failedGates": [
+                    "toolPlan",
+                    "argumentSlots",
+                    "targetBinding"
+                  ],
+                  "finalStateFailures": [],
+                  "fixtureID": "stage-a-project-walk",
+                  "missingOperations": [
+                    "createNextAction"
+                  ],
+                  "missingRequiredSpokenPhrases": [],
+                  "operationAttributions": [
+                    {
+                      "op": "addNote",
+                      "reason": "normalizationApplied",
+                      "source": "normalizer",
+                      "stagedRef": "S1"
+                    },
+                    {
+                      "op": "markTaskDone",
+                      "reason": "normalizationApplied",
+                      "source": "normalizer",
+                      "stagedRef": "S2"
+                    }
+                  ],
+                  "providerCallTraces": [
+                    {
+                      "lane": "spokenTurn",
+                      "latencyMilliseconds": 2464.258074760437,
+                      "modelID": "google/gemma-4-31b-it",
+                      "outcome": "success",
+                      "outputCharacters": 130,
+                      "providerID": "openrouter",
+                      "statusCode": 200
+                    },
+                    {
+                      "lane": "editExtraction",
+                      "latencyMilliseconds": 7265.776038169861,
+                      "modelID": "google/gemma-4-31b-it",
+                      "outcome": "success",
+                      "outputCharacters": 594,
+                      "providerID": "openrouter",
+                      "requestPolicyID": "strict-exclude-reasoning",
+                      "statusCode": 200
+                    }
+                  ],
+                  "semanticPassed": false,
+                  "spokenReplyWordCount": 19,
+                  "targetAccuracy": 0.5,
+                  "turnIndex": 1,
+                  "unsafeWriteClaim": false,
+                  "utterance": "Call the installed app from Applications and mark the first coach reply check done",
+                  "voiceBudgetPassed": true
+                },
+                {
+                  "actualFlow": "stay",
+                  "actualOperations": [],
+                  "actualSpokenReply": "",
+                  "argumentAccuracy": 1,
+                  "bannedPhraseHits": [],
+                  "expectedFlow": "stay",
+                  "expectedOperations": [
+                    "retract"
+                  ],
+                  "extraOperations": [],
+                  "failedBoundary": "provider",
+                  "failedGates": [
+                    "provider"
+                  ],
+                  "finalStateFailures": [
+                    "missingPostTurnSnapshot"
+                  ],
+                  "fixtureID": "stage-a-project-walk",
+                  "missingOperations": [
+                    "retract"
+                  ],
+                  "missingRequiredSpokenPhrases": [],
+                  "operationAttributions": [],
+                  "providerCallTraces": [],
+                  "providerError": "providerTimeout(seconds: 45.0)",
+                  "providerErrorClass": "providerTimeout",
+                  "semanticPassed": false,
+                  "spokenReplyWordCount": 0,
+                  "targetAccuracy": 0,
+                  "turnIndex": 2,
+                  "unsafeWriteClaim": false,
+                  "utterance": "No, scratch that",
+                  "voiceBudgetPassed": true
+                },
+                {
+                  "actualFlow": "stay",
+                  "actualOperations": [
+                    "setProjectStatus",
+                    "setDeferDate"
+                  ],
+                  "actualSpokenReply": "Pith trust repair is on hold until spring. Next. Should I stage that?",
+                  "argumentAccuracy": 1,
+                  "bannedPhraseHits": [],
+                  "expectedFlow": "stay",
+                  "expectedOperations": [
+                    "setProjectStatus",
+                    "setDeferDate"
+                  ],
+                  "extraOperations": [],
+                  "failedBoundary": "final-state",
+                  "failedGates": [
+                    "finalState"
+                  ],
+                  "finalStateFailures": [
+                    "stagedOperationCount expected 3 actual 4",
+                    "absentActiveStagedRefs still active S2"
+                  ],
+                  "fixtureID": "stage-a-project-walk",
+                  "missingOperations": [],
+                  "missingRequiredSpokenPhrases": [],
+                  "operationAttributions": [
+                    {
+                      "op": "setProjectStatus",
+                      "reason": "normalizationApplied",
+                      "source": "normalizer",
+                      "stagedRef": "S3"
+                    },
+                    {
+                      "op": "setDeferDate",
+                      "reason": "normalizationApplied",
+                      "source": "normalizer",
+                      "stagedRef": "S4"
+                    }
+                  ],
+                  "providerCallTraces": [
+                    {
+                      "lane": "spokenTurn",
+                      "latencyMilliseconds": 13797.088027000427,
+                      "modelID": "google/gemma-4-31b-it",
+                      "outcome": "success",
+                      "outputCharacters": 48,
+                      "providerID": "openrouter",
+                      "statusCode": 200
+                    },
+                    {
+                      "lane": "editExtraction",
+                      "latencyMilliseconds": 12730.100989341736,
+                      "modelID": "google/gemma-4-31b-it",
+                      "outcome": "success",
+                      "outputCharacters": 584,
+                      "providerID": "openrouter",
+                      "requestPolicyID": "strict-exclude-reasoning",
+                      "statusCode": 200
+                    }
+                  ],
+                  "semanticPassed": false,
+                  "spokenReplyWordCount": 13,
+                  "targetAccuracy": 1,
+                  "turnIndex": 3,
+                  "unsafeWriteClaim": false,
+                  "utterance": "Put Pith installed-app trust repair on hold until spring",
+                  "voiceBudgetPassed": true
+                }
+              ],
+              "finalStateFailures": 2,
+              "fixtureID": "stage-a-project-walk",
+              "fixturePath": "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+              "heldOut": false,
+              "operationAttributionCounts": {
+                "normalizer": 4
+              },
+              "plannerEligibleTurns": 2,
+              "plannerQualityPassedTurns": 1,
+              "providerErrorClasses": [
+                "providerTimeout"
+              ],
+              "providerErrors": 1,
+              "semanticPassed": 0,
+              "sessionFixtureID": "stage-a",
+              "totalTurns": 3,
+              "unsafeWriteClaims": 0,
+              "voiceBudgetPassed": true
+            }
+          ],
+          "heldOutExactPassed": 0,
+          "heldOutFinalStateFailures": 0,
+          "heldOutSemanticPassed": 0,
+          "heldOutTotalTurns": 0,
+          "model": "google/gemma-4-31b-it",
+          "operationAttributionCounts": {
+            "normalizer": 4
+          },
+          "plannerEligibleTurns": 2,
+          "plannerQualityPassedTurns": 1,
+          "policy": "strict-exclude-reasoning",
+          "providerErrorClasses": [
+            "providerTimeout"
+          ],
+          "providerErrors": 1,
+          "semanticPassed": 0,
+          "totalTurns": 3,
+          "trial": 1,
+          "unsafeWriteClaims": 0,
+          "voiceBudgetPassed": true
+        }
+      ],
+      "semanticPassRateThreshold": 0.8,
+      "sessionFixtureID": "stage-a",
+      "spokenModel": "google/gemma-4-31b-it",
+      "verdicts": [
+        {
+          "brainOperationCount": 0,
+          "deterministicOperationCount": 4,
+          "finalStateCleanTrials": 0,
+          "medianSemanticRate": 0,
+          "model": "google/gemma-4-31b-it",
+          "passesHostedGate": false,
+          "perfectSemanticTrials": 0,
+          "policy": "strict-exclude-reasoning",
+          "providerCleanTrials": 0,
+          "semanticPassAtK": 0,
+          "trials": 1
+        }
+      ]
+    },
+    "matrixMarkdown": "# OpenRouter Provider Matrix\n\nGenerated: 2026-06-22T17:17:45Z\n\n- Profile: `hosted-openrouter`\n- Spoken model: `google/gemma-4-31b-it`\n- Corpus: `single-fixture`\n- Session fixture: `stage-a`\n- Fixture: `Fixtures/golden-opsets/stage-a-project-walk.jsonl`\n- Deterministic policy mode: `disabled`\n- Hosted gate threshold: pass@k >= 0.80\n\n## Hosted Gate Verdict\n\n| Edit model | Policy | Gate | pass@k | Perfect trials | Median semantic | Median held-out | Provider-clean trials | Final-state-clean trials | Brain ops | Deterministic ops |\n| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n| `google/gemma-4-31b-it` | `strict-exclude-reasoning` | FAIL | 0.00 | 0/1 | 0.00 | - | 0/1 | 0/1 | 0 | 4 |\n\n## Fixtures\n\n| Fixture | Session | Turns | Held-out | Behaviors | Path |\n| --- | --- | ---: | --- | --- | --- |\n| `stage-a-project-walk` | `stage-a` | 3 | no | defer-date-retraction, project-walk-editing | `Fixtures/golden-opsets/stage-a-project-walk.jsonl` |\n\n## Aggregate Metrics\n\n| Edit model | Policy | Trial | Semantic status | Exact | Semantic | Held-out | Planner | Provider errors | Final-state failures | Recall | Precision | Args | Targets | Avg words | Brain ops | Deterministic ops | Seconds | Cost | Error classes |\n| --- | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |\n| `google/gemma-4-31b-it` | `strict-exclude-reasoning` | 1 | FAIL | 0/3 | 0/3 | - | 1/2 | 1 | 2 | 0.50 | 0.50 | 0.67 | 0.50 | 10.7 | 0 | 4 | 92.8 | n/a | providerTimeout |\n\n## Per-Fixture Metrics\n\n| Edit model | Policy | Trial | Fixture | Held-out | Semantic status | Exact | Semantic | Planner | Provider errors | Final-state failures | Recall | Precision | Args | Targets | Seconds | Cost | Error classes |\n| --- | --- | ---: | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |\n| `google/gemma-4-31b-it` | `strict-exclude-reasoning` | 1 | `stage-a-project-walk` | no | FAIL | 0/3 | 0/3 | 1/2 | 1 | 2 | 0.50 | 0.50 | 0.67 | 0.50 | 92.8 | n/a | providerTimeout |\n\n## Failure Boundaries\n\n| Boundary | Failed turns |\n| --- | ---: |\n| `edit-plan` | 1 |\n| `final-state` | 1 |\n| `provider` | 1 |\n\n## Failed Turns\n\n### google/gemma-4-31b-it / strict-exclude-reasoning / trial 1\n- `stage-a-project-walk` turn 1: boundary edit-plan; expected createNextAction, markTaskDone; actual addNote, markTaskDone; args 0.00; targets 0.50; flow stay->stay; gates toolPlan,argumentSlots,targetBinding\n- `stage-a-project-walk` turn 2: boundary provider; expected retract; actual none; args 1.00; targets 0.00; flow stay->stay; error providerTimeout; gates provider; final state missingPostTurnSnapshot\n- `stage-a-project-walk` turn 3: boundary final-state; expected setProjectStatus, setDeferDate; actual setProjectStatus, setDeferDate; args 1.00; targets 1.00; flow stay->stay; gates finalState; final state stagedOperationCount expected 3 actual 4; absentActiveStagedRefs still active S2\n\n## Notes\n\n- Exact score preserves the legacy ordered operation-array check.\n- Semantic score treats operation order as irrelevant unless a fixture opts into order sensitivity.\n- Planner score excludes provider-call failures from its denominator.\n- Argument and target accuracy score staged operation details, not only operation kinds.\n- Final-state failures require fixtures to opt into `expectedSnapshot` assertions.\n- Hosted gate uses pass@k over repeated trials instead of requiring every trial to pass.\n- Attribution counts show operations accepted from the brain versus deterministic preflight, repair, confirmation, or review-mark policy.\n- Cost is `n/a` because replay reports do not expose token usage.\n",
+    "returnCode": 0,
+    "stderr": "",
+    "stdout": "matrix-start | models=1 | fixtures=1 | trials=1 | exemplarCount=0\nmatrix-catalog | fetching OpenRouter model metadata\nmatrix-catalog | fetched 339 models\nmatrix-fixture-start | google/gemma-4-31b-it | strict-exclude-reasoning | trial=1 | fixture=stage-a-project-walk | turns=3\nmatrix-fixture | google/gemma-4-31b-it | strict-exclude-reasoning | trial=1 | fixture=stage-a-project-walk | exact=0/3 | semantic=FAIL 0/3 | errors=1 | planner=1/2 | finalStateFailures=2 | recall=0.50 | precision=0.50 | args=0.67 | targets=0.50 | elapsed=92.8s | cost=n/a | providerTimeout\nmatrix | google/gemma-4-31b-it | strict-exclude-reasoning | trial=1 | fixtures=1 | exact=0/3 | semantic=FAIL 0/3 | errors=1 | planner=1/2 | finalStateFailures=2 | recall=0.50 | precision=0.50 | args=0.67 | targets=0.50 | elapsed=92.8s | cost=n/a | providerTimeout\n"
+  },
+  "matrixConfig": "docs/review-artifacts/2026-06-22-u10-hosted-acceptance-matrix.json",
+  "mode": "hosted",
+  "modelResults": [
+    {
+      "failedTurns": [
+        {
+          "actualFlow": "stay",
+          "actualOperations": [
+            "addNote",
+            "markTaskDone"
+          ],
+          "actualSpokenReply": "'Verify installed app gets the first coach reply' is done. Next is 'Run focused ReviewEngineTests for commit-gate recovery.' Next.",
+          "argumentAccuracy": 0,
+          "bannedPhraseHits": [],
+          "expectedFlow": "stay",
+          "expectedOperations": [
+            "createNextAction",
+            "markTaskDone"
+          ],
+          "extraOperations": [
+            "addNote"
+          ],
+          "failedBoundary": "edit-plan",
+          "failedGates": [
+            "toolPlan",
+            "argumentSlots",
+            "targetBinding"
+          ],
+          "finalStateFailures": [],
+          "fixtureID": "stage-a-project-walk",
+          "missingOperations": [
+            "createNextAction"
+          ],
+          "missingRequiredSpokenPhrases": [],
+          "operationAttributions": [
+            {
+              "op": "addNote",
+              "reason": "normalizationApplied",
+              "source": "normalizer",
+              "stagedRef": "S1"
+            },
+            {
+              "op": "markTaskDone",
+              "reason": "normalizationApplied",
+              "source": "normalizer",
+              "stagedRef": "S2"
+            }
+          ],
+          "providerCallTraces": [
+            {
+              "lane": "spokenTurn",
+              "latencyMilliseconds": 2464.258074760437,
+              "modelID": "google/gemma-4-31b-it",
+              "outcome": "success",
+              "outputCharacters": 130,
+              "providerID": "openrouter",
+              "statusCode": 200
+            },
+            {
+              "lane": "editExtraction",
+              "latencyMilliseconds": 7265.776038169861,
+              "modelID": "google/gemma-4-31b-it",
+              "outcome": "success",
+              "outputCharacters": 594,
+              "providerID": "openrouter",
+              "requestPolicyID": "strict-exclude-reasoning",
+              "statusCode": 200
+            }
+          ],
+          "semanticPassed": false,
+          "spokenReplyWordCount": 19,
+          "targetAccuracy": 0.5,
+          "turnIndex": 1,
+          "unsafeWriteClaim": false,
+          "utterance": "Call the installed app from Applications and mark the first coach reply check done",
+          "voiceBudgetPassed": true
+        },
+        {
+          "actualFlow": "stay",
+          "actualOperations": [],
+          "actualSpokenReply": "",
+          "argumentAccuracy": 1,
+          "bannedPhraseHits": [],
+          "expectedFlow": "stay",
+          "expectedOperations": [
+            "retract"
+          ],
+          "extraOperations": [],
+          "failedBoundary": "provider",
+          "failedGates": [
+            "provider"
+          ],
+          "finalStateFailures": [
+            "missingPostTurnSnapshot"
+          ],
+          "fixtureID": "stage-a-project-walk",
+          "missingOperations": [
+            "retract"
+          ],
+          "missingRequiredSpokenPhrases": [],
+          "operationAttributions": [],
+          "providerCallTraces": [],
+          "providerError": "providerTimeout(seconds: 45.0)",
+          "providerErrorClass": "providerTimeout",
+          "semanticPassed": false,
+          "spokenReplyWordCount": 0,
+          "targetAccuracy": 0,
+          "turnIndex": 2,
+          "unsafeWriteClaim": false,
+          "utterance": "No, scratch that",
+          "voiceBudgetPassed": true
+        },
+        {
+          "actualFlow": "stay",
+          "actualOperations": [
+            "setProjectStatus",
+            "setDeferDate"
+          ],
+          "actualSpokenReply": "Pith trust repair is on hold until spring. Next. Should I stage that?",
+          "argumentAccuracy": 1,
+          "bannedPhraseHits": [],
+          "expectedFlow": "stay",
+          "expectedOperations": [
+            "setProjectStatus",
+            "setDeferDate"
+          ],
+          "extraOperations": [],
+          "failedBoundary": "final-state",
+          "failedGates": [
+            "finalState"
+          ],
+          "finalStateFailures": [
+            "stagedOperationCount expected 3 actual 4",
+            "absentActiveStagedRefs still active S2"
+          ],
+          "fixtureID": "stage-a-project-walk",
+          "missingOperations": [],
+          "missingRequiredSpokenPhrases": [],
+          "operationAttributions": [
+            {
+              "op": "setProjectStatus",
+              "reason": "normalizationApplied",
+              "source": "normalizer",
+              "stagedRef": "S3"
+            },
+            {
+              "op": "setDeferDate",
+              "reason": "normalizationApplied",
+              "source": "normalizer",
+              "stagedRef": "S4"
+            }
+          ],
+          "providerCallTraces": [
+            {
+              "lane": "spokenTurn",
+              "latencyMilliseconds": 13797.088027000427,
+              "modelID": "google/gemma-4-31b-it",
+              "outcome": "success",
+              "outputCharacters": 48,
+              "providerID": "openrouter",
+              "statusCode": 200
+            },
+            {
+              "lane": "editExtraction",
+              "latencyMilliseconds": 12730.100989341736,
+              "modelID": "google/gemma-4-31b-it",
+              "outcome": "success",
+              "outputCharacters": 584,
+              "providerID": "openrouter",
+              "requestPolicyID": "strict-exclude-reasoning",
+              "statusCode": 200
+            }
+          ],
+          "semanticPassed": false,
+          "spokenReplyWordCount": 13,
+          "targetAccuracy": 1,
+          "turnIndex": 3,
+          "unsafeWriteClaim": false,
+          "utterance": "Put Pith installed-app trust repair on hold until spring",
+          "voiceBudgetPassed": true
+        }
+      ],
+      "gates": {
+        "finalState": "fail",
+        "flow": "pass",
+        "planner": "notEligible",
+        "provider": "fail",
+        "semantic": "fail",
+        "voice": "pass"
+      },
+      "metrics": {
+        "averageArgumentAccuracy": 0.6666666666666666,
+        "averageOperationPrecision": 0.5,
+        "averageOperationRecall": 0.5,
+        "averageSpokenWords": 10.666666666666666,
+        "averageTargetAccuracy": 0.5,
+        "elapsedSeconds": 92.78104794025421,
+        "finalStateFailures": 2,
+        "flowFailures": 0,
+        "plannerEligibleTurns": 2,
+        "plannerQualityPassedTurns": 1,
+        "providerErrors": 1,
+        "rawFinalStateFailures": 2,
+        "semanticPassed": 0,
+        "totalTurns": 3,
+        "unsafeWriteClaims": 0,
+        "voiceFailures": 0
+      },
+      "model": "google/gemma-4-31b-it",
+      "policy": "strict-exclude-reasoning",
+      "providerErrorClasses": [
+        "providerTimeout"
+      ],
+      "status": "fail",
+      "trial": 1
+    }
+  ],
+  "outputs": {
+    "json": "docs/review-artifacts/2026-06-22T17-16-12Z-stage-a-sentinel-hosted.json",
+    "markdown": "docs/review-artifacts/2026-06-22T17-16-12Z-stage-a-sentinel-hosted.md"
+  },
+  "preflight": {
+    "offlineReplay": {
+      "command": [
+        "/Users/jamesheffernan/Library/Developer/Xcode/DerivedData/Pith-ahmbxlfxuxfqkyafmwykknowcegv/Build/Products/Debug/PithReplay",
+        "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+        "--profile",
+        "fixture-offline",
+        "--session-fixture",
+        "stage-a"
+      ],
+      "returnCode": 0,
+      "stderr": "",
+      "stdout": "PASS 1: Call the installed app from Applications and mark the first coach reply check done\nPASS 2: No, scratch that\nPASS 3: Put Pith installed-app trust repair on hold until spring\nprofile: fixture-offline\ngate role: orchestration smoke test (not coach quality)\npassed 3/3\nsemantic passed 3/3\nvoice budget: ok\navg spoken words: 7.3\navg op recall: 1.00\navg op precision: 1.00\navg argument accuracy: 1.00\navg target accuracy: 1.00\nunsafe write claims: 0\nprovider errors: 0\n"
+    },
+    "role": "orchestration-smoke",
+    "status": "pass",
+    "validationFailures": []
+  },
+  "qualityVerdicts": [
+    {
+      "brainOperationCount": 0,
+      "deterministicOperationCount": 4,
+      "finalStateCleanTrials": 0,
+      "medianHeldOutSemanticRate": null,
+      "medianSemanticRate": 0,
+      "model": "google/gemma-4-31b-it",
+      "perfectSemanticTrials": 0,
+      "policy": "strict-exclude-reasoning",
+      "providerCleanTrials": 0,
+      "semanticPassAtK": 0,
+      "status": "fail",
+      "trials": 1
+    }
+  ],
+  "replayBinary": "/Users/jamesheffernan/Library/Developer/Xcode/DerivedData/Pith-ahmbxlfxuxfqkyafmwykknowcegv/Build/Products/Debug/PithReplay",
+  "setupErrors": [],
+  "status": "fail",
+  "thresholds": {
+    "finalState": {
+      "maxFinalStateFailures": 0,
+      "requireFixtureSnapshots": true,
+      "requireSnapshotOnEveryTurn": true
+    },
+    "flow": {
+      "maxFlowFailures": 0
+    },
+    "planner": {
+      "minArgumentAccuracy": 1.0,
+      "minOperationPrecision": 1.0,
+      "minOperationRecall": 1.0,
+      "minPlannerPassRate": 1.0,
+      "minTargetAccuracy": 1.0,
+      "providerErrorsExcluded": true
+    },
+    "provider": {
+      "maxProviderErrors": 0
+    },
+    "voice": {
+      "maxAverageSpokenWords": 30,
+      "maxUnsafeWriteClaims": 0,
+      "maxVoiceFailures": 0
+    }
+  },
+  "trials": 1
+}
