@@ -159,6 +159,92 @@ final class ReviewEngineTests: XCTestCase {
     XCTAssertEqual(operation.summary, "Search Gmail for the hotel receipt")
   }
 
+  func testExplicitQuotedRenameAndDueDateCapturedWhenRoutingInboxItem() async throws {
+    // Live review 8A5AA156 turn 8: "single action -- make it \"…\" -- make it due tomorrow".
+    // The model kept the original title and dropped the date. Deterministic backstop must apply both.
+    let first = TaskSnapshot(id: "inbox_1", name: "Explain your code In plain language")
+    let second = TaskSnapshot(id: "inbox_2", name: "purge files")
+    let session = ReviewSession(
+      stage: .projectWalk,
+      focusObjects: [.inboxItem(first), .inboxItem(second)],
+      routingDestinations: [
+        RoutingDestinationSnapshot(id: "single_actions", name: "--- Single Actions", kind: .project)
+      ]
+    )
+    let store = InMemorySessionStore(session: session)
+    let brain = FakeLLMBrain { _ in
+      SubmitTurnResult(
+        operations: [
+          OperationProposal(
+            op: .processInboxItem,
+            targetRef: "T1",
+            destinationRef: "D1",
+            title: "Explain your code In plain language",
+            confidence: 0.98
+          )
+        ],
+        flowSignal: .advance,
+        spokenReply: "Routing this to Single Actions.",
+        clarifyingQuestion: nil
+      )
+    }
+    let engine = ReviewEngine(session: session, brain: brain, store: store)
+
+    let output = try await engine.submitText(
+      "single action -- make it \"Transcribe your notes from 'Pith - Plain English'\" -- make it due tomorrow",
+      asrConfidence: 1
+    )
+
+    let route = try XCTUnwrap(output.snapshot.stagedOperations.first { $0.kind == .processInboxItem })
+    XCTAssertEqual(route.summary, "Transcribe your notes from 'Pith - Plain English'")
+    XCTAssertEqual(route.targetID, "inbox_1")
+    let due = try XCTUnwrap(output.snapshot.stagedOperations.first { $0.kind == .setDueDate })
+    XCTAssertEqual(due.targetID, "inbox_1")
+    XCTAssertNotNil(due.date)
+  }
+
+  func testExplicitQuotedRenameAndDueDateAppliedOnModelRoutingPath() async throws {
+    // When the single-actions preflight does NOT fire (the live 8A5AA156 case), the model produces
+    // the route op and the post-brain helper must still apply the quoted rename + due date.
+    let first = TaskSnapshot(id: "inbox_1", name: "Explain your code In plain language")
+    let second = TaskSnapshot(id: "inbox_2", name: "purge files")
+    let session = ReviewSession(
+      stage: .projectWalk,
+      focusObjects: [.inboxItem(first), .inboxItem(second)],
+      routingDestinations: [
+        RoutingDestinationSnapshot(id: "p_admin", name: "Admin", kind: .project)
+      ]
+    )
+    let store = InMemorySessionStore(session: session)
+    let brain = FakeLLMBrain { _ in
+      SubmitTurnResult(
+        operations: [
+          OperationProposal(
+            op: .processInboxItem,
+            targetRef: "T1",
+            destinationRef: "D1",
+            title: "Explain your code In plain language",
+            confidence: 0.98
+          )
+        ],
+        flowSignal: .advance,
+        spokenReply: "Routing this.",
+        clarifyingQuestion: nil
+      )
+    }
+    let engine = ReviewEngine(session: session, brain: brain, store: store)
+
+    let output = try await engine.submitText(
+      "route this to admin -- make it \"Transcribe your notes from 'Pith - Plain English'\" and make it due tomorrow",
+      asrConfidence: 1
+    )
+
+    let route = try XCTUnwrap(output.snapshot.stagedOperations.first { $0.kind == .processInboxItem })
+    XCTAssertEqual(route.summary, "Transcribe your notes from 'Pith - Plain English'")
+    let due = try XCTUnwrap(output.snapshot.stagedOperations.first { $0.kind == .setDueDate })
+    XCTAssertEqual(due.targetID, "inbox_1")
+  }
+
   func testSpokenProviderFailureFallsBackAndStillExtractsEdits() async throws {
     let session = ReviewSession.previewStageA()
     let store = InMemorySessionStore(session: session)
@@ -1398,7 +1484,7 @@ final class ReviewEngineTests: XCTestCase {
     XCTAssertEqual(output.snapshot.stagedOperations.map(\.kind), [.moveToSomeday, .createProject])
     XCTAssertEqual(
       output.spokenReply,
-      "Staging project reorganize your obsidian vault. Commit gate will create it. Ready to move this to Someday/Maybe. Should I stage that?"
+      "Staging project Reorganize your obsidian vault. Commit gate will create it. Ready to move this to Someday/Maybe. Should I stage that?"
     )
     XCTAssertFalse(loaded?.events.contains { $0.name == "operation.confirmationBypassed" } == true)
     XCTAssertFalse(loaded?.events.contains { $0.name == "flow.autoAdvanceInboxDecision" } == true)

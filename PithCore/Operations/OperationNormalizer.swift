@@ -10,6 +10,23 @@ public struct OperationNormalizationResult: Equatable, Sendable {
   }
 }
 
+/// Safe, deterministic tidy for titles Pith creates — fixes casing and whitespace without a
+/// dictionary, so proper nouns and acronyms (Manon, Newmarket, TWSBI) are never mangled. Spelling
+/// correction is intentionally out of scope here (it needs a spell-checker and risks proper nouns).
+public enum TitleTidy {
+  public static func tidy(_ raw: String) -> String {
+    var value = raw
+      .replacingOccurrences(of: "[ \\t\\n\\r]+", with: " ", options: .regularExpression)
+      .trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !value.isEmpty else { return raw }
+    if let firstLetter = value.firstIndex(where: { $0.isLetter }) {
+      value.replaceSubrange(firstLetter...firstLetter, with: value[firstLetter].uppercased())
+    }
+    value = value.replacingOccurrences(of: "\\bi\\b", with: "I", options: .regularExpression)
+    return value
+  }
+}
+
 public enum OperationNormalizer {
   public static func normalize(
     _ edits: EditExtractionResult,

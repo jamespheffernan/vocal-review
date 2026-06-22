@@ -304,7 +304,8 @@ public actor ReviewEngine {
           context: context
         )
         projectWalkResolution = deterministicProjectWalkNextActionEdits(projectOutcomeResolution.edits, context: context)
-        policyResolution = deterministicReviewPolicyEdits(projectWalkResolution.edits, context: context)
+        let explicitResolution = deterministicExplicitTitleAndDueDateEdits(projectWalkResolution.edits, context: context)
+        policyResolution = deterministicReviewPolicyEdits(explicitResolution.edits, context: context)
         postBrainPolicyReason = deterministicPostBrainReason(
           referenceReply: referenceResolution.deterministicReply,
           projectActionReply: projectActionResolution.deterministicReply,
@@ -2897,6 +2898,81 @@ public actor ReviewEngine {
     )
   }
 
+  /// Backstop explicit user directives the model often drops: a quoted rename ("make it \"X\"") and
+  /// an explicit due date ("due tomorrow"). Live review 8A5AA156 turn 8 lost both when routing an
+  /// inbox item. Applies only on an unambiguous quoted title / recognized due phrase.
+  private func deterministicExplicitTitleAndDueDateEdits(
+    _ edits: EditExtractionResult,
+    context: TurnContextEnvelope
+  ) -> (edits: EditExtractionResult, deterministicReply: String?) {
+    var operations = edits.operations
+    var changed = false
+
+    let renameTargetKinds: Set<OperationKind> = [
+      .processInboxItem, .captureInbox, .createNextAction, .createProject, .updateTaskTitle
+    ]
+    if let quoted = explicitQuotedRename(in: context.utterance),
+       let index = operations.firstIndex(where: { renameTargetKinds.contains($0.op) }),
+       operations[index].title != quoted {
+      operations[index].title = quoted
+      changed = true
+      appendEvent(
+        "operation.deterministicExplicitTitle",
+        metadata: ["op": operations[index].op.rawValue, "title": quoted]
+      )
+    }
+
+    let dueDateTargetKinds: Set<OperationKind> = [
+      .processInboxItem, .captureInbox, .updateTaskTitle, .markTaskDone
+    ]
+    if !operations.contains(where: { $0.op == .setDueDate }),
+       let due = deterministicDueDate(normalized: normalizedConfirmationText(context.utterance), context: context),
+       let routed = operations.first(where: { dueDateTargetKinds.contains($0.op) }),
+       let targetRef = routed.targetRef,
+       context.targetKind(for: targetRef) == .task {
+      operations.append(
+        OperationProposal(op: .setDueDate, targetRef: targetRef, date: due.date, confidence: 0.95)
+      )
+      changed = true
+      appendEvent(
+        "operation.deterministicExplicitDueDate",
+        metadata: ["targetRef": targetRef, "reason": due.reason]
+      )
+    }
+
+    guard changed else { return (edits, nil) }
+    return (
+      EditExtractionResult(
+        operations: operations,
+        flowSignal: edits.flowSignal,
+        clarifyingQuestion: edits.clarifyingQuestion
+      ),
+      nil
+    )
+  }
+
+  private func explicitQuotedRename(in utterance: String) -> String? {
+    let lower = utterance.lowercased()
+    let directives = [
+      "make it", "make this", "call it", "call this", "name it", "title it", "label it",
+      "rename it to", "rename to", "change the title to", "change it to", "set the title to"
+    ]
+    guard directives.contains(where: { lower.contains($0) }) else { return nil }
+    return firstQuotedSubstring(in: utterance)
+  }
+
+  private func firstQuotedSubstring(in text: String) -> String? {
+    let pairs: [(open: Character, close: Character)] = [("\"", "\""), ("\u{201C}", "\u{201D}")]
+    for pair in pairs {
+      guard let start = text.firstIndex(of: pair.open) else { continue }
+      let afterStart = text.index(after: start)
+      guard afterStart < text.endIndex, let end = text[afterStart...].firstIndex(of: pair.close) else { continue }
+      let inner = String(text[afterStart..<end]).trimmingCharacters(in: .whitespacesAndNewlines)
+      if !inner.isEmpty { return inner }
+    }
+    return nil
+  }
+
   private func deterministicProjectWalkPreflightOutput(for context: TurnContextEnvelope) async throws -> EngineOutput? {
     guard context.stage == .projectWalk else {
       return nil
@@ -3227,7 +3303,8 @@ public actor ReviewEngine {
     return deterministicInboxRouteMatch(
       task: task,
       destination: destination,
-      title: task.name,
+      title: explicitQuotedRename(in: context.utterance) ?? task.name,
+      dueDate: deterministicDueDate(normalized: normalized, context: context)?.date,
       reason: "singleActionsRoute",
       reply: "Ready to route this to Single Actions."
     )
@@ -3249,7 +3326,8 @@ public actor ReviewEngine {
     return deterministicInboxRouteMatch(
       task: task,
       destination: destination,
-      title: actionTitle(from: context.utterance),
+      title: explicitQuotedRename(in: context.utterance) ?? actionTitle(from: context.utterance),
+      dueDate: deterministicDueDate(normalized: normalized, context: context)?.date,
       reason: "pendingInboxRoute",
       reply: "Ready to route this to \(destination.name)."
     )
@@ -3259,10 +3337,11 @@ public actor ReviewEngine {
     task: LLMTaskContext,
     destination: LLMRoutingDestinationContext,
     title: String,
+    dueDate: Date? = nil,
     reason: String,
     reply: String
   ) -> DeterministicPreflightMatch {
-    let operations = [
+    var operations = [
       OperationProposal(
         op: .processInboxItem,
         targetRef: task.ref,
@@ -3271,6 +3350,11 @@ public actor ReviewEngine {
         confidence: 1
       )
     ]
+    if let dueDate {
+      operations.append(
+        OperationProposal(op: .setDueDate, targetRef: task.ref, date: dueDate, confidence: 1)
+      )
+    }
     return DeterministicPreflightMatch(
       reason: reason,
       operations: operations,
@@ -5100,8 +5184,18 @@ public actor ReviewEngine {
   }
 
   private func summary(for proposal: OperationProposal) -> String {
-    proposal.title ?? proposal.text ?? proposal.status?.displayName ?? proposal.op.displayName
+    if let title = proposal.title, Self.titleTidyOperations.contains(proposal.op) {
+      return TitleTidy.tidy(title)
+    }
+    return proposal.title ?? proposal.text ?? proposal.status?.displayName ?? proposal.op.displayName
   }
+
+  /// Ops whose title is freshly authored content Pith writes out — safe to tidy casing/whitespace.
+  /// Excludes ops that echo an existing item's name so we never rewrite the user's own task titles.
+  private static let titleTidyOperations: Set<OperationKind> = [
+    .createNextAction, .createProject, .processInboxItem, .captureInbox,
+    .updateTaskTitle, .updateProjectTitle, .addWaitingFor
+  ]
 
   private func sanitizedReply(
     _ reply: String,

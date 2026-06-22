@@ -2,6 +2,17 @@ import XCTest
 @testable import PithCore
 
 final class OperationNormalizerTests: XCTestCase {
+  func testTitleTidyCapitalizesAndCollapsesWhitespaceWithoutMangling() {
+    XCTAssertEqual(
+      TitleTidy.tidy("look online for good restuarants near newmarket"),
+      "Look online for good restuarants near newmarket"
+    )
+    XCTAssertEqual(TitleTidy.tidy("  multiple   spaces \n here "), "Multiple spaces here")
+    XCTAssertEqual(TitleTidy.tidy("i need to call manon"), "I need to call manon")
+    // Proper nouns and acronyms are preserved verbatim (no dictionary correction).
+    XCTAssertEqual(TitleTidy.tidy("Buy a TWSBI pen for Manon"), "Buy a TWSBI pen for Manon")
+  }
+
   func testNormalizesDateExternalTargetRefAndExplicitTagPath() throws {
     let session = ReviewSession.previewStageA()
     let context = makeContext(
