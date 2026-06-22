@@ -2,7 +2,7 @@
 title: Hosted model-quality + provider-timeout concern
 type: tracked-concern
 date: 2026-06-22
-status: investigating
+status: partially-resolved (model+timeout fixed 2adc593; harness fix pending)
 origin: U10 hosted acceptance failure (confirmation-contract rebuild)
 related:
   - docs/plans/2026-06-22-confirmation-contract-rebuild-plan.md
@@ -130,3 +130,36 @@ Lower priority / optional:
 
 **Engine needs no change** — turn timeout is already atomic. The whole concern is
 config (model), harness fidelity, and an optional timeout tweak.
+
+## Status
+
+- **DONE (`2adc593`): model swap + timeout.** Hosted profile switched
+  `gemma-4-31b-it → z-ai/glm-5.2` (spoken + edit), `timeoutSeconds 45 → 90`
+  (hosted profile only), glm-5.2 added to the test catalog fixture. Build green,
+  `PithCoreTests` 290/0, `PithBackendTests` 21/0. Open follow-up: confirm
+  glm-5.2's real OpenRouter pricing and update the `costPerMillionOutputTokens`
+  placeholder.
+- **PENDING: `FullSessionDryRun` resilience (hand to codex).** Spec:
+  1. In the turn loop (`FullSessionDryRun.swift:103-104`), wrap
+     `backend.submitText` in `do/catch`. Catch **only** provider errors
+     (`ProviderTimeoutError` / `ProviderCallTraceError` with
+     `errorClass == "providerTimeout"`); rethrow anything else.
+  2. On a provider error: call `backend.recordRecoveryTurn(...)` to mirror
+     real-app recovery, record the turn as a **provider-error** turn, and
+     `continue` so later turns still run.
+  3. Preserve sentinel accounting: a mid-session provider error must still
+     surface as `errors >= 1` / `providerTimeout` in the report, and must **not**
+     be scored as a content/recall miss. This likely needs a provider-error
+     marker on `TurnResult` (or a parallel error list) — that's why it's a
+     careful change, not an inline patch.
+  4. Add a test: a fake brain that throws a provider timeout on turn 2, asserting
+     (a) turn 3 still executes, (b) the run is attributed a provider error,
+     (c) turn-1's staged op is not mislabeled as turn-3's final-state failure.
+  5. Verify `PithBackendTests` + the offline gate stay green.
+
+## Validation after both land
+
+Re-run the hosted acceptance **once** (now a principled validation of a
+merit-chosen model + a fixed harness, not a model bake-off):
+`python3 scripts/run-stage-a-sentinel.py --mode hosted --matrix docs/review-artifacts/2026-06-22-u10-hosted-acceptance-matrix.json` (point the matrix at `z-ai/glm-5.2`).
+If it still fails, triage once and report — do not iterate models.
