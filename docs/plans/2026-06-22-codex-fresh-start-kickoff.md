@@ -109,10 +109,20 @@ xcodebuild -project Pith.xcodeproj -scheme PithReplay -configuration Debug build
 REPLAY_BIN="$(ls -t "$HOME"/Library/Developer/Xcode/DerivedData/Pith-*/Build/Products/Debug/PithReplay | head -1)"
 python3 scripts/run-stage-a-sentinel.py --mode offline --replay-binary "$REPLAY_BIN"
 
-# 3. Focused unit tests for the slice you touched, e.g.
-xcodebuild -project Pith.xcodeproj -scheme PithReplay -configuration Debug \
-  test -only-testing:PithCoreTests/OperationPolicyTests
+# 3. Run the FULL test target(s) that cover the files you changed — not just
+#    PithCoreTests, and not just focused cases. Map the changed files to targets:
+#      PithCore/*          -> PithCoreTests
+#      PithIntegrations/*  -> PithTests        (e.g. schema/provider changes)
+#      PithBackend/*       -> PithBackendTests
+#    Run every target whose files you touched, e.g. a schema change:
+xcodebuild -project Pith.xcodeproj -scheme Pith -destination 'platform=macOS' \
+  test -only-testing:PithTests -only-testing:PithCoreTests
 ```
+
+**Verification rule:** run the *whole* target(s) covering your changed files, not
+a focused subset. A focused pass that's green can still hide regressions in the
+same target. (U3 touched `PithIntegrations` but was first verified only against
+`PithCoreTests` — which it doesn't even touch. Don't repeat that.)
 
 `scripts/run-pre-release-gates.sh` runs steps 1–2. The omni write-contract suite
 is `scripts/run-omni-operation-suite.sh`. Run the **hosted** sentinel
