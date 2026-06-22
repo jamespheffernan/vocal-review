@@ -12,6 +12,10 @@ public struct AppBackendRuntime: Sendable {
   public var microphonePermissionRequester: @Sendable () async -> MicrophonePermissionStatus
   public var auditURL: URL?
   public var profile: RuntimeProfile
+  /// Raw ID of the OpenRouter edit-lane request policy that was actually resolved for this runtime
+  /// (e.g. "strict-medium-reasoning"). Nil for non-OpenRouter providers. Surfaced for diagnostics
+  /// and to let tests assert the resolved edit policy.
+  public var openRouterEditPolicyID: String?
 
   public init(
     backend: any ReviewBackend,
@@ -22,7 +26,8 @@ public struct AppBackendRuntime: Sendable {
     microphonePermissionStatusProvider: @escaping @Sendable () -> MicrophonePermissionStatus,
     microphonePermissionRequester: @escaping @Sendable () async -> MicrophonePermissionStatus,
     auditURL: URL?,
-    profile: RuntimeProfile
+    profile: RuntimeProfile,
+    openRouterEditPolicyID: String? = nil
   ) {
     self.backend = backend
     self.snapshot = snapshot
@@ -33,6 +38,7 @@ public struct AppBackendRuntime: Sendable {
     self.microphonePermissionRequester = microphonePermissionRequester
     self.auditURL = auditURL
     self.profile = profile
+    self.openRouterEditPolicyID = openRouterEditPolicyID
   }
 }
 
@@ -84,7 +90,11 @@ public enum AppBackendFactory {
       try await resolvedOpenRouterOptions(
         profile: profile,
         credentialStore: credentialStore,
-        editRequestPolicy: openRouterEditRequestPolicy ?? .named(environment["PITH_OPENROUTER_EDIT_POLICY"]),
+        // Precedence: explicit param > PITH_OPENROUTER_EDIT_POLICY env > profile default > .defaultEdit.
+        editRequestPolicy: openRouterEditRequestPolicy
+          ?? environment["PITH_OPENROUTER_EDIT_POLICY"].map { OpenRouterRequestPolicy.named($0) }
+          ?? profile.editRequestPolicyID.map { OpenRouterRequestPolicy.named($0) }
+          ?? .defaultEdit,
         spokenSupportedParameters: openRouterSpokenSupportedParameters,
         editSupportedParameters: openRouterEditSupportedParameters,
         editReasoningSupportedEfforts: openRouterEditReasoningSupportedEfforts,
@@ -169,7 +179,8 @@ public enum AppBackendFactory {
       microphonePermissionStatusProvider: voiceFactory.microphonePermissionStatusProvider(profile: profile),
       microphonePermissionRequester: voiceFactory.microphonePermissionRequester(profile: profile),
       auditURL: auditURL,
-      profile: profile
+      profile: profile,
+      openRouterEditPolicyID: openRouterOptions?.editRequestPolicy.id.rawValue
     )
   }
 
@@ -338,7 +349,9 @@ public enum AppBackendFactory {
     return try await resolvedOpenRouterOptions(
       profile: profile,
       credentialStore: credentialStore,
-      editRequestPolicy: providedOptions?.editRequestPolicy ?? .defaultEdit,
+      editRequestPolicy: providedOptions?.editRequestPolicy
+        ?? profile.editRequestPolicyID.map { OpenRouterRequestPolicy.named($0) }
+        ?? .defaultEdit,
       spokenSupportedParameters: providedOptions?.spokenSupportedParameters,
       editSupportedParameters: providedOptions?.editSupportedParameters,
       editReasoningSupportedEfforts: providedOptions?.editReasoningSupportedEfforts,

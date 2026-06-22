@@ -100,6 +100,36 @@ final class RuntimeProfileTests: XCTestCase {
     XCTAssertNil(runtime.turnControllerProvider)
   }
 
+  func testHostedProfileDefaultsToMediumReasoningEditPolicy() {
+    XCTAssertEqual(
+      RuntimeProfile.hostedOpenRouter.editRequestPolicyID,
+      OpenRouterRequestPolicy.ID.strictMediumReasoning.rawValue
+    )
+  }
+
+  func testAppRuntimeResolvesHostedReasoningEditPolicyByDefault() throws {
+    let runtime = try AppBackendFactory.makeRuntime(
+      profileID: RuntimeProfile.hostedOpenRouter.id,
+      useLocalVoice: false,
+      credentialStore: DictionaryCredentialStore(values: ["OPENROUTER_API_KEY": "test-key"]),
+      openRouterModelCatalogSnapshot: Self.openRouterCatalogSnapshot()
+    )
+
+    XCTAssertEqual(runtime.openRouterEditPolicyID, "strict-medium-reasoning")
+  }
+
+  func testAppRuntimeExplicitEditPolicyOverridesHostedDefault() throws {
+    let runtime = try AppBackendFactory.makeRuntime(
+      profileID: RuntimeProfile.hostedOpenRouter.id,
+      useLocalVoice: false,
+      credentialStore: DictionaryCredentialStore(values: ["OPENROUTER_API_KEY": "test-key"]),
+      openRouterEditRequestPolicy: OpenRouterRequestPolicy(id: .schemaNoReasoningParam),
+      openRouterModelCatalogSnapshot: Self.openRouterCatalogSnapshot()
+    )
+
+    XCTAssertEqual(runtime.openRouterEditPolicyID, "schema-no-reasoning-param")
+  }
+
   func testAppRuntimeAutoSelectsOpenRouterWhenCredentialExists() throws {
     let runtime = try AppBackendFactory.makeRuntime(
       profileID: nil,

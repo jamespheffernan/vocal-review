@@ -1,5 +1,6 @@
 import Foundation
 import PithCore
+import PithIntegrations
 
 public struct RuntimeProfile: Codable, Equatable, Identifiable, Sendable {
   public var id: String
@@ -13,6 +14,11 @@ public struct RuntimeProfile: Codable, Equatable, Identifiable, Sendable {
   public var timeoutSeconds: Double
   public var fallbackPolicy: RuntimeFallbackPolicy
   public var deterministicPolicyMode: DeterministicPolicyMode
+  /// Raw OpenRouter edit-lane request policy ID (e.g. "strict-medium-reasoning"). Nil falls back
+  /// to `.defaultEdit`. Reasoning models (glm-5.2) return empty edit content under the default
+  /// strict-exclude-reasoning policy, so the hosted profile pins a reasoning-allowing policy here.
+  /// An explicit param or PITH_OPENROUTER_EDIT_POLICY override still wins over this default.
+  public var editRequestPolicyID: String?
 
   public init(
     id: String,
@@ -25,7 +31,8 @@ public struct RuntimeProfile: Codable, Equatable, Identifiable, Sendable {
     schemaVersion: String = "submit-turn-v1",
     timeoutSeconds: Double = 45,
     fallbackPolicy: RuntimeFallbackPolicy = .none,
-    deterministicPolicyMode: DeterministicPolicyMode = .disabled
+    deterministicPolicyMode: DeterministicPolicyMode = .disabled,
+    editRequestPolicyID: String? = nil
   ) {
     self.id = id
     self.displayName = displayName
@@ -38,6 +45,7 @@ public struct RuntimeProfile: Codable, Equatable, Identifiable, Sendable {
     self.timeoutSeconds = timeoutSeconds
     self.fallbackPolicy = fallbackPolicy
     self.deterministicPolicyMode = deterministicPolicyMode
+    self.editRequestPolicyID = editRequestPolicyID
   }
 
   private enum CodingKeys: String, CodingKey {
@@ -52,6 +60,7 @@ public struct RuntimeProfile: Codable, Equatable, Identifiable, Sendable {
     case timeoutSeconds
     case fallbackPolicy
     case deterministicPolicyMode
+    case editRequestPolicyID
   }
 
   public init(from decoder: Decoder) throws {
@@ -70,6 +79,7 @@ public struct RuntimeProfile: Codable, Equatable, Identifiable, Sendable {
       DeterministicPolicyMode.self,
       forKey: .deterministicPolicyMode
     ) ?? .disabled
+    editRequestPolicyID = try container.decodeIfPresent(String.self, forKey: .editRequestPolicyID)
   }
 }
 
@@ -286,7 +296,10 @@ public extension RuntimeProfile {
     // .enabled = deterministic operation-PLANNING helpers on (project-walk preflight, github-issue
     // routing). Confirmation stays model-owned regardless: submitText runs handlePendingConfirmation
     // BEFORE this branch. Fully-.disabled was an over-reach — model-owned planning isn't reliable yet.
-    deterministicPolicyMode: .enabled
+    deterministicPolicyMode: .enabled,
+    // glm-5.2 is a reasoning model: the default strict-exclude-reasoning policy strips its reasoning
+    // and leaves the edit content field empty (missingContent). Allow medium reasoning on the edit lane.
+    editRequestPolicyID: OpenRouterRequestPolicy.ID.strictMediumReasoning.rawValue
   )
 
   static let directOpenAI = RuntimeProfile(
