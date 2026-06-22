@@ -217,18 +217,25 @@ final class OperationNormalizerTests: XCTestCase {
     XCTAssertEqual(normalized.operations.first?.title, "Email Priya")
   }
 
-  func testPendingConfirmationOperationsPassThroughWithoutDefaultTargeting() {
+  func testPendingConfirmationOperationsPassThroughWithoutDefaultTargeting() throws {
     let session = ReviewSession.previewStageA()
-    let context = makeContext(from: session, utterance: "confirm")
+    let context = makeContext(
+      from: session,
+      utterance: "confirm this for tomorrow and tag FM",
+      reviewDate: try Self.date("2026-06-21")
+    )
+    let explicitDate = try Self.date("2026-06-24")
     let edits = EditExtractionResult(
       operations: [
         OperationProposal(
           op: .confirmPending,
-          targetRef: "S1",
+          targetRef: nil,
           destinationRef: "D1",
           title: "should not matter",
           text: "should not matter",
+          date: explicitDate,
           tags: ["FM"],
+          needsConfirmation: true,
           confidence: 0.9
         )
       ],
@@ -240,9 +247,11 @@ final class OperationNormalizerTests: XCTestCase {
 
     XCTAssertEqual(normalized.operations.count, 1)
     XCTAssertEqual(normalized.operations[0].op, .confirmPending)
-    XCTAssertEqual(normalized.operations[0].targetRef, "S1")
+    XCTAssertNil(normalized.operations[0].targetRef)
     XCTAssertEqual(normalized.operations[0].destinationRef, "D1")
+    XCTAssertEqual(normalized.operations[0].date, explicitDate)
     XCTAssertEqual(normalized.operations[0].tags, ["FM"])
+    XCTAssertEqual(normalized.operations[0].needsConfirmation, true)
   }
 
   func testPendingConfirmationOperationsDoNotConsumeProjectedStagedRefs() {

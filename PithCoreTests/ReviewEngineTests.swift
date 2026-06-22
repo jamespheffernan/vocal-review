@@ -6405,6 +6405,246 @@ final class ReviewEngineTests: XCTestCase {
     XCTAssertEqual(output.operationAttributions.first?.source, .confirmation)
   }
 
+  func testModelOwnedConfirmPendingAlreadyStagedRefRequestsOneRepairThenClarifies() async throws {
+    var session = ReviewSession.previewStageA()
+    session.subStep = .confirming
+    session.stagedOperations = [
+      StagedOperation(
+        ref: "S1",
+        kind: .dropTask,
+        targetRef: "T1",
+        targetID: "t_1",
+        targetName: "Verify installed app gets the first coach reply",
+        targetKind: .task,
+        summary: "Drop task",
+        needsConfirmation: true,
+        state: .staged
+      )
+    ]
+    let brain = SequencedCoachBrain(
+      extractionResults: [
+        EditExtractionResult(
+          operations: [
+            OperationProposal(op: .confirmPending, targetRef: "S1", confidence: 0.95)
+          ],
+          flowSignal: .stay,
+          clarifyingQuestion: nil
+        ),
+        EditExtractionResult(
+          operations: [
+            OperationProposal(op: .confirmPending, targetRef: "S1", confidence: 0.95)
+          ],
+          flowSignal: .stay,
+          clarifyingQuestion: nil
+        )
+      ]
+    )
+    let store = InMemorySessionStore(session: session)
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
+
+    let output = try await engine.submitText("confirm pending S1", asrConfidence: 1)
+    let contexts = await brain.capturedExtractionContexts()
+    let extractionCallCount = await brain.extractionCallCount()
+    let loadedSession = try await store.load(sessionID: session.id)
+    let loaded = try XCTUnwrap(loadedSession)
+
+    XCTAssertEqual(extractionCallCount, 2)
+    XCTAssertEqual(
+      contexts[1].validationFeedback.first?.message,
+      "Pending confirmation decision must target a pending staged operation."
+    )
+    XCTAssertTrue(output.operations.isEmpty)
+    XCTAssertTrue(output.affectedStagedRefs.isEmpty)
+    XCTAssertFalse(output.requestsCommit)
+    XCTAssertEqual(output.flowSignal, .clarify)
+    XCTAssertTrue(output.spokenReply.contains("Pending confirmation decision must target a pending staged operation."))
+    XCTAssertEqual(loaded.stagedOperations.first?.state, .staged)
+  }
+
+  func testModelOwnedConfirmPendingRetractedRefFromLedgerRequestsOneRepairThenClarifies() async throws {
+    var session = ReviewSession.previewStageA()
+    session.subStep = .confirming
+    session.stagedOperations = [
+      StagedOperation(
+        ref: "S1",
+        kind: .dropTask,
+        targetRef: "T1",
+        targetID: "t_1",
+        targetName: "Verify installed app gets the first coach reply",
+        targetKind: .task,
+        summary: "Drop task",
+        needsConfirmation: true,
+        state: .retracted
+      )
+    ]
+    let brain = SequencedCoachBrain(
+      extractionResults: [
+        EditExtractionResult(
+          operations: [
+            OperationProposal(op: .confirmPending, targetRef: "S1", confidence: 0.95)
+          ],
+          flowSignal: .stay,
+          clarifyingQuestion: nil
+        ),
+        EditExtractionResult(
+          operations: [
+            OperationProposal(op: .confirmPending, targetRef: "S1", confidence: 0.95)
+          ],
+          flowSignal: .stay,
+          clarifyingQuestion: nil
+        )
+      ]
+    )
+    let store = InMemorySessionStore(session: session)
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
+
+    let output = try await engine.submitText("confirm pending S1", asrConfidence: 1)
+    let contexts = await brain.capturedExtractionContexts()
+    let extractionCallCount = await brain.extractionCallCount()
+    let loadedSession = try await store.load(sessionID: session.id)
+    let loaded = try XCTUnwrap(loadedSession)
+
+    XCTAssertEqual(extractionCallCount, 2)
+    XCTAssertEqual(contexts[1].validationFeedback.first?.message, "Unknown reference S1.")
+    XCTAssertTrue(output.operations.isEmpty)
+    XCTAssertTrue(output.affectedStagedRefs.isEmpty)
+    XCTAssertFalse(output.requestsCommit)
+    XCTAssertEqual(output.flowSignal, .clarify)
+    XCTAssertTrue(output.spokenReply.contains("Unknown reference S1."))
+    XCTAssertEqual(loaded.stagedOperations.first?.state, .retracted)
+  }
+
+  func testModelOwnedConfirmPendingOtherSessionRefRequestsOneRepairThenClarifies() async throws {
+    var session = ReviewSession.previewStageA()
+    session.subStep = .confirming
+    session.stagedOperations = [
+      StagedOperation(
+        ref: "S1",
+        kind: .dropTask,
+        targetRef: "T1",
+        targetID: "t_1",
+        targetName: "Verify installed app gets the first coach reply",
+        targetKind: .task,
+        summary: "Drop task",
+        needsConfirmation: true,
+        state: .pendingConfirmation
+      )
+    ]
+    let brain = SequencedCoachBrain(
+      extractionResults: [
+        EditExtractionResult(
+          operations: [
+            OperationProposal(op: .confirmPending, targetRef: "S99", confidence: 0.95)
+          ],
+          flowSignal: .stay,
+          clarifyingQuestion: nil
+        ),
+        EditExtractionResult(
+          operations: [
+            OperationProposal(op: .confirmPending, targetRef: "S99", confidence: 0.95)
+          ],
+          flowSignal: .stay,
+          clarifyingQuestion: nil
+        )
+      ]
+    )
+    let store = InMemorySessionStore(session: session)
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
+
+    let output = try await engine.submitText("confirm pending S99", asrConfidence: 1)
+    let contexts = await brain.capturedExtractionContexts()
+    let extractionCallCount = await brain.extractionCallCount()
+    let loadedSession = try await store.load(sessionID: session.id)
+    let loaded = try XCTUnwrap(loadedSession)
+
+    XCTAssertEqual(extractionCallCount, 2)
+    XCTAssertEqual(contexts[1].validationFeedback.first?.message, "Unknown reference S99.")
+    XCTAssertTrue(output.operations.isEmpty)
+    XCTAssertTrue(output.affectedStagedRefs.isEmpty)
+    XCTAssertFalse(output.requestsCommit)
+    XCTAssertEqual(output.flowSignal, .clarify)
+    XCTAssertTrue(output.spokenReply.contains("Unknown reference S99."))
+    XCTAssertEqual(loaded.stagedOperations.first?.state, .pendingConfirmation)
+  }
+
+  func testModelOwnedConfirmPendingAtCommitGateFailsPolicyWithoutCommitRequest() async throws {
+    let inboxTask = TaskSnapshot(id: "inbox_1", name: "Plan computer use tasks")
+    let pending = StagedOperation(
+      ref: "S1",
+      kind: .dropTask,
+      targetRef: "T1",
+      targetID: "inbox_1",
+      targetName: "Plan computer use tasks",
+      targetKind: .task,
+      summary: "Drop task",
+      needsConfirmation: true,
+      state: .pendingConfirmation
+    )
+    let session = ReviewSession(
+      stage: .stageCommitGate,
+      subStep: .committing,
+      focusObjects: [.inboxItem(inboxTask)],
+      stagedOperations: [pending]
+    )
+    let brain = SequencedCoachBrain(
+      extractionResults: [
+        EditExtractionResult(
+          operations: [
+            OperationProposal(op: .confirmPending, targetRef: "S1", confidence: 0.95)
+          ],
+          flowSignal: .stay,
+          clarifyingQuestion: nil
+        ),
+        EditExtractionResult(
+          operations: [
+            OperationProposal(op: .confirmPending, targetRef: "S1", confidence: 0.95)
+          ],
+          flowSignal: .stay,
+          clarifyingQuestion: nil
+        )
+      ]
+    )
+    let store = InMemorySessionStore(session: session)
+    let engine = ReviewEngine(
+      session: session,
+      brain: brain,
+      store: store,
+      deterministicPolicyMode: .disabled
+    )
+
+    let output = try await engine.submitText("confirm pending S1", asrConfidence: 1)
+    let contexts = await brain.capturedExtractionContexts()
+    let extractionCallCount = await brain.extractionCallCount()
+    let loadedSession = try await store.load(sessionID: session.id)
+    let loaded = try XCTUnwrap(loadedSession)
+
+    XCTAssertEqual(extractionCallCount, 2)
+    XCTAssertEqual(contexts[1].validationFeedback.first?.message, "Operation is not legal in Commit Gate.")
+    XCTAssertTrue(output.operations.isEmpty)
+    XCTAssertTrue(output.affectedStagedRefs.isEmpty)
+    XCTAssertFalse(output.requestsCommit)
+    XCTAssertEqual(output.flowSignal, .clarify)
+    XCTAssertTrue(output.spokenReply.contains("Operation is not legal in Commit Gate."))
+    XCTAssertEqual(loaded.stagedOperations.first?.state, .pendingConfirmation)
+    XCTAssertEqual(loaded.stage, .stageCommitGate)
+    XCTAssertEqual(loaded.subStep, .clarifying)
+  }
+
   func testModelOwnedPendingCorrectionCreatesNewPendingRowForDestructiveReplacement() async throws {
     var session = ReviewSession.previewStageA()
     session.subStep = .confirming
