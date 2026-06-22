@@ -161,13 +161,13 @@ private struct LedgerRow: View {
   var onRetry: () -> Void = {}
 
   var body: some View {
-    let treatment = RowTreatment(operation.state, isMinor: operation.kind.isMinorLedgerRow)
+    let treatment = RowTreatment(operation.kind, operation.state)
 
     VStack(alignment: .leading, spacing: 0) {
       HStack(alignment: .top, spacing: Theme.Space.s3) {
-        IconChip(symbol: operation.kind.ledgerSymbol, state: operation.state, isMinor: operation.kind.isMinorLedgerRow)
+        IconChip(kind: operation.kind, state: operation.state)
 
-        VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: 4) {
           HStack(spacing: Theme.Space.s2) {
             Text(operation.kind.ledgerLabel.uppercased())
               .font(.system(size: 11, weight: .bold))
@@ -185,7 +185,7 @@ private struct LedgerRow: View {
           }
 
           Text(operation.ledgerHeadline)
-            .font(.system(size: 13.5, weight: .medium))
+            .font(.system(size: 15, weight: .medium))
             .foregroundStyle(treatment.headline)
             .strikethrough(operation.state == .retracted)
             .lineLimit(3)
@@ -193,17 +193,26 @@ private struct LedgerRow: View {
 
           if let was = operation.ledgerWasTitle {
             Text("was \(was)")
-              .font(.system(size: 11.5))
+              .font(.system(size: 12.5))
               .foregroundStyle(Theme.faint)
               .lineLimit(1)
           }
 
+          if !operation.ledgerTagChips.isEmpty {
+            FlowLayout(spacing: 5) {
+              ForEach(operation.ledgerTagChips, id: \.self) { tag in
+                TagChip(text: tag)
+              }
+            }
+            .padding(.top, 1)
+          }
+
           if !operation.ledgerContextParts.isEmpty {
-            FlowLayout(spacing: Theme.Space.s2 - 1) {
+            FlowLayout(spacing: Theme.Space.s2) {
               ForEach(operation.ledgerContextParts, id: \.self) { part in
                 Text(part)
-                  .font(.system(size: 11.5, weight: part.hasPrefix("#") ? .semibold : .regular))
-                  .foregroundStyle(part.hasPrefix("#") ? Theme.accentText : Theme.faint)
+                  .font(.system(size: 12.5))
+                  .foregroundStyle(Theme.ink2)
                   .monospacedDigit()
               }
             }
@@ -211,7 +220,7 @@ private struct LedgerRow: View {
 
           if operation.state == .pendingConfirmation {
             Text("Confirmation required")
-              .font(.system(size: 11, weight: .semibold))
+              .font(.system(size: 11.5, weight: .semibold))
               .foregroundStyle(Theme.warn)
               .padding(.top, 2)
           }
@@ -298,15 +307,15 @@ private struct LedgerCluster: View {
     VStack(alignment: .leading, spacing: 0) {
       Button(action: onToggle) {
         HStack(alignment: .center, spacing: Theme.Space.s3) {
-          IconChip(symbol: kind.ledgerSymbol, state: .staged, isMinor: kind.isMinorLedgerRow)
+          IconChip(kind: kind, state: .staged)
 
           VStack(alignment: .leading, spacing: 3) {
             Text(kind.ledgerLabel.uppercased())
               .font(.system(size: 11, weight: .bold))
               .tracking(0.5)
-              .foregroundStyle(kind.isMinorLedgerRow ? Theme.faint : Theme.accentText)
+              .foregroundStyle(kind.ledgerTint)
             Text("\(operations.count) items")
-              .font(.system(size: 13.5, weight: .medium))
+              .font(.system(size: 15, weight: .medium))
               .foregroundStyle(Theme.ink)
               .monospacedDigit()
           }
@@ -358,23 +367,40 @@ private struct LedgerCluster: View {
 // MARK: - Shared bits
 
 private struct IconChip: View {
-  let symbol: String
+  let kind: OperationKind
   let state: StagedOperationState
-  let isMinor: Bool
 
   var body: some View {
+    // Kind drives the hue (add green / drop red / complete blue / edit neutral); the
+    // safety-critical states still override so "needs confirmation" and "failed" stay obvious.
     let tint: Color = state == .failed ? Theme.statusRed
       : state == .pendingConfirmation ? Theme.warn
-      : isMinor ? Theme.ink2 : Theme.accentText
+      : kind.ledgerTint
     let fill: Color = state == .failed ? Theme.statusRed.opacity(0.12)
       : state == .pendingConfirmation ? Theme.warnSoft
-      : isMinor ? Theme.inset : Theme.accentSoft
+      : kind.ledgerTintSoft
 
-    Image(systemName: symbol)
-      .font(.system(size: 11, weight: .semibold))
+    Image(systemName: kind.ledgerSymbol)
+      .font(.system(size: 12, weight: .semibold))
       .foregroundStyle(tint)
-      .frame(width: 22, height: 22)
+      .frame(width: 24, height: 24)
       .background(fill, in: RoundedRectangle(cornerRadius: Theme.radiusChip, style: .continuous))
+  }
+}
+
+/// A single OmniFocus tag, shown as a neutral chip so the context tag on every action is visible.
+private struct TagChip: View {
+  let text: String
+  var body: some View {
+    HStack(spacing: 3) {
+      Image(systemName: "tag.fill").font(.system(size: 8, weight: .semibold))
+      Text(text).font(.system(size: 11.5, weight: .medium))
+    }
+    .foregroundStyle(Theme.ink2)
+    .padding(.horizontal, 7)
+    .padding(.vertical, 2)
+    .background(Theme.inset, in: Capsule())
+    .overlay(Capsule().strokeBorder(Theme.hairline2, lineWidth: 0.5))
   }
 }
 
@@ -405,18 +431,19 @@ private struct RowTreatment {
   var badgeInk: Color = Theme.onAccent
   var badgeFill: Color = Theme.accent
 
-  init(_ state: StagedOperationState, isMinor: Bool) {
-    let eyebrowBase = isMinor ? Theme.faint : Theme.accentText
+  init(_ kind: OperationKind, _ state: StagedOperationState) {
+    // Every row carries its kind hue on the eyebrow + left bar so the ledger is scannable by intent.
+    let kindTint = kind.ledgerTint
     switch state {
     case .staged, .retracted:
-      eyebrow = eyebrowBase; headline = Theme.ink
+      eyebrow = kindTint; headline = Theme.ink; bar = kindTint
     case .pendingConfirmation:
       eyebrow = Theme.warn; headline = Theme.ink
       fill = Theme.warnTint; bar = Theme.warn
     case .applying:
-      eyebrow = eyebrowBase; headline = Theme.ink2
+      eyebrow = kindTint; headline = Theme.ink2; bar = kindTint
     case .applied:
-      eyebrow = eyebrowBase; headline = Theme.ink2
+      eyebrow = kindTint; headline = Theme.ink2; bar = kindTint
       badge = "Synced"; badgeInk = Theme.onAccent; badgeFill = Theme.accent
     case .failed:
       eyebrow = Theme.statusRed; headline = Theme.ink
@@ -426,20 +453,47 @@ private struct RowTreatment {
   }
 }
 
-private struct FlowLayout<Content: View>: View {
-  let spacing: CGFloat
-  let content: Content
+/// A real wrapping flow: chips/parts spill onto the next line instead of overflowing the rail.
+private struct FlowLayout: Layout {
+  var spacing: CGFloat
 
-  init(spacing: CGFloat, @ViewBuilder content: () -> Content) {
-    self.spacing = spacing
-    self.content = content()
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    let maxWidth = proposal.width ?? .greatestFiniteMagnitude
+    var x: CGFloat = 0
+    var y: CGFloat = 0
+    var rowHeight: CGFloat = 0
+    var widestRow: CGFloat = 0
+    for subview in subviews {
+      let size = subview.sizeThatFits(.unspecified)
+      if x > 0, x + size.width > maxWidth {
+        widestRow = max(widestRow, x - spacing)
+        x = 0
+        y += rowHeight + spacing
+        rowHeight = 0
+      }
+      x += size.width + spacing
+      rowHeight = max(rowHeight, size.height)
+    }
+    widestRow = max(widestRow, x - spacing)
+    let width = maxWidth == .greatestFiniteMagnitude ? widestRow : maxWidth
+    return CGSize(width: max(width, 0), height: y + rowHeight)
   }
 
-  var body: some View {
-    HStack(spacing: spacing) {
-      content
+  func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+    var x = bounds.minX
+    var y = bounds.minY
+    var rowHeight: CGFloat = 0
+    for subview in subviews {
+      let size = subview.sizeThatFits(.unspecified)
+      if x > bounds.minX, x + size.width > bounds.maxX {
+        x = bounds.minX
+        y += rowHeight + spacing
+        rowHeight = 0
+      }
+      subview.place(at: CGPoint(x: x, y: y), anchor: .topLeading, proposal: ProposedViewSize(size))
+      x += size.width + spacing
+      rowHeight = max(rowHeight, size.height)
     }
-    .frame(maxWidth: .infinity, alignment: .leading)
   }
 }
 
@@ -476,11 +530,14 @@ private extension StagedOperation {
     }
   }
 
+  /// All tags on the action, shown as chips so every action's context tag is visible.
+  var ledgerTagChips: [String] {
+    let tags = appliedTags ?? targetTags ?? []
+    return tags.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+  }
+
   var ledgerContextParts: [String] {
     var parts: [String] = []
-    if let firstTag = appliedTags?.first {
-      parts.append("#\(firstTag)")
-    }
     if kind == .setProjectStatus, let status {
       parts.append(status.displayName)
     }
@@ -538,6 +595,42 @@ private extension OperationKind {
     case .confirmPending: "checkmark.seal"
     case .declinePending: "xmark.seal"
     case .retract: "arrow.uturn.backward"
+    }
+  }
+
+  /// Semantic hue by intent: additions green, removals red, completions blue, edits/dates neutral.
+  var ledgerTint: Color {
+    switch self {
+    case .createNextAction, .createProject, .captureInbox, .processInboxItem,
+         .addWaitingFor, .activateSomeday:
+      return Theme.accent
+    case .dropTask:
+      return Theme.statusRed
+    case .moveToSomeday:
+      return Theme.warn
+    case .markTaskDone, .markProjectReviewed, .resolveWaitingFor, .confirmPending:
+      return Theme.info
+    case .updateTaskTitle, .updateProjectTitle, .setProjectStatus, .setDueDate,
+         .setDeferDate, .applyTags, .addNote, .archiveReference:
+      return Theme.ink2
+    case .declinePending, .retract:
+      return Theme.faint
+    }
+  }
+
+  var ledgerTintSoft: Color {
+    switch self {
+    case .createNextAction, .createProject, .captureInbox, .processInboxItem,
+         .addWaitingFor, .activateSomeday:
+      return Theme.accentSoft
+    case .dropTask:
+      return Theme.statusRed.opacity(0.12)
+    case .moveToSomeday:
+      return Theme.warnSoft
+    case .markTaskDone, .markProjectReviewed, .resolveWaitingFor, .confirmPending:
+      return Theme.infoSoft
+    default:
+      return Theme.inset
     }
   }
 

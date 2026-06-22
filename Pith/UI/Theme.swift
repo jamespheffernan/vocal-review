@@ -31,6 +31,13 @@ enum Theme {
   /// Successfully synced — reuses the accent so "applied" reads as a confirmed edit.
   static let applied = accent
 
+  /// Completion (mark done / reviewed) — calm blue, distinct from the green "add" accent.
+  static let info = Color(light: .hex(0x2f6ad0), dark: .hex(0x76aaf2))
+  static let infoSoft = Color(
+    light: .hex(0xe2ecfb),
+    dark: .rgba(red: 118, green: 170, blue: 242, alpha: 0.16)
+  )
+
   // MARK: Surfaces — elevation ramp (recessed ledger < content < bar < elevated/hud).
   static let content = Color(light: .hex(0xffffff), dark: .hex(0x1c1c1f))
   static let bar = Color(light: .hex(0xf8f7f6), dark: .hex(0x26262b))
