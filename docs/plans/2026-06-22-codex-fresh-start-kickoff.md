@@ -69,6 +69,13 @@ It is sound, vertically sliced (U1–U10), and already reviewed by `claude -p`.
 Plain-English contract (what "done" means):
 - Bare `yes` / `no` (exact words only, no substrings) authorizes exactly one
   pending destructive row. Nothing else is interpreted by string matching.
+  **DECISION (owner: Jimmy, post-U5): the pending-confirmation bare-auth grammar
+  is exactly `{yes}` and `{no}` — frozen.** No synonyms ("yep", "ok", "confirm",
+  "do it", "go ahead", "nope", "cancel", "scratch that", …). Everything other than
+  a normalized `yes`/`no` routes to the model. This applies to
+  `barePendingConfirmationDecision` in `ReviewEngine.swift`. The separate commit
+  gate (`bareCommitGateVoiceDecision`) is its own path and is **not** changed by
+  this decision.
 - Anything richer ("yes but reschedule it", "I already said yes") goes to the
   **model**, which expresses intent through typed `confirmPending(S#)` /
   `declinePending(S#)` ops against stable staged refs — never via new phrase lists.
