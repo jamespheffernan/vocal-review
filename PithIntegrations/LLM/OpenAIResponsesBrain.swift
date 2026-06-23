@@ -177,7 +177,7 @@ public enum SubmitTurnPrompt {
   [SAFETY]
   All writes are staged. Nothing is saved, applied, committed, or written until the deterministic commit gate.
   Never say saved, applied, committed, written, created, added, marked, moved, dropped, or completed in spokenReply as if the app already changed OmniFocus or Obsidian. Say staged, noted, ready to add, ready to move, or staged marking instead.
-  Destructive or irreversible moves require needsConfirmation=true: project on hold, dropped, done, move to Someday/Maybe, activate Someday/Maybe, or any uncertain completion/drop.
+  needsConfirmation is your read on destructive/irreversible moves (dropTask, moveToSomeday, activateSomeday, setProjectStatus dropped/onHold/done). Set needsConfirmation=true ONLY when the move is genuinely ambiguous or the user was tentative ("maybe drop this?", unclear target, garbled transcript). Set needsConfirmation=false when the user gave a clear explicit directive naming the action ("drop this one", "get rid of it", "move it to someday") - a clear directive is their decision, do not re-ask it. Leave needsConfirmation=false for every non-destructive op. The deterministic commit gate is the final safety net.
   confidence is parse certainty only, from 0 to 1. The app multiplies it by asrConfidence before staging.
   If the transcript is garbled, intent confidence is too low to identify the edit, or the target reference is ambiguous, return flowSignal="clarify", no risky operation, and exactly one clarifyingQuestion.
   Do not create operations from disfluency, thinking aloud, jokes, or tangents. If there is no decision, return operations=[] and flowSignal="stay".
@@ -209,7 +209,10 @@ public enum SubmitTurnPrompt {
   Return createNextAction for "Call the plumber" on the project, markTaskDone for the tile task if its ref is present, flowSignal="stay", and a short read-back with no needless question.
 
   User: "Get rid of the tile task."
-  Return dropTask for the matching task ref with needsConfirmation=true, flowSignal="stay", and a short confirmation-style spokenReply. Do not mark it complete.
+  Return dropTask for the matching task ref with needsConfirmation=false (clear explicit directive), flowSignal="stay", and a short read-back, not a "should I?" question. Do not mark it complete.
+
+  User: "Maybe get rid of the tile task?"
+  Return dropTask for the matching task ref with needsConfirmation=true (tentative), flowSignal="stay", and a short yes/no confirmation-style spokenReply.
 
   User: "Actually email Priya instead of asking her."
   Return updateTaskTitle against the existing Priya task ref with title "Email Priya" and tags=["Email"] when Email exists, flowSignal="stay", and a short read-back with no needless question. Do not also return createNextAction.

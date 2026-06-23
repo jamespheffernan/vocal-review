@@ -443,10 +443,14 @@ final class OperationPolicyTests: XCTestCase {
     XCTAssertEqual(OperationPolicy.validate(proposal, in: context), .valid(requiresConfirmation: false))
   }
 
-  func testDropTaskRequiresConfirmation() {
-    let proposal = OperationProposal(op: .dropTask, targetRef: "T1", confidence: 0.9)
+  func testDropTaskConfirmationIsModelTrusted() {
+    // Model-trusted: a clear explicit drop (needsConfirmation unset -> false) stages directly; the
+    // model sets needsConfirmation=true only when it reads the directive as ambiguous/tentative.
+    let explicit = OperationProposal(op: .dropTask, targetRef: "T1", confidence: 0.9)
+    XCTAssertFalse(OperationPolicy.requiresConfirmation(explicit))
 
-    XCTAssertTrue(OperationPolicy.requiresConfirmation(proposal))
+    let tentative = OperationProposal(op: .dropTask, targetRef: "T1", needsConfirmation: true, confidence: 0.9)
+    XCTAssertTrue(OperationPolicy.requiresConfirmation(tentative))
   }
 
   func testUnknownRefClarifies() {

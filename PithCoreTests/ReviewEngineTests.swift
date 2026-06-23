@@ -6509,7 +6509,9 @@ final class ReviewEngineTests: XCTestCase {
 
   func testModelOwnedPendingConfirmationCorrectionDoesNotPromotePendingDrop() async throws {
     let session = ReviewSession.previewStageA()
-    let replacementDate = try XCTUnwrap(Self.date("2026-06-23"))
+    // The engine re-resolves "Tuesday" relative to today (makeContext uses Date()), so compute the
+    // expected date the same way rather than hardcoding it — otherwise the test drifts each week.
+    let replacementDate = try XCTUnwrap(RelativeDateResolver.resolveDate(in: "Tuesday", referenceDate: Date()))
     let brain = SequencedCoachBrain(
       extractionResults: [
         EditExtractionResult(

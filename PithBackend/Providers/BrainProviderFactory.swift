@@ -449,11 +449,13 @@ public struct FixtureCoachBrain: LLMBrain {
       }
     }
     if utterance == "drop it." || utterance == "drop it" {
+      // Mid-correction vacillation ("someday I think" -> "drop it" -> "no, someday"): the model reads
+      // this as tentative and confirms the drop (needsConfirmation), so the pending-correction flow holds.
       if let pendingRef = context.pendingConfirmations.last?.ref {
         return SubmitTurnResult(
           operations: [
             OperationProposal(op: .declinePending, targetRef: pendingRef, confidence: 0.95),
-            OperationProposal(op: .dropTask, targetRef: context.focus.tasks.first?.ref, confidence: 0.9)
+            OperationProposal(op: .dropTask, targetRef: context.focus.tasks.first?.ref, needsConfirmation: true, confidence: 0.9)
           ],
           flowSignal: .stay,
           spokenReply: "Ready to drop that instead.",
@@ -463,7 +465,7 @@ public struct FixtureCoachBrain: LLMBrain {
       return SubmitTurnResult(
         operations: [
           OperationProposal(op: .retract, targetRef: context.stagedBuffer.last?.ref, confidence: 0.95),
-          OperationProposal(op: .dropTask, targetRef: context.focus.tasks.first?.ref, confidence: 0.9)
+          OperationProposal(op: .dropTask, targetRef: context.focus.tasks.first?.ref, needsConfirmation: true, confidence: 0.9)
         ],
         flowSignal: .stay,
         spokenReply: "Ready to drop that instead.",

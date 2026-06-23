@@ -37,10 +37,17 @@ public enum OperationPolicy {
   public static func requiresConfirmation(_ proposal: OperationProposal) -> Bool {
     switch proposal.op {
     case .setProjectStatus:
+      // Closing/dropping a whole project stays deterministically guarded: destructive statuses
+      // always confirm regardless of the model's read. Highest blast radius, lowest frequency.
       return proposal.status?.isDestructiveForReview ?? true
     case .dropTask:
-      return true
+      // Model-trusted: a clear "drop this one" stages directly. The model sets needsConfirmation=true
+      // only when it judges the directive ambiguous or the user tentative. The commit gate remains
+      // the final, independent safety net.
+      return proposal.needsConfirmation
     case .moveToSomeday, .activateSomeday:
+      // Shelving to / activating from Someday still confirms for now (broader blast radius than a
+      // single task drop; can be made model-trusted later alongside its golden-fixture updates).
       return true
     case .createProject,
       .confirmPending,

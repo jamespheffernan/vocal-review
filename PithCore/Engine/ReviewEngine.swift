@@ -3158,8 +3158,10 @@ public actor ReviewEngine {
     }
 
     if shouldDeterministicallyDropAllOpenActions(normalized, context: context) {
+      // Bulk drop of every visible action is high blast radius — this deterministic preflight knows
+      // that, so it flags needsConfirmation even though single explicit drops now stage directly.
       let operations = context.focus.tasks.map { task in
-        OperationProposal(op: .dropTask, targetRef: task.ref, confidence: 1)
+        OperationProposal(op: .dropTask, targetRef: task.ref, needsConfirmation: true, confidence: 1)
       }
       return DeterministicPreflightMatch(
         reason: "dropAllOpenActions",
@@ -3747,8 +3749,9 @@ public actor ReviewEngine {
     }
 
     if shouldDeterministicallyDropAllOpenActions(normalized, context: context) {
+      // Bulk drop confirms (high blast radius); single explicit drops are model-trusted and stage direct.
       let dropOperations = context.focus.tasks.map { task in
-        OperationProposal(op: .dropTask, targetRef: task.ref, confidence: 1)
+        OperationProposal(op: .dropTask, targetRef: task.ref, needsConfirmation: true, confidence: 1)
       }
       guards.append(.dropAllOpenActions(dropOperations))
     }

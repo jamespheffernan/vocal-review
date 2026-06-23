@@ -140,7 +140,7 @@ enum SubmitTurnJSONSchema {
         "type": .string("array"),
         "items": .object(["type": .string("string")])
       ]),
-      "needsConfirmation": .object(["type": .string("boolean")]),
+      "needsConfirmation": .object(["type": .string("boolean"), "description": .string("True ONLY for a destructive/irreversible move (drop, move-to-someday, activate-someday, set-project dropped/onHold/done) that is genuinely ambiguous or where the user was tentative. False when the user gave a clear explicit directive naming the action (e.g. 'drop this one'). Always false for non-destructive ops.")]),
       "confidence": .object(["type": .string("number"), "minimum": .number(0), "maximum": .number(1)])
     ])
   ])
@@ -243,7 +243,7 @@ enum SubmitTurnJSONSchema {
           "description": .string("Project status, or an empty string when absent.")
         ]),
         "tags": tagArraySchema(enumValues: tagValues),
-        "needsConfirmation": .object(["type": .string("boolean")]),
+        "needsConfirmation": .object(["type": .string("boolean"), "description": .string("True ONLY for a destructive/irreversible move (drop, move-to-someday, activate-someday, set-project dropped/onHold/done) that is genuinely ambiguous or where the user was tentative. False when the user gave a clear explicit directive naming the action (e.g. 'drop this one'). Always false for non-destructive ops.")]),
         "confidence": .object([
           "type": .string("number"),
           "minimum": .number(0),
