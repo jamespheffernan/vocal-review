@@ -3,7 +3,7 @@ title: First real review — findings & fix plan
 type: plan
 date: 2026-06-22
 source_session: ~/Library/Application Support/Pith/Sessions/8A5AA156-4A7E-4D16-9678-A508D75A4142.json
-status: A2 landed (d16b0ec); rest planned
+status: DONE — all items landed 2026-06-23: A2 (d16b0ec), B1+B2+legibility (9aefd79), A3 (7ee6e03), A1+P1 (cbc59ac), B3 click-to-edit (2f51b6c), drops model-trusted (f848336)
 ---
 
 # First real review — findings & fix plan

@@ -114,6 +114,10 @@ Run tests:
 xcodebuild -project Pith.xcodeproj -scheme Pith -destination 'platform=macOS' test
 ```
 
+CI runs the same tests plus the offline golden replay on every PR (`.github/workflows/ci.yml`). The hosted quality gate (real models, API keys) stays manual.
+
+Plan documents live in `docs/plans/`; the [plans index](docs/plans/README.md) says which are authoritative versus historical.
+
 Run the backend replay evaluator:
 
 ```sh
