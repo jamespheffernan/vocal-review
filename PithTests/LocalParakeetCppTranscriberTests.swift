@@ -409,8 +409,9 @@ final class LocalParakeetCppTranscriberTests: XCTestCase {
     XCTAssertNil(model.errorMessage)
     XCTAssertEqual(
       model.snapshot.transcript.last?.assistantReply,
-      "I lost that coach response, but no changes were staged. What is the smallest next move or block to decide here?"
+      "I lost that coach response, but no changes were staged. Your words are kept in the draft box — send them again or rephrase."
     )
+    XCTAssertEqual(model.draftText, "ive been struggling with this one -- any advice?")
   }
 
   @MainActor
@@ -515,9 +516,10 @@ final class LocalParakeetCppTranscriberTests: XCTestCase {
 
     XCTAssertEqual(
       model.snapshot.transcript.last?.assistantReply,
-      "openrouter openai/gpt-5.5 failed during editExtraction with routing404 HTTP 404. No changes were staged. Retry, or switch the runtime profile before continuing."
+      "openrouter openai/gpt-5.5 failed during editExtraction with routing404 HTTP 404. No changes were staged. Your words are kept in the draft box — send again, or switch the runtime profile."
     )
     XCTAssertEqual(model.errorMessage, "openrouter openai/gpt-5.5 failed with routing404 HTTP 404.")
+    XCTAssertEqual(model.draftText, utterance)
   }
 
   @MainActor

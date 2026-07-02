@@ -602,6 +602,116 @@ final class OpenRouterCoachBrainTests: XCTestCase {
     }
   }
 
+  func testInvalidEditJSONRepairedOnSecondAttempt() async throws {
+    let validContent = """
+    {"operations": [], "flowSignal": "stay", "clarifyingQuestion": ""}
+    """
+    var capturedBodies: [Data] = []
+    StubURLProtocol.requestHandler = { request in
+      capturedBodies.append(request.streamedBody ?? Data())
+      let content = capturedBodies.count == 1 ? "not json" : validContent
+      let body = try JSONEncoder().encode(["choices": [["message": ["content": content]]]])
+      let response = HTTPURLResponse(
+        url: request.url!,
+        statusCode: 200,
+        httpVersion: "HTTP/1.1",
+        headerFields: ["Content-Type": "application/json"]
+      )!
+      return (response, body)
+    }
+    defer { StubURLProtocol.requestHandler = nil }
+    let configuration = URLSessionConfiguration.ephemeral
+    configuration.protocolClasses = [StubURLProtocol.self]
+    let brain = OpenRouterCoachBrain(
+      configuration: .init(apiKey: "test-key", spokenInstructions: "Speak", editInstructions: "Extract"),
+      session: URLSession(configuration: configuration),
+      transientRetryDelaySeconds: 0
+    )
+
+    let result = try await brain.extractEdits(
+      Self.context,
+      spokenTurn: SpokenCoachTurn(spokenReply: "Staged that.", flowSignal: .stay)
+    )
+
+    XCTAssertEqual(result.operations, [])
+    XCTAssertEqual(result.providerCallTraces.count, 2)
+    XCTAssertEqual(result.providerCallTraces.first?.outcome, .failure)
+    XCTAssertEqual(result.providerCallTraces.first?.errorClass, "invalidJSON")
+    XCTAssertEqual(result.providerCallTraces.last?.outcome, .success)
+
+    XCTAssertEqual(capturedBodies.count, 2)
+    let repairBody = String(data: capturedBodies[1], encoding: .utf8) ?? ""
+    XCTAssertTrue(repairBody.contains("could not be decoded"))
+    XCTAssertTrue(repairBody.contains("not json"))
+  }
+
+  func testTransientServerErrorRetriedOnce() async throws {
+    var callCount = 0
+    StubURLProtocol.requestHandler = { request in
+      callCount += 1
+      let statusCode = callCount == 1 ? 503 : 200
+      let body = callCount == 1
+        ? Data(#"{"error":"overloaded"}"#.utf8)
+        : try JSONEncoder().encode(["choices": [["message": ["content": "Staged that."]]]])
+      let response = HTTPURLResponse(
+        url: request.url!,
+        statusCode: statusCode,
+        httpVersion: "HTTP/1.1",
+        headerFields: ["Content-Type": "application/json"]
+      )!
+      return (response, body)
+    }
+    defer { StubURLProtocol.requestHandler = nil }
+    let configuration = URLSessionConfiguration.ephemeral
+    configuration.protocolClasses = [StubURLProtocol.self]
+    let brain = OpenRouterCoachBrain(
+      configuration: .init(apiKey: "test-key", spokenInstructions: "Speak", editInstructions: "Extract"),
+      session: URLSession(configuration: configuration),
+      transientRetryDelaySeconds: 0
+    )
+
+    let turn = try await brain.makeSpokenTurn(Self.context)
+
+    XCTAssertEqual(callCount, 2)
+    XCTAssertEqual(turn.spokenReply, "Staged that.")
+    XCTAssertEqual(turn.providerCallTraces.count, 2)
+    XCTAssertEqual(turn.providerCallTraces.first?.outcome, .failure)
+    XCTAssertEqual(turn.providerCallTraces.first?.statusCode, 503)
+    XCTAssertEqual(turn.providerCallTraces.last?.outcome, .success)
+  }
+
+  func testClientErrorIsNotRetried() async {
+    var callCount = 0
+    StubURLProtocol.requestHandler = { request in
+      callCount += 1
+      let response = HTTPURLResponse(
+        url: request.url!,
+        statusCode: 400,
+        httpVersion: "HTTP/1.1",
+        headerFields: ["Content-Type": "application/json"]
+      )!
+      return (response, Data(#"{"error":"bad request"}"#.utf8))
+    }
+    defer { StubURLProtocol.requestHandler = nil }
+    let configuration = URLSessionConfiguration.ephemeral
+    configuration.protocolClasses = [StubURLProtocol.self]
+    let brain = OpenRouterCoachBrain(
+      configuration: .init(apiKey: "test-key", spokenInstructions: "Speak", editInstructions: "Extract"),
+      session: URLSession(configuration: configuration),
+      transientRetryDelaySeconds: 0
+    )
+
+    do {
+      _ = try await brain.makeSpokenTurn(Self.context)
+      XCTFail("Expected client error")
+    } catch let error as ProviderCallTraceError {
+      XCTAssertEqual(error.trace.statusCode, 400)
+      XCTAssertEqual(callCount, 1)
+    } catch {
+      XCTFail("Unexpected error: \(error)")
+    }
+  }
+
   func testMissingAPIKeyThrowsBeforeNetwork() async {
     let brain = OpenRouterCoachBrain(configuration: .init(apiKey: "", spokenInstructions: "Speak", editInstructions: "Extract"))
 
@@ -808,6 +918,25 @@ final class OpenRouterCoachBrainTests: XCTestCase {
     let configuration = URLSessionConfiguration.ephemeral
     configuration.protocolClasses = [StubURLProtocol.self]
     return URLSession(configuration: configuration)
+  }
+}
+
+private extension URLRequest {
+  /// URLProtocol receives POST bodies as httpBodyStream, not httpBody.
+  var streamedBody: Data? {
+    if let httpBody { return httpBody }
+    guard let stream = httpBodyStream else { return nil }
+    stream.open()
+    defer { stream.close() }
+    var data = Data()
+    let bufferSize = 16_384
+    var buffer = [UInt8](repeating: 0, count: bufferSize)
+    while stream.hasBytesAvailable {
+      let read = stream.read(&buffer, maxLength: bufferSize)
+      guard read > 0 else { break }
+      data.append(buffer, count: read)
+    }
+    return data
   }
 }
 

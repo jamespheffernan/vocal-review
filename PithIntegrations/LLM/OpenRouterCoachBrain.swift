@@ -60,10 +60,16 @@ public struct OpenRouterCoachBrain: CoachBrain {
 
   private let configuration: Configuration
   private let session: URLSession
+  private let transientRetryDelaySeconds: Double
 
-  public init(configuration: Configuration = .init(), session: URLSession = .llmDefault) {
+  public init(
+    configuration: Configuration = .init(),
+    session: URLSession = .llmDefault,
+    transientRetryDelaySeconds: Double = 1.0
+  ) {
     self.configuration = configuration
     self.session = session
+    self.transientRetryDelaySeconds = transientRetryDelaySeconds
   }
 
   public func makeSpokenTurn(_ context: TurnContextEnvelope) async throws -> SpokenCoachTurn {
@@ -80,7 +86,7 @@ public struct OpenRouterCoachBrain: CoachBrain {
     return SpokenCoachTurn(
       spokenReply: response.content.trimmingCharacters(in: .whitespacesAndNewlines),
       flowSignal: .stay,
-      providerCallTraces: [response.trace]
+      providerCallTraces: response.retriedTraces + [response.trace]
     )
   }
 
@@ -97,13 +103,56 @@ public struct OpenRouterCoachBrain: CoachBrain {
     )
     do {
       var result = try EditExtractionResultTextDecoder.decode(response.content)
-      result.providerCallTraces = [response.trace]
+      result.providerCallTraces = response.retriedTraces + [response.trace]
       return result
     } catch {
-      var trace = response.trace
+      var invalidTrace = response.trace
+      invalidTrace.outcome = .failure
+      invalidTrace.errorClass = "invalidJSON"
+      invalidTrace.responseExcerpt = Self.responseExcerpt(response.content)
+      return try await repairInvalidEditJSON(
+        context: context,
+        spokenTurn: spokenTurn,
+        invalidContent: response.content,
+        decodeError: error,
+        priorTraces: response.retriedTraces + [invalidTrace]
+      )
+    }
+  }
+
+  /// One repair round-trip for an edit-lane reply that failed to decode: the model sees its own
+  /// invalid output plus the decoder error and must return only corrected JSON. A second decode
+  /// failure throws, so a persistently broken model still fails one turn, not silently.
+  private func repairInvalidEditJSON(
+    context: TurnContextEnvelope,
+    spokenTurn: SpokenCoachTurn,
+    invalidContent: String,
+    decodeError: Error,
+    priorTraces: [ProviderCallTrace]
+  ) async throws -> EditExtractionResult {
+    let repairData = try makeEditRequestData(
+      context: context,
+      spokenTurn: spokenTurn,
+      invalidJSONRepair: InvalidJSONRepair(
+        invalidContent: invalidContent,
+        decodeError: String(describing: decodeError)
+      )
+    )
+    let repairResponse = try await send(
+      repairData,
+      lane: .editExtraction,
+      modelID: configuration.editModel,
+      requestPolicyID: configuration.editRequestPolicy.id.rawValue
+    )
+    do {
+      var result = try EditExtractionResultTextDecoder.decode(repairResponse.content)
+      result.providerCallTraces = priorTraces + repairResponse.retriedTraces + [repairResponse.trace]
+      return result
+    } catch {
+      var trace = repairResponse.trace
       trace.outcome = .failure
       trace.errorClass = "invalidJSON"
-      trace.responseExcerpt = Self.responseExcerpt(response.content)
+      trace.responseExcerpt = Self.responseExcerpt(repairResponse.content)
       throw ProviderCallTraceError(
         trace: trace,
         underlyingDescription: String(describing: error)
@@ -129,21 +178,41 @@ public struct OpenRouterCoachBrain: CoachBrain {
     return try JSONEncoder.pith.encode(body)
   }
 
-  func makeEditRequestData(context: TurnContextEnvelope, spokenTurn: SpokenCoachTurn) throws -> Data {
+  struct InvalidJSONRepair {
+    var invalidContent: String
+    var decodeError: String
+  }
+
+  func makeEditRequestData(
+    context: TurnContextEnvelope,
+    spokenTurn: SpokenCoachTurn,
+    invalidJSONRepair: InvalidJSONRepair? = nil
+  ) throws -> Data {
     let policy = configuration.editRequestPolicy
     let exemplars = try GoldenEditExemplarSelector.select(
       manifestURL: configuration.exemplarManifestURL,
       count: configuration.exemplarCount
     )
+    var messages: [JSONValue] = [
+      .object(["role": .string("system"), "content": .string(configuration.editInstructions)]),
+      .object([
+        "role": .string("user"),
+        "content": .string(Self.editPrompt(context: context, spokenTurn: spokenTurn, exemplars: exemplars))
+      ])
+    ]
+    if let invalidJSONRepair {
+      messages.append(.object([
+        "role": .string("assistant"),
+        "content": .string(invalidJSONRepair.invalidContent)
+      ]))
+      messages.append(.object([
+        "role": .string("user"),
+        "content": .string(Self.invalidJSONRepairPrompt(decodeError: invalidJSONRepair.decodeError))
+      ]))
+    }
     var body: [String: JSONValue] = [
       "model": .string(configuration.editModel),
-      "messages": .array([
-        .object(["role": .string("system"), "content": .string(configuration.editInstructions)]),
-        .object([
-          "role": .string("user"),
-          "content": .string(Self.editPrompt(context: context, spokenTurn: spokenTurn, exemplars: exemplars))
-        ])
-      ]),
+      "messages": .array(messages),
       "max_tokens": .number(Double(Self.editMaxTokens))
     ]
     if supportsEdit("temperature") {
@@ -174,7 +243,34 @@ public struct OpenRouterCoachBrain: CoachBrain {
     return try JSONEncoder.pith.encode(body)
   }
 
+  /// Sends the request, retrying once after a short delay on transient failures (connection
+  /// drops, 429, 5xx). Timeouts are NOT retried: with a 45-90s request timeout a retry would
+  /// double an already-broken wait instead of saving the turn. The failed attempt's trace is
+  /// preserved in `retriedTraces` so session audits show the retry.
   private func send(
+    _ body: Data,
+    lane: ProviderCallLane,
+    modelID: String,
+    requestPolicyID: String?
+  ) async throws -> OpenRouterCallResponse {
+    do {
+      return try await sendOnce(body, lane: lane, modelID: modelID, requestPolicyID: requestPolicyID)
+    } catch let error as ProviderCallTraceError where Self.isTransient(trace: error.trace) {
+      try? await Task.sleep(nanoseconds: UInt64(max(0, transientRetryDelaySeconds) * 1_000_000_000))
+      var response = try await sendOnce(body, lane: lane, modelID: modelID, requestPolicyID: requestPolicyID)
+      response.retriedTraces = [error.trace]
+      return response
+    }
+  }
+
+  private static func isTransient(trace: ProviderCallTrace) -> Bool {
+    if let statusCode = trace.statusCode, statusCode == 429 || (500..<600).contains(statusCode) {
+      return true
+    }
+    return trace.errorClass == "connectionFailed"
+  }
+
+  private func sendOnce(
     _ body: Data,
     lane: ProviderCallLane,
     modelID: String,
@@ -425,6 +521,14 @@ public struct OpenRouterCoachBrain: CoachBrain {
     """
   }
 
+  private static func invalidJSONRepairPrompt(decodeError: String) -> String {
+    """
+    Your previous reply could not be decoded as JSON matching the required schema.
+    Decoder error: \(responseExcerpt(decodeError, maxCharacters: 600))
+    Reply again with only the corrected JSON object for the same user utterance. No prose, no markdown fences.
+    """
+  }
+
   private static func encodedContextJSON(_ context: TurnContextEnvelope) -> String {
     guard
       let data = try? JSONEncoder.pith.encode(context.withLedgerDerivedPendingConfirmations()),
@@ -452,11 +556,23 @@ public struct OpenRouterCoachBrain: CoachBrain {
     if let urlError = error as? URLError, urlError.code == .timedOut {
       return "providerTimeout"
     }
+    if let urlError = error as? URLError, Self.connectionFailureCodes.contains(urlError.code) {
+      return "connectionFailed"
+    }
     if String(describing: error).contains("providerTimeout") {
       return "providerTimeout"
     }
     return "providerError"
   }
+
+  private static let connectionFailureCodes: Set<URLError.Code> = [
+    .networkConnectionLost,
+    .cannotConnectToHost,
+    .cannotFindHost,
+    .dnsLookupFailed,
+    .notConnectedToInternet,
+    .secureConnectionFailed
+  ]
 
   private static func responseExcerpt(_ text: String, maxCharacters: Int = 1200) -> String {
     let cleaned = text
@@ -472,6 +588,8 @@ public struct OpenRouterCoachBrain: CoachBrain {
 private struct OpenRouterCallResponse {
   var content: String
   var trace: ProviderCallTrace
+  /// Failure traces from transient attempts that were retried before this response succeeded.
+  var retriedTraces: [ProviderCallTrace] = []
 }
 
 public enum OpenRouterCoachBrainError: Error, LocalizedError, Equatable {

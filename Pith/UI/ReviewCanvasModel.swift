@@ -747,6 +747,11 @@ final class ReviewCanvasModel {
   private func recoverFromSubmittedTurnFailure(_ error: Error, utterance: String, confidence: Double) async {
     autoListenSuspendedForRecovery = true
     micState = .idle
+    // Keep the failed turn's words in the draft box so recovery is one send click, not a
+    // re-speak. The recovery turn below still records the utterance for the audit trail.
+    if draftText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+      draftText = utterance
+    }
     recordDiagnosticEvent(
       "turn.submitRecovered",
       metadata: [
@@ -796,7 +801,7 @@ final class ReviewCanvasModel {
       let lane = traceError.trace.lane.rawValue
       let errorClass = traceError.trace.errorClass ?? "providerError"
       let status = traceError.trace.statusCode.map { " HTTP \($0)" } ?? ""
-      return "\(provider) \(model) failed during \(lane) with \(errorClass)\(status). No changes were staged. Retry, or switch the runtime profile before continuing."
+      return "\(provider) \(model) failed during \(lane) with \(errorClass)\(status). No changes were staged. Your words are kept in the draft box — send again, or switch the runtime profile."
     }
     if let credentialError = error as? CredentialStoreError {
       return "\(credentialError.localizedDescription) No changes were staged. Fix the credential or switch runtime profile before continuing."
@@ -1247,7 +1252,7 @@ final class ReviewCanvasModel {
   private static let trailingSilenceAutoSubmitConfirmationSeconds: TimeInterval = 1.25
   private static let trailingSilenceAutoSubmitGrace: Duration = .milliseconds(650)
   private static let emptyVoiceRecoveryReply = "I didn’t catch usable speech, so I didn’t send a turn. The last question still stands; type the answer or press Listen again."
-  private static let malformedTurnRecoveryReply = "I lost that coach response, but no changes were staged. What is the smallest next move or block to decide here?"
+  private static let malformedTurnRecoveryReply = "I lost that coach response, but no changes were staged. Your words are kept in the draft box — send them again or rephrase."
 
   private func recordDiagnosticEvent(_ name: String, metadata: [String: String] = [:]) {
     Task {
