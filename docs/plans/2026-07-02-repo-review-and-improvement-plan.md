@@ -27,6 +27,12 @@ Biggest liabilities, in order:
 
 Not doing now: Phase F hardening (reconnect, device failover, cost warnings) until Phase E verdict; split-provider brains; Deepgram/Cartesia adapters.
 
+## Post-plan review addendum (2026-07-02)
+
+A three-agent adversarial review of the branch ran after the plan landed. Fixes applied: engine guardrail targetID aliasing, broader advance vocabulary with negation guard, rejected-proposals guardrail bypass, task-Someday auto-advance; realtime criticals (socket lifetime, cost guard, event-loop blocking, per-event error isolation, barge-in cancel, transcript accumulation); hardening gaps (voice-path draft restore, full trace preservation on thrown errors, cancellation propagation). Deferred Phase F items are listed in the Phase E checklist.
+
+One deliberate non-fix: the deterministic affirmation matcher can consume a "sure"/"yes" that answers a model-asked free-text question at `awaitingDecision` (staging the review mark instead of the follow-up). Blocking it would reintroduce confirmation friction on the common path — immediacy wins until a live session shows the hijack actually happening.
+
 ## Items to review
 
 - [ ] Commit the uncommitted branch work as three logical commits (step 1)

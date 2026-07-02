@@ -38,4 +38,22 @@ Session log lands in `~/Library/Application Support/Pith/Sessions/<UUID>.json`; 
 
 ## Failure notes
 
-Record anything that fails here with the session UUID — the session JSON's `events[]` (`operation.proposed`, `turn.deterministicPreflight`, `flow.applied`) and the WebSocket event log are enough to diagnose most issues offline. Phase F (reconnect, device failover, cost warnings) starts only after this list has a verdict.
+Record anything that fails here with the session UUID — the session JSON's `events[]` (`operation.proposed`, `turn.deterministicPreflight`, `flow.applied`) and the WebSocket event log are enough to diagnose most issues offline. Phase F (reconnect, device failover) starts only after this list has a verdict.
+
+## Pre-dogfood review fixes (2026-07-02)
+
+An adversarial review of the never-live-tested lane found and fixed, before this checklist runs:
+
+- Socket moved off `.llmDefault` (its 300s resource timeout killed any session at exactly 5 minutes) onto a dedicated long-lived URLSession.
+- The $7/$10 cost guard now exists: usage accumulates per response, warns once at $7, hard-stops the session at $10. `close()` is now actually called on model teardown.
+- Playback drain no longer blocks the event loop — barge-in and errors process during the audio tail.
+- Per-event handler errors (malformed function args, one bad audio chunk) no longer tear down the whole session.
+- Barge-in sends `response.cancel` and suppresses late audio deltas from the cancelled response.
+- User transcript deltas accumulate (the draft box was showing only the last fragment).
+
+Known-open, deliberately deferred to Phase F — expect these during the dogfood:
+
+- Echo cancellation is split across two AVAudioEngines with `try?` — watch for the coach interrupting itself off speaker output, or whisper-quiet playback (use headphones for the first run).
+- No device/route-change handling: unplugging headphones mid-session can silently kill capture.
+- No `conversation.item.truncate` on barge-in (server-side transcript may include unspoken tail).
+- Unbounded audio buffering on a stalled socket; repeat-while-speaking can glitch; text-lane (`realtime-smoke`) timeout can hang on a dead-quiet socket.
