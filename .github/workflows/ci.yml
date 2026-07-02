@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install xcodegen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Unit tests (PithCore, PithBackend, PithIntegrations)
+        run: |
+          set -o pipefail
+          xcodebuild -project Pith.xcodeproj -scheme Pith -destination 'platform=macOS' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO test 2>&1 | tail -300
+
+      - name: Build PithReplay
+        run: |
+          set -o pipefail
+          xcodebuild -project Pith.xcodeproj -scheme PithReplay -configuration Debug \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build 2>&1 | tail -50
+
+      # Offline golden replay: fixture brain, no credentials, fails on any
+      # golden op-set regression. The hosted quality gate (real models, API
+      # keys, cost) stays manual — see README "Real Review Profile".
+      - name: Offline golden replay
+        run: ./build/Build/Products/Debug/PithReplay all-golden --profile fixture-offline
