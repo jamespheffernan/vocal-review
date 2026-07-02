@@ -55,12 +55,10 @@ private struct TranscriptTurnBlock: View {
   let turn: TranscriptTurn
 
   var body: some View {
+    // Render the user's turn above the coach's reply so the conversation reads in the order it
+    // happened: the user spoke first, then the coach answered (and the coach reply also opens the
+    // next item). The seed turn has an empty userUtterance and shows only the coach kickoff.
     VStack(alignment: .leading, spacing: 10) {
-      TranscriptMessage(
-        speaker: "Coach",
-        text: turn.assistantReply,
-        color: Theme.accent
-      )
       if !turn.userUtterance.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
         TranscriptMessage(
           speaker: "You",
@@ -68,6 +66,11 @@ private struct TranscriptTurnBlock: View {
           color: .secondary
         )
       }
+      TranscriptMessage(
+        speaker: "Coach",
+        text: turn.assistantReply,
+        color: Theme.accent
+      )
     }
   }
 }
