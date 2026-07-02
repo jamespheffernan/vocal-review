@@ -1,0 +1,11 @@
+{
+  "name": "openrouter-glm-incumbent-baseline",
+  "description": "Same-binary incumbent baseline: z-ai/glm-5.2 both lanes under its shipping policy (strict-medium-reasoning), to head-to-head against the newer Gemini full-gate run.",
+  "spokenModel": "z-ai/glm-5.2",
+  "models": [
+    "z-ai/glm-5.2"
+  ],
+  "policies": [
+    "strict-medium-reasoning"
+  ]
+}

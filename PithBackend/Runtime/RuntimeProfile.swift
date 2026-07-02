@@ -278,28 +278,30 @@ public extension RuntimeProfile {
     displayName: "Hosted OpenRouter",
     spokenBrain: BrainRuntimeComponent(
       providerID: ProviderID.openRouter,
-      // Was google/gemma-4-31b-it — never chosen on merit (worst-benchmarked, "do not ship as default").
-      // Switched to z-ai/glm-5.2 (top eval, 40/43). Cost: $3.08/1M output tokens per OpenRouter
-      // (vs gemma $0.36) — ~8.5x pricier; the accuracy upgrade is not free.
-      modelID: "z-ai/glm-5.2",
-      capability: ProviderCapability(supportsStructuredOutput: false, requiresCredential: true, expectedLatencyClass: .interactive, costPerMillionOutputTokens: 3.08)
+      // Bake-off 2026-06-23 (docs/plans/2026-06-23-newer-gemini-model-bakeoff.md): switched from
+      // z-ai/glm-5.2 to google/gemini-3.1-flash-lite. Same-binary full-corpus median semantic
+      // 0.88 (vs glm 0.77 post project-walk-stay fix), provider-clean 5/5 (vs glm 0/5, 7 errors),
+      // ~1.5s/turn (vs glm ~12.8s), and $1.50/1M out (vs $3.08) — strictly better on every axis.
+      modelID: "google/gemini-3.1-flash-lite",
+      capability: ProviderCapability(supportsStructuredOutput: true, requiresCredential: true, expectedLatencyClass: .interactive, costPerMillionOutputTokens: 1.50)
     ),
     editBrain: BrainRuntimeComponent(
       providerID: ProviderID.openRouter,
-      modelID: "z-ai/glm-5.2",
-      capability: ProviderCapability(supportsStructuredOutput: true, requiresCredential: true, expectedLatencyClass: .interactive, costPerMillionOutputTokens: 3.08)
+      modelID: "google/gemini-3.1-flash-lite",
+      capability: ProviderCapability(supportsStructuredOutput: true, requiresCredential: true, expectedLatencyClass: .interactive, costPerMillionOutputTokens: 1.50)
     ),
     voice: .localParakeetAppleSpeech,
-    // 90s (vs the 45s default): glm-5.2 is heavier than gemma and showed one provider timeout in eval;
-    // 45s set up turn 2 to time out on the slow spoken-lane tail. See the hosted concern doc.
+    // 90s (vs the 45s default): conservative headroom for provider tail latency. gemini-3.1-flash-lite
+    // is fast (~1.5s/turn), so this is a safety margin, not a per-turn expectation.
     timeoutSeconds: 90,
     // .enabled = deterministic operation-PLANNING helpers on (project-walk preflight, github-issue
     // routing). Confirmation stays model-owned regardless: submitText runs handlePendingConfirmation
     // BEFORE this branch. Fully-.disabled was an over-reach — model-owned planning isn't reliable yet.
     deterministicPolicyMode: .enabled,
-    // glm-5.2 is a reasoning model: the default strict-exclude-reasoning policy strips its reasoning
-    // and leaves the edit content field empty (missingContent). Allow medium reasoning on the edit lane.
-    editRequestPolicyID: OpenRouterRequestPolicy.ID.strictMediumReasoning.rawValue
+    // Gemini structured output only stays valid JSON under schema-no-reasoning-param; the reasoning
+    // policies glm needed (strict-medium-reasoning) corrupt Gemini's submit-turn JSON (invalidJSON).
+    // See the bake-off doc + [[pith-hosted-model-eval-findings]].
+    editRequestPolicyID: OpenRouterRequestPolicy.ID.schemaNoReasoningParam.rawValue
   )
 
   static let directOpenAI = RuntimeProfile(

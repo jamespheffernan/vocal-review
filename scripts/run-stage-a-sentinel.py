@@ -382,11 +382,17 @@ def run_command(command: list[str], timeout_seconds: int) -> dict[str, Any]:
       "stderr": completed.stderr,
     }
   except subprocess.TimeoutExpired as error:
+    # On timeout, TimeoutExpired.stdout/stderr can be bytes even with text=True; coerce to str so
+    # the JSON report stays serializable.
+    def _as_text(value: Any) -> str:
+      if isinstance(value, bytes):
+        return value.decode("utf-8", errors="replace")
+      return value or ""
     return {
       "command": command,
       "returnCode": 124,
-      "stdout": error.stdout or "",
-      "stderr": error.stderr or f"timed out after {timeout_seconds}s",
+      "stdout": _as_text(error.stdout),
+      "stderr": _as_text(error.stderr) or f"timed out after {timeout_seconds}s",
     }
 
 
@@ -409,7 +415,10 @@ def evaluate_verdicts(matrix_json: dict[str, Any]) -> list[dict[str, Any]]:
       {
         "model": verdict.get("model"),
         "policy": verdict.get("policy"),
-        "status": "pass" if verdict.get("passesHostedGate") is True else "fail",
+        # Stage A is a strict health check: every turn of the (typically single) trial must be
+        # perfect. Gate on the perfect-trial pass@k diagnostic, NOT the looser median-based
+        # hosted ship gate (passesHostedGate), so the sentinel stays strict.
+        "status": "pass" if float(verdict.get("semanticPassAtK") or 0) >= 0.8 else "fail",
         "trials": verdict.get("trials"),
         "perfectSemanticTrials": verdict.get("perfectSemanticTrials"),
         "semanticPassAtK": verdict.get("semanticPassAtK"),

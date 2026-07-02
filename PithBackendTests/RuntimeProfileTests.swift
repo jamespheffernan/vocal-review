@@ -100,14 +100,16 @@ final class RuntimeProfileTests: XCTestCase {
     XCTAssertNil(runtime.turnControllerProvider)
   }
 
-  func testHostedProfileDefaultsToMediumReasoningEditPolicy() {
+  func testHostedProfileDefaultsToSchemaNoReasoningEditPolicy() {
+    // Hosted default is google/gemini-3.1-flash-lite, whose structured output only stays valid
+    // under schema-no-reasoning-param (reasoning policies corrupt its submit-turn JSON).
     XCTAssertEqual(
       RuntimeProfile.hostedOpenRouter.editRequestPolicyID,
-      OpenRouterRequestPolicy.ID.strictMediumReasoning.rawValue
+      OpenRouterRequestPolicy.ID.schemaNoReasoningParam.rawValue
     )
   }
 
-  func testAppRuntimeResolvesHostedReasoningEditPolicyByDefault() throws {
+  func testAppRuntimeResolvesHostedSchemaNoReasoningEditPolicyByDefault() throws {
     let runtime = try AppBackendFactory.makeRuntime(
       profileID: RuntimeProfile.hostedOpenRouter.id,
       useLocalVoice: false,
@@ -115,7 +117,7 @@ final class RuntimeProfileTests: XCTestCase {
       openRouterModelCatalogSnapshot: Self.openRouterCatalogSnapshot()
     )
 
-    XCTAssertEqual(runtime.openRouterEditPolicyID, "strict-medium-reasoning")
+    XCTAssertEqual(runtime.openRouterEditPolicyID, "schema-no-reasoning-param")
   }
 
   func testAppRuntimeExplicitEditPolicyOverridesHostedDefault() throws {
@@ -175,6 +177,10 @@ final class RuntimeProfileTests: XCTestCase {
       ),
       OpenRouterModelMetadata(
         id: "z-ai/glm-5.2",
+        supportedParameters: ["max_tokens", "response_format", "temperature", "reasoning"]
+      ),
+      OpenRouterModelMetadata(
+        id: "google/gemini-3.1-flash-lite",
         supportedParameters: ["max_tokens", "response_format", "temperature", "reasoning"]
       ),
       OpenRouterModelMetadata(
