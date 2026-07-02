@@ -234,6 +234,15 @@ private struct TracingLLMBrain: LLMBrain {
     guard let traceError = error as? ProviderCallTraceError else {
       return false
     }
+    for priorTrace in traceError.priorTraces {
+      await recorder.record(
+        ProviderTrace(
+          providerCallTrace: priorTrace,
+          profile: profile,
+          fallbackComponent: .submitTurn
+        )
+      )
+    }
     await recorder.record(
       ProviderTrace(
         providerCallTrace: traceError.trace,

@@ -145,10 +145,14 @@ public struct ProviderCallTrace: Codable, Equatable, Sendable {
 public struct ProviderCallTraceError: Error, CustomStringConvertible, Sendable {
   public var trace: ProviderCallTrace
   public var underlyingDescription: String
+  /// Failure traces from earlier attempts (transient retries, invalid-JSON repair rounds) that
+  /// preceded `trace`. Kept so the audit trail shows every provider call, not just the last.
+  public var priorTraces: [ProviderCallTrace]
 
-  public init(trace: ProviderCallTrace, underlyingDescription: String) {
+  public init(trace: ProviderCallTrace, underlyingDescription: String, priorTraces: [ProviderCallTrace] = []) {
     self.trace = trace
     self.underlyingDescription = underlyingDescription
+    self.priorTraces = priorTraces
   }
 
   public var description: String {

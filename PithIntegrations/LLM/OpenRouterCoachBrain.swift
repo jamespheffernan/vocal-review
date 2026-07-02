@@ -110,40 +110,61 @@ public struct OpenRouterCoachBrain: CoachBrain {
       invalidTrace.outcome = .failure
       invalidTrace.errorClass = "invalidJSON"
       invalidTrace.responseExcerpt = Self.responseExcerpt(response.content)
+      let invalidJSONError = ProviderCallTraceError(
+        trace: invalidTrace,
+        underlyingDescription: String(describing: error),
+        priorTraces: response.retriedTraces
+      )
       return try await repairInvalidEditJSON(
         context: context,
         spokenTurn: spokenTurn,
         invalidContent: response.content,
-        decodeError: error,
-        priorTraces: response.retriedTraces + [invalidTrace]
+        invalidJSONError: invalidJSONError
       )
     }
   }
 
   /// One repair round-trip for an edit-lane reply that failed to decode: the model sees its own
   /// invalid output plus the decoder error and must return only corrected JSON. A second decode
-  /// failure throws, so a persistently broken model still fails one turn, not silently.
+  /// failure throws, so a persistently broken model still fails one turn, not silently. Every
+  /// thrown path carries the earlier failure traces via `priorTraces` so the audit stays whole.
   private func repairInvalidEditJSON(
     context: TurnContextEnvelope,
     spokenTurn: SpokenCoachTurn,
     invalidContent: String,
-    decodeError: Error,
-    priorTraces: [ProviderCallTrace]
+    invalidJSONError: ProviderCallTraceError
   ) async throws -> EditExtractionResult {
-    let repairData = try makeEditRequestData(
-      context: context,
-      spokenTurn: spokenTurn,
-      invalidJSONRepair: InvalidJSONRepair(
-        invalidContent: invalidContent,
-        decodeError: String(describing: decodeError)
+    let priorTraces = invalidJSONError.priorTraces + [invalidJSONError.trace]
+    let repairData: Data
+    do {
+      repairData = try makeEditRequestData(
+        context: context,
+        spokenTurn: spokenTurn,
+        invalidJSONRepair: InvalidJSONRepair(
+          invalidContent: invalidContent,
+          decodeError: invalidJSONError.underlyingDescription
+        )
       )
-    )
-    let repairResponse = try await send(
-      repairData,
-      lane: .editExtraction,
-      modelID: configuration.editModel,
-      requestPolicyID: configuration.editRequestPolicy.id.rawValue
-    )
+    } catch {
+      // Building the repair request failed (e.g. exemplar manifest error) — surface the
+      // original invalidJSON failure, not the repair plumbing's.
+      throw invalidJSONError
+    }
+    let repairResponse: OpenRouterCallResponse
+    do {
+      repairResponse = try await send(
+        repairData,
+        lane: .editExtraction,
+        modelID: configuration.editModel,
+        requestPolicyID: configuration.editRequestPolicy.id.rawValue
+      )
+    } catch let error as ProviderCallTraceError {
+      throw ProviderCallTraceError(
+        trace: error.trace,
+        underlyingDescription: error.underlyingDescription,
+        priorTraces: priorTraces + error.priorTraces
+      )
+    }
     do {
       var result = try EditExtractionResultTextDecoder.decode(repairResponse.content)
       result.providerCallTraces = priorTraces + repairResponse.retriedTraces + [repairResponse.trace]
@@ -155,7 +176,8 @@ public struct OpenRouterCoachBrain: CoachBrain {
       trace.responseExcerpt = Self.responseExcerpt(repairResponse.content)
       throw ProviderCallTraceError(
         trace: trace,
-        underlyingDescription: String(describing: error)
+        underlyingDescription: String(describing: error),
+        priorTraces: priorTraces + repairResponse.retriedTraces
       )
     }
   }
@@ -245,8 +267,12 @@ public struct OpenRouterCoachBrain: CoachBrain {
 
   /// Sends the request, retrying once after a short delay on transient failures (connection
   /// drops, 429, 5xx). Timeouts are NOT retried: with a 45-90s request timeout a retry would
-  /// double an already-broken wait instead of saving the turn. The failed attempt's trace is
-  /// preserved in `retriedTraces` so session audits show the retry.
+  /// double an already-broken wait instead of saving the turn. Note the retry spends time
+  /// inside the backend's `withProviderTimeout(profile.timeoutSeconds)` budget, so a slow
+  /// first attempt can leave the retry racing the outer timeout — acceptable, since the
+  /// common transient failures (connection refused, 429, 5xx) return fast. A fixed delay is
+  /// used rather than Retry-After: a quota-window 429 loses one cheap doomed request.
+  /// The failed attempt's trace is preserved so session audits show every call.
   private func send(
     _ body: Data,
     lane: ProviderCallLane,
@@ -256,10 +282,20 @@ public struct OpenRouterCoachBrain: CoachBrain {
     do {
       return try await sendOnce(body, lane: lane, modelID: modelID, requestPolicyID: requestPolicyID)
     } catch let error as ProviderCallTraceError where Self.isTransient(trace: error.trace) {
-      try? await Task.sleep(nanoseconds: UInt64(max(0, transientRetryDelaySeconds) * 1_000_000_000))
-      var response = try await sendOnce(body, lane: lane, modelID: modelID, requestPolicyID: requestPolicyID)
-      response.retriedTraces = [error.trace]
-      return response
+      // Propagate cancellation: if the turn was cancelled during the delay (e.g. the outer
+      // provider timeout fired), do not fire a second billable request into the void.
+      try await Task.sleep(nanoseconds: UInt64(max(0, transientRetryDelaySeconds) * 1_000_000_000))
+      do {
+        var response = try await sendOnce(body, lane: lane, modelID: modelID, requestPolicyID: requestPolicyID)
+        response.retriedTraces = [error.trace]
+        return response
+      } catch let secondError as ProviderCallTraceError {
+        throw ProviderCallTraceError(
+          trace: secondError.trace,
+          underlyingDescription: secondError.underlyingDescription,
+          priorTraces: [error.trace] + secondError.priorTraces
+        )
+      }
     }
   }
 

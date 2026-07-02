@@ -565,7 +565,14 @@ final class ReviewCanvasModel {
         }
         if shouldSubmit {
           draftText = ""
-          try await submitSynchronously(utterance: utterance, confidence: turn.confidence)
+          do {
+            try await submitSynchronously(utterance: utterance, confidence: turn.confidence)
+          } catch {
+            // A submit failure is NOT a capture failure: the transcript is good, the brain
+            // call failed. Route to the submitted-turn recovery so the spoken words land back
+            // in the draft box instead of vanishing with a capture-recovery error banner.
+            await recoverFromSubmittedTurnFailure(error, utterance: utterance, confidence: turn.confidence)
+          }
         } else {
           draftText = utterance
           micState = .idle
