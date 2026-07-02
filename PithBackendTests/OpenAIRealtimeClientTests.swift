@@ -325,6 +325,79 @@ final class OpenAIRealtimeClientTests: XCTestCase {
     )
   }
 
+  func testPreferredResultTextUsesFunctionArgumentsOverProseText() throws {
+    // Real-data-dry-run regression: the model narrated prose text AND called the tool in one
+    // response; preferring the prose fed the submit-turn decoder garbage. Function-call
+    // arguments must win whenever present.
+    let event = try OpenAIRealtimeServerEvent.decode(
+      from: Data("""
+      {
+        "type": "response.done",
+        "response": {
+          "id": "resp_test",
+          "status": "completed",
+          "output": [
+            {
+              "id": "item_text",
+              "type": "message",
+              "content": [{"type": "output_text", "text": "Let me record that for you."}]
+            },
+            {
+              "id": "item_call",
+              "type": "function_call",
+              "name": "submit_turn_result",
+              "call_id": "call_test",
+              "arguments": "{\\"operations\\":[],\\"flowSignal\\":\\"stay\\",\\"spokenReply\\":\\"Noted.\\",\\"clarifyingQuestion\\":null}"
+            }
+          ]
+        }
+      }
+      """.utf8)
+    )
+
+    guard case .responseDone(let response) = event else {
+      return XCTFail("Expected response.done")
+    }
+    XCTAssertEqual(
+      OpenAIRealtimeClient.preferredResultText(response: response, deltas: ["Let me ", "record that."]),
+      #"{"operations":[],"flowSignal":"stay","spokenReply":"Noted.","clarifyingQuestion":null}"#
+    )
+    XCTAssertNoThrow(
+      try SubmitTurnResultTextDecoder.decode(
+        OpenAIRealtimeClient.preferredResultText(response: response, deltas: [])
+      )
+    )
+  }
+
+  func testPreferredResultTextFallsBackToProseWithoutFunctionCall() throws {
+    let event = try OpenAIRealtimeServerEvent.decode(
+      from: Data("""
+      {
+        "type": "response.done",
+        "response": {
+          "id": "resp_test",
+          "status": "completed",
+          "output": [
+            {
+              "id": "item_text",
+              "type": "message",
+              "content": [{"type": "output_text", "text": "Pith realtime smoke ready."}]
+            }
+          ]
+        }
+      }
+      """.utf8)
+    )
+
+    guard case .responseDone(let response) = event else {
+      return XCTFail("Expected response.done")
+    }
+    XCTAssertEqual(
+      OpenAIRealtimeClient.preferredResultText(response: response, deltas: []),
+      "Pith realtime smoke ready."
+    )
+  }
+
   func testRealtimeCoachUsesSubmitTurnFunctionTool() throws {
     XCTAssertTrue(OpenAIRealtimeCoachBrain.defaultInstructions.contains("submit_turn_result function"))
 

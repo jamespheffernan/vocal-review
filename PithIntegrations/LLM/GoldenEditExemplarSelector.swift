@@ -36,8 +36,10 @@ public enum GoldenEditExemplarSelector {
     guard limit > 0 else { return [] }
 
     let manifest = try loadManifest(from: manifestURL)
+    // Self. is required: older compilers (CI's Xcode) resolve a bare `candidates` here to the
+    // local being declared, not the static method.
     let candidates = try manifest.fixtures.enumerated().flatMap { fixtureIndex, fixture in
-      try candidates(
+      try Self.candidates(
         from: fixture,
         fixtureIndex: fixtureIndex,
         manifestURL: manifestURL,

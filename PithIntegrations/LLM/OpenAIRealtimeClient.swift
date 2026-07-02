@@ -711,11 +711,8 @@ public struct OpenAIRealtimeClient {
       case .responseOutputTextDelta(let delta):
         deltas.append(delta)
       case .responseDone(let response):
-        let text = response.outputText.isEmpty
-          ? response.functionCallArguments(named: "submit_turn_result") ?? deltas.joined()
-          : response.outputText
         return OpenAIRealtimeTextResult(
-          text: text,
+          text: Self.preferredResultText(response: response, deltas: deltas),
           usage: response.usage,
           responseID: response.id,
           eventTypes: eventTypes
@@ -745,6 +742,18 @@ public struct OpenAIRealtimeClient {
     }
 
     throw OpenAIRealtimeClientError.timeout
+  }
+
+  /// The submit-turn contract puts the payload in the submit_turn_result function call, so its
+  /// arguments win whenever present — the model sometimes narrates prose text BEFORE calling
+  /// the tool, and preferring that prose fed the decoder garbage (real-data-dry-run turn
+  /// failures). Text output is the fallback for tool-less calls (realtime-smoke).
+  static func preferredResultText(response: OpenAIRealtimeResponse, deltas: [String]) -> String {
+    if let arguments = response.functionCallArguments(named: "submit_turn_result"),
+       !arguments.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+      return arguments
+    }
+    return response.outputText.isEmpty ? deltas.joined() : response.outputText
   }
 
   private func receiveMessage(
