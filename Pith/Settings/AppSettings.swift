@@ -264,8 +264,11 @@ struct PithSettingsView: View {
   @Bindable var store: AppSettingsStore
   let onApply: (AppSettings) -> Void
   @State private var openRouterAPIKey = ""
-  @State private var credentialStatus: OpenRouterCredentialStatus = .unknown
-  @State private var credentialMessage: String?
+  @State private var openAIAPIKey = ""
+  @State private var openRouterCredentialStatus: CredentialAvailabilityStatus = .unknown
+  @State private var openAICredentialStatus: CredentialAvailabilityStatus = .unknown
+  @State private var openRouterCredentialMessage: String?
+  @State private var openAICredentialMessage: String?
 
   var body: some View {
     Form {
@@ -308,13 +311,49 @@ struct PithSettingsView: View {
         }
       }
 
-      Section("Credentials") {
+      Section("OpenAI") {
         HStack {
-          Label(credentialStatus.label, systemImage: credentialStatus.symbol)
-            .foregroundStyle(credentialStatus.tint)
+          Label(
+            openAICredentialStatus.label(providerName: "OpenAI"),
+            systemImage: openAICredentialStatus.symbol
+          )
+          .foregroundStyle(openAICredentialStatus.tint)
           Spacer()
           Button("Refresh") {
-            Task { await refreshCredentialStatus() }
+            Task { await refreshOpenAICredentialStatus() }
+          }
+        }
+
+        SecureField("OpenAI API key", text: $openAIAPIKey)
+
+        HStack {
+          Button("Save Key") {
+            Task { await saveOpenAIKey() }
+          }
+          .disabled(openAIAPIKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+
+          Button("Remove Key") {
+            Task { await removeOpenAIKey() }
+          }
+        }
+
+        if let openAICredentialMessage {
+          Text(openAICredentialMessage)
+            .font(.caption)
+            .foregroundStyle(Theme.ink2)
+        }
+      }
+
+      Section("Credentials") {
+        HStack {
+          Label(
+            openRouterCredentialStatus.label(providerName: "OpenRouter"),
+            systemImage: openRouterCredentialStatus.symbol
+          )
+          .foregroundStyle(openRouterCredentialStatus.tint)
+          Spacer()
+          Button("Refresh") {
+            Task { await refreshOpenRouterCredentialStatus() }
           }
         }
 
@@ -331,8 +370,8 @@ struct PithSettingsView: View {
           }
         }
 
-        if let credentialMessage {
-          Text(credentialMessage)
+        if let openRouterCredentialMessage {
+          Text(openRouterCredentialMessage)
             .font(.caption)
             .foregroundStyle(Theme.ink2)
         }
@@ -351,7 +390,8 @@ struct PithSettingsView: View {
     .padding(20)
     .frame(width: 540)
     .task {
-      await refreshCredentialStatus()
+      await refreshOpenAICredentialStatus()
+      await refreshOpenRouterCredentialStatus()
     }
   }
 
@@ -363,74 +403,138 @@ struct PithSettingsView: View {
   }
 
   private func saveOpenRouterKey() async {
-    let key = openRouterAPIKey.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !key.isEmpty else { return }
-    do {
-      try KeychainCredentialStore().saveCredential(key, named: "OPENROUTER_API_KEY")
-      openRouterAPIKey = ""
-      credentialMessage = "OpenRouter key saved."
-      await refreshCredentialStatus()
-      onApply(store.settings)
-    } catch {
-      credentialMessage = error.localizedDescription
-      credentialStatus = .error
-    }
+    await saveKey(
+      openRouterAPIKey,
+      named: "OPENROUTER_API_KEY",
+      providerName: "OpenRouter",
+      clear: { openRouterAPIKey = "" },
+      setMessage: { openRouterCredentialMessage = $0 },
+      refresh: { await refreshOpenRouterCredentialStatus() }
+    )
   }
 
   private func removeOpenRouterKey() async {
+    await removeKey(
+      named: "OPENROUTER_API_KEY",
+      providerName: "OpenRouter",
+      setMessage: { openRouterCredentialMessage = $0 },
+      refresh: { await refreshOpenRouterCredentialStatus() }
+    )
+  }
+
+  private func saveOpenAIKey() async {
+    await saveKey(
+      openAIAPIKey,
+      named: "OPENAI_API_KEY",
+      providerName: "OpenAI",
+      clear: { openAIAPIKey = "" },
+      setMessage: { openAICredentialMessage = $0 },
+      refresh: { await refreshOpenAICredentialStatus() }
+    )
+  }
+
+  private func removeOpenAIKey() async {
+    await removeKey(
+      named: "OPENAI_API_KEY",
+      providerName: "OpenAI",
+      setMessage: { openAICredentialMessage = $0 },
+      refresh: { await refreshOpenAICredentialStatus() }
+    )
+  }
+
+  private func saveKey(
+    _ rawKey: String,
+    named name: String,
+    providerName: String,
+    clear: () -> Void,
+    setMessage: (String) -> Void,
+    refresh: () async -> Void
+  ) async {
+    let key = rawKey.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !key.isEmpty else { return }
     do {
-      try KeychainCredentialStore().deleteCredential(named: "OPENROUTER_API_KEY")
-      credentialMessage = "OpenRouter key removed from Keychain."
-      await refreshCredentialStatus()
+      try KeychainCredentialStore().saveCredential(key, named: name)
+      clear()
+      setMessage("\(providerName) key saved.")
+      await refresh()
+      onApply(store.settings)
     } catch {
-      credentialMessage = error.localizedDescription
-      credentialStatus = .error
+      setMessage(error.localizedDescription)
     }
   }
 
-  private func refreshCredentialStatus() async {
+  private func removeKey(
+    named name: String,
+    providerName: String,
+    setMessage: (String) -> Void,
+    refresh: () async -> Void
+  ) async {
     do {
-      let environmentHasKey = ProcessInfo.processInfo.environment["OPENROUTER_API_KEY"]?.isEmpty == false
-      let keychainHasKey = try await KeychainCredentialStore().credential(named: "OPENROUTER_API_KEY")?.isEmpty == false
-      switch (environmentHasKey, keychainHasKey) {
-      case (true, true):
-        credentialStatus = .environmentAndKeychain
-      case (true, false):
-        credentialStatus = .environment
-      case (false, true):
-        credentialStatus = .keychain
-      case (false, false):
-        credentialStatus = .missing
-      }
+      try KeychainCredentialStore().deleteCredential(named: name)
+      setMessage("\(providerName) key removed from Keychain.")
+      await refresh()
     } catch {
-      credentialMessage = error.localizedDescription
-      credentialStatus = .error
+      setMessage(error.localizedDescription)
     }
+  }
+
+  private func refreshOpenRouterCredentialStatus() async {
+    do {
+      openRouterCredentialStatus = try await credentialStatus(named: "OPENROUTER_API_KEY")
+    } catch {
+      openRouterCredentialMessage = error.localizedDescription
+      openRouterCredentialStatus = .error
+    }
+  }
+
+  private func refreshOpenAICredentialStatus() async {
+    do {
+      openAICredentialStatus = try await credentialStatus(named: "OPENAI_API_KEY")
+    } catch {
+      openAICredentialMessage = error.localizedDescription
+      openAICredentialStatus = .error
+    }
+  }
+
+  private func credentialStatus(named name: String) async throws -> CredentialAvailabilityStatus {
+    let environmentHasKey = ProcessInfo.processInfo.environment[name]?.isEmpty == false
+    let keychainHasKey = try await KeychainCredentialStore().credential(named: name)?.isEmpty == false
+    let dotEnvHasKey = try await DotEnvCredentialStore().credential(named: name)?.isEmpty == false
+    let sourceCount = [environmentHasKey, keychainHasKey, dotEnvHasKey].filter { $0 }.count
+
+    if sourceCount > 1 { return .multiple }
+    if environmentHasKey { return .environment }
+    if keychainHasKey { return .keychain }
+    if dotEnvHasKey { return .dotEnv }
+    return .missing
   }
 }
 
-private enum OpenRouterCredentialStatus {
+private enum CredentialAvailabilityStatus {
   case unknown
   case missing
   case environment
   case keychain
-  case environmentAndKeychain
+  case dotEnv
+  case multiple
   case error
 
-  var label: String {
+  func label(providerName: String) -> String {
     switch self {
     case .unknown:
-      "Checking OpenRouter key"
+      "Checking \(providerName) key"
     case .missing:
-      "OpenRouter key missing"
+      "\(providerName) key missing"
     case .environment:
-      "OpenRouter key from environment"
+      "\(providerName) key from environment"
     case .keychain:
-      "OpenRouter key in Keychain"
-    case .environmentAndKeychain:
-      "OpenRouter key ready"
+      "\(providerName) key in Keychain"
+    case .dotEnv:
+      "\(providerName) key from .env"
+    case .multiple:
+      "\(providerName) key ready"
     case .error:
-      "OpenRouter key check failed"
+      "\(providerName) key check failed"
     }
   }
 
@@ -440,7 +544,7 @@ private enum OpenRouterCredentialStatus {
       "key"
     case .missing:
       "key.slash"
-    case .environment, .keychain, .environmentAndKeychain:
+    case .environment, .keychain, .dotEnv, .multiple:
       "key.fill"
     case .error:
       "exclamationmark.triangle"
@@ -453,7 +557,7 @@ private enum OpenRouterCredentialStatus {
       Theme.faint
     case .missing, .error:
       Theme.statusRed
-    case .environment, .keychain, .environmentAndKeychain:
+    case .environment, .keychain, .dotEnv, .multiple:
       Theme.accentText
     }
   }

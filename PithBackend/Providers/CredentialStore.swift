@@ -37,23 +37,75 @@ public struct EnvironmentCredentialStore: CredentialStore {
   }
 }
 
+public struct DotEnvCredentialStore: CredentialStore {
+  public var fileURLs: [URL]
+
+  public init(fileURLs: [URL] = DotEnvCredentialStore.defaultFileURLs()) {
+    self.fileURLs = fileURLs
+  }
+
+  public static func defaultFileURLs(
+    currentDirectoryPath: String = FileManager.default.currentDirectoryPath
+  ) -> [URL] {
+    let currentDirectoryURL = URL(fileURLWithPath: currentDirectoryPath)
+    return [
+      currentDirectoryURL.appendingPathComponent(".env"),
+      currentDirectoryURL.appendingPathComponent(".env.local")
+    ]
+  }
+
+  public func credential(named name: String) async throws -> String? {
+    for fileURL in fileURLs {
+      guard FileManager.default.fileExists(atPath: fileURL.path) else { continue }
+      let contents = try String(contentsOf: fileURL, encoding: .utf8)
+      if let credential = credential(named: name, in: contents) {
+        return credential
+      }
+    }
+    return nil
+  }
+
+  public func credential(named name: String, in contents: String) -> String? {
+    for rawLine in contents.components(separatedBy: .newlines) {
+      var line = rawLine.trimmingCharacters(in: .whitespacesAndNewlines)
+      if line.hasPrefix("export ") {
+        line = String(line.dropFirst("export ".count)).trimmingCharacters(in: .whitespacesAndNewlines)
+      }
+      guard !line.isEmpty, !line.hasPrefix("#") else { continue }
+      let parts = line.split(separator: "=", maxSplits: 1, omittingEmptySubsequences: false)
+      guard parts.count == 2,
+            parts[0].trimmingCharacters(in: .whitespacesAndNewlines) == name else {
+        continue
+      }
+      return CredentialNormalizer.normalized(String(parts[1]).strippingDotEnvQuotes())
+    }
+    return nil
+  }
+}
+
 public struct AppCredentialStore: CredentialStore {
   private let environmentStore: EnvironmentCredentialStore
   private let keychainStore: KeychainCredentialStore
+  private let dotEnvStore: DotEnvCredentialStore
 
   public init(
     environmentStore: EnvironmentCredentialStore = EnvironmentCredentialStore(),
-    keychainStore: KeychainCredentialStore = KeychainCredentialStore()
+    keychainStore: KeychainCredentialStore = KeychainCredentialStore(),
+    dotEnvStore: DotEnvCredentialStore = DotEnvCredentialStore()
   ) {
     self.environmentStore = environmentStore
     self.keychainStore = keychainStore
+    self.dotEnvStore = dotEnvStore
   }
 
   public func credential(named name: String) async throws -> String? {
     if let environmentCredential = try await environmentStore.credential(named: name) {
       return environmentCredential
     }
-    return try await keychainStore.credential(named: name)
+    if let keychainCredential = try await keychainStore.credential(named: name) {
+      return keychainCredential
+    }
+    return try await dotEnvStore.credential(named: name)
   }
 }
 
@@ -66,6 +118,19 @@ public struct DictionaryCredentialStore: CredentialStore {
 
   public func credential(named name: String) async throws -> String? {
     CredentialNormalizer.normalized(values[name])
+  }
+}
+
+private extension String {
+  func strippingDotEnvQuotes() -> String {
+    var value = trimmingCharacters(in: .whitespacesAndNewlines)
+    if value.count >= 2,
+       let first = value.first,
+       let last = value.last,
+       (first == "\"" && last == "\"") || (first == "'" && last == "'") {
+      value = String(value.dropFirst().dropLast())
+    }
+    return value
   }
 }
 

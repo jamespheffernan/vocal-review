@@ -310,7 +310,7 @@ enum SubmitTurnJSONSchema {
   }
 }
 
-enum JSONValue: Encodable, Sendable {
+public enum JSONValue: Encodable, Sendable {
   case string(String)
   case number(Double)
   case bool(Bool)
@@ -318,7 +318,7 @@ enum JSONValue: Encodable, Sendable {
   case object([String: JSONValue])
   case null
 
-  func encode(to encoder: Encoder) throws {
+  public func encode(to encoder: Encoder) throws {
     switch self {
     case .string(let value):
       var container = encoder.singleValueContainer()

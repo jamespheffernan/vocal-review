@@ -78,6 +78,15 @@ public struct BrainProviderFactory: Sendable {
           model: profile.spokenBrain.modelID ?? "gpt-5.2"
         )
       )
+    case ProviderID.openAIRealtime:
+      let apiKey = try await requiredCredential("OPENAI_API_KEY")
+      return OpenAIRealtimeCoachBrain(
+        configuration: .init(
+          apiKey: apiKey,
+          model: profile.spokenBrain.modelID ?? "gpt-realtime-2",
+          timeoutSeconds: profile.timeoutSeconds
+        )
+      )
     default:
       throw BrainProviderFactoryError.unsupportedProvider(providerID)
     }

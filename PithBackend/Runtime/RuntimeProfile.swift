@@ -185,6 +185,12 @@ public struct VoiceRuntimeProfile: Codable, Equatable, Sendable {
     synthesisProviderID: ProviderID.appleSpeechTTS,
     turnModeID: TurnModeID.pushToTalk
   )
+
+  public static let openAIRealtimeAudio = VoiceRuntimeProfile(
+    transcriptionProviderID: ProviderID.openAIRealtime,
+    synthesisProviderID: ProviderID.openAIRealtime,
+    turnModeID: TurnModeID.realtimeConversation
+  )
 }
 
 public struct ProviderCapability: Codable, Equatable, Sendable {
@@ -229,6 +235,7 @@ public enum ProviderID {
   public static let codexAppServer = "codex-app-server"
   public static let openRouter = "openrouter"
   public static let openAIResponses = "openai-responses"
+  public static let openAIRealtime = "openai-realtime"
   public static let parakeetCppSTT = "parakeet-cpp-stt"
   public static let appleSpeechSTT = "apple-speech-stt"
   public static let appleSpeechTTS = "apple-speech-tts"
@@ -236,6 +243,7 @@ public enum ProviderID {
 
 public enum TurnModeID {
   public static let pushToTalk = "push-to-talk"
+  public static let realtimeConversation = "realtime-conversation"
   public static let textOnly = "text-only"
 }
 
@@ -318,5 +326,33 @@ public extension RuntimeProfile {
       capability: ProviderCapability(supportsStructuredOutput: true, requiresCredential: true, expectedLatencyClass: .interactive)
     ),
     voice: .localParakeetAppleSpeech
+  )
+
+  static let directOpenAIRealtimeTest = RuntimeProfile(
+    id: "direct-openai-realtime-test",
+    displayName: "Direct OpenAI Realtime Test",
+    developmentOnly: true,
+    spokenBrain: BrainRuntimeComponent(
+      providerID: ProviderID.openAIRealtime,
+      modelID: "gpt-realtime-2",
+      capability: ProviderCapability(
+        supportsStreaming: true,
+        requiresCredential: true,
+        expectedLatencyClass: .interactive,
+        costPerMillionOutputTokens: 64
+      )
+    ),
+    editBrain: BrainRuntimeComponent(
+      providerID: ProviderID.openAIRealtime,
+      modelID: "gpt-realtime-2",
+      capability: ProviderCapability(
+        supportsStreaming: true,
+        requiresCredential: true,
+        expectedLatencyClass: .interactive,
+        costPerMillionOutputTokens: 64
+      )
+    ),
+    voice: .openAIRealtimeAudio,
+    timeoutSeconds: 60
   )
 }

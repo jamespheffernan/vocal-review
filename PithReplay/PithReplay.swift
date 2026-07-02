@@ -46,6 +46,11 @@ struct PithReplay {
       try await runRealDataDryRun(rawArguments)
       return
     }
+    if rawArguments.first == "realtime-smoke" {
+      rawArguments.removeFirst()
+      try await runRealtimeSmoke(rawArguments)
+      return
+    }
 
     let options = try ReplayOptions.parse(CommandLine.arguments.dropFirst())
     let fixtureURL = URL(fileURLWithPath: options.fixturePath)
@@ -105,6 +110,48 @@ struct PithReplay {
     if !report.passed {
       exit(EXIT_FAILURE)
     }
+  }
+
+  private static func runRealtimeSmoke(_ arguments: [String]) async throws {
+    let options = try RealtimeSmokeOptions.parse(arguments)
+    let apiKey = try await openAIRealtimeAPIKey()
+    let client = OpenAIRealtimeClient(
+      configuration: .init(
+        apiKey: apiKey,
+        model: options.model,
+        instructions: options.instructions,
+        reasoningEffort: options.reasoningEffort,
+        safetyIdentifier: options.safetyIdentifier,
+        timeoutSeconds: options.timeoutSeconds
+      )
+    )
+    let result = try await client.runTextResponse(prompt: options.prompt)
+    let usage = result.usage
+    let cost = usage?.estimatedCostUSD(pricing: .gptRealtime2)
+
+    print([
+      "realtime-smoke",
+      "status=ok",
+      "profile=\(RuntimeProfile.directOpenAIRealtimeTest.id)",
+      "model=\(options.model)",
+      "reasoning=\(options.reasoningEffort)",
+      "responseID=\(result.responseID ?? "-")",
+      "inputTokens=\(usage?.inputTokens ?? 0)",
+      "outputTokens=\(usage?.outputTokens ?? 0)",
+      "estimatedCostUSD=\(cost.map { String(format: "%.6f", $0) } ?? "n/a")"
+    ].joined(separator: " | "))
+
+    if options.verbose {
+      print("events: \(result.eventTypes.joined(separator: ", "))")
+    }
+    print("text: \(result.text.trimmingCharacters(in: .whitespacesAndNewlines))")
+  }
+
+  private static func openAIRealtimeAPIKey() async throws -> String {
+    if let credential = try await AppCredentialStore().credential(named: "OPENAI_API_KEY") {
+      return credential
+    }
+    throw CredentialStoreError.missingCredential("OPENAI_API_KEY")
   }
 
   private static func runMatrix(_ arguments: [String]) async throws {
@@ -1135,7 +1182,7 @@ private struct FullSessionDryRunOptions {
       case "--help", "-h":
         print("""
         Usage:
-          PithReplay full-session-dry-run [--profile fixture-offline|hosted-openrouter|direct-openai|dev-codex] [--deterministic-policy-mode enabled|disabled] [--session-root path] [--audit-root path] [--verbose]
+          PithReplay full-session-dry-run [--profile fixture-offline|hosted-openrouter|direct-openai|direct-openai-realtime-test|dev-codex] [--deterministic-policy-mode enabled|disabled] [--session-root path] [--audit-root path] [--verbose]
 
         Drives a complete preview session through staging, retraction, decline, explicit commit approval, preview commit, and audit export.
         """)
@@ -1195,7 +1242,7 @@ private struct RealDataDryRunOptions {
       case "--help", "-h":
         print("""
         Usage:
-          PithReplay real-data-dry-run [--profile hosted-openrouter|direct-openai|dev-codex] [--max-turns n] [--data-timeout-seconds n] [--no-decline] [--verbose]
+          PithReplay real-data-dry-run [--profile hosted-openrouter|direct-openai|direct-openai-realtime-test|dev-codex] [--max-turns n] [--data-timeout-seconds n] [--no-decline] [--verbose]
 
         Loads real app review data, advances through every focus object, reaches the commit gate, declines by default, and verifies that no external commit started.
         """)
@@ -2129,6 +2176,69 @@ private enum ReplaySessionFixture: String {
   }
 }
 
+private struct RealtimeSmokeOptions {
+  var prompt = "Say exactly: Pith realtime smoke ready."
+  var model = "gpt-realtime-2"
+  var reasoningEffort = "low"
+  var timeoutSeconds: Double = 30
+  var safetyIdentifier: String?
+  var verbose = false
+
+  var instructions: String {
+    "You are a Pith Realtime smoke-test agent. Reply in one concise sentence and do not call tools."
+  }
+
+  static func parse(_ arguments: [String]) throws -> RealtimeSmokeOptions {
+    var options = RealtimeSmokeOptions()
+    var iterator = arguments.makeIterator()
+    while let argument = iterator.next() {
+      switch argument {
+      case "--prompt":
+        guard let prompt = iterator.next(), !prompt.isEmpty else {
+          throw ReplayCLIError.invalidArguments("Expected --prompt <text>")
+        }
+        options.prompt = prompt
+      case "--model":
+        guard let model = iterator.next(), !model.isEmpty else {
+          throw ReplayCLIError.invalidArguments("Expected --model <model-id>")
+        }
+        options.model = model
+      case "--reasoning-effort":
+        guard let effort = iterator.next(),
+              ["low", "medium", "high"].contains(effort) else {
+          throw ReplayCLIError.invalidArguments("Expected --reasoning-effort <low|medium|high>")
+        }
+        options.reasoningEffort = effort
+      case "--timeout-seconds":
+        guard let rawValue = iterator.next(),
+              let timeoutSeconds = Double(rawValue),
+              timeoutSeconds > 0 else {
+          throw ReplayCLIError.invalidArguments("Expected --timeout-seconds <positive-number>")
+        }
+        options.timeoutSeconds = timeoutSeconds
+      case "--safety-identifier":
+        guard let safetyIdentifier = iterator.next(), !safetyIdentifier.isEmpty else {
+          throw ReplayCLIError.invalidArguments("Expected --safety-identifier <stable-user-id>")
+        }
+        options.safetyIdentifier = safetyIdentifier
+      case "--verbose", "-v":
+        options.verbose = true
+      case "--help", "-h":
+        print("""
+        Usage:
+          PithReplay realtime-smoke [--prompt text] [--model gpt-realtime-2] [--reasoning-effort low|medium|high] [--timeout-seconds n] [--verbose]
+
+        Reads OPENAI_API_KEY from the process environment, Keychain, or local .env file.
+        """)
+        throw ReplayCLIError.helpRequested
+      default:
+        throw ReplayCLIError.invalidArguments("Unknown realtime-smoke option: \(argument)")
+      }
+    }
+    return options
+  }
+}
+
 private struct ReplayOptions {
   var fixturePath = "Fixtures/golden-opsets/stage-a-project-walk.jsonl"
   var profileID = RuntimeProfile.fixtureOffline.id
@@ -2167,9 +2277,10 @@ private struct ReplayOptions {
         print("""
         Usage:
           PithReplay [fixture.jsonl] [--profile fixture-offline|hosted-openrouter|direct-openai|dev-codex] [--session-fixture stage-a|inbox-project] [--verbose]
-          PithReplay all-golden [--profile fixture-offline|hosted-openrouter|direct-openai|dev-codex] [--verbose]
-          PithReplay full-session-dry-run [--profile fixture-offline|hosted-openrouter|direct-openai|dev-codex] [--verbose]
-          PithReplay real-data-dry-run [--profile hosted-openrouter|direct-openai|dev-codex] [--max-turns n] [--data-timeout-seconds n] [--verbose]
+          PithReplay all-golden [--profile fixture-offline|hosted-openrouter|direct-openai|direct-openai-realtime-test|dev-codex] [--verbose]
+          PithReplay full-session-dry-run [--profile fixture-offline|hosted-openrouter|direct-openai|direct-openai-realtime-test|dev-codex] [--verbose]
+          PithReplay real-data-dry-run [--profile hosted-openrouter|direct-openai|direct-openai-realtime-test|dev-codex] [--max-turns n] [--data-timeout-seconds n] [--verbose]
+          PithReplay realtime-smoke [--prompt text] [--model gpt-realtime-2] [--reasoning-effort low|medium|high] [--timeout-seconds n] [--verbose]
           PithReplay repair-reviewed <session-id>
           PithReplay check-setup [--credential OPENROUTER_API_KEY]
 
@@ -2177,6 +2288,9 @@ private struct ReplayOptions {
         --profile dev-codex       Use the local Codex App Server backend. Dev only.
         --profile hosted-openrouter Use the hosted OpenRouter two-call coach backend.
         --profile direct-openai   Use the direct OpenAI Responses backend.
+        --profile direct-openai-realtime-test
+                            Use the direct OpenAI Realtime test backend. Dev only.
+        realtime-smoke    Run one direct gpt-realtime-2 text WebSocket call and print usage/cost.
         --brain fixture|codex|openrouter|openai
                             Compatibility alias for --profile.
         --session-fixture stage-a|inbox-project

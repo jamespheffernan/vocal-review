@@ -21,23 +21,26 @@ Runtime profiles:
 
 - `hosted-openrouter`: hosted brain and edit extraction through OpenRouter, with local Parakeet.cpp STT and Apple speech synthesis.
 - `direct-openai`: hosted brain and edit extraction through OpenAI Responses, with local Parakeet.cpp STT and Apple speech synthesis.
+- `direct-openai-realtime-test`: development-only GPT-Realtime-2 lane with native Realtime microphone input, semantic VAD, model audio output, and local Pith staging/commit validation.
 - `fixture-offline`: deterministic fixture brain and text-only voice path for tests and offline replay.
 - `dev-codex`: development-only Codex App Server brain, with local Parakeet.cpp STT and Apple speech synthesis.
 
-Default profile selection is explicit. Set `PITH_PROFILE` to a profile id to force one. Without that variable, the registry picks `hosted-openrouter` when `OPENROUTER_API_KEY` is set, then `direct-openai` when `OPENAI_API_KEY` is set, then `fixture-offline`. The `dev-codex` profile only loads when `PITH_ENABLE_DEV_PROFILES=1` is set. Set `PITH_DISABLE_LOCAL_VOICE=1` to run the selected brain in text-only mode. For OpenRouter replay batches, set `PITH_OPENROUTER_MODEL` to test one model id across spoken and edit turns. Set `PITH_OPENROUTER_SPOKEN_MODEL` and `PITH_OPENROUTER_EDIT_MODEL` to split the spoken coach and structured edit extraction models.
+Default profile selection is explicit. Set `PITH_PROFILE` to a profile id to force one. Without that variable, the registry picks `hosted-openrouter` when `OPENROUTER_API_KEY` is set, then `direct-openai` when `OPENAI_API_KEY` is set, then `fixture-offline`. Development-only profiles, including `direct-openai-realtime-test` and `dev-codex`, only load when `PITH_ENABLE_DEV_PROFILES=1` is set or the Settings window enables development profiles. Set `PITH_DISABLE_LOCAL_VOICE=1` to run the selected brain in text-only mode. For OpenRouter replay batches, set `PITH_OPENROUTER_MODEL` to test one model id across spoken and edit turns. Set `PITH_OPENROUTER_SPOKEN_MODEL` and `PITH_OPENROUTER_EDIT_MODEL` to split the spoken coach and structured edit extraction models.
 
 On launch, the app silently seeds the brain with an opening review request and shows only the coach's first reply. The conversation pane keeps the full transcript visible and selectable so missed voice turns are recoverable on screen.
 
 ## Real Review Profile
 
-Use this profile for a text-only GPT-5.5 dogfood run:
+The `hosted-openrouter` default is `google/gemini-3.1-flash-lite` on both lanes with the
+`schema-no-reasoning-param` edit policy (bake-off: `docs/plans/2026-06-23-newer-gemini-model-bakeoff.md`).
+The dogfood recipe below pins those values explicitly; drop the overrides to use the profile default.
 
 ```sh
 xcodebuild -project Pith.xcodeproj -scheme Pith -configuration Debug -derivedDataPath build build
 launchctl setenv PITH_PROFILE hosted-openrouter
-launchctl setenv PITH_OPENROUTER_SPOKEN_MODEL openai/gpt-5.5
-launchctl setenv PITH_OPENROUTER_EDIT_MODEL openai/gpt-5.5
-launchctl setenv PITH_OPENROUTER_EDIT_POLICY strict-medium-reasoning
+launchctl setenv PITH_OPENROUTER_SPOKEN_MODEL google/gemini-3.1-flash-lite
+launchctl setenv PITH_OPENROUTER_EDIT_MODEL google/gemini-3.1-flash-lite
+launchctl setenv PITH_OPENROUTER_EDIT_POLICY schema-no-reasoning-param
 launchctl setenv PITH_OPENROUTER_EXEMPLAR_COUNT 0
 launchctl setenv PITH_TIMEOUT_SECONDS 90
 launchctl setenv PITH_DISABLE_LOCAL_VOICE 1
@@ -49,9 +52,9 @@ Launch with `open`, not the app binary, so macOS gives the SwiftUI app its norma
 Before a real review, run the preview full-session proof, the real-data no-write traversal, and the broad hosted corpus gate:
 
 ```sh
-PITH_OPENROUTER_MODEL=openai/gpt-5.5 PITH_OPENROUTER_EDIT_POLICY=strict-medium-reasoning PITH_OPENROUTER_EXEMPLAR_COUNT=0 PITH_TIMEOUT_SECONDS=90 ./build/Build/Products/Debug/PithReplay full-session-dry-run --profile hosted-openrouter --verbose
-PITH_OPENROUTER_MODEL=openai/gpt-5.5 PITH_OPENROUTER_EDIT_POLICY=strict-medium-reasoning PITH_OPENROUTER_EXEMPLAR_COUNT=0 PITH_TIMEOUT_SECONDS=90 ./build/Build/Products/Debug/PithReplay real-data-dry-run --profile hosted-openrouter --data-timeout-seconds 45 --verbose
-PITH_OPENROUTER_MODEL=openai/gpt-5.5 PITH_OPENROUTER_EDIT_POLICY=strict-medium-reasoning PITH_OPENROUTER_EXEMPLAR_COUNT=0 PITH_TIMEOUT_SECONDS=90 ./build/Build/Products/Debug/PithReplay all-golden --profile hosted-openrouter
+PITH_OPENROUTER_MODEL=google/gemini-3.1-flash-lite PITH_OPENROUTER_EDIT_POLICY=schema-no-reasoning-param PITH_OPENROUTER_EXEMPLAR_COUNT=0 PITH_TIMEOUT_SECONDS=90 ./build/Build/Products/Debug/PithReplay full-session-dry-run --profile hosted-openrouter --verbose
+PITH_OPENROUTER_MODEL=google/gemini-3.1-flash-lite PITH_OPENROUTER_EDIT_POLICY=schema-no-reasoning-param PITH_OPENROUTER_EXEMPLAR_COUNT=0 PITH_TIMEOUT_SECONDS=90 ./build/Build/Products/Debug/PithReplay real-data-dry-run --profile hosted-openrouter --data-timeout-seconds 45 --verbose
+PITH_OPENROUTER_MODEL=google/gemini-3.1-flash-lite PITH_OPENROUTER_EDIT_POLICY=schema-no-reasoning-param PITH_OPENROUTER_EXEMPLAR_COUNT=0 PITH_TIMEOUT_SECONDS=90 ./build/Build/Products/Debug/PithReplay all-golden --profile hosted-openrouter
 ```
 
 `real-data-dry-run` loads the same OmniFocus, Obsidian, tag, routing, and local GitHub context as the app. It advances through every loaded focus object, stages project review marks, reaches the commit gate, declines, writes an audit, and fails if any commit starts or applies an operation.
@@ -63,6 +66,30 @@ for key in PITH_PROFILE PITH_OPENROUTER_SPOKEN_MODEL PITH_OPENROUTER_EDIT_MODEL 
   launchctl unsetenv "$key"
 done
 ```
+
+## GPT-Realtime-2 Review Profile
+
+`direct-openai-realtime-test` is the current GPT-Realtime-2 dogfood lane. It opens a Realtime WebSocket session, streams mono 24 kHz PCM microphone audio to GPT-Realtime-2, uses semantic VAD for spoken turns, and plays model audio returned as Realtime PCM deltas. It does not create a Parakeet.cpp turn controller or an Apple speech synthesizer.
+
+The local Pith backend still owns staging, validation, retraction, and commit. The Realtime session can submit a heard review turn through a function call; Pith applies the result locally and returns an exact line for the model to read aloud.
+
+The profile is development-only and opt-in:
+
+```sh
+xcodebuild -project Pith.xcodeproj -scheme Pith -configuration Debug -derivedDataPath build build
+launchctl setenv PITH_ENABLE_DEV_PROFILES 1
+launchctl setenv PITH_PROFILE direct-openai-realtime-test
+open -n ./build/Build/Products/Debug/Pith.app
+```
+
+The app can read `OPENAI_API_KEY` from process environment, Keychain, or a local `.env`/`.env.local` when launched from the repo. The Settings window now includes OpenAI key status plus save/remove controls. For a command-line no-write proof:
+
+```sh
+./build/Build/Products/Debug/PithReplay realtime-smoke --verbose
+./build/Build/Products/Debug/PithReplay real-data-dry-run --profile direct-openai-realtime-test --data-timeout-seconds 45 --verbose
+```
+
+`real-data-dry-run` declines at the commit gate by default. Use it before a real review to confirm model access, credential resolution, real-data loading, staging, audit export, and no external writes.
 
 ## Build
 
@@ -97,6 +124,7 @@ OPENROUTER_API_KEY=... ./build/Build/Products/Debug/PithReplay --profile hosted-
 PITH_OPENROUTER_MODEL=x-ai/grok-build-0.1 OPENROUTER_API_KEY=... ./build/Build/Products/Debug/PithReplay --profile hosted-openrouter
 PITH_OPENROUTER_SPOKEN_MODEL=google/gemma-4-31b-it PITH_OPENROUTER_EDIT_MODEL=mistralai/mistral-large-2512 OPENROUTER_API_KEY=... ./build/Build/Products/Debug/PithReplay --profile hosted-openrouter
 OPENAI_API_KEY=... ./build/Build/Products/Debug/PithReplay --profile direct-openai
+PITH_ENABLE_DEV_PROFILES=1 OPENAI_API_KEY=... ./build/Build/Products/Debug/PithReplay --profile direct-openai-realtime-test
 ```
 
 `PithReplay --brain codex` still works as a compatibility alias for `--profile dev-codex`, but new evaluation work should use profiles.

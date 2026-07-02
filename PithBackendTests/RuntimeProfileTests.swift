@@ -10,6 +10,28 @@ final class RuntimeProfileTests: XCTestCase {
     XCTAssertThrowsError(try registry.profile(id: RuntimeProfile.devCodex.id)) { error in
       XCTAssertEqual(error as? ProviderRegistryError, .developmentProfileDisabled(RuntimeProfile.devCodex.id))
     }
+    XCTAssertThrowsError(try registry.profile(id: RuntimeProfile.directOpenAIRealtimeTest.id)) { error in
+      XCTAssertEqual(
+        error as? ProviderRegistryError,
+        .developmentProfileDisabled(RuntimeProfile.directOpenAIRealtimeTest.id)
+      )
+    }
+  }
+
+  func testRealtimeProfileIsDevOnlyRealtimeAudioAndCredentialBacked() throws {
+    let profile = try ProviderRegistry(allowsDevelopmentProfiles: true).profile(
+      id: RuntimeProfile.directOpenAIRealtimeTest.id
+    )
+
+    XCTAssertEqual(profile.spokenBrain.providerID, ProviderID.openAIRealtime)
+    XCTAssertEqual(profile.editBrain.providerID, ProviderID.openAIRealtime)
+    XCTAssertEqual(profile.spokenBrain.modelID, "gpt-realtime-2")
+    XCTAssertEqual(profile.voice.transcriptionProviderID, ProviderID.openAIRealtime)
+    XCTAssertEqual(profile.voice.synthesisProviderID, ProviderID.openAIRealtime)
+    XCTAssertEqual(profile.voice.turnModeID, TurnModeID.realtimeConversation)
+    XCTAssertTrue(profile.developmentOnly)
+    XCTAssertTrue(profile.spokenBrain.capability.supportsStreaming)
+    XCTAssertTrue(profile.spokenBrain.capability.requiresCredential)
   }
 
   func testRuntimeProfileRoundTripsProviderComponents() throws {
@@ -67,6 +89,19 @@ final class RuntimeProfileTests: XCTestCase {
     }
   }
 
+  func testOpenAIRealtimeProviderRequiresCredential() async {
+    let factory = BrainProviderFactory(credentialStore: DictionaryCredentialStore(values: [:]))
+
+    do {
+      _ = try await factory.makeBrain(profile: .directOpenAIRealtimeTest)
+      XCTFail("Expected missing credential")
+    } catch let error as CredentialStoreError {
+      XCTAssertEqual(error, .missingCredential("OPENAI_API_KEY"))
+    } catch {
+      XCTFail("Unexpected error: \(error)")
+    }
+  }
+
   func testCredentialNormalizerAcceptsCommonPastedAuthHeaderShapes() {
     XCTAssertEqual(
       CredentialNormalizer.normalized("  sk-or-v1-example\n"),
@@ -81,6 +116,24 @@ final class RuntimeProfileTests: XCTestCase {
       "sk-or-v1-example"
     )
     XCTAssertNil(CredentialNormalizer.normalized("  "))
+  }
+
+  func testDotEnvCredentialStoreReadsQuotedAndExportedValues() async throws {
+    let store = DotEnvCredentialStore(fileURLs: [])
+    let contents = """
+    # local dev credentials
+    export OPENAI_API_KEY="Bearer sk-test-openai"
+    OPENROUTER_API_KEY='sk-test-openrouter'
+    """
+
+    XCTAssertEqual(
+      store.credential(named: "OPENAI_API_KEY", in: contents),
+      "sk-test-openai"
+    )
+    XCTAssertEqual(
+      store.credential(named: "OPENROUTER_API_KEY", in: contents),
+      "sk-test-openrouter"
+    )
   }
 
   func testAppRuntimeAppliesOpenRouterModelAndPolicySelection() throws {
@@ -144,6 +197,50 @@ final class RuntimeProfileTests: XCTestCase {
     XCTAssertEqual(runtime.profile.spokenBrain.providerID, ProviderID.openRouter)
     XCTAssertEqual(runtime.profile.editBrain.providerID, ProviderID.openRouter)
     XCTAssertNil(runtime.turnControllerProvider)
+  }
+
+  func testAppRuntimeAutoSelectsResponsesNotRealtimeWhenOnlyOpenAIKeyExists() throws {
+    let runtime = try AppBackendFactory.makeRuntime(
+      profileID: nil,
+      useLocalVoice: false,
+      credentialStore: DictionaryCredentialStore(values: ["OPENAI_API_KEY": "test-key"])
+    )
+
+    XCTAssertEqual(runtime.profile.id, RuntimeProfile.directOpenAI.id)
+    XCTAssertEqual(runtime.profile.spokenBrain.providerID, ProviderID.openAIResponses)
+    XCTAssertNil(runtime.turnControllerProvider)
+  }
+
+  func testAppRuntimeCanOptIntoRealtimeProfileWithDevProfilesEnabled() throws {
+    let runtime = try AppBackendFactory.makeRuntime(
+      profileID: RuntimeProfile.directOpenAIRealtimeTest.id,
+      useLocalVoice: false,
+      allowsDevelopmentProfiles: true,
+      credentialStore: DictionaryCredentialStore(values: ["OPENAI_API_KEY": "test-key"])
+    )
+
+    XCTAssertEqual(runtime.profile.id, RuntimeProfile.directOpenAIRealtimeTest.id)
+    XCTAssertEqual(runtime.profile.spokenBrain.providerID, ProviderID.openAIRealtime)
+    XCTAssertNil(runtime.turnControllerProvider)
+    XCTAssertNil(runtime.speechSynthesizer)
+    XCTAssertNotNil(runtime.realtimeSessionProvider)
+    XCTAssertEqual(runtime.profile.voice.turnModeID, TurnModeID.realtimeConversation)
+  }
+
+  func testAppRuntimeUsesRealtimeAudioControllerForRealtimeProfile() throws {
+    let runtime = try AppBackendFactory.makeRuntime(
+      profileID: RuntimeProfile.directOpenAIRealtimeTest.id,
+      useLocalVoice: true,
+      allowsDevelopmentProfiles: true,
+      credentialStore: DictionaryCredentialStore(values: ["OPENAI_API_KEY": "test-key"])
+    )
+
+    XCTAssertEqual(runtime.profile.id, RuntimeProfile.directOpenAIRealtimeTest.id)
+    XCTAssertEqual(runtime.profile.spokenBrain.providerID, ProviderID.openAIRealtime)
+    XCTAssertNil(runtime.turnControllerProvider)
+    XCTAssertNil(runtime.speechSynthesizer)
+    XCTAssertNotNil(runtime.realtimeSessionProvider)
+    XCTAssertEqual(runtime.profile.voice.turnModeID, TurnModeID.realtimeConversation)
   }
 
   func testAppRuntimeRejectsStrictOpenRouterModelWithoutSchemaSupport() {

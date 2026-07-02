@@ -5,7 +5,13 @@ public struct ProviderRegistry: Sendable {
   public var allowsDevelopmentProfiles: Bool
 
   public init(
-    profiles: [RuntimeProfile] = [.fixtureOffline, .hostedOpenRouter, .directOpenAI, .devCodex],
+    profiles: [RuntimeProfile] = [
+      .fixtureOffline,
+      .hostedOpenRouter,
+      .directOpenAI,
+      .directOpenAIRealtimeTest,
+      .devCodex
+    ],
     allowsDevelopmentProfiles: Bool = false
   ) {
     self.profiles = profiles

@@ -290,6 +290,112 @@ final class LocalParakeetCppTranscriberTests: XCTestCase {
   }
 
   @MainActor
+  func testRealtimeVoiceToggleStartsRealtimeSession() async throws {
+    let realtimeSession = FakeRealtimeReviewSession()
+    let model = makeRealtimeTestModel(realtimeSession: realtimeSession)
+
+    XCTAssertTrue(model.canUseVoice)
+    XCTAssertTrue(model.canToggleVoiceTurn)
+
+    model.toggleVoiceTurn()
+    try await waitForModel(model) { $0.micState == .listening }
+    try await waitForRealtimeStart(realtimeSession)
+
+    let startCount = await realtimeSession.startListeningCount
+    XCTAssertEqual(startCount, 1)
+  }
+
+  @MainActor
+  func testRealtimeSnapshotEventUpdatesModelWithoutLocalSpeech() async throws {
+    let realtimeSession = FakeRealtimeReviewSession()
+    let model = makeRealtimeTestModel(realtimeSession: realtimeSession)
+    let session = ReviewSession.previewStageA()
+
+    await realtimeSession.emit(.snapshot(session.snapshot))
+    try await waitForModel(model) { $0.snapshot.stage == session.snapshot.stage }
+
+    await realtimeSession.emit(.state(.speaking))
+    try await waitForModel(model) { $0.micState == .speaking }
+    await realtimeSession.emit(.state(.listening))
+    try await waitForModel(model) { $0.micState == .listening }
+  }
+
+  @MainActor
+  func testRealtimeStartSessionWaitsForSpeechDoneBeforeAutoListening() async throws {
+    let realtimeSession = FakeRealtimeReviewSession()
+    let model = makeRealtimeTestModel(
+      realtimeSession: realtimeSession,
+      autoListenEnabled: true
+    )
+
+    await model.startSessionIfNeeded()
+
+    XCTAssertEqual(model.micState, .speaking)
+    let startCountBeforeSpeechDone = await realtimeSession.startListeningCount
+    XCTAssertEqual(startCountBeforeSpeechDone, 0)
+    let spokenTexts = await realtimeSession.textsSpoken()
+    XCTAssertEqual(
+      spokenTexts,
+      [
+        "Pith installed-app trust repair is next. Current action: \"Verify installed app gets the first coach reply\". Keep it, update it, complete it, or drop it?"
+      ]
+    )
+
+    await realtimeSession.emit(.state(.idle))
+    try await waitForRealtimeStart(realtimeSession, expectedCount: 1)
+
+    XCTAssertEqual(model.micState, .listening)
+  }
+
+  @MainActor
+  func testRealtimeManualStopDoesNotRestartAutoListen() async throws {
+    let realtimeSession = FakeRealtimeReviewSession()
+    let model = makeRealtimeTestModel(
+      realtimeSession: realtimeSession,
+      autoListenEnabled: true
+    )
+
+    model.toggleVoiceTurn()
+    try await waitForRealtimeStart(realtimeSession, expectedCount: 1)
+
+    model.toggleVoiceTurn()
+    try await waitForRealtimeFinish(realtimeSession, expectedCount: 1)
+    try await waitForModel(model) { $0.micState == .idle }
+    try await Task.sleep(for: .milliseconds(100))
+
+    let startCount = await realtimeSession.startListeningCount
+    XCTAssertEqual(startCount, 1)
+  }
+
+  @MainActor
+  func testRealtimeTypedSubmitWhileListeningWaitsForSpeechDoneBeforeAutoRestart() async throws {
+    let realtimeSession = FakeRealtimeReviewSession()
+    let model = makeRealtimeTestModel(
+      realtimeSession: realtimeSession,
+      autoListenEnabled: true
+    )
+
+    model.toggleVoiceTurn()
+    try await waitForRealtimeStart(realtimeSession, expectedCount: 1)
+
+    model.draftText = "Typed realtime answer"
+    model.submitDraft()
+    try await waitForRealtimeFinish(realtimeSession, expectedCount: 1)
+    try await waitForModel(model) {
+      $0.micState == .speaking
+        && $0.snapshot.transcript.last?.userUtterance == "Typed realtime answer"
+    }
+
+    let startCountBeforeSpeechDone = await realtimeSession.startListeningCount
+    XCTAssertEqual(startCountBeforeSpeechDone, 1)
+    let spokenTexts = await realtimeSession.textsSpoken()
+    XCTAssertEqual(spokenTexts.last, "Handled: Typed realtime answer")
+
+    await realtimeSession.emit(.state(.idle))
+    try await waitForRealtimeStart(realtimeSession, expectedCount: 2)
+  }
+
+  @MainActor
   func testMalformedCoachOutputRecordsRecoveryWithoutStickyError() async throws {
     let model = makeMalformedCoachOutputModel()
 
@@ -582,6 +688,54 @@ private actor FakeSpeechSynthesizer: SpeechSynthesizing {
   }
 }
 
+private actor FakeRealtimeReviewSession: RealtimeReviewSessionControlling {
+  nonisolated let events: AsyncStream<RealtimeReviewSessionEvent>
+  private let continuation: AsyncStream<RealtimeReviewSessionEvent>.Continuation
+  private(set) var startListeningCount = 0
+  private(set) var finishListeningCount = 0
+  private(set) var interruptCount = 0
+  private var spokenTexts: [String] = []
+
+  init() {
+    let pair = AsyncStream<RealtimeReviewSessionEvent>.makeStream()
+    events = pair.stream
+    continuation = pair.continuation
+  }
+
+  func connect() async throws {}
+
+  func speak(_ text: String) async throws {
+    spokenTexts.append(text)
+    continuation.yield(.state(.speaking))
+  }
+
+  func startListening() async throws {
+    startListeningCount += 1
+    continuation.yield(.state(.listening))
+  }
+
+  func finishListening() async throws {
+    finishListeningCount += 1
+  }
+
+  func interrupt() async {
+    interruptCount += 1
+    continuation.yield(.state(.idle))
+  }
+
+  func close() async {
+    continuation.yield(.state(.idle))
+  }
+
+  func emit(_ event: RealtimeReviewSessionEvent) {
+    continuation.yield(event)
+  }
+
+  func textsSpoken() -> [String] {
+    spokenTexts
+  }
+}
+
 @MainActor
 private func makeTestModel(turnController: any TurnController) -> ReviewCanvasModel {
   let brain = FakeLLMBrain { context in
@@ -641,6 +795,36 @@ private func makeTestModel(
 }
 
 @MainActor
+private func makeRealtimeTestModel(
+  realtimeSession: any RealtimeReviewSessionControlling,
+  autoListenEnabled: Bool = false
+) -> ReviewCanvasModel {
+  let session = ReviewSession.previewStageA()
+  let store = InMemorySessionStore(session: session)
+  let engine = ReviewEngine(
+    session: session,
+    brain: FakeLLMBrain { context in
+      SubmitTurnResult(
+        operations: [],
+        flowSignal: .stay,
+        spokenReply: "Handled: \(context.utterance)",
+        clarifyingQuestion: nil
+      )
+    },
+    store: store
+  )
+  return ReviewCanvasModel(
+    engine: engine,
+    commitCoordinator: CommitCoordinator(applier: PreviewTestApplier()),
+    snapshot: session.snapshot,
+    realtimeSession: realtimeSession,
+    microphonePermissionStatusProvider: { .authorized },
+    microphonePermissionRequester: { .authorized },
+    autoListenEnabled: autoListenEnabled
+  )
+}
+
+@MainActor
 private func makeMalformedCoachOutputModel() -> ReviewCanvasModel {
   let session = ReviewSession.previewStageA()
   let store = InMemorySessionStore(session: session)
@@ -686,6 +870,38 @@ private func waitForTurnControllerStart(
     try await Task.sleep(for: .milliseconds(25))
   }
   XCTFail("Timed out waiting for voice controller start.")
+}
+
+private func waitForRealtimeStart(
+  _ session: FakeRealtimeReviewSession,
+  expectedCount: Int = 1,
+  timeout: TimeInterval = 2
+) async throws {
+  let deadline = Date().addingTimeInterval(timeout)
+  while Date() < deadline {
+    let startCount = await session.startListeningCount
+    if startCount >= expectedCount {
+      return
+    }
+    try await Task.sleep(for: .milliseconds(25))
+  }
+  XCTFail("Timed out waiting for realtime session start.")
+}
+
+private func waitForRealtimeFinish(
+  _ session: FakeRealtimeReviewSession,
+  expectedCount: Int = 1,
+  timeout: TimeInterval = 2
+) async throws {
+  let deadline = Date().addingTimeInterval(timeout)
+  while Date() < deadline {
+    let finishCount = await session.finishListeningCount
+    if finishCount >= expectedCount {
+      return
+    }
+    try await Task.sleep(for: .milliseconds(25))
+  }
+  XCTFail("Timed out waiting for realtime session finish.")
 }
 
 private struct PreviewTestApplier: OperationApplier {

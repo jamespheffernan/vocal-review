@@ -6,6 +6,7 @@ public struct AppBackendRuntime: Sendable {
   public var backend: any ReviewBackend
   public var snapshot: ReviewSnapshot
   public var turnControllerProvider: (@Sendable () -> any TurnController)?
+  public var realtimeSessionProvider: (@Sendable () -> any RealtimeReviewSessionControlling)?
   public var speechSynthesizer: (any SpeechSynthesizing)?
   public var reviewDataLoader: (@Sendable () async throws -> (focusObjects: [FocusObject], availableTags: [OmniFocusTagSnapshot], routingDestinations: [RoutingDestinationSnapshot], githubRepositories: [GitHubRepositorySnapshot]))?
   public var microphonePermissionStatusProvider: @Sendable () -> MicrophonePermissionStatus
@@ -21,6 +22,7 @@ public struct AppBackendRuntime: Sendable {
     backend: any ReviewBackend,
     snapshot: ReviewSnapshot,
     turnControllerProvider: (@Sendable () -> any TurnController)?,
+    realtimeSessionProvider: (@Sendable () -> any RealtimeReviewSessionControlling)? = nil,
     speechSynthesizer: (any SpeechSynthesizing)?,
     reviewDataLoader: (@Sendable () async throws -> (focusObjects: [FocusObject], availableTags: [OmniFocusTagSnapshot], routingDestinations: [RoutingDestinationSnapshot], githubRepositories: [GitHubRepositorySnapshot]))?,
     microphonePermissionStatusProvider: @escaping @Sendable () -> MicrophonePermissionStatus,
@@ -32,6 +34,7 @@ public struct AppBackendRuntime: Sendable {
     self.backend = backend
     self.snapshot = snapshot
     self.turnControllerProvider = turnControllerProvider
+    self.realtimeSessionProvider = realtimeSessionProvider
     self.speechSynthesizer = speechSynthesizer
     self.reviewDataLoader = reviewDataLoader
     self.microphonePermissionStatusProvider = microphonePermissionStatusProvider
@@ -83,7 +86,10 @@ public enum AppBackendFactory {
     profile = profile.applyingTimeoutSeconds(
       environment["PITH_TIMEOUT_SECONDS"]
     )
-    if !useLocalVoice {
+    let profileUsesRealtimeAudio = profile.voice.turnModeID == TurnModeID.realtimeConversation
+      && profile.voice.transcriptionProviderID == ProviderID.openAIRealtime
+      && profile.voice.synthesisProviderID == ProviderID.openAIRealtime
+    if !useLocalVoice && !profileUsesRealtimeAudio {
       profile.voice = .textOnly
     }
     let openRouterOptions = try blockingAwait {
@@ -113,8 +119,11 @@ public enum AppBackendFactory {
       ).makeBrain(profile: profile)
     }
     let voiceFactory = VoiceProviderFactory()
-    let turnControllerProvider = try voiceFactory.makeTurnControllerProvider(profile: profile)
-    let speechSynthesizer = try voiceFactory.makeSpeechSynthesizer(profile: profile)
+    let usesRealtimeAudio = profile.voice.turnModeID == TurnModeID.realtimeConversation
+      && profile.voice.transcriptionProviderID == ProviderID.openAIRealtime
+      && profile.voice.synthesisProviderID == ProviderID.openAIRealtime
+    let turnControllerProvider = usesRealtimeAudio ? nil : try voiceFactory.makeTurnControllerProvider(profile: profile)
+    let speechSynthesizer = usesRealtimeAudio ? nil : try voiceFactory.makeSpeechSynthesizer(profile: profile)
     let resolvedOmniFocusClient = omniFocusClient ?? OmniFocusAutomationClient()
     let obsidianClient: (any ObsidianClient)? = ObsidianVaultLocator.defaultVaultURL().map {
       ObsidianVaultClient(vaultURL: $0)
@@ -135,6 +144,30 @@ public enum AppBackendFactory {
       profile: profile,
       auditURL: auditURL
     )
+    let realtimeSessionProvider: (@Sendable () -> any RealtimeReviewSessionControlling)?
+    if usesRealtimeAudio {
+      let realtimeBackend = backend
+      let realtimeProfile = profile
+      let realtimeCredentialStore = credentialStore
+      realtimeSessionProvider = {
+        OpenAIRealtimeReviewSessionController(
+          backend: realtimeBackend,
+          profile: realtimeProfile,
+          credentialStore: realtimeCredentialStore
+        )
+      }
+    } else {
+      realtimeSessionProvider = nil
+    }
+    let microphonePermissionStatusProvider: @Sendable () -> MicrophonePermissionStatus
+    let microphonePermissionRequester: @Sendable () async -> MicrophonePermissionStatus
+    if usesRealtimeAudio {
+      microphonePermissionStatusProvider = { RealtimeAudioEngine.microphonePermissionStatus() }
+      microphonePermissionRequester = { await RealtimeAudioEngine.requestMicrophonePermissionIfNeeded() }
+    } else {
+      microphonePermissionStatusProvider = voiceFactory.microphonePermissionStatusProvider(profile: profile)
+      microphonePermissionRequester = voiceFactory.microphonePermissionRequester(profile: profile)
+    }
 
     let reviewDataLoader: @Sendable () async throws -> (focusObjects: [FocusObject], availableTags: [OmniFocusTagSnapshot], routingDestinations: [RoutingDestinationSnapshot], githubRepositories: [GitHubRepositorySnapshot]) = {
       reviewDataProgressHandler?("loadActiveProjects.started")
@@ -174,10 +207,11 @@ public enum AppBackendFactory {
       backend: backend,
       snapshot: session.snapshot,
       turnControllerProvider: turnControllerProvider,
+      realtimeSessionProvider: realtimeSessionProvider,
       speechSynthesizer: speechSynthesizer,
       reviewDataLoader: reviewDataLoader,
-      microphonePermissionStatusProvider: voiceFactory.microphonePermissionStatusProvider(profile: profile),
-      microphonePermissionRequester: voiceFactory.microphonePermissionRequester(profile: profile),
+      microphonePermissionStatusProvider: microphonePermissionStatusProvider,
+      microphonePermissionRequester: microphonePermissionRequester,
       auditURL: auditURL,
       profile: profile,
       openRouterEditPolicyID: openRouterOptions?.editRequestPolicy.id.rawValue

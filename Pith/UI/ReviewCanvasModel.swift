@@ -26,6 +26,8 @@ final class ReviewCanvasModel {
   private let backend: any ReviewBackend
   private var turnController: (any TurnController)?
   private let turnControllerProvider: (() -> (any TurnController))?
+  private var realtimeSession: (any RealtimeReviewSessionControlling)?
+  private let realtimeSessionProvider: (() -> (any RealtimeReviewSessionControlling))?
   private let speechSynthesizer: (any SpeechSynthesizing)?
   private let reviewDataLoader: (@Sendable () async throws -> (focusObjects: [FocusObject], availableTags: [OmniFocusTagSnapshot], routingDestinations: [RoutingDestinationSnapshot], githubRepositories: [GitHubRepositorySnapshot]))?
   private let microphonePermissionStatusProvider: @Sendable () -> MicrophonePermissionStatus
@@ -33,7 +35,9 @@ final class ReviewCanvasModel {
   let auditURL: URL?
   private(set) var snapshot: ReviewSnapshot
   @ObservationIgnored private var silenceAutoSubmitTask: Task<Void, Never>?
+  @ObservationIgnored private var realtimeEventsTask: Task<Void, Never>?
   @ObservationIgnored private var autoListenSuspendedForRecovery = false
+  @ObservationIgnored private var suppressNextRealtimeIdleEvent = false
   var draftText = ""
   var micState: MicState = .idle
   var microphonePermissionStatus: MicrophonePermissionStatus = .unavailable
@@ -51,6 +55,8 @@ final class ReviewCanvasModel {
     snapshot: ReviewSnapshot,
     turnController: (any TurnController)? = nil,
     turnControllerProvider: (() -> (any TurnController))? = nil,
+    realtimeSession: (any RealtimeReviewSessionControlling)? = nil,
+    realtimeSessionProvider: (() -> (any RealtimeReviewSessionControlling))? = nil,
     speechSynthesizer: (any SpeechSynthesizing)? = nil,
     reviewDataLoader: (@Sendable () async throws -> (focusObjects: [FocusObject], availableTags: [OmniFocusTagSnapshot], routingDestinations: [RoutingDestinationSnapshot], githubRepositories: [GitHubRepositorySnapshot]))? = nil,
     microphonePermissionStatusProvider: @escaping @Sendable () -> MicrophonePermissionStatus = {
@@ -66,6 +72,8 @@ final class ReviewCanvasModel {
     self.snapshot = snapshot
     self.turnController = turnController
     self.turnControllerProvider = turnControllerProvider
+    self.realtimeSession = realtimeSession
+    self.realtimeSessionProvider = realtimeSessionProvider
     self.speechSynthesizer = speechSynthesizer
     self.reviewDataLoader = reviewDataLoader
     self.microphonePermissionStatusProvider = microphonePermissionStatusProvider
@@ -74,9 +82,17 @@ final class ReviewCanvasModel {
     self.autoListenEnabled = autoListenEnabled
     dataSourceLabel = Self.initialDataSourceLabel(profile: backend.profile, hasReviewDataLoader: reviewDataLoader != nil)
     dataSourceStatus = backend.profile.id == RuntimeProfile.fixtureOffline.id ? .practice : .pending
-    self.microphonePermissionStatus = (turnController != nil || turnControllerProvider != nil)
+    self.microphonePermissionStatus = (turnController != nil || turnControllerProvider != nil || realtimeSession != nil || realtimeSessionProvider != nil)
       ? microphonePermissionStatusProvider()
       : .unavailable
+    if let realtimeSession {
+      bindRealtimeEvents(realtimeSession)
+    }
+  }
+
+  deinit {
+    silenceAutoSubmitTask?.cancel()
+    realtimeEventsTask?.cancel()
   }
 
   init(
@@ -85,6 +101,8 @@ final class ReviewCanvasModel {
     snapshot: ReviewSnapshot,
     turnController: (any TurnController)? = nil,
     turnControllerProvider: (() -> (any TurnController))? = nil,
+    realtimeSession: (any RealtimeReviewSessionControlling)? = nil,
+    realtimeSessionProvider: (() -> (any RealtimeReviewSessionControlling))? = nil,
     speechSynthesizer: (any SpeechSynthesizing)? = nil,
     reviewDataLoader: (@Sendable () async throws -> (focusObjects: [FocusObject], availableTags: [OmniFocusTagSnapshot], routingDestinations: [RoutingDestinationSnapshot], githubRepositories: [GitHubRepositorySnapshot]))? = nil,
     microphonePermissionStatusProvider: @escaping @Sendable () -> MicrophonePermissionStatus = {
@@ -106,6 +124,8 @@ final class ReviewCanvasModel {
     self.snapshot = snapshot
     self.turnController = turnController
     self.turnControllerProvider = turnControllerProvider
+    self.realtimeSession = realtimeSession
+    self.realtimeSessionProvider = realtimeSessionProvider
     self.speechSynthesizer = speechSynthesizer
     self.reviewDataLoader = reviewDataLoader
     self.microphonePermissionStatusProvider = microphonePermissionStatusProvider
@@ -114,9 +134,12 @@ final class ReviewCanvasModel {
     self.autoListenEnabled = autoListenEnabled
     dataSourceLabel = Self.initialDataSourceLabel(profile: backend.profile, hasReviewDataLoader: reviewDataLoader != nil)
     dataSourceStatus = backend.profile.id == RuntimeProfile.fixtureOffline.id ? .practice : .pending
-    self.microphonePermissionStatus = (turnController != nil || turnControllerProvider != nil)
+    self.microphonePermissionStatus = (turnController != nil || turnControllerProvider != nil || realtimeSession != nil || realtimeSessionProvider != nil)
       ? microphonePermissionStatusProvider()
       : .unavailable
+    if let realtimeSession {
+      bindRealtimeEvents(realtimeSession)
+    }
   }
 
   var canCommit: Bool {
@@ -128,11 +151,11 @@ final class ReviewCanvasModel {
   }
 
   var canUseVoice: Bool {
-    turnController != nil || turnControllerProvider != nil
+    turnController != nil || turnControllerProvider != nil || realtimeSession != nil || realtimeSessionProvider != nil
   }
 
   var canToggleVoiceTurn: Bool {
-    canUseVoice && (micState == .idle || micState == .listening || micState == .speaking)
+    canUseVoice && (micState == .idle || micState == .listening || micState == .thinking || micState == .speaking)
   }
 
   var canSubmitTurn: Bool {
@@ -177,7 +200,10 @@ final class ReviewCanvasModel {
       let output = try await backend.seedConversation(Self.seededKickoffUtterance)
       snapshot = output.snapshot
       micState = .speaking
-      if let speechSynthesizer {
+      if let realtimeSession = ensureRealtimeSession() {
+        try await realtimeSession.speak(output.spokenReply)
+        return
+      } else if let speechSynthesizer {
         try await speechSynthesizer.speak(output.spokenReply)
       }
       if micState == .speaking {
@@ -240,6 +266,26 @@ final class ReviewCanvasModel {
   }
 
   func submitDraft() {
+    if realtimeSession != nil || realtimeSessionProvider != nil, micState == .listening {
+      let utterance = draftText.trimmingCharacters(in: .whitespacesAndNewlines)
+      if utterance.isEmpty {
+        stopRealtimeListening()
+      } else {
+        draftText = ""
+        autoListenSuspendedForRecovery = false
+        errorMessage = nil
+        micState = .thinking
+        Task {
+          try? await realtimeSession?.finishListening()
+          do {
+            try await submitSynchronously(utterance: utterance, confidence: 1.0)
+          } catch {
+            await recoverFromSubmittedTurnFailure(error, utterance: utterance, confidence: 1.0)
+          }
+        }
+      }
+      return
+    }
     if micState == .listening {
       let utterance = draftText.trimmingCharacters(in: .whitespacesAndNewlines)
       if utterance.isEmpty {
@@ -258,6 +304,11 @@ final class ReviewCanvasModel {
 
   func toggleVoiceTurn() {
     guard canToggleVoiceTurn else { return }
+
+    if realtimeSession != nil || realtimeSessionProvider != nil {
+      toggleRealtimeConversation()
+      return
+    }
 
     if micState == .listening {
       finishVoiceCapture(shouldSubmit: false)
@@ -282,11 +333,148 @@ final class ReviewCanvasModel {
     autoListenEnabled = enabled
     guard enabled else {
       cancelSilenceAutoSubmit()
+      stopRealtimeListening()
       return
     }
     autoListenSuspendedForRecovery = false
     Task {
       await startAutoListeningIfAppropriate()
+    }
+  }
+
+  private func toggleRealtimeConversation() {
+    switch micState {
+    case .idle:
+      startRealtimeListening(isAutomatic: false)
+    case .speaking:
+      Task {
+        suppressNextRealtimeIdleEvent = true
+        await ensureRealtimeSession()?.interrupt()
+        micState = .idle
+        startRealtimeListening(isAutomatic: false)
+      }
+    case .listening, .thinking, .transcribing:
+      stopRealtimeListening()
+    }
+  }
+
+  private func startRealtimeListening(isAutomatic: Bool) {
+    guard let session = ensureRealtimeSession(), micState == .idle else { return }
+    recordDiagnosticEvent(
+      "realtime.capture.requested",
+      metadata: ["automatic": String(isAutomatic)]
+    )
+    if !isAutomatic {
+      autoListenSuspendedForRecovery = false
+    }
+    cancelSilenceAutoSubmit()
+    errorMessage = nil
+    micState = .listening
+    Task {
+      do {
+        try await session.startListening()
+        recordDiagnosticEvent(
+          "realtime.capture.started",
+          metadata: ["automatic": String(isAutomatic)]
+        )
+        await refreshMicrophonePermission(promptIfNeeded: false)
+      } catch {
+        await refreshMicrophonePermission(promptIfNeeded: false)
+        recordDiagnosticEvent(
+          "realtime.capture.startFailed",
+          metadata: [
+            "automatic": String(isAutomatic),
+            "error": error.localizedDescription
+          ]
+        )
+        errorMessage = error.localizedDescription
+        if isAutomatic {
+          autoListenSuspendedForRecovery = true
+        }
+        micState = .idle
+      }
+    }
+  }
+
+  private func stopRealtimeListening() {
+    guard let session = realtimeSession else { return }
+    Task {
+      do {
+        try await session.finishListening()
+      } catch {
+        errorMessage = error.localizedDescription
+        await session.interrupt()
+      }
+      if micState != .speaking {
+        micState = .idle
+      }
+    }
+  }
+
+  private func ensureRealtimeSession() -> (any RealtimeReviewSessionControlling)? {
+    if let realtimeSession {
+      return realtimeSession
+    }
+    guard let realtimeSessionProvider else {
+      return nil
+    }
+    let session = realtimeSessionProvider()
+    realtimeSession = session
+    bindRealtimeEvents(session)
+    return session
+  }
+
+  private func bindRealtimeEvents(_ session: any RealtimeReviewSessionControlling) {
+    guard realtimeEventsTask == nil else { return }
+    realtimeEventsTask = Task { [weak self, session] in
+      for await event in session.events {
+        await MainActor.run {
+          self?.handleRealtimeEvent(event)
+        }
+      }
+    }
+  }
+
+  private func handleRealtimeEvent(_ event: RealtimeReviewSessionEvent) {
+    switch event {
+    case .state(let state):
+      if state == .idle, suppressNextRealtimeIdleEvent {
+        suppressNextRealtimeIdleEvent = false
+        return
+      }
+      micState = micState(for: state)
+      if state == .idle {
+        Task { await startAutoListeningIfAppropriate() }
+      }
+    case .userTranscript(let transcript, let isFinal):
+      if isFinal {
+        draftText = ""
+      } else {
+        draftText = transcript
+      }
+    case .assistantTranscript(let transcript, let isFinal):
+      guard isFinal, !transcript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+      lastCommitSummary = nil
+    case .snapshot(let updated):
+      withAnimation(Self.ledgerSpring) { snapshot = updated }
+      lastCommitSummary = nil
+      errorMessage = nil
+    case .error(let message):
+      errorMessage = message
+      autoListenSuspendedForRecovery = true
+    }
+  }
+
+  private func micState(for state: RealtimeReviewVoiceState) -> MicState {
+    switch state {
+    case .idle:
+      .idle
+    case .listening:
+      .listening
+    case .thinking:
+      .thinking
+    case .speaking:
+      .speaking
     }
   }
 
@@ -492,7 +680,16 @@ final class ReviewCanvasModel {
       }
     }
     micState = .speaking
-    if let speechSynthesizer {
+    if let realtimeSession = ensureRealtimeSession() {
+      do {
+        try await realtimeSession.speak(spokenReply)
+      } catch {
+        errorMessage = "Realtime playback failed: \(error.localizedDescription)"
+        micState = .idle
+        await startAutoListeningIfAppropriate()
+      }
+      return
+    } else if let speechSynthesizer {
       do {
         try await speechSynthesizer.speak(spokenReply)
       } catch {
@@ -511,6 +708,10 @@ final class ReviewCanvasModel {
     guard autoListenEnabled, canUseVoice, micState == .idle else { return }
     guard !autoListenSuspendedForRecovery else { return }
     guard draftText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+    if realtimeSession != nil || realtimeSessionProvider != nil {
+      startRealtimeListening(isAutomatic: true)
+      return
+    }
     startVoiceCapture(isAutomatic: true)
   }
 
@@ -705,8 +906,17 @@ final class ReviewCanvasModel {
 
   /// Re-speak the coach's most recent line (no-op in text-only mode).
   func repeatLastSpokenLine() {
-    guard let speechSynthesizer else { return }
     let line = snapshot.transcript.last?.assistantReply ?? latestCoachLine
+    if let realtimeSession = ensureRealtimeSession() {
+      Task {
+        suppressNextRealtimeIdleEvent = true
+        await realtimeSession.interrupt()
+        micState = .speaking
+        try? await realtimeSession.speak(line)
+      }
+      return
+    }
+    guard let speechSynthesizer else { return }
     Task {
       await speechSynthesizer.cancel()
       micState = .speaking
@@ -987,12 +1197,13 @@ final class ReviewCanvasModel {
         backend: runtime.backend,
         snapshot: runtime.snapshot,
         turnControllerProvider: runtime.turnControllerProvider,
+        realtimeSessionProvider: runtime.realtimeSessionProvider,
         speechSynthesizer: runtime.speechSynthesizer,
         reviewDataLoader: runtime.reviewDataLoader,
         microphonePermissionStatusProvider: runtime.microphonePermissionStatusProvider,
         microphonePermissionRequester: runtime.microphonePermissionRequester,
         auditURL: runtime.auditURL,
-        autoListenEnabled: useLocalVoice && runtime.turnControllerProvider != nil
+        autoListenEnabled: useLocalVoice && (runtime.turnControllerProvider != nil || runtime.realtimeSessionProvider != nil)
       )
     } catch {
       let session = ReviewSession(stage: .projectWalk, focusObjects: [])
