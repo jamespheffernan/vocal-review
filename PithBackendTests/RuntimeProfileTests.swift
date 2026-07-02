@@ -32,6 +32,8 @@ final class RuntimeProfileTests: XCTestCase {
     XCTAssertTrue(profile.developmentOnly)
     XCTAssertTrue(profile.spokenBrain.capability.supportsStreaming)
     XCTAssertTrue(profile.spokenBrain.capability.requiresCredential)
+    // Planning helpers on, matching hosted — advances must stamp review marks.
+    XCTAssertEqual(profile.deterministicPolicyMode, .enabled)
   }
 
   func testRuntimeProfileRoundTripsProviderComponents() throws {

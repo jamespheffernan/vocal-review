@@ -353,6 +353,11 @@ public extension RuntimeProfile {
       )
     ),
     voice: .openAIRealtimeAudio,
-    timeoutSeconds: 60
+    timeoutSeconds: 60,
+    // Match hosted-openrouter: the local backend owns the planning helpers (project-walk
+    // preflights, review-mark stamping on advance). The profile default (.disabled) meant
+    // advances never staged markProjectReviewed — real-data-dry-run failed with
+    // "staged 0 review marks".
+    deterministicPolicyMode: .enabled
   )
 }
