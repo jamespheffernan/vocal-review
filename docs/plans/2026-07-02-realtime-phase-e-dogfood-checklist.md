@@ -31,7 +31,7 @@ Session log lands in `~/Library/Application Support/Pith/Sessions/<UUID>.json`; 
 - [ ] Retraction by voice removes the staged op
 - [ ] "Move on" / affirmation advances focus in the same turn (immediacy rule — no confirmation round-trip)
 - [ ] Commit gate: decline by voice, session ends with zero external writes (check audit ledger)
-- [ ] Real-data no-write run: full traversal on real OmniFocus/Obsidian data, decline at gate, audit exported
+- [x] Real-data no-write run: full traversal on real OmniFocus/Obsidian data, decline at gate, audit exported — PASS 2026-07-02: 34/34 focus objects, 28/28 review marks staged, 0 provider errors, 0 commits. Took three fixes to get here: prefer function-call args over prose (b0afe00), enable planning helpers on the profile (cfad2f1)
 - [ ] Audit structure matches a hosted-profile audit (same sections, staged ledger, event names)
 - [ ] Total session cost stayed under $7 (read usage from session JSON; note actual figure)
 - [ ] Latency feel: end-of-speech to first audio is subjectively conversational (note rough seconds)
