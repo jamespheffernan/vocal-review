@@ -123,3 +123,9 @@ schemes:
         - PithCoreTests
         - PithTests
         - PithBackendTests
+  # Shared scheme so `xcodebuild -scheme PithReplay` works on fresh clones and CI.
+  # Locally Xcode autocreates it, which hid its absence from the shared project.
+  PithReplay:
+    build:
+      targets:
+        PithReplay: all
