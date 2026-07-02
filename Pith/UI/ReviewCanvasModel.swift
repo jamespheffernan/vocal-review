@@ -432,6 +432,11 @@ final class ReviewCanvasModel {
           self?.handleRealtimeEvent(event)
         }
       }
+      // Reached when the stream ends or this task is cancelled (deinit cancels it — the
+      // deinit itself cannot touch main-actor state). Close the socket and stop the mic so
+      // a model replaced on a settings change tears its realtime session down instead of
+      // leaving it streaming until the connection times out. close() is idempotent.
+      await session.close()
     }
   }
 
@@ -448,7 +453,11 @@ final class ReviewCanvasModel {
       }
     case .userTranscript(let transcript, let isFinal):
       if isFinal {
-        draftText = ""
+        // Only clear mid-turn. A late final-transcript event arriving after a failed turn's
+        // recovery (micState already .idle) must not wipe the draft the recovery restored.
+        if micState != .idle {
+          draftText = ""
+        }
       } else {
         draftText = transcript
       }

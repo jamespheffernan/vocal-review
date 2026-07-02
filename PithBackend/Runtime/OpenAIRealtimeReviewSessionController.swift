@@ -40,20 +40,33 @@ public actor OpenAIRealtimeReviewSessionController: RealtimeReviewSessionControl
   private var task: URLSessionWebSocketTask?
   private var receiveTask: Task<Void, Never>?
   private var isConnecting = false
+  private var isClosed = false
   private var connectWaiters: [CheckedContinuation<Void, Error>] = []
   private var audioAppendTask: Task<Void, Never>?
   private var audioAppendContinuation: AsyncStream<Data>.Continuation?
   private var handledFunctionCalls = Set<String>()
   private var assistantTranscript = ""
+  private var userTranscript = ""
   private var captureIsActive = false
   private var responseInFlight = false
+  /// Set on barge-in (user speech started while a response streams): late audio deltas from
+  /// the cancelled response must not replay over the user or flip the UI back to speaking.
+  private var suppressResponseAudio = false
+  /// Invalidates in-flight playback-completion waits when a newer response/listen cycle starts.
+  private var playbackCompletionGeneration: UInt64 = 0
+  private var accumulatedCostUSD: Double = 0
+  private var costWarningIssued = false
+
+  /// Session cost guard from the test-version plan: warn once at $7, hard-stop at $10.
+  static let costWarnThresholdUSD: Double = 7
+  static let costStopThresholdUSD: Double = 10
 
   public init(
     backend: any ReviewBackend,
     profile: RuntimeProfile,
     credentialStore: any CredentialStore = AppCredentialStore(),
     audio: any RealtimeAudioControlling = RealtimeAudioEngine(),
-    session: URLSession = .llmDefault
+    session: URLSession = .openAIRealtime
   ) {
     self.backend = backend
     self.profile = profile
@@ -96,6 +109,8 @@ public actor OpenAIRealtimeReviewSessionController: RealtimeReviewSessionControl
   public func speak(_ text: String) async throws {
     try await connect()
     assistantTranscript = ""
+    suppressResponseAudio = false
+    playbackCompletionGeneration &+= 1
     eventContinuation.yield(.state(.speaking))
     try await send(
       OpenAIRealtimeResponseCreateClientEvent(
@@ -105,6 +120,10 @@ public actor OpenAIRealtimeReviewSessionController: RealtimeReviewSessionControl
         input: []
       )
     )
+    // Optimistic: mark the response in flight now, not on the server's response.created
+    // round-trip, so an immediate interrupt/startListening can cancel it. A premature
+    // response.cancel is answered with a benign "no active response" error we already filter.
+    responseInFlight = true
   }
 
   public func startListening() async throws {
@@ -150,6 +169,8 @@ public actor OpenAIRealtimeReviewSessionController: RealtimeReviewSessionControl
   public func interrupt() async {
     await audio.stopCapture()
     await audio.stopPlayback()
+    playbackCompletionGeneration &+= 1
+    suppressResponseAudio = true
     audioAppendContinuation?.finish()
     audioAppendContinuation = nil
     audioAppendTask?.cancel()
@@ -163,6 +184,8 @@ public actor OpenAIRealtimeReviewSessionController: RealtimeReviewSessionControl
   }
 
   public func close() async {
+    isClosed = true
+    playbackCompletionGeneration &+= 1
     receiveTask?.cancel()
     receiveTask = nil
     await audio.stopCapture()
@@ -195,10 +218,24 @@ public actor OpenAIRealtimeReviewSessionController: RealtimeReviewSessionControl
         let message = try await websocket.receive()
         let data = try data(from: message)
         let event = try OpenAIRealtimeServerEvent.decode(from: data)
-        try await handle(event)
+        do {
+          try await handle(event)
+        } catch is CancellationError {
+          return
+        } catch {
+          // Handler errors (malformed event payloads, a failed send, an unplayable audio
+          // chunk) are per-event problems. Surface them and keep the session alive — only
+          // socket-level failures below tear the session down.
+          eventContinuation.yield(.error(error.localizedDescription))
+        }
       } catch is CancellationError {
         return
       } catch {
+        if isClosed {
+          // close() cancels the socket out from under a blocked receive(); that throw is
+          // expected teardown, not an error the user should see.
+          return
+        }
         await audio.stopCapture()
         await audio.stopPlayback()
         audioAppendContinuation?.finish()
@@ -222,6 +259,7 @@ public actor OpenAIRealtimeReviewSessionController: RealtimeReviewSessionControl
   private func handle(_ event: OpenAIRealtimeServerEvent) async throws {
     switch event {
     case .responseOutputAudioDelta(let audioDelta):
+      guard !suppressResponseAudio else { return }
       if let data = Data(base64Encoded: audioDelta.delta) {
         eventContinuation.yield(.state(.speaking))
         try await audio.playPCM16(data)
@@ -234,8 +272,11 @@ public actor OpenAIRealtimeReviewSessionController: RealtimeReviewSessionControl
       assistantTranscript = final
       eventContinuation.yield(.assistantTranscript(final, isFinal: true))
     case .conversationInputAudioTranscriptDelta(let transcript):
-      eventContinuation.yield(.userTranscript(transcript.delta, isFinal: false))
+      // Deltas are fragments; accumulate so the draft box shows the whole utterance so far.
+      userTranscript += transcript.delta
+      eventContinuation.yield(.userTranscript(userTranscript, isFinal: false))
     case .conversationInputAudioTranscriptCompleted(let transcript):
+      userTranscript = ""
       eventContinuation.yield(.userTranscript(transcript.transcript, isFinal: true))
     case .responseFunctionCallArgumentsDone(let done):
       try await handleFunctionCall(
@@ -252,6 +293,7 @@ public actor OpenAIRealtimeReviewSessionController: RealtimeReviewSessionControl
       )
     case .responseDone(let response):
       responseInFlight = false
+      await applyCostGuard(response.usage)
       let containsFunctionCall = response.output.contains { $0.type == "function_call" }
       for item in response.output where item.type == "function_call" {
         try await handleFunctionCall(
@@ -266,8 +308,15 @@ public actor OpenAIRealtimeReviewSessionController: RealtimeReviewSessionControl
       if !response.outputText.isEmpty {
         eventContinuation.yield(.assistantTranscript(response.outputText, isFinal: true))
       }
-      await audio.waitForPlaybackToFinish()
-      eventContinuation.yield(.state(captureIsActive ? .listening : .idle))
+      // Audio generation outruns real-time playback: response.done routinely arrives with
+      // seconds of audio still queued. Waiting here would block the receive loop — barge-in
+      // (speech_started) and errors would sit unprocessed until playback drained. Wait off
+      // the loop; the generation counter discards the yield if a newer cycle started.
+      playbackCompletionGeneration &+= 1
+      let generation = playbackCompletionGeneration
+      Task { [weak self] in
+        await self?.completeResponsePlayback(generation: generation)
+      }
     case .error(let error):
       if error.message.localizedCaseInsensitiveContains("no active response") {
         return
@@ -275,13 +324,23 @@ public actor OpenAIRealtimeReviewSessionController: RealtimeReviewSessionControl
       eventContinuation.yield(.error(error.message))
       eventContinuation.yield(.state(.idle))
     case .inputAudioBufferSpeechStarted:
+      // Barge-in: kill the in-flight response server-side, stop local playback, and suppress
+      // any late audio deltas from the cancelled response so they don't replay over the user.
+      if responseInFlight {
+        try? await send(OpenAIRealtimeResponseCancelClientEvent())
+        responseInFlight = false
+      }
+      suppressResponseAudio = true
+      playbackCompletionGeneration &+= 1
       await audio.stopPlayback()
       assistantTranscript = ""
+      userTranscript = ""
       eventContinuation.yield(.state(.listening))
     case .inputAudioBufferSpeechStopped:
       eventContinuation.yield(.state(.thinking))
     case .responseCreated:
       responseInFlight = true
+      suppressResponseAudio = false
     case .responseOutputTextDelta,
          .responseOutputAudioDone,
          .responseOutputItemAdded,
@@ -292,6 +351,34 @@ public actor OpenAIRealtimeReviewSessionController: RealtimeReviewSessionControl
          .rateLimitsUpdated,
          .unknown:
       return
+    }
+  }
+
+  private func completeResponsePlayback(generation: UInt64) async {
+    await audio.waitForPlaybackToFinish()
+    guard generation == playbackCompletionGeneration, !isClosed, task != nil else { return }
+    eventContinuation.yield(.state(captureIsActive ? .listening : .idle))
+  }
+
+  private func applyCostGuard(_ usage: OpenAIRealtimeUsage?) async {
+    guard let usage else { return }
+    accumulatedCostUSD += usage.estimatedCostUSD(pricing: .gptRealtime2)
+    if accumulatedCostUSD >= Self.costStopThresholdUSD {
+      eventContinuation.yield(.error(String(
+        format: "Realtime session stopped: estimated cost $%.2f reached the $%.0f limit.",
+        accumulatedCostUSD,
+        Self.costStopThresholdUSD
+      )))
+      await close()
+      return
+    }
+    if !costWarningIssued, accumulatedCostUSD >= Self.costWarnThresholdUSD {
+      costWarningIssued = true
+      eventContinuation.yield(.error(String(
+        format: "Realtime session cost estimate is $%.2f — the session stops at $%.0f.",
+        accumulatedCostUSD,
+        Self.costStopThresholdUSD
+      )))
     }
   }
 
@@ -315,7 +402,16 @@ public actor OpenAIRealtimeReviewSessionController: RealtimeReviewSessionControl
     }
     handledFunctionCalls.insert(callID)
 
-    let utterance = try Self.decodeSubmitReviewTurnArguments(arguments).trimmingCharacters(in: .whitespacesAndNewlines)
+    // Malformed arguments are a model slip, not a session-fatal error: answer the call with
+    // a retry prompt so the conversation continues instead of tearing the socket down.
+    let utterance: String
+    do {
+      utterance = try Self.decodeSubmitReviewTurnArguments(arguments)
+        .trimmingCharacters(in: .whitespacesAndNewlines)
+    } catch {
+      try await sendFunctionOutput(callID: callID, speakExactly: "I did not catch that. Please say it again.", snapshot: nil)
+      return
+    }
     guard !utterance.isEmpty else {
       try await sendFunctionOutput(callID: callID, speakExactly: "I did not catch that. Please say it again.", snapshot: nil)
       return
@@ -355,6 +451,8 @@ public actor OpenAIRealtimeReviewSessionController: RealtimeReviewSessionControl
     let output = String(data: outputData, encoding: .utf8) ?? #"{"speak_exactly":"OK."}"#
     try await send(OpenAIRealtimeFunctionCallOutputClientEvent(callID: callID, output: output))
     assistantTranscript = ""
+    suppressResponseAudio = false
+    playbackCompletionGeneration &+= 1
     eventContinuation.yield(.state(.speaking))
     try await send(
       OpenAIRealtimeResponseCreateClientEvent(
@@ -363,6 +461,7 @@ public actor OpenAIRealtimeReviewSessionController: RealtimeReviewSessionControl
         toolChoice: "none"
       )
     )
+    responseInFlight = true
   }
 
   private func send<T: Encodable>(_ event: T) async throws {
@@ -451,6 +550,20 @@ public actor OpenAIRealtimeReviewSessionController: RealtimeReviewSessionControl
       ])
     ])
   )
+}
+
+extension URLSession {
+  /// Dedicated session for long-lived Realtime WebSockets. `.llmDefault` is tuned for HTTP
+  /// turns — its `timeoutIntervalForResource` (300s) hard-kills ANY task, including a live
+  /// WebSocket, after 5 minutes, and its 120s request timeout kills quiet stretches (mic off,
+  /// user reading). A weekly review needs the socket to survive for an hour-plus of mixed
+  /// activity and silence.
+  public static let openAIRealtime: URLSession = {
+    let configuration = URLSessionConfiguration.default
+    configuration.timeoutIntervalForRequest = 60 * 60 * 2
+    configuration.timeoutIntervalForResource = 60 * 60 * 4
+    return URLSession(configuration: configuration)
+  }()
 }
 
 public enum RealtimeReviewSessionError: Error, LocalizedError, Equatable {
