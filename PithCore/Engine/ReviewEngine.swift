@@ -423,12 +423,13 @@ public actor ReviewEngine {
       // advance then auto-stamps `markProjectReviewed` (appendReviewMarkForProjectAdvance),
       // which the goldens forbid until the project review is actually finished. Only honor an
       // advance out of a project focus when the staged work truly closes the focus, when it is
-      // a genuine review/Someday decision, or when the user just navigated with no new
-      // operations (e.g. "move on" — applied.operations empty). Otherwise stay on the project.
+      // a genuine review/Someday decision, or when the user just navigated with no proposals
+      // at all (e.g. "move on"). A turn whose proposals ALL failed validation is not
+      // navigation — clamp that too, or a garbage-op advance sails through.
       if flowSignal == .advance,
          context.stage == .projectWalk,
          context.focus.project != nil,
-         !applied.operations.isEmpty,
+         !(applied.operations.isEmpty && resolvedEdits.operations.isEmpty),
          !stagedOperationsCloseCurrentFocus(),
          !shouldAutoAdvanceReviewDecision(applied.operations, context: context),
          !utteranceRequestsFocusAdvance(context) {
@@ -620,11 +621,29 @@ public actor ReviewEngine {
   /// Whether the user's words explicitly ask to move past the current focus. Used both as a
   /// flow fallback and as the exemption for the project-walk stay guardrail, so an explicit
   /// "...and move on" still advances while an over-eager model `.advance` on a plain task
-  /// completion is clamped to stay.
+  /// completion is clamped to stay. Vocabulary is deliberately broad (immediacy rule: making
+  /// the user repeat "move on" is a bug), with a negation guard so "don't move on yet" and
+  /// "the next one is wrong" don't count as advance requests.
   private func utteranceRequestsFocusAdvance(_ context: TurnContextEnvelope) -> Bool {
-    containsAny(
-      ["next project", "move on", "next one", "this is current", "feels current", "looks current"],
-      in: context.utterance.lowercased()
+    let lowercased = context.utterance.lowercased()
+    if containsAny(
+      [
+        "don't move on", "dont move on", "do not move on", "don't advance", "dont advance",
+        "not yet", "not done", "not finished", "stay here", "stay on this",
+        "next one is wrong", "next one's wrong"
+      ],
+      in: lowercased
+    ) {
+      return false
+    }
+    return containsAny(
+      [
+        "next project", "move on", "next one", "this is current", "feels current", "looks current",
+        "what's next", "whats next", "what is next", "keep going", "onto the next", "on to the next",
+        "that's everything", "thats everything", "that is everything", "nothing else here",
+        "nothing more here", "finished here", "done here", "go on", "carry on"
+      ],
+      in: lowercased
     )
   }
 
@@ -1195,16 +1214,27 @@ public actor ReviewEngine {
 
   private func operationClosesCurrentFocus(_ operation: StagedOperation) -> Bool {
     let focus = ReferenceResolver.makeFocusContext(for: session.currentFocus)
-    if let projectRef = focus.project?.ref,
-       operation.targetRef == projectRef {
+    if let project = focus.project,
+       Self.stagedOperationTargets(operation, ref: project.ref, id: project.id) {
       return isProjectClosingConfirmation(operation)
     }
     if session.currentFocus.kind == .inboxItem,
-       let taskRef = focus.tasks.first?.ref,
-       operation.targetRef == taskRef {
+       let task = focus.tasks.first,
+       Self.stagedOperationTargets(operation, ref: task.ref, id: task.id) {
       return isInboxClosingOperation(operation)
     }
     return false
+  }
+
+  /// Matches a staged operation to a focus object by stable targetID when both sides have one,
+  /// falling back to the turn-scoped ref. Refs like "T1"/"P1" are REUSED as focus advances, so
+  /// ref-only matching aliases a prior focus's staged ops onto the current one (the same bug
+  /// terminalConflictSharesTarget fixes for terminal conflicts).
+  private static func stagedOperationTargets(_ operation: StagedOperation, ref: String, id: String?) -> Bool {
+    if let id, !id.isEmpty, let operationID = operation.targetID, !operationID.isEmpty {
+      return operationID == id
+    }
+    return operation.targetRef == ref
   }
 
   private func isInboxClosingOperation(_ operation: StagedOperation) -> Bool {
@@ -3468,7 +3498,8 @@ public actor ReviewEngine {
       let projectRef = context.focus.project?.ref,
       let currentTaskRef = context.focus.tasks.first?.ref,
       session.stagedOperations.contains(where: {
-        $0.isActive && $0.kind == .markTaskDone && $0.targetRef == currentTaskRef
+        $0.isActive && $0.kind == .markTaskDone
+          && Self.stagedOperationTargets($0, ref: currentTaskRef, id: context.focus.tasks.first?.id)
       }),
       !containsAny(["not ", "dont ", "do not ", "is complete", "is done", "done"], in: normalized),
       let title = cleanedCompoundProjectWalkNextAction(context.utterance)
@@ -6176,8 +6207,16 @@ public actor ReviewEngine {
     guard context.stage == .projectWalk, context.focus.project != nil else {
       return false
     }
-    return operations.contains { operation in
-      operation == .markProjectReviewed || operation == .moveToSomeday
+    if operations.contains(.markProjectReviewed) {
+      return true
+    }
+    // A Someday move is only a review verdict when it moves the focused PROJECT. A task-level
+    // moveToSomeday is a tweak to the project's contents and must not auto-stamp the review.
+    guard operations.contains(.moveToSomeday) else {
+      return false
+    }
+    return session.stagedOperations.contains { operation in
+      operation.isActive && isProjectSomedayMoveClosingCurrentFocus(operation)
     }
   }
 

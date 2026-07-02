@@ -1899,6 +1899,137 @@ final class ReviewEngineTests: XCTestCase {
     XCTAssertNotNil(output.snapshot.stagedOperations.first { $0.ref == "S1" && $0.status == .done })
   }
 
+  func testGuardrailClampsAdvanceDespitePriorProjectCloseOnReusedRef() async throws {
+    // The stay-guardrail exemption "staged ops close the current focus" must disambiguate by
+    // stable targetID, like the terminal-conflict guard. An earlier project's staged close
+    // (targetRef "P1", reused by the current focus) must not exempt an over-eager model
+    // .advance on the CURRENT project.
+    let session = ReviewSession(
+      stage: .projectWalk,
+      focusIndex: 1,
+      focusObjects: [
+        .project(ProjectSnapshot(id: "p_a", name: "Project A", remainingTaskCount: 0)),
+        .project(
+          ProjectSnapshot(
+            id: "p_b",
+            name: "Project B",
+            remainingTaskCount: 1,
+            tasks: [TaskSnapshot(id: "t_b1", name: "Do the B thing")]
+          )
+        )
+      ],
+      stagedOperations: [
+        StagedOperation(
+          ref: "S1",
+          kind: .setProjectStatus,
+          targetRef: "P1",
+          targetID: "p_a",
+          targetKind: .project,
+          status: .done,
+          summary: "Done",
+          needsConfirmation: false,
+          state: .staged
+        )
+      ]
+    )
+    let store = InMemorySessionStore(session: session)
+    let brain = FakeLLMBrain { _ in
+      SubmitTurnResult(
+        operations: [
+          OperationProposal(op: .createNextAction, targetRef: "P1", title: "Call the vendor about pricing", confidence: 0.97)
+        ],
+        flowSignal: .advance,
+        spokenReply: "Added that. Moving on.",
+        clarifyingQuestion: nil
+      )
+    }
+    let engine = ReviewEngine(session: session, brain: brain, store: store)
+
+    let output = try await engine.submitText("add a task to call the vendor about pricing", asrConfidence: 1)
+
+    XCTAssertNotEqual(output.flowSignal, .advance, "Project A's staged Done must not exempt an advance on Project B")
+    XCTAssertFalse(output.operations.contains(.markProjectReviewed))
+    XCTAssertEqual(output.snapshot.focus.project?.name, "Project B")
+  }
+
+  func testCompoundAdvancePhrasingExemptsGuardrail() async throws {
+    // The immediacy rule: staging work AND asking to move on in the same breath must advance in
+    // one turn. "keep going" / "what's next" style phrasings count as explicit advance requests.
+    let session = ReviewSession(
+      stage: .projectWalk,
+      focusObjects: [
+        .project(
+          ProjectSnapshot(
+            id: "p_b",
+            name: "Project B",
+            remainingTaskCount: 1,
+            tasks: [TaskSnapshot(id: "t_b1", name: "Do the B thing")]
+          )
+        ),
+        .project(ProjectSnapshot(id: "p_c", name: "Project C", remainingTaskCount: 0))
+      ]
+    )
+    let store = InMemorySessionStore(session: session)
+    let brain = FakeLLMBrain { _ in
+      SubmitTurnResult(
+        operations: [
+          OperationProposal(op: .createNextAction, targetRef: "P1", title: "Email the vendor", confidence: 0.97)
+        ],
+        flowSignal: .advance,
+        spokenReply: "Staged. Next up.",
+        clarifyingQuestion: nil
+      )
+    }
+    let engine = ReviewEngine(session: session, brain: brain, store: store, deterministicPolicyMode: .disabled)
+
+    let output = try await engine.submitText("stage an email to the vendor, then keep going", asrConfidence: 1)
+
+    XCTAssertEqual(output.flowSignal, .advance, "An explicit compound advance request must not be clamped")
+  }
+
+  func testTaskSomedayMoveDoesNotAutoAdvanceProjectReview() async throws {
+    // A task-level Someday move is a tweak to the project's contents, not a review verdict.
+    // It must not satisfy the review-decision auto-advance and stamp markProjectReviewed.
+    // Deterministic policy is disabled here to exercise the MODEL path: the deterministic
+    // Someday guard has its own interpretation (it re-targets ambiguous phrasing at the
+    // project, which then advances legitimately as a project-level review decision).
+    let session = ReviewSession(
+      stage: .projectWalk,
+      focusObjects: [
+        .project(
+          ProjectSnapshot(
+            id: "p_b",
+            name: "Project B",
+            remainingTaskCount: 2,
+            tasks: [
+              TaskSnapshot(id: "t_b1", name: "Do the B thing"),
+              TaskSnapshot(id: "t_b2", name: "Ship the B thing")
+            ]
+          )
+        ),
+        .project(ProjectSnapshot(id: "p_c", name: "Project C", remainingTaskCount: 0))
+      ]
+    )
+    let store = InMemorySessionStore(session: session)
+    let brain = FakeLLMBrain { _ in
+      SubmitTurnResult(
+        operations: [
+          OperationProposal(op: .moveToSomeday, targetRef: "T1", confidence: 0.95)
+        ],
+        flowSignal: .stay,
+        spokenReply: "Moved that action to Someday.",
+        clarifyingQuestion: nil
+      )
+    }
+    let engine = ReviewEngine(session: session, brain: brain, store: store, deterministicPolicyMode: .disabled)
+
+    let output = try await engine.submitText("move that first action to someday", asrConfidence: 1)
+
+    XCTAssertNotEqual(output.flowSignal, .advance, "Task-level Someday must not force-advance the project")
+    XCTAssertFalse(output.operations.contains(.markProjectReviewed))
+    XCTAssertEqual(output.snapshot.focus.project?.name, "Project B")
+  }
+
   func testMoveOnFromInboxAdvancesWithoutReviewMarkOrBrainCall() async throws {
     let inboxTask = TaskSnapshot(id: "inbox_1", name: "Clarify hotel receipt")
     let session = ReviewSession(stage: .projectWalk, focusObjects: [.inboxItem(inboxTask)])
