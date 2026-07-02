@@ -1794,6 +1794,111 @@ final class ReviewEngineTests: XCTestCase {
     )
   }
 
+  func testAffirmingCurrentProjectStagesReviewMarkAndAdvancesWithoutBrainCall() async throws {
+    // A bare affirmation that the current project/next action is fine ("the next action is
+    // accurate here") should behave like an explicit "move on": stage the review mark and advance,
+    // with no superfluous "Should I mark this reviewed and move on?" confirmation turn.
+    let session = ReviewSession.previewStageA()
+    let store = InMemorySessionStore(session: session)
+    let brain = FakeLLMBrain { _ in
+      throw TestError.unexpectedBrainCall
+    }
+    let engine = ReviewEngine(session: session, brain: brain, store: store)
+
+    let output = try await engine.submitText("The next action is accurate here.", asrConfidence: 1)
+
+    XCTAssertEqual(output.snapshot.focus.project?.name, "Turf Review native queue and Pencil annotations")
+    XCTAssertEqual(output.operations, [.markProjectReviewed])
+    XCTAssertEqual(output.snapshot.stagedOperations.last?.kind, .markProjectReviewed)
+    XCTAssertEqual(output.snapshot.stagedOperations.last?.targetName, "Pith installed-app trust repair")
+    XCTAssertEqual(output.flowSignal, .advance)
+    XCTAssertFalse(output.spokenReply.lowercased().contains("should i"))
+    XCTAssertEqual(
+      output.spokenReply,
+      "Review mark is staged. Turf Review native queue and Pencil annotations is next. Keep, update, complete, or drop the current action?"
+    )
+  }
+
+  func testAffirmationDoesNotAutoAdvanceWhileClarifying() async throws {
+    // When the coach is mid-clarification (a real open question), an affirmation must still flow to
+    // the model to interpret which branch it answers — it must NOT auto-stage a review mark.
+    var session = ReviewSession.previewStageA()
+    session.subStep = .clarifying
+    let store = InMemorySessionStore(session: session)
+    let brain = FakeLLMBrain { _ in
+      SubmitTurnResult(
+        operations: [],
+        flowSignal: .clarify,
+        spokenReply: "Which part should I keep?",
+        clarifyingQuestion: "Which part should I keep?"
+      )
+    }
+    let engine = ReviewEngine(session: session, brain: brain, store: store)
+
+    let output = try await engine.submitText("looks good", asrConfidence: 1)
+
+    XCTAssertFalse(output.operations.contains(.markProjectReviewed))
+    XCTAssertNotEqual(output.flowSignal, .advance)
+    XCTAssertTrue(output.spokenReply.contains("Which part should I keep?"))
+  }
+
+  func testDropProjectNotBlockedByPriorProjectStatusOnReusedRef() async throws {
+    // Regression: the focus ref "P1" is reused for whatever project is current as the walk advances.
+    // A staged status change on an earlier project (Project A, closed Done) must not alias onto the
+    // current project (Project B) and block dropping it. The terminal-conflict guard disambiguates
+    // by stable targetID.
+    let session = ReviewSession(
+      stage: .projectWalk,
+      focusIndex: 1,
+      focusObjects: [
+        .project(ProjectSnapshot(id: "p_a", name: "Project A", remainingTaskCount: 0)),
+        .project(
+          ProjectSnapshot(
+            id: "p_b",
+            name: "Project B",
+            remainingTaskCount: 1,
+            tasks: [TaskSnapshot(id: "t_b1", name: "Do the B thing")]
+          )
+        )
+      ],
+      stagedOperations: [
+        StagedOperation(
+          ref: "S1",
+          kind: .setProjectStatus,
+          targetRef: "P1",
+          targetID: "p_a",
+          targetKind: .project,
+          status: .done,
+          summary: "Done",
+          needsConfirmation: false,
+          state: .staged
+        )
+      ]
+    )
+    let store = InMemorySessionStore(session: session)
+    let brain = FakeLLMBrain { _ in
+      SubmitTurnResult(
+        operations: [
+          OperationProposal(op: .setProjectStatus, targetRef: "P1", status: .dropped, confidence: 0.98)
+        ],
+        flowSignal: .stay,
+        spokenReply: "Dropping this project.",
+        clarifyingQuestion: nil
+      )
+    }
+    let engine = ReviewEngine(session: session, brain: brain, store: store)
+
+    let output = try await engine.submitText("drop this project", asrConfidence: 1)
+
+    XCTAssertFalse(output.spokenReply.contains("already has a staged status change"))
+    let droppedB = output.snapshot.stagedOperations.first {
+      $0.kind == .setProjectStatus && $0.status == .dropped && $0.targetID == "p_b"
+    }
+    XCTAssertNotNil(droppedB, "Drop on Project B should stage, not be blocked by Project A's staged Done")
+    // Project A's earlier Done is untouched.
+    XCTAssertNotNil(output.snapshot.stagedOperations.first { $0.ref == "S1" && $0.status == .done })
+  }
+
   func testMoveOnFromInboxAdvancesWithoutReviewMarkOrBrainCall() async throws {
     let inboxTask = TaskSnapshot(id: "inbox_1", name: "Clarify hotel receipt")
     let session = ReviewSession(stage: .projectWalk, focusObjects: [.inboxItem(inboxTask)])

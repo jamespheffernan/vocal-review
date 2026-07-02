@@ -417,6 +417,31 @@ public actor ReviewEngine {
         )
         flowSignal = .stay
       }
+      // Project-walk guardrail (symmetric to the inbox `incompleteInboxProject` stay above).
+      // A live model can over-eagerly return `.advance` after merely staging work on the
+      // current project — completing one task or adding a follow-up action. Honoring that
+      // advance then auto-stamps `markProjectReviewed` (appendReviewMarkForProjectAdvance),
+      // which the goldens forbid until the project review is actually finished. Only honor an
+      // advance out of a project focus when the staged work truly closes the focus, when it is
+      // a genuine review/Someday decision, or when the user just navigated with no new
+      // operations (e.g. "move on" — applied.operations empty). Otherwise stay on the project.
+      if flowSignal == .advance,
+         context.stage == .projectWalk,
+         context.focus.project != nil,
+         !applied.operations.isEmpty,
+         !stagedOperationsCloseCurrentFocus(),
+         !shouldAutoAdvanceReviewDecision(applied.operations, context: context),
+         !utteranceRequestsFocusAdvance(context) {
+        appendEvent(
+          "flow.forcedStay",
+          metadata: [
+            "reason": "projectFocusNotClosed",
+            "acceptedRefs": applied.refs.joined(separator: ","),
+            "acceptedOperations": applied.operations.map(\.rawValue).joined(separator: ",")
+          ]
+        )
+        flowSignal = .stay
+      }
       if deterministicPolicyMode == .enabled,
          appendReviewMarkForProjectAdvance(flowSignal: flowSignal, context: context, applied: &applied) {
         resultOperations.append(.markProjectReviewed)
@@ -586,10 +611,21 @@ public actor ReviewEngine {
     if containsAny(["go back", "previous project", "last project"], in: lowercased) {
       return .goBack
     }
-    if containsAny(["next project", "move on", "next one", "this is current", "feels current", "looks current"], in: lowercased) {
+    if utteranceRequestsFocusAdvance(context) {
       return .advance
     }
     return .stay
+  }
+
+  /// Whether the user's words explicitly ask to move past the current focus. Used both as a
+  /// flow fallback and as the exemption for the project-walk stay guardrail, so an explicit
+  /// "...and move on" still advances while an over-eager model `.advance` on a plain task
+  /// completion is clamped to stay.
+  private func utteranceRequestsFocusAdvance(_ context: TurnContextEnvelope) -> Bool {
+    containsAny(
+      ["next project", "move on", "next one", "this is current", "feels current", "looks current"],
+      in: context.utterance.lowercased()
+    )
   }
 
   private func handlePendingConfirmation(_ utterance: String, asrConfidence: Double) async throws -> EngineOutput? {
@@ -3175,7 +3211,96 @@ public actor ReviewEngine {
       )
     }
 
+    if let match = deterministicReviewAffirmationMatch(context: context, normalized: normalized) {
+      return match
+    }
+
     return nil
+  }
+
+  /// A bare affirmation of the current project during `awaitingDecision` ("looks good", "that's
+  /// right", "the next action is accurate") means "this is fine, move on". Treat it exactly like an
+  /// explicit "move on": stage the review mark and advance, with no superfluous "shall I mark it
+  /// reviewed?" confirmation turn. This is the lowest-priority preflight match, so any more specific
+  /// matcher (a suggestion accept, a route, an edit) wins first. It is gated to `awaitingDecision`
+  /// with no pending confirmation, so an affirmation answering a clarifying or drafting question
+  /// still flows to the model to interpret.
+  private func deterministicReviewAffirmationMatch(
+    context: TurnContextEnvelope,
+    normalized: String
+  ) -> DeterministicPreflightMatch? {
+    guard
+      context.stage == .projectWalk,
+      session.subStep == .awaitingDecision,
+      let projectRef = context.focus.project?.ref,
+      !session.stagedOperations.contains(where: { $0.state == .pendingConfirmation }),
+      projectWalkReviewAffirmation(normalized)
+    else {
+      return nil
+    }
+    return DeterministicPreflightMatch(
+      reason: "affirmAdvanceReviewMark",
+      operations: [
+        OperationProposal(op: .markProjectReviewed, targetRef: projectRef, confidence: 1)
+      ],
+      reply: "Review mark is staged.",
+      flowSignal: .advance,
+      eventMetadata: ["reason": "affirmAdvanceReviewMark", "targetRef": projectRef]
+    )
+  }
+
+  /// Whether a bare utterance simply affirms the current project/next action is fine as-is. Mirrors
+  /// the commit-gate approval vocabulary and reuses its decline/correction guards so negations and
+  /// edit requests ("no", "not yet", "actually change it", "drop it") never count as an affirmation.
+  private func projectWalkReviewAffirmation(_ normalized: String) -> Bool {
+    let direct = confirmationTextByRemovingLeadingFillers(normalized)
+    guard !direct.isEmpty else { return false }
+
+    let declinePrefixes = ["no", "nope", "nah", "not yet", "not ready", "wait", "hold on", "stop", "dont", "do not"]
+    if declinePrefixes.contains(where: { direct == $0 || direct.hasPrefix("\($0) ") }) {
+      return false
+    }
+    let words = Set(direct.split(separator: " ").map(String.init))
+    let negations: Set<String> = [
+      "no", "not", "nope", "nah", "never",
+      "isnt", "arent", "wasnt", "dont", "didnt", "cant", "wont", "shouldnt", "hasnt", "havent"
+    ]
+    if !words.isDisjoint(with: negations) {
+      return false
+    }
+    // Any hint of an edit / status / route directive should reach the model, not auto-advance.
+    let directiveWords: Set<String> = [
+      "undo", "retract", "scratch", "change", "instead", "actually", "remove", "delete", "drop",
+      "add", "rename", "set", "make", "complete", "completed", "done", "someday", "maybe",
+      "reference", "trash", "update", "title", "due", "today", "tomorrow", "tag", "flag",
+      "waiting", "move"
+    ]
+    if !words.isDisjoint(with: directiveWords) {
+      return false
+    }
+
+    let exactAffirmations: Set<String> = [
+      "yes", "yes please", "yep", "yeah", "yup", "sure", "ok", "okay",
+      "good", "fine", "great", "perfect", "right", "correct", "accurate",
+      "keep it", "keep that", "keep it as is", "leave it", "leave it as is", "leave it as it is",
+      "that works", "sounds good", "sounds right", "looks good", "all good",
+      "thats right", "thats correct", "thats accurate", "thats fine", "thats good",
+      "that is right", "that is correct", "that is accurate", "that is fine",
+      "looks right", "looks accurate", "looks fine", "no changes", "nothing to change"
+    ]
+    if exactAffirmations.contains(direct) {
+      return true
+    }
+    return containsAny(
+      [
+        "looks good", "all good", "looks right", "looks accurate", "looks fine",
+        "is accurate", "is correct", "is right", "is fine", "is good",
+        "next action is accurate", "next action is right", "next action is correct",
+        "keep it as is", "leave it as is", "leave it as it is",
+        "thats accurate", "thats right", "thats correct", "thats fine", "thats good"
+      ],
+      in: direct
+    )
   }
 
   private func deterministicBareAdvanceMatch(
@@ -4638,6 +4763,7 @@ public actor ReviewEngine {
     guard let targetRef else {
       return nil
     }
+    let proposalTargetID = context.externalID(for: targetRef)
     let targetIsTask = context.targetKind(for: targetRef) == .task
       || session.stagedOperations.contains { operation in
         operation.isActive
@@ -4654,7 +4780,7 @@ public actor ReviewEngine {
     guard targetIsTask || targetIsProject else { return nil }
 
     if targetIsProject,
-       let conflict = terminalProjectConflict(for: proposal, targetRef: targetRef) {
+       let conflict = terminalProjectConflict(for: proposal, targetRef: targetRef, targetID: proposalTargetID) {
       return conflict
     }
     guard targetIsTask else { return nil }
@@ -4697,7 +4823,6 @@ public actor ReviewEngine {
     default:
       return nil
     }
-    let proposalTargetID = context.externalID(for: targetRef)
     for conflictCandidate in conflicts {
       if let conflict = session.stagedOperations.first(where: { operation in
         operation.isActive
@@ -4728,7 +4853,8 @@ public actor ReviewEngine {
 
   private func terminalProjectConflict(
     for proposal: OperationProposal,
-    targetRef: String
+    targetRef: String,
+    targetID: String?
   ) -> TerminalTaskConflict? {
     let conflicts: [(matches: (StagedOperation) -> Bool, message: String)]
     switch proposal.op {
@@ -4764,8 +4890,8 @@ public actor ReviewEngine {
     for conflictCandidate in conflicts {
       if let conflict = session.stagedOperations.first(where: { operation in
         operation.isActive
-          && operation.targetRef == targetRef
           && operation.targetKind == .project
+          && Self.terminalConflictSharesTarget(operation, targetRef: targetRef, targetID: targetID)
           && conflictCandidate.matches(operation)
       }) {
         return TerminalTaskConflict(message: conflictCandidate.message, conflictingRef: conflict.ref)
