@@ -1,0 +1,119 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Invented names — a brand gallery</title>
+<style>
+:root{
+  --bg:#f1ece2; --paper:#f7f3ea; --ink:#211d17; --ink2:#6a6052; --faint:#a99e8b; --hair:#ddd3c2;
+  --brass:#9a6b2f; --line:#c9bca5;
+}
+body.dark{
+  --bg:#15130f; --paper:#1c1915; --ink:#f2ece0; --ink2:#b6ab98; --faint:#7d7363; --hair:#322c23;
+  --brass:#cda05a; --line:#3a3328;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100%;
+  font-family:ui-rounded,-apple-system,system-ui,sans-serif;}
+.serif{font-family:ui-serif,"New York","Hoefler Text",Georgia,serif;}
+.wrap{max-width:940px;margin:0 auto;padding:60px 36px 100px;}
+.kicker{font-size:11px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--brass);}
+h1{font-size:40px;font-weight:560;letter-spacing:-.6px;margin-top:12px;line-height:1.05;}
+.lede{font-size:15px;color:var(--ink2);margin-top:14px;max-width:600px;line-height:1.6;}
+.tog{margin-top:20px;display:flex;gap:8px;}
+.tog button{font:inherit;font-size:12px;font-weight:600;color:var(--ink2);background:var(--paper);
+  border:.5px solid var(--hair);border-radius:99px;padding:7px 15px;cursor:pointer;}
+.tog button.on{color:var(--brass);border-color:var(--brass);}
+
+.hero{margin-top:46px;background:var(--paper);border:.5px solid var(--hair);border-radius:20px;
+  padding:40px 42px;display:flex;gap:38px;align-items:center;box-shadow:0 24px 60px -40px rgba(40,30,10,.5);}
+.sq{width:128px;height:128px;border-radius:28px;flex:none;
+  background:linear-gradient(155deg,#3b362d,#211d17 70%,#14110c);
+  display:flex;align-items:center;justify-content:center;box-shadow:0 14px 30px -14px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08);}
+.hero .meat{flex:1;}
+.hero .word{font-size:74px;font-weight:560;letter-spacing:-1.5px;line-height:.95;}
+.hero .pron{font-size:13px;letter-spacing:2px;color:var(--brass);text-transform:uppercase;margin-top:10px;}
+.hero .mean{font-size:19px;font-style:italic;color:var(--ink);margin-top:16px;}
+.hero .pitch{font-size:14.5px;color:var(--ink2);margin-top:9px;line-height:1.55;max-width:430px;}
+.tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+  color:var(--brass);border:1px solid var(--line);border-radius:99px;padding:4px 11px;margin-bottom:4px;}
+
+.rule{display:flex;align-items:center;gap:14px;margin:54px 0 8px;}
+.rule .t{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--faint);}
+.rule .l{flex:1;height:1px;background:var(--hair);}
+
+.gal{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--hair);
+  border:.5px solid var(--hair);border-radius:18px;overflow:hidden;margin-top:22px;}
+.plate{background:var(--paper);padding:32px 30px 30px;min-height:200px;display:flex;flex-direction:column;}
+.plate .word{font-size:48px;font-weight:560;letter-spacing:-1px;line-height:1;}
+.plate .pron{font-size:11.5px;letter-spacing:2px;color:var(--brass);text-transform:uppercase;margin-top:9px;}
+.plate .mean{font-size:16px;font-style:italic;margin-top:14px;color:var(--ink);}
+.plate .pitch{font-size:13.5px;color:var(--ink2);margin-top:8px;line-height:1.5;}
+.plate .pend{font-size:11px;color:var(--faint);margin-top:auto;padding-top:12px;}
+
+.note{margin-top:30px;font-size:13.5px;line-height:1.65;color:var(--ink2);}
+.note b{color:var(--ink);} .note .h{color:var(--brass);font-weight:700;}
+.fade{opacity:0;transform:translateY(14px);animation:up .7s cubic-bezier(.2,.7,.2,1) forwards;}
+@keyframes up{to{opacity:1;transform:none;}}
+</style></head>
+<body>
+<div class="wrap">
+  <div class="fade" style="animation-delay:.02s">
+    <div class="kicker">Pith · coined marks</div>
+    <h1 class="serif">A name you can own,<br>built from what it means.</h1>
+    <div class="lede">Invented, so it's ownable by construction — but each is coined from the product's soul:
+      <i>true</i>, <i>voice</i>, <i>pause &amp; reflect</i>, <i>set your course</i>. Weighted hard for how it sits in the mouth.</div>
+    <div class="tog"><button id="bL" class="on">Paper</button><button id="bD">Dark</button></div>
+  </div>
+
+  <div class="hero fade" style="animation-delay:.12s">
+    <div class="sq"><svg width="72" height="72" viewBox="0 0 72 72">
+      <rect x="24" y="16" width="9" height="40" rx="4.5" fill="#f4efe4"/>
+      <rect x="39" y="16" width="9" height="40" rx="4.5" fill="#f4efe4"/>
+      <line x1="14" y1="62" x2="58" y2="62" stroke="#f4efe4" stroke-opacity=".4" stroke-width="3" stroke-linecap="round"/>
+    </svg></div>
+    <div class="meat">
+      <span class="tag">my lead</span>
+      <div class="word serif">Selah</div>
+      <div class="pron">say-luh · noun</div>
+      <div class="mean serif">a pause to reflect</div>
+      <div class="pitch">From the Psalms — a margin note meaning <i>stop here and weigh it.</i> That is the weekly
+        review in a single word, and almost no one has claimed it for software. The mark is the pause itself.</div>
+    </div>
+  </div>
+
+  <div class="rule"><span class="t">The gallery</span><span class="l"></span></div>
+  <div class="gal" id="gal"></div>
+
+  <div class="rule"><span class="t">Notes</span><span class="l"></span></div>
+  <div class="note fade" style="animation-delay:.1s">
+    <p><span class="h">Availability.</span> Clear on the <b>Mac App Store</b> (the store that matters for a native-mac
+    app) for Selah, Vela, Veris, Oda. Sova still to confirm. Apple's iOS search was rate-limiting me, so a final
+    iOS + formal trademark sweep is the pre-commit step — but as invented strings these are about as clean as it gets.</p>
+    <p style="margin-top:10px"><span class="h">Honourable mentions.</span> <b>Voce</b> (Italian <i>voice</i> — gorgeous,
+    but "VOH-chay vs vohs" is a pronunciation tax) and <b>Calla</b> (the lily — soft, but reads floral).</p>
+  </div>
+</div>
+
+<script>
+const NAMES=[
+ {w:"Vela", pron:"vay-luh · noun", mean:"sails — and a southern constellation",
+  pitch:"Set your course for the week. Calm, navigational, and lovely in the mouth."},
+ {w:"Veris", pron:"ver-iss · adj. root", mean:"of the true (Latin vērus)",
+  pitch:"Aimed straight at the soul: keeping the record true. Modern, clean, ownable."},
+ {w:"Oda", pron:"oh-dah · noun", mean:"an ode — a lyric meant to be spoken",
+  pitch:"Short, warm, round — the Plum mouthfeel — with a quiet nod to the voice."},
+ {w:"Sova", pron:"soh-vah · noun", mean:"owl — the still, perceptive watcher",
+  pitch:"A calm coach that listens in the quiet and catches what you'd miss.", pend:"availability: confirming"},
+];
+const gal=document.getElementById("gal");
+NAMES.forEach((n,i)=>{
+  const d=document.createElement("div"); d.className="plate fade"; d.style.animationDelay=(0.18+i*0.07)+"s";
+  d.innerHTML=`<div class="word serif">${n.w}</div><div class="pron">${n.pron}</div>
+    <div class="mean serif">${n.mean}</div><div class="pitch">${n.pitch}</div>
+    ${n.pend?`<div class="pend">${n.pend}</div>`:""}`;
+  gal.appendChild(d);
+});
+const bL=document.getElementById("bL"),bD=document.getElementById("bD");
+bL.onclick=()=>{document.body.classList.remove("dark");bL.classList.add("on");bD.classList.remove("on");};
+bD.onclick=()=>{document.body.classList.add("dark");bD.classList.add("on");bL.classList.remove("on");};
+</script>
+</body></html>

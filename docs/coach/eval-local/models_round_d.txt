@@ -1,0 +1,9 @@
+google/gemma-4-31b-it
+google/gemma-4-26b-a4b-it
+google/gemma-3-27b-it
+minimax/minimax-m2.1
+minimax/minimax-m2.5
+minimax/minimax-m3
+deepseek/deepseek-v4-flash
+deepseek/deepseek-v4-pro
+deepseek/deepseek-chat-v3.1

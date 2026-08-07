@@ -1,0 +1,118 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Pith — Atelier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500..800;1,500..600&family=Spectral:ital,wght@0,300..600;1,300..500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --paper:#f1e9d8; --ink:#211c15; --ink2:#574e40; --faint:#9a907c; --rule:#d7ccb4;
+  --ox:#7c2b22; --sepia:#876a44;
+  --disp:'Playfair Display',serif; --body:'Spectral',serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;background:#1a1712;}
+.stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#171410;}
+.canvas{width:1360px;height:860px;position:relative;border-radius:6px;overflow:hidden;transform-origin:center;
+  background:
+    radial-gradient(130% 100% at 50% 0%, #f6efe0, #efe6d3 60%, #e7dcc4),
+    var(--paper);
+  color:var(--ink);font-family:var(--body);box-shadow:0 50px 110px -30px rgba(0,0,0,.7);}
+.grain{position:absolute;inset:0;opacity:.32;mix-blend-mode:multiply;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+.vig{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 140px rgba(120,95,55,.18);}
+.frame{position:absolute;inset:0;display:flex;flex-direction:column;padding:34px 50px 30px;}
+
+/* masthead */
+.mast{display:flex;align-items:flex-end;justify-content:space-between;padding-bottom:12px;border-bottom:2.5px solid var(--ink);}
+.mast .name{font-family:var(--disp);font-weight:700;font-size:30px;letter-spacing:.5px;}
+.mast .name i{font-style:italic;font-weight:600;}
+.mast .issue{text-align:right;font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:var(--ink2);line-height:1.7;}
+.subrule{height:2px;background:var(--ink);margin-top:3px;opacity:.85;}
+
+.body{flex:1;display:grid;grid-template-columns:1.62fr 1px 1fr;gap:0 42px;margin-top:30px;min-height:0;}
+.vrule{background:var(--rule);}
+
+/* left article */
+.kicker{font-size:11px;letter-spacing:3.5px;text-transform:uppercase;color:var(--ox);font-weight:600;}
+.kicker em{color:var(--faint);font-style:normal;margin-left:14px;letter-spacing:2.5px;}
+.headline{font-family:var(--disp);font-weight:700;font-size:62px;line-height:1.0;letter-spacing:-.5px;margin-top:14px;}
+.headline i{font-style:italic;}
+.stand{font-size:17px;font-style:italic;color:var(--ink2);margin-top:16px;max-width:34ch;line-height:1.45;}
+.idx{margin-top:30px;}
+.idx .lbl{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--faint);padding-bottom:9px;border-bottom:1px solid var(--ink);display:inline-block;}
+.row{display:flex;align-items:baseline;gap:16px;padding:13px 0;border-bottom:1px solid var(--rule);}
+.row .n{font-family:var(--disp);font-size:15px;color:var(--ox);width:24px;}
+.row .t{font-size:19px;flex:1;}
+.row .tag{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--ox);}
+.row.cmpl .t{color:var(--faint);text-decoration:line-through;text-decoration-thickness:1px;}
+.pull{margin-top:26px;display:flex;gap:18px;}
+.pull .bar{width:3px;background:var(--ox);flex:none;}
+.pull .qq{font-family:var(--disp);font-style:italic;font-size:23px;line-height:1.3;color:var(--ink);}
+.pull .src{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--faint);margin-top:8px;display:block;}
+
+/* right column */
+.aside{display:flex;flex-direction:column;min-height:0;}
+.voice{text-align:center;padding:8px 0 22px;border-bottom:1px solid var(--rule);}
+.voice .sg{width:100%;height:70px;}
+.voice .lbl{font-size:11px;letter-spacing:4px;text-transform:uppercase;color:var(--ox);margin-top:12px;}
+.section{margin-top:22px;}
+.section .lbl{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--faint);padding-bottom:8px;border-bottom:1px solid var(--ink);}
+.entry{padding:13px 0;border-bottom:1px solid var(--rule);}
+.entry .k{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--ox);}
+.entry .v{font-family:var(--disp);font-size:18px;margin-top:6px;line-height:1.25;}
+.entry .v span{font-family:var(--body);font-size:14px;color:var(--ink2);}
+.dlg{margin-top:auto;padding-top:18px;}
+.dlg .l{font-size:15px;line-height:1.5;margin-top:7px;color:var(--ink2);}
+.dlg .l .w{font-style:italic;color:var(--ox);margin-right:6px;}
+.dlg .l.you .w{color:var(--ink);}
+
+/* footer field */
+.input{display:flex;align-items:center;gap:0;margin-top:26px;border-top:2px solid var(--ink);padding-top:16px;}
+.field{flex:1;font-size:16px;font-style:italic;color:var(--faint);}
+.actions{display:flex;align-items:center;gap:22px;}
+.lk{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--ink2);}
+.lk.send{color:var(--ox);font-weight:600;}
+.lk .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ox);margin-right:6px;vertical-align:middle;}
+</style></head>
+<body><div class="stage"><div class="canvas" id="c"><div class="grain"></div><div class="vig"></div>
+<div class="frame">
+  <div>
+    <div class="mast"><div class="name">Pith</div><div class="issue">The Weekly Review<br/>Get Current — One of Four</div></div>
+    <div class="subrule"></div>
+  </div>
+  <div class="body">
+    <div class="article">
+      <div class="kicker">Get Current<em>Awaiting decision</em></div>
+      <div class="headline">Kitchen <i>remodel</i></div>
+      <div class="stand">Active project, two actions remaining — and it has not moved in three weeks.</div>
+      <div class="idx"><span class="lbl">Remaining actions</span>
+        <div class="row"><span class="n">01</span><span class="t">Get quote from contractor</span></div>
+        <div class="row"><span class="n">02</span><span class="t">Pick tile</span><span class="tag">Flagged</span></div>
+        <div class="row cmpl"><span class="n">—</span><span class="t">Measure cabinet run</span><span class="tag" style="color:var(--sepia)">Done Jun 4</span></div>
+      </div>
+      <div class="pull"><div class="bar"></div><div><span class="qq">Needs a concrete next move before the weekend.</span><span class="src">Obsidian · Pulse Check, 2026-06-04</span></div></div>
+    </div>
+    <div class="vrule"></div>
+    <div class="aside">
+      <div class="voice">
+        <svg class="sg" viewBox="0 0 320 70" preserveAspectRatio="none">
+          <polyline fill="none" stroke="#7c2b22" stroke-width="1.6" stroke-linejoin="round"
+            points="0,35 18,35 30,35 40,18 52,52 64,28 74,44 86,8 98,60 110,33 122,35 150,35 168,35 180,22 192,48 204,30 216,40 228,14 240,56 252,32 264,35 320,35">
+            <animate attributeName="opacity" values="0.55;1;0.55" dur="1.8s" repeatCount="indefinite"/>
+          </polyline>
+        </svg>
+        <div class="lbl">Listening</div>
+      </div>
+      <div class="section"><span class="lbl">Staged changes</span>
+        <div class="entry"><div class="k">Next action</div><div class="v">“Call the contractor Monday” <span>→ Kitchen remodel</span></div></div>
+      </div>
+      <div class="dlg">
+        <div class="l"><span class="w">Coach.</span>Kitchen remodel's stalled — what's the next physical step?</div>
+        <div class="l you"><span class="w">You.</span>Call the contractor Monday.</div>
+      </div>
+    </div>
+  </div>
+  <div class="input"><div class="field">Speak, or write the next turn…</div><div class="actions"><span class="lk"><span class="dot"></span>Listen</span><span class="lk">Auto</span><span class="lk send">Submit →</span></div></div>
+</div></div></div>
+<script>function fit(){var c=document.getElementById('c');var k=Math.min(innerWidth/1360,innerHeight/860);c.style.transform='scale('+k+')';}addEventListener('resize',fit);addEventListener('load',fit);fit();</script>
+</body></html>

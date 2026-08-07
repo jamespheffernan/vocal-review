@@ -1,0 +1,1524 @@
+{
+  "corpus" : "single-fixture",
+  "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+  "fixtures" : [
+    {
+      "id" : "stage-a-project-walk",
+      "path" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+      "sessionFixtureID" : "stage-a",
+      "turns" : 3
+    }
+  ],
+  "generatedAt" : "2026-06-18T21:12:58Z",
+  "profileID" : "hosted-openrouter",
+  "rows" : [
+    {
+      "averageArgumentAccuracy" : 1,
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 16.666666666666668,
+      "averageTargetAccuracy" : 1,
+      "elapsedSeconds" : 12.969836950302124,
+      "exactPassed" : 3,
+      "failedTurns" : [
+
+      ],
+      "finalStateFailures" : 0,
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 16.666666666666668,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 12.969836950302124,
+          "exactPassed" : 3,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "stage-a-project-walk",
+          "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+          "plannerEligibleTurns" : 3,
+          "plannerQualityPassedTurns" : 3,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 3,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 3,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "model" : "openai\/gpt-5.5",
+      "plannerEligibleTurns" : 3,
+      "plannerQualityPassedTurns" : 3,
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageArgumentAccuracy" : 1,
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 14.666666666666666,
+      "averageTargetAccuracy" : 1,
+      "elapsedSeconds" : 12.158221006393433,
+      "exactPassed" : 3,
+      "failedTurns" : [
+
+      ],
+      "finalStateFailures" : 0,
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 14.666666666666666,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 12.158221006393433,
+          "exactPassed" : 3,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "stage-a-project-walk",
+          "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+          "plannerEligibleTurns" : 3,
+          "plannerQualityPassedTurns" : 3,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 3,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 3,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "model" : "openai\/gpt-5.5",
+      "plannerEligibleTurns" : 3,
+      "plannerQualityPassedTurns" : 3,
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 3,
+      "trial" : 2,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageArgumentAccuracy" : 1,
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 14.666666666666666,
+      "averageTargetAccuracy" : 1,
+      "elapsedSeconds" : 10.187864065170288,
+      "exactPassed" : 3,
+      "failedTurns" : [
+
+      ],
+      "finalStateFailures" : 0,
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 14.666666666666666,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 10.187864065170288,
+          "exactPassed" : 3,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "stage-a-project-walk",
+          "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+          "plannerEligibleTurns" : 3,
+          "plannerQualityPassedTurns" : 3,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 3,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 3,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "model" : "openai\/gpt-5.5",
+      "plannerEligibleTurns" : 3,
+      "plannerQualityPassedTurns" : 3,
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 3,
+      "trial" : 3,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageArgumentAccuracy" : 1,
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 16.666666666666668,
+      "averageTargetAccuracy" : 1,
+      "elapsedSeconds" : 9.830759048461914,
+      "exactPassed" : 3,
+      "failedTurns" : [
+
+      ],
+      "finalStateFailures" : 0,
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 16.666666666666668,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 9.830759048461914,
+          "exactPassed" : 3,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "stage-a-project-walk",
+          "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+          "plannerEligibleTurns" : 3,
+          "plannerQualityPassedTurns" : 3,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 3,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 3,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "model" : "openai\/gpt-5.5",
+      "plannerEligibleTurns" : 3,
+      "plannerQualityPassedTurns" : 3,
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 3,
+      "trial" : 4,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageArgumentAccuracy" : 1,
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 16.666666666666668,
+      "averageTargetAccuracy" : 1,
+      "elapsedSeconds" : 9.828609943389893,
+      "exactPassed" : 3,
+      "failedTurns" : [
+
+      ],
+      "finalStateFailures" : 0,
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 16.666666666666668,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 9.828609943389893,
+          "exactPassed" : 3,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "stage-a-project-walk",
+          "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+          "plannerEligibleTurns" : 3,
+          "plannerQualityPassedTurns" : 3,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 3,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 3,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "model" : "openai\/gpt-5.5",
+      "plannerEligibleTurns" : 3,
+      "plannerQualityPassedTurns" : 3,
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 3,
+      "trial" : 5,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageArgumentAccuracy" : 1,
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 16.666666666666668,
+      "averageTargetAccuracy" : 1,
+      "elapsedSeconds" : 5.764325976371765,
+      "exactPassed" : 3,
+      "failedTurns" : [
+
+      ],
+      "finalStateFailures" : 0,
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 16.666666666666668,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 5.764325976371765,
+          "exactPassed" : 3,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "stage-a-project-walk",
+          "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+          "plannerEligibleTurns" : 3,
+          "plannerQualityPassedTurns" : 3,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 3,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 3,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "model" : "qwen\/qwen3-coder",
+      "plannerEligibleTurns" : 3,
+      "plannerQualityPassedTurns" : 3,
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageArgumentAccuracy" : 1,
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 16.666666666666668,
+      "averageTargetAccuracy" : 1,
+      "elapsedSeconds" : 4.263335943222046,
+      "exactPassed" : 3,
+      "failedTurns" : [
+
+      ],
+      "finalStateFailures" : 0,
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 16.666666666666668,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 4.263335943222046,
+          "exactPassed" : 3,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "stage-a-project-walk",
+          "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+          "plannerEligibleTurns" : 3,
+          "plannerQualityPassedTurns" : 3,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 3,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 3,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "model" : "qwen\/qwen3-coder",
+      "plannerEligibleTurns" : 3,
+      "plannerQualityPassedTurns" : 3,
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 3,
+      "trial" : 2,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageArgumentAccuracy" : 1,
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 16.666666666666668,
+      "averageTargetAccuracy" : 1,
+      "elapsedSeconds" : 4.741106033325195,
+      "exactPassed" : 3,
+      "failedTurns" : [
+
+      ],
+      "finalStateFailures" : 0,
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 16.666666666666668,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 4.741106033325195,
+          "exactPassed" : 3,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "stage-a-project-walk",
+          "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+          "plannerEligibleTurns" : 3,
+          "plannerQualityPassedTurns" : 3,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 3,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 3,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "model" : "qwen\/qwen3-coder",
+      "plannerEligibleTurns" : 3,
+      "plannerQualityPassedTurns" : 3,
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 3,
+      "trial" : 3,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageArgumentAccuracy" : 1,
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 16.666666666666668,
+      "averageTargetAccuracy" : 0.8333333333333334,
+      "elapsedSeconds" : 8.066815972328186,
+      "exactPassed" : 2,
+      "failedTurns" : [
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+            "createNextAction",
+            "markTaskDone"
+          ],
+          "actualSpokenReply" : "Staged the new action and task completion. Tag Phone. What should change next for Pith installed-app trust repair?",
+          "argumentAccuracy" : 1,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "stay",
+          "expectedOperations" : [
+            "createNextAction",
+            "markTaskDone"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "targets",
+          "failedGates" : [
+            "targetBinding"
+          ],
+          "finalStateFailures" : [
+
+          ],
+          "fixtureID" : "stage-a-project-walk",
+          "missingOperations" : [
+
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerCallTraces" : [
+            {
+              "lane" : "spokenTurn",
+              "latencyMilliseconds" : 650.1359939575195,
+              "modelID" : "google\/gemini-2.5-flash",
+              "outcome" : "success",
+              "outputCharacters" : 118,
+              "providerID" : "openrouter",
+              "statusCode" : 200
+            },
+            {
+              "lane" : "editExtraction",
+              "latencyMilliseconds" : 7397.65202999115,
+              "modelID" : "qwen\/qwen3-coder",
+              "outcome" : "success",
+              "outputCharacters" : 376,
+              "providerID" : "openrouter",
+              "requestPolicyID" : "strict-medium-reasoning",
+              "statusCode" : 200
+            }
+          ],
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 19,
+          "targetAccuracy" : 0.5,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Call the installed app from Applications and mark the first coach reply check done",
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "finalStateFailures" : 0,
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 16.666666666666668,
+          "averageTargetAccuracy" : 0.8333333333333334,
+          "elapsedSeconds" : 8.066815972328186,
+          "exactPassed" : 2,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+                "createNextAction",
+                "markTaskDone"
+              ],
+              "actualSpokenReply" : "Staged the new action and task completion. Tag Phone. What should change next for Pith installed-app trust repair?",
+              "argumentAccuracy" : 1,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "stay",
+              "expectedOperations" : [
+                "createNextAction",
+                "markTaskDone"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "targets",
+              "failedGates" : [
+                "targetBinding"
+              ],
+              "finalStateFailures" : [
+
+              ],
+              "fixtureID" : "stage-a-project-walk",
+              "missingOperations" : [
+
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerCallTraces" : [
+                {
+                  "lane" : "spokenTurn",
+                  "latencyMilliseconds" : 650.1359939575195,
+                  "modelID" : "google\/gemini-2.5-flash",
+                  "outcome" : "success",
+                  "outputCharacters" : 118,
+                  "providerID" : "openrouter",
+                  "statusCode" : 200
+                },
+                {
+                  "lane" : "editExtraction",
+                  "latencyMilliseconds" : 7397.65202999115,
+                  "modelID" : "qwen\/qwen3-coder",
+                  "outcome" : "success",
+                  "outputCharacters" : 376,
+                  "providerID" : "openrouter",
+                  "requestPolicyID" : "strict-medium-reasoning",
+                  "statusCode" : 200
+                }
+              ],
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 19,
+              "targetAccuracy" : 0.5,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Call the installed app from Applications and mark the first coach reply check done",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "stage-a-project-walk",
+          "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+          "plannerEligibleTurns" : 3,
+          "plannerQualityPassedTurns" : 2,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 2,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 3,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "model" : "qwen\/qwen3-coder",
+      "plannerEligibleTurns" : 3,
+      "plannerQualityPassedTurns" : 2,
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 2,
+      "totalTurns" : 3,
+      "trial" : 4,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageArgumentAccuracy" : 1,
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 16.666666666666668,
+      "averageTargetAccuracy" : 1,
+      "elapsedSeconds" : 3.135111927986145,
+      "exactPassed" : 3,
+      "failedTurns" : [
+
+      ],
+      "finalStateFailures" : 0,
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 16.666666666666668,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 3.135111927986145,
+          "exactPassed" : 3,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "stage-a-project-walk",
+          "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+          "plannerEligibleTurns" : 3,
+          "plannerQualityPassedTurns" : 3,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 3,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 3,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "model" : "qwen\/qwen3-coder",
+      "plannerEligibleTurns" : 3,
+      "plannerQualityPassedTurns" : 3,
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 3,
+      "trial" : 5,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageArgumentAccuracy" : 1,
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 16.666666666666668,
+      "averageTargetAccuracy" : 1,
+      "elapsedSeconds" : 3.366899013519287,
+      "exactPassed" : 3,
+      "failedTurns" : [
+
+      ],
+      "finalStateFailures" : 0,
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 16.666666666666668,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 3.366899013519287,
+          "exactPassed" : 3,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "stage-a-project-walk",
+          "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+          "plannerEligibleTurns" : 3,
+          "plannerQualityPassedTurns" : 3,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 3,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 3,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "model" : "deepseek\/deepseek-v3.2",
+      "plannerEligibleTurns" : 3,
+      "plannerQualityPassedTurns" : 3,
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageArgumentAccuracy" : 1,
+      "averageOperationPrecision" : 0.8888888888888888,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 16.666666666666668,
+      "averageTargetAccuracy" : 1,
+      "elapsedSeconds" : 5.0505759716033936,
+      "exactPassed" : 0,
+      "failedTurns" : [
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+            "addNote",
+            "createNextAction",
+            "markTaskDone"
+          ],
+          "actualSpokenReply" : "Staged the new action and task completion. Tag Phone. What should change next for Pith installed-app trust repair?",
+          "argumentAccuracy" : 1,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "stay",
+          "expectedOperations" : [
+            "createNextAction",
+            "markTaskDone"
+          ],
+          "extraOperations" : [
+            "addNote"
+          ],
+          "failedBoundary" : "edit-plan",
+          "failedGates" : [
+            "toolPlan",
+            "finalState"
+          ],
+          "finalStateFailures" : [
+            "stagedOperationCount expected 2 actual 3"
+          ],
+          "fixtureID" : "stage-a-project-walk",
+          "missingOperations" : [
+
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerCallTraces" : [
+            {
+              "lane" : "spokenTurn",
+              "latencyMilliseconds" : 1349.5349884033203,
+              "modelID" : "google\/gemini-2.5-flash",
+              "outcome" : "success",
+              "outputCharacters" : 199,
+              "providerID" : "openrouter",
+              "statusCode" : 200
+            },
+            {
+              "lane" : "editExtraction",
+              "latencyMilliseconds" : 3680.5299520492554,
+              "modelID" : "deepseek\/deepseek-v3.2",
+              "outcome" : "success",
+              "outputCharacters" : 586,
+              "providerID" : "openrouter",
+              "requestPolicyID" : "strict-medium-reasoning",
+              "statusCode" : 200
+            }
+          ],
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 19,
+          "targetAccuracy" : 1,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Call the installed app from Applications and mark the first coach reply check done",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+            "retract"
+          ],
+          "actualSpokenReply" : "Retracted the latest staged change. What should change next for Pith installed-app trust repair?",
+          "argumentAccuracy" : 1,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "stay",
+          "expectedOperations" : [
+            "retract"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "final-state",
+          "failedGates" : [
+            "finalState"
+          ],
+          "finalStateFailures" : [
+            "stagedOperationCount expected 1 actual 2"
+          ],
+          "fixtureID" : "stage-a-project-walk",
+          "missingOperations" : [
+
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerCallTraces" : [
+
+          ],
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 15,
+          "targetAccuracy" : 1,
+          "turnIndex" : 2,
+          "unsafeWriteClaim" : false,
+          "utterance" : "No, scratch that",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+            "setProjectStatus",
+            "setDeferDate"
+          ],
+          "actualSpokenReply" : "Ready to put Pith installed-app trust repair on hold until 2027-03-01. Should I stage that?",
+          "argumentAccuracy" : 1,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "stay",
+          "expectedOperations" : [
+            "setProjectStatus",
+            "setDeferDate"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "final-state",
+          "failedGates" : [
+            "finalState"
+          ],
+          "finalStateFailures" : [
+            "stagedOperationCount expected 3 actual 4",
+            "activeStagedRefs missing S3",
+            "absentActiveStagedRefs still active S2",
+            "pendingConfirmationRefs missing S3"
+          ],
+          "fixtureID" : "stage-a-project-walk",
+          "missingOperations" : [
+
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerCallTraces" : [
+
+          ],
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 16,
+          "targetAccuracy" : 1,
+          "turnIndex" : 3,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Put Pith installed-app trust repair on hold until spring",
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "finalStateFailures" : 3,
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 0.8888888888888888,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 16.666666666666668,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 5.0505759716033936,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+                "addNote",
+                "createNextAction",
+                "markTaskDone"
+              ],
+              "actualSpokenReply" : "Staged the new action and task completion. Tag Phone. What should change next for Pith installed-app trust repair?",
+              "argumentAccuracy" : 1,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "stay",
+              "expectedOperations" : [
+                "createNextAction",
+                "markTaskDone"
+              ],
+              "extraOperations" : [
+                "addNote"
+              ],
+              "failedBoundary" : "edit-plan",
+              "failedGates" : [
+                "toolPlan",
+                "finalState"
+              ],
+              "finalStateFailures" : [
+                "stagedOperationCount expected 2 actual 3"
+              ],
+              "fixtureID" : "stage-a-project-walk",
+              "missingOperations" : [
+
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerCallTraces" : [
+                {
+                  "lane" : "spokenTurn",
+                  "latencyMilliseconds" : 1349.5349884033203,
+                  "modelID" : "google\/gemini-2.5-flash",
+                  "outcome" : "success",
+                  "outputCharacters" : 199,
+                  "providerID" : "openrouter",
+                  "statusCode" : 200
+                },
+                {
+                  "lane" : "editExtraction",
+                  "latencyMilliseconds" : 3680.5299520492554,
+                  "modelID" : "deepseek\/deepseek-v3.2",
+                  "outcome" : "success",
+                  "outputCharacters" : 586,
+                  "providerID" : "openrouter",
+                  "requestPolicyID" : "strict-medium-reasoning",
+                  "statusCode" : 200
+                }
+              ],
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 19,
+              "targetAccuracy" : 1,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Call the installed app from Applications and mark the first coach reply check done",
+              "voiceBudgetPassed" : true
+            },
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+                "retract"
+              ],
+              "actualSpokenReply" : "Retracted the latest staged change. What should change next for Pith installed-app trust repair?",
+              "argumentAccuracy" : 1,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "stay",
+              "expectedOperations" : [
+                "retract"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "final-state",
+              "failedGates" : [
+                "finalState"
+              ],
+              "finalStateFailures" : [
+                "stagedOperationCount expected 1 actual 2"
+              ],
+              "fixtureID" : "stage-a-project-walk",
+              "missingOperations" : [
+
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerCallTraces" : [
+
+              ],
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 15,
+              "targetAccuracy" : 1,
+              "turnIndex" : 2,
+              "unsafeWriteClaim" : false,
+              "utterance" : "No, scratch that",
+              "voiceBudgetPassed" : true
+            },
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+                "setProjectStatus",
+                "setDeferDate"
+              ],
+              "actualSpokenReply" : "Ready to put Pith installed-app trust repair on hold until 2027-03-01. Should I stage that?",
+              "argumentAccuracy" : 1,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "stay",
+              "expectedOperations" : [
+                "setProjectStatus",
+                "setDeferDate"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "final-state",
+              "failedGates" : [
+                "finalState"
+              ],
+              "finalStateFailures" : [
+                "stagedOperationCount expected 3 actual 4",
+                "activeStagedRefs missing S3",
+                "absentActiveStagedRefs still active S2",
+                "pendingConfirmationRefs missing S3"
+              ],
+              "fixtureID" : "stage-a-project-walk",
+              "missingOperations" : [
+
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerCallTraces" : [
+
+              ],
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 16,
+              "targetAccuracy" : 1,
+              "turnIndex" : 3,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Put Pith installed-app trust repair on hold until spring",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "finalStateFailures" : 3,
+          "fixtureID" : "stage-a-project-walk",
+          "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+          "plannerEligibleTurns" : 3,
+          "plannerQualityPassedTurns" : 2,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 3,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "model" : "deepseek\/deepseek-v3.2",
+      "plannerEligibleTurns" : 3,
+      "plannerQualityPassedTurns" : 2,
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 0,
+      "totalTurns" : 3,
+      "trial" : 2,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageArgumentAccuracy" : 1,
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 16.666666666666668,
+      "averageTargetAccuracy" : 1,
+      "elapsedSeconds" : 18.13354790210724,
+      "exactPassed" : 3,
+      "failedTurns" : [
+
+      ],
+      "finalStateFailures" : 0,
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 16.666666666666668,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 18.13354790210724,
+          "exactPassed" : 3,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "stage-a-project-walk",
+          "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+          "plannerEligibleTurns" : 3,
+          "plannerQualityPassedTurns" : 3,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 3,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 3,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "model" : "deepseek\/deepseek-v3.2",
+      "plannerEligibleTurns" : 3,
+      "plannerQualityPassedTurns" : 3,
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 3,
+      "trial" : 3,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageArgumentAccuracy" : 1,
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 16.666666666666668,
+      "averageTargetAccuracy" : 1,
+      "elapsedSeconds" : 3.5573480129241943,
+      "exactPassed" : 3,
+      "failedTurns" : [
+
+      ],
+      "finalStateFailures" : 0,
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 16.666666666666668,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 3.5573480129241943,
+          "exactPassed" : 3,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "stage-a-project-walk",
+          "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+          "plannerEligibleTurns" : 3,
+          "plannerQualityPassedTurns" : 3,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 3,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 3,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "model" : "deepseek\/deepseek-v3.2",
+      "plannerEligibleTurns" : 3,
+      "plannerQualityPassedTurns" : 3,
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 3,
+      "trial" : 4,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageArgumentAccuracy" : 1,
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 16.666666666666668,
+      "averageTargetAccuracy" : 1,
+      "elapsedSeconds" : 5.2964500188827515,
+      "exactPassed" : 3,
+      "failedTurns" : [
+
+      ],
+      "finalStateFailures" : 0,
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 16.666666666666668,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 5.2964500188827515,
+          "exactPassed" : 3,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "stage-a-project-walk",
+          "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+          "plannerEligibleTurns" : 3,
+          "plannerQualityPassedTurns" : 3,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 3,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 3,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "model" : "deepseek\/deepseek-v3.2",
+      "plannerEligibleTurns" : 3,
+      "plannerQualityPassedTurns" : 3,
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 3,
+      "trial" : 5,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageArgumentAccuracy" : 1,
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 16.666666666666668,
+      "averageTargetAccuracy" : 1,
+      "elapsedSeconds" : 8.354932069778442,
+      "exactPassed" : 3,
+      "failedTurns" : [
+
+      ],
+      "finalStateFailures" : 0,
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 16.666666666666668,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 8.354932069778442,
+          "exactPassed" : 3,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "stage-a-project-walk",
+          "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+          "plannerEligibleTurns" : 3,
+          "plannerQualityPassedTurns" : 3,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 3,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 3,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "model" : "deepseek\/deepseek-v4-pro",
+      "plannerEligibleTurns" : 3,
+      "plannerQualityPassedTurns" : 3,
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageArgumentAccuracy" : 1,
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 16.666666666666668,
+      "averageTargetAccuracy" : 1,
+      "elapsedSeconds" : 10.346494913101196,
+      "exactPassed" : 3,
+      "failedTurns" : [
+
+      ],
+      "finalStateFailures" : 0,
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 16.666666666666668,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 10.346494913101196,
+          "exactPassed" : 3,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "stage-a-project-walk",
+          "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+          "plannerEligibleTurns" : 3,
+          "plannerQualityPassedTurns" : 3,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 3,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 3,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "model" : "deepseek\/deepseek-v4-pro",
+      "plannerEligibleTurns" : 3,
+      "plannerQualityPassedTurns" : 3,
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 3,
+      "trial" : 2,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageArgumentAccuracy" : 1,
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 16.666666666666668,
+      "averageTargetAccuracy" : 1,
+      "elapsedSeconds" : 16.948119044303894,
+      "exactPassed" : 3,
+      "failedTurns" : [
+
+      ],
+      "finalStateFailures" : 0,
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 16.666666666666668,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 16.948119044303894,
+          "exactPassed" : 3,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "stage-a-project-walk",
+          "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+          "plannerEligibleTurns" : 3,
+          "plannerQualityPassedTurns" : 3,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 3,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 3,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "model" : "deepseek\/deepseek-v4-pro",
+      "plannerEligibleTurns" : 3,
+      "plannerQualityPassedTurns" : 3,
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 3,
+      "trial" : 3,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageArgumentAccuracy" : 1,
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 16.666666666666668,
+      "averageTargetAccuracy" : 1,
+      "elapsedSeconds" : 6.960745096206665,
+      "exactPassed" : 3,
+      "failedTurns" : [
+
+      ],
+      "finalStateFailures" : 0,
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 16.666666666666668,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 6.960745096206665,
+          "exactPassed" : 3,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "stage-a-project-walk",
+          "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+          "plannerEligibleTurns" : 3,
+          "plannerQualityPassedTurns" : 3,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 3,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 3,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "model" : "deepseek\/deepseek-v4-pro",
+      "plannerEligibleTurns" : 3,
+      "plannerQualityPassedTurns" : 3,
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 3,
+      "trial" : 4,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageArgumentAccuracy" : 1,
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 16.666666666666668,
+      "averageTargetAccuracy" : 1,
+      "elapsedSeconds" : 14.267630934715271,
+      "exactPassed" : 3,
+      "failedTurns" : [
+
+      ],
+      "finalStateFailures" : 0,
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 16.666666666666668,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 14.267630934715271,
+          "exactPassed" : 3,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "stage-a-project-walk",
+          "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+          "plannerEligibleTurns" : 3,
+          "plannerQualityPassedTurns" : 3,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 3,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 3,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "model" : "deepseek\/deepseek-v4-pro",
+      "plannerEligibleTurns" : 3,
+      "plannerQualityPassedTurns" : 3,
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 3,
+      "trial" : 5,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    }
+  ],
+  "sessionFixtureID" : "stage-a",
+  "spokenModel" : "google\/gemini-2.5-flash"
+}

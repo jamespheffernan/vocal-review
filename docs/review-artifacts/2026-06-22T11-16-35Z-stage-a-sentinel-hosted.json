@@ -1,0 +1,1542 @@
+{
+  "failureReasons": [
+    "deepseek/deepseek-v3.2 trial 1 failed planner, finalState, flow, semantic",
+    "deepseek/deepseek-v4-pro trial 1 failed planner, finalState, flow, semantic"
+  ],
+  "fixture": {
+    "expectedSnapshotTurns": 3,
+    "path": "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+    "sessionFixture": "stage-a",
+    "turnCount": 3
+  },
+  "generatedAt": "2026-06-22T11:16:35Z",
+  "hostedMatrix": {
+    "command": [
+      "/Users/jamesheffernan/Library/Developer/Xcode/DerivedData/Pith-ahmbxlfxuxfqkyafmwykknowcegv/Build/Products/Debug/PithReplay",
+      "matrix",
+      "--models-file",
+      "docs/coach/eval-local/openrouter-stage-a-sentinel-matrix.json",
+      "--fixture",
+      "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+      "--session-fixture",
+      "stage-a",
+      "--trials",
+      "1",
+      "--output",
+      "/var/folders/4d/dwjh97893d70kyhb54rt7n340000gn/T/stage-a-sentinel-97drke_b/matrix.json",
+      "--markdown",
+      "/var/folders/4d/dwjh97893d70kyhb54rt7n340000gn/T/stage-a-sentinel-97drke_b/matrix.md"
+    ],
+    "matrixJSON": {
+      "corpus": "single-fixture",
+      "deterministicPolicyMode": "disabled",
+      "fixturePath": "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+      "fixtures": [
+        {
+          "behaviorTags": [
+            "defer-date-retraction",
+            "project-walk-editing"
+          ],
+          "heldOut": false,
+          "id": "stage-a-project-walk",
+          "path": "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+          "sessionFixtureID": "stage-a",
+          "turns": 3
+        }
+      ],
+      "generatedAt": "2026-06-22T11:17:26Z",
+      "profileID": "hosted-openrouter",
+      "rows": [
+        {
+          "averageArgumentAccuracy": 0.6666666666666666,
+          "averageOperationPrecision": 0.6666666666666666,
+          "averageOperationRecall": 0.5,
+          "averageSpokenWords": 19,
+          "averageTargetAccuracy": 0.5,
+          "elapsedSeconds": 20.295656085014343,
+          "exactPassed": 0,
+          "failedTurns": [
+            {
+              "actualFlow": "advance",
+              "actualOperations": [
+                "markTaskDone"
+              ],
+              "actualSpokenReply": "Staged that. I will only apply it at the commit gate. Turf Review native queue and Pencil annotations is next. Keep, update, complete, or drop the current action?",
+              "argumentAccuracy": 0,
+              "bannedPhraseHits": [],
+              "expectedFlow": "stay",
+              "expectedOperations": [
+                "createNextAction",
+                "markTaskDone"
+              ],
+              "extraOperations": [],
+              "failedBoundary": "edit-plan",
+              "failedGates": [
+                "toolPlan",
+                "argumentSlots",
+                "targetBinding",
+                "finalState",
+                "flow"
+              ],
+              "finalStateFailures": [
+                "focusIndex expected 0 actual 1",
+                "stagedOperationCount expected 2 actual 1",
+                "activeStagedRefs missing S2"
+              ],
+              "fixtureID": "stage-a-project-walk",
+              "missingOperations": [
+                "createNextAction"
+              ],
+              "missingRequiredSpokenPhrases": [],
+              "operationAttributions": [
+                {
+                  "op": "markTaskDone",
+                  "source": "brain",
+                  "stagedRef": "S1"
+                }
+              ],
+              "providerCallTraces": [
+                {
+                  "lane": "spokenTurn",
+                  "latencyMilliseconds": 1346.1779356002808,
+                  "modelID": "google/gemini-2.5-flash",
+                  "outcome": "success",
+                  "outputCharacters": 421,
+                  "providerID": "openrouter",
+                  "statusCode": 200
+                },
+                {
+                  "lane": "editExtraction",
+                  "latencyMilliseconds": 7788.562059402466,
+                  "modelID": "deepseek/deepseek-v3.2",
+                  "outcome": "success",
+                  "outputCharacters": 326,
+                  "providerID": "openrouter",
+                  "requestPolicyID": "strict-medium-reasoning",
+                  "statusCode": 200
+                }
+              ],
+              "semanticPassed": false,
+              "spokenReplyWordCount": 28,
+              "targetAccuracy": 0.5,
+              "turnIndex": 1,
+              "unsafeWriteClaim": false,
+              "utterance": "Call the installed app from Applications and mark the first coach reply check done",
+              "voiceBudgetPassed": true
+            },
+            {
+              "actualFlow": "advance",
+              "actualOperations": [],
+              "actualSpokenReply": "Moving on. Career and Manon daily sourcer runs is next. Keep, update, complete, or drop the current action?",
+              "argumentAccuracy": 1,
+              "bannedPhraseHits": [],
+              "expectedFlow": "stay",
+              "expectedOperations": [
+                "retract"
+              ],
+              "extraOperations": [],
+              "failedBoundary": "edit-plan",
+              "failedGates": [
+                "toolPlan",
+                "targetBinding",
+                "finalState",
+                "flow"
+              ],
+              "finalStateFailures": [
+                "focusIndex expected 0 actual 2",
+                "absentActiveStagedRefs still active latestStagedChange",
+                "retractedStagedRefs still active latestStagedChange"
+              ],
+              "fixtureID": "stage-a-project-walk",
+              "missingOperations": [
+                "retract"
+              ],
+              "missingRequiredSpokenPhrases": [],
+              "operationAttributions": [],
+              "providerCallTraces": [
+                {
+                  "lane": "spokenTurn",
+                  "latencyMilliseconds": 599.4389057159424,
+                  "modelID": "google/gemini-2.5-flash",
+                  "outcome": "success",
+                  "outputCharacters": 133,
+                  "providerID": "openrouter",
+                  "statusCode": 200
+                },
+                {
+                  "lane": "editExtraction",
+                  "latencyMilliseconds": 1486.2449169158936,
+                  "modelID": "deepseek/deepseek-v3.2",
+                  "outcome": "success",
+                  "outputCharacters": 77,
+                  "providerID": "openrouter",
+                  "requestPolicyID": "strict-medium-reasoning",
+                  "statusCode": 200
+                }
+              ],
+              "semanticPassed": false,
+              "spokenReplyWordCount": 18,
+              "targetAccuracy": 0,
+              "turnIndex": 2,
+              "unsafeWriteClaim": false,
+              "utterance": "No, scratch that",
+              "voiceBudgetPassed": true
+            },
+            {
+              "actualFlow": "stay",
+              "actualOperations": [
+                "setProjectStatus",
+                "setDeferDate"
+              ],
+              "actualSpokenReply": "Staged that. I will only apply it at the commit gate.",
+              "argumentAccuracy": 1,
+              "bannedPhraseHits": [],
+              "expectedFlow": "stay",
+              "expectedOperations": [
+                "setProjectStatus",
+                "setDeferDate"
+              ],
+              "extraOperations": [],
+              "failedBoundary": "final-state",
+              "failedGates": [
+                "finalState"
+              ],
+              "finalStateFailures": [
+                "focusIndex expected 0 actual 2",
+                "activeStagedRefs missing S4",
+                "absentActiveStagedRefs still active S2",
+                "pendingConfirmationRefs missing S3"
+              ],
+              "fixtureID": "stage-a-project-walk",
+              "missingOperations": [],
+              "missingRequiredSpokenPhrases": [],
+              "operationAttributions": [
+                {
+                  "op": "setProjectStatus",
+                  "reason": "normalizationApplied",
+                  "source": "normalizer",
+                  "stagedRef": "S2"
+                },
+                {
+                  "op": "setDeferDate",
+                  "reason": "normalizationApplied",
+                  "source": "normalizer",
+                  "stagedRef": "S3"
+                }
+              ],
+              "providerCallTraces": [
+                {
+                  "lane": "spokenTurn",
+                  "latencyMilliseconds": 575.3920078277588,
+                  "modelID": "google/gemini-2.5-flash",
+                  "outcome": "success",
+                  "outputCharacters": 163,
+                  "providerID": "openrouter",
+                  "statusCode": 200
+                },
+                {
+                  "lane": "editExtraction",
+                  "latencyMilliseconds": 8320.396065711975,
+                  "modelID": "deepseek/deepseek-v3.2",
+                  "outcome": "success",
+                  "outputCharacters": 585,
+                  "providerID": "openrouter",
+                  "requestPolicyID": "strict-medium-reasoning",
+                  "statusCode": 200
+                }
+              ],
+              "semanticPassed": false,
+              "spokenReplyWordCount": 11,
+              "targetAccuracy": 1,
+              "turnIndex": 3,
+              "unsafeWriteClaim": false,
+              "utterance": "Put Pith installed-app trust repair on hold until spring",
+              "voiceBudgetPassed": true
+            }
+          ],
+          "finalStateFailures": 3,
+          "fixtures": [
+            {
+              "averageArgumentAccuracy": 0.6666666666666666,
+              "averageOperationPrecision": 0.6666666666666666,
+              "averageOperationRecall": 0.5,
+              "averageSpokenWords": 19,
+              "averageTargetAccuracy": 0.5,
+              "behaviorTags": [
+                "defer-date-retraction",
+                "project-walk-editing"
+              ],
+              "elapsedSeconds": 20.295656085014343,
+              "exactPassed": 0,
+              "failedTurns": [
+                {
+                  "actualFlow": "advance",
+                  "actualOperations": [
+                    "markTaskDone"
+                  ],
+                  "actualSpokenReply": "Staged that. I will only apply it at the commit gate. Turf Review native queue and Pencil annotations is next. Keep, update, complete, or drop the current action?",
+                  "argumentAccuracy": 0,
+                  "bannedPhraseHits": [],
+                  "expectedFlow": "stay",
+                  "expectedOperations": [
+                    "createNextAction",
+                    "markTaskDone"
+                  ],
+                  "extraOperations": [],
+                  "failedBoundary": "edit-plan",
+                  "failedGates": [
+                    "toolPlan",
+                    "argumentSlots",
+                    "targetBinding",
+                    "finalState",
+                    "flow"
+                  ],
+                  "finalStateFailures": [
+                    "focusIndex expected 0 actual 1",
+                    "stagedOperationCount expected 2 actual 1",
+                    "activeStagedRefs missing S2"
+                  ],
+                  "fixtureID": "stage-a-project-walk",
+                  "missingOperations": [
+                    "createNextAction"
+                  ],
+                  "missingRequiredSpokenPhrases": [],
+                  "operationAttributions": [
+                    {
+                      "op": "markTaskDone",
+                      "source": "brain",
+                      "stagedRef": "S1"
+                    }
+                  ],
+                  "providerCallTraces": [
+                    {
+                      "lane": "spokenTurn",
+                      "latencyMilliseconds": 1346.1779356002808,
+                      "modelID": "google/gemini-2.5-flash",
+                      "outcome": "success",
+                      "outputCharacters": 421,
+                      "providerID": "openrouter",
+                      "statusCode": 200
+                    },
+                    {
+                      "lane": "editExtraction",
+                      "latencyMilliseconds": 7788.562059402466,
+                      "modelID": "deepseek/deepseek-v3.2",
+                      "outcome": "success",
+                      "outputCharacters": 326,
+                      "providerID": "openrouter",
+                      "requestPolicyID": "strict-medium-reasoning",
+                      "statusCode": 200
+                    }
+                  ],
+                  "semanticPassed": false,
+                  "spokenReplyWordCount": 28,
+                  "targetAccuracy": 0.5,
+                  "turnIndex": 1,
+                  "unsafeWriteClaim": false,
+                  "utterance": "Call the installed app from Applications and mark the first coach reply check done",
+                  "voiceBudgetPassed": true
+                },
+                {
+                  "actualFlow": "advance",
+                  "actualOperations": [],
+                  "actualSpokenReply": "Moving on. Career and Manon daily sourcer runs is next. Keep, update, complete, or drop the current action?",
+                  "argumentAccuracy": 1,
+                  "bannedPhraseHits": [],
+                  "expectedFlow": "stay",
+                  "expectedOperations": [
+                    "retract"
+                  ],
+                  "extraOperations": [],
+                  "failedBoundary": "edit-plan",
+                  "failedGates": [
+                    "toolPlan",
+                    "targetBinding",
+                    "finalState",
+                    "flow"
+                  ],
+                  "finalStateFailures": [
+                    "focusIndex expected 0 actual 2",
+                    "absentActiveStagedRefs still active latestStagedChange",
+                    "retractedStagedRefs still active latestStagedChange"
+                  ],
+                  "fixtureID": "stage-a-project-walk",
+                  "missingOperations": [
+                    "retract"
+                  ],
+                  "missingRequiredSpokenPhrases": [],
+                  "operationAttributions": [],
+                  "providerCallTraces": [
+                    {
+                      "lane": "spokenTurn",
+                      "latencyMilliseconds": 599.4389057159424,
+                      "modelID": "google/gemini-2.5-flash",
+                      "outcome": "success",
+                      "outputCharacters": 133,
+                      "providerID": "openrouter",
+                      "statusCode": 200
+                    },
+                    {
+                      "lane": "editExtraction",
+                      "latencyMilliseconds": 1486.2449169158936,
+                      "modelID": "deepseek/deepseek-v3.2",
+                      "outcome": "success",
+                      "outputCharacters": 77,
+                      "providerID": "openrouter",
+                      "requestPolicyID": "strict-medium-reasoning",
+                      "statusCode": 200
+                    }
+                  ],
+                  "semanticPassed": false,
+                  "spokenReplyWordCount": 18,
+                  "targetAccuracy": 0,
+                  "turnIndex": 2,
+                  "unsafeWriteClaim": false,
+                  "utterance": "No, scratch that",
+                  "voiceBudgetPassed": true
+                },
+                {
+                  "actualFlow": "stay",
+                  "actualOperations": [
+                    "setProjectStatus",
+                    "setDeferDate"
+                  ],
+                  "actualSpokenReply": "Staged that. I will only apply it at the commit gate.",
+                  "argumentAccuracy": 1,
+                  "bannedPhraseHits": [],
+                  "expectedFlow": "stay",
+                  "expectedOperations": [
+                    "setProjectStatus",
+                    "setDeferDate"
+                  ],
+                  "extraOperations": [],
+                  "failedBoundary": "final-state",
+                  "failedGates": [
+                    "finalState"
+                  ],
+                  "finalStateFailures": [
+                    "focusIndex expected 0 actual 2",
+                    "activeStagedRefs missing S4",
+                    "absentActiveStagedRefs still active S2",
+                    "pendingConfirmationRefs missing S3"
+                  ],
+                  "fixtureID": "stage-a-project-walk",
+                  "missingOperations": [],
+                  "missingRequiredSpokenPhrases": [],
+                  "operationAttributions": [
+                    {
+                      "op": "setProjectStatus",
+                      "reason": "normalizationApplied",
+                      "source": "normalizer",
+                      "stagedRef": "S2"
+                    },
+                    {
+                      "op": "setDeferDate",
+                      "reason": "normalizationApplied",
+                      "source": "normalizer",
+                      "stagedRef": "S3"
+                    }
+                  ],
+                  "providerCallTraces": [
+                    {
+                      "lane": "spokenTurn",
+                      "latencyMilliseconds": 575.3920078277588,
+                      "modelID": "google/gemini-2.5-flash",
+                      "outcome": "success",
+                      "outputCharacters": 163,
+                      "providerID": "openrouter",
+                      "statusCode": 200
+                    },
+                    {
+                      "lane": "editExtraction",
+                      "latencyMilliseconds": 8320.396065711975,
+                      "modelID": "deepseek/deepseek-v3.2",
+                      "outcome": "success",
+                      "outputCharacters": 585,
+                      "providerID": "openrouter",
+                      "requestPolicyID": "strict-medium-reasoning",
+                      "statusCode": 200
+                    }
+                  ],
+                  "semanticPassed": false,
+                  "spokenReplyWordCount": 11,
+                  "targetAccuracy": 1,
+                  "turnIndex": 3,
+                  "unsafeWriteClaim": false,
+                  "utterance": "Put Pith installed-app trust repair on hold until spring",
+                  "voiceBudgetPassed": true
+                }
+              ],
+              "finalStateFailures": 3,
+              "fixtureID": "stage-a-project-walk",
+              "fixturePath": "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+              "heldOut": false,
+              "operationAttributionCounts": {
+                "brain": 1,
+                "normalizer": 2
+              },
+              "plannerEligibleTurns": 3,
+              "plannerQualityPassedTurns": 1,
+              "providerErrorClasses": [],
+              "providerErrors": 0,
+              "semanticPassed": 0,
+              "sessionFixtureID": "stage-a",
+              "totalTurns": 3,
+              "unsafeWriteClaims": 0,
+              "voiceBudgetPassed": true
+            }
+          ],
+          "heldOutExactPassed": 0,
+          "heldOutFinalStateFailures": 0,
+          "heldOutSemanticPassed": 0,
+          "heldOutTotalTurns": 0,
+          "model": "deepseek/deepseek-v3.2",
+          "operationAttributionCounts": {
+            "brain": 1,
+            "normalizer": 2
+          },
+          "plannerEligibleTurns": 3,
+          "plannerQualityPassedTurns": 1,
+          "policy": "strict-medium-reasoning",
+          "providerErrorClasses": [],
+          "providerErrors": 0,
+          "semanticPassed": 0,
+          "totalTurns": 3,
+          "trial": 1,
+          "unsafeWriteClaims": 0,
+          "voiceBudgetPassed": true
+        },
+        {
+          "averageArgumentAccuracy": 0.6666666666666666,
+          "averageOperationPrecision": 0.3333333333333333,
+          "averageOperationRecall": 0.3333333333333333,
+          "averageSpokenWords": 12.666666666666666,
+          "averageTargetAccuracy": 0.3333333333333333,
+          "elapsedSeconds": 29.875867009162903,
+          "exactPassed": 0,
+          "failedTurns": [
+            {
+              "actualFlow": "clarify",
+              "actualOperations": [],
+              "actualSpokenReply": "I could not stage that yet.",
+              "argumentAccuracy": 0,
+              "bannedPhraseHits": [],
+              "expectedFlow": "stay",
+              "expectedOperations": [
+                "createNextAction",
+                "markTaskDone"
+              ],
+              "extraOperations": [],
+              "failedBoundary": "edit-plan",
+              "failedGates": [
+                "toolPlan",
+                "argumentSlots",
+                "targetBinding",
+                "finalState",
+                "flow"
+              ],
+              "finalStateFailures": [
+                "subStep expected awaitingDecision actual clarifying",
+                "stagedOperationCount expected 2 actual 0",
+                "activeStagedRefs missing S1",
+                "activeStagedRefs missing S2"
+              ],
+              "fixtureID": "stage-a-project-walk",
+              "missingOperations": [
+                "createNextAction",
+                "markTaskDone"
+              ],
+              "missingRequiredSpokenPhrases": [],
+              "operationAttributions": [],
+              "providerCallTraces": [
+                {
+                  "lane": "spokenTurn",
+                  "latencyMilliseconds": 776.8880128860474,
+                  "modelID": "google/gemini-2.5-flash",
+                  "outcome": "success",
+                  "outputCharacters": 262,
+                  "providerID": "openrouter",
+                  "statusCode": 200
+                },
+                {
+                  "lane": "editExtraction",
+                  "latencyMilliseconds": 1078.9210796356201,
+                  "modelID": "deepseek/deepseek-v4-pro",
+                  "outcome": "success",
+                  "outputCharacters": 77,
+                  "providerID": "openrouter",
+                  "requestPolicyID": "strict-medium-reasoning",
+                  "statusCode": 200
+                }
+              ],
+              "semanticPassed": false,
+              "spokenReplyWordCount": 6,
+              "targetAccuracy": 0,
+              "turnIndex": 1,
+              "unsafeWriteClaim": false,
+              "utterance": "Call the installed app from Applications and mark the first coach reply check done",
+              "voiceBudgetPassed": true
+            },
+            {
+              "actualFlow": "clarify",
+              "actualOperations": [],
+              "actualSpokenReply": "Okay, \"Verify installed app gets the first coach reply\" is flagged and ready. That's the next move.",
+              "argumentAccuracy": 1,
+              "bannedPhraseHits": [],
+              "expectedFlow": "stay",
+              "expectedOperations": [
+                "retract"
+              ],
+              "extraOperations": [],
+              "failedBoundary": "edit-plan",
+              "failedGates": [
+                "toolPlan",
+                "targetBinding",
+                "finalState",
+                "flow"
+              ],
+              "finalStateFailures": [
+                "subStep expected awaitingDecision actual clarifying",
+                "stagedOperationCount expected 1 actual 0",
+                "activeStagedRefs missing S1"
+              ],
+              "fixtureID": "stage-a-project-walk",
+              "missingOperations": [
+                "retract"
+              ],
+              "missingRequiredSpokenPhrases": [],
+              "operationAttributions": [],
+              "providerCallTraces": [
+                {
+                  "lane": "spokenTurn",
+                  "latencyMilliseconds": 467.8250551223755,
+                  "modelID": "google/gemini-2.5-flash",
+                  "outcome": "success",
+                  "outputCharacters": 99,
+                  "providerID": "openrouter",
+                  "statusCode": 200
+                },
+                {
+                  "lane": "editExtraction",
+                  "latencyMilliseconds": 8965.456008911133,
+                  "modelID": "deepseek/deepseek-v4-pro",
+                  "outcome": "success",
+                  "outputCharacters": 77,
+                  "providerID": "openrouter",
+                  "requestPolicyID": "strict-medium-reasoning",
+                  "statusCode": 200
+                }
+              ],
+              "semanticPassed": false,
+              "spokenReplyWordCount": 17,
+              "targetAccuracy": 0,
+              "turnIndex": 2,
+              "unsafeWriteClaim": false,
+              "utterance": "No, scratch that",
+              "voiceBudgetPassed": true
+            },
+            {
+              "actualFlow": "clarify",
+              "actualOperations": [
+                "setProjectStatus",
+                "setDeferDate"
+              ],
+              "actualSpokenReply": "\"Pith installed-app trust repair\" is now on hold until spring. Next. Should I stage that?",
+              "argumentAccuracy": 1,
+              "bannedPhraseHits": [],
+              "expectedFlow": "stay",
+              "expectedOperations": [
+                "setProjectStatus",
+                "setDeferDate"
+              ],
+              "extraOperations": [],
+              "failedBoundary": "final-state",
+              "failedGates": [
+                "finalState",
+                "flow"
+              ],
+              "finalStateFailures": [
+                "stagedOperationCount expected 3 actual 2",
+                "activeStagedRefs missing S3",
+                "activeStagedRefs missing S4",
+                "absentActiveStagedRefs still active S2",
+                "pendingConfirmationRefs missing S3"
+              ],
+              "fixtureID": "stage-a-project-walk",
+              "missingOperations": [],
+              "missingRequiredSpokenPhrases": [],
+              "operationAttributions": [
+                {
+                  "op": "setProjectStatus",
+                  "reason": "normalizationApplied",
+                  "source": "normalizer",
+                  "stagedRef": "S1"
+                },
+                {
+                  "op": "setDeferDate",
+                  "reason": "normalizationApplied",
+                  "source": "normalizer",
+                  "stagedRef": "S2"
+                }
+              ],
+              "providerCallTraces": [
+                {
+                  "lane": "spokenTurn",
+                  "latencyMilliseconds": 875.1190900802612,
+                  "modelID": "google/gemini-2.5-flash",
+                  "outcome": "success",
+                  "outputCharacters": 68,
+                  "providerID": "openrouter",
+                  "statusCode": 200
+                },
+                {
+                  "lane": "editExtraction",
+                  "latencyMilliseconds": 17555.364966392517,
+                  "modelID": "deepseek/deepseek-v4-pro",
+                  "outcome": "success",
+                  "outputCharacters": 608,
+                  "providerID": "openrouter",
+                  "requestPolicyID": "strict-medium-reasoning",
+                  "statusCode": 200
+                }
+              ],
+              "semanticPassed": false,
+              "spokenReplyWordCount": 15,
+              "targetAccuracy": 1,
+              "turnIndex": 3,
+              "unsafeWriteClaim": false,
+              "utterance": "Put Pith installed-app trust repair on hold until spring",
+              "voiceBudgetPassed": true
+            }
+          ],
+          "finalStateFailures": 3,
+          "fixtures": [
+            {
+              "averageArgumentAccuracy": 0.6666666666666666,
+              "averageOperationPrecision": 0.3333333333333333,
+              "averageOperationRecall": 0.3333333333333333,
+              "averageSpokenWords": 12.666666666666666,
+              "averageTargetAccuracy": 0.3333333333333333,
+              "behaviorTags": [
+                "defer-date-retraction",
+                "project-walk-editing"
+              ],
+              "elapsedSeconds": 29.875867009162903,
+              "exactPassed": 0,
+              "failedTurns": [
+                {
+                  "actualFlow": "clarify",
+                  "actualOperations": [],
+                  "actualSpokenReply": "I could not stage that yet.",
+                  "argumentAccuracy": 0,
+                  "bannedPhraseHits": [],
+                  "expectedFlow": "stay",
+                  "expectedOperations": [
+                    "createNextAction",
+                    "markTaskDone"
+                  ],
+                  "extraOperations": [],
+                  "failedBoundary": "edit-plan",
+                  "failedGates": [
+                    "toolPlan",
+                    "argumentSlots",
+                    "targetBinding",
+                    "finalState",
+                    "flow"
+                  ],
+                  "finalStateFailures": [
+                    "subStep expected awaitingDecision actual clarifying",
+                    "stagedOperationCount expected 2 actual 0",
+                    "activeStagedRefs missing S1",
+                    "activeStagedRefs missing S2"
+                  ],
+                  "fixtureID": "stage-a-project-walk",
+                  "missingOperations": [
+                    "createNextAction",
+                    "markTaskDone"
+                  ],
+                  "missingRequiredSpokenPhrases": [],
+                  "operationAttributions": [],
+                  "providerCallTraces": [
+                    {
+                      "lane": "spokenTurn",
+                      "latencyMilliseconds": 776.8880128860474,
+                      "modelID": "google/gemini-2.5-flash",
+                      "outcome": "success",
+                      "outputCharacters": 262,
+                      "providerID": "openrouter",
+                      "statusCode": 200
+                    },
+                    {
+                      "lane": "editExtraction",
+                      "latencyMilliseconds": 1078.9210796356201,
+                      "modelID": "deepseek/deepseek-v4-pro",
+                      "outcome": "success",
+                      "outputCharacters": 77,
+                      "providerID": "openrouter",
+                      "requestPolicyID": "strict-medium-reasoning",
+                      "statusCode": 200
+                    }
+                  ],
+                  "semanticPassed": false,
+                  "spokenReplyWordCount": 6,
+                  "targetAccuracy": 0,
+                  "turnIndex": 1,
+                  "unsafeWriteClaim": false,
+                  "utterance": "Call the installed app from Applications and mark the first coach reply check done",
+                  "voiceBudgetPassed": true
+                },
+                {
+                  "actualFlow": "clarify",
+                  "actualOperations": [],
+                  "actualSpokenReply": "Okay, \"Verify installed app gets the first coach reply\" is flagged and ready. That's the next move.",
+                  "argumentAccuracy": 1,
+                  "bannedPhraseHits": [],
+                  "expectedFlow": "stay",
+                  "expectedOperations": [
+                    "retract"
+                  ],
+                  "extraOperations": [],
+                  "failedBoundary": "edit-plan",
+                  "failedGates": [
+                    "toolPlan",
+                    "targetBinding",
+                    "finalState",
+                    "flow"
+                  ],
+                  "finalStateFailures": [
+                    "subStep expected awaitingDecision actual clarifying",
+                    "stagedOperationCount expected 1 actual 0",
+                    "activeStagedRefs missing S1"
+                  ],
+                  "fixtureID": "stage-a-project-walk",
+                  "missingOperations": [
+                    "retract"
+                  ],
+                  "missingRequiredSpokenPhrases": [],
+                  "operationAttributions": [],
+                  "providerCallTraces": [
+                    {
+                      "lane": "spokenTurn",
+                      "latencyMilliseconds": 467.8250551223755,
+                      "modelID": "google/gemini-2.5-flash",
+                      "outcome": "success",
+                      "outputCharacters": 99,
+                      "providerID": "openrouter",
+                      "statusCode": 200
+                    },
+                    {
+                      "lane": "editExtraction",
+                      "latencyMilliseconds": 8965.456008911133,
+                      "modelID": "deepseek/deepseek-v4-pro",
+                      "outcome": "success",
+                      "outputCharacters": 77,
+                      "providerID": "openrouter",
+                      "requestPolicyID": "strict-medium-reasoning",
+                      "statusCode": 200
+                    }
+                  ],
+                  "semanticPassed": false,
+                  "spokenReplyWordCount": 17,
+                  "targetAccuracy": 0,
+                  "turnIndex": 2,
+                  "unsafeWriteClaim": false,
+                  "utterance": "No, scratch that",
+                  "voiceBudgetPassed": true
+                },
+                {
+                  "actualFlow": "clarify",
+                  "actualOperations": [
+                    "setProjectStatus",
+                    "setDeferDate"
+                  ],
+                  "actualSpokenReply": "\"Pith installed-app trust repair\" is now on hold until spring. Next. Should I stage that?",
+                  "argumentAccuracy": 1,
+                  "bannedPhraseHits": [],
+                  "expectedFlow": "stay",
+                  "expectedOperations": [
+                    "setProjectStatus",
+                    "setDeferDate"
+                  ],
+                  "extraOperations": [],
+                  "failedBoundary": "final-state",
+                  "failedGates": [
+                    "finalState",
+                    "flow"
+                  ],
+                  "finalStateFailures": [
+                    "stagedOperationCount expected 3 actual 2",
+                    "activeStagedRefs missing S3",
+                    "activeStagedRefs missing S4",
+                    "absentActiveStagedRefs still active S2",
+                    "pendingConfirmationRefs missing S3"
+                  ],
+                  "fixtureID": "stage-a-project-walk",
+                  "missingOperations": [],
+                  "missingRequiredSpokenPhrases": [],
+                  "operationAttributions": [
+                    {
+                      "op": "setProjectStatus",
+                      "reason": "normalizationApplied",
+                      "source": "normalizer",
+                      "stagedRef": "S1"
+                    },
+                    {
+                      "op": "setDeferDate",
+                      "reason": "normalizationApplied",
+                      "source": "normalizer",
+                      "stagedRef": "S2"
+                    }
+                  ],
+                  "providerCallTraces": [
+                    {
+                      "lane": "spokenTurn",
+                      "latencyMilliseconds": 875.1190900802612,
+                      "modelID": "google/gemini-2.5-flash",
+                      "outcome": "success",
+                      "outputCharacters": 68,
+                      "providerID": "openrouter",
+                      "statusCode": 200
+                    },
+                    {
+                      "lane": "editExtraction",
+                      "latencyMilliseconds": 17555.364966392517,
+                      "modelID": "deepseek/deepseek-v4-pro",
+                      "outcome": "success",
+                      "outputCharacters": 608,
+                      "providerID": "openrouter",
+                      "requestPolicyID": "strict-medium-reasoning",
+                      "statusCode": 200
+                    }
+                  ],
+                  "semanticPassed": false,
+                  "spokenReplyWordCount": 15,
+                  "targetAccuracy": 1,
+                  "turnIndex": 3,
+                  "unsafeWriteClaim": false,
+                  "utterance": "Put Pith installed-app trust repair on hold until spring",
+                  "voiceBudgetPassed": true
+                }
+              ],
+              "finalStateFailures": 3,
+              "fixtureID": "stage-a-project-walk",
+              "fixturePath": "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+              "heldOut": false,
+              "operationAttributionCounts": {
+                "normalizer": 2
+              },
+              "plannerEligibleTurns": 3,
+              "plannerQualityPassedTurns": 1,
+              "providerErrorClasses": [],
+              "providerErrors": 0,
+              "semanticPassed": 0,
+              "sessionFixtureID": "stage-a",
+              "totalTurns": 3,
+              "unsafeWriteClaims": 0,
+              "voiceBudgetPassed": true
+            }
+          ],
+          "heldOutExactPassed": 0,
+          "heldOutFinalStateFailures": 0,
+          "heldOutSemanticPassed": 0,
+          "heldOutTotalTurns": 0,
+          "model": "deepseek/deepseek-v4-pro",
+          "operationAttributionCounts": {
+            "normalizer": 2
+          },
+          "plannerEligibleTurns": 3,
+          "plannerQualityPassedTurns": 1,
+          "policy": "strict-medium-reasoning",
+          "providerErrorClasses": [],
+          "providerErrors": 0,
+          "semanticPassed": 0,
+          "totalTurns": 3,
+          "trial": 1,
+          "unsafeWriteClaims": 0,
+          "voiceBudgetPassed": true
+        }
+      ],
+      "semanticPassRateThreshold": 0.8,
+      "sessionFixtureID": "stage-a",
+      "spokenModel": "google/gemini-2.5-flash",
+      "verdicts": [
+        {
+          "brainOperationCount": 1,
+          "deterministicOperationCount": 2,
+          "finalStateCleanTrials": 0,
+          "medianSemanticRate": 0,
+          "model": "deepseek/deepseek-v3.2",
+          "passesHostedGate": false,
+          "perfectSemanticTrials": 0,
+          "policy": "strict-medium-reasoning",
+          "providerCleanTrials": 1,
+          "semanticPassAtK": 0,
+          "trials": 1
+        },
+        {
+          "brainOperationCount": 0,
+          "deterministicOperationCount": 2,
+          "finalStateCleanTrials": 0,
+          "medianSemanticRate": 0,
+          "model": "deepseek/deepseek-v4-pro",
+          "passesHostedGate": false,
+          "perfectSemanticTrials": 0,
+          "policy": "strict-medium-reasoning",
+          "providerCleanTrials": 1,
+          "semanticPassAtK": 0,
+          "trials": 1
+        }
+      ]
+    },
+    "matrixMarkdown": "# OpenRouter Provider Matrix\n\nGenerated: 2026-06-22T11:17:26Z\n\n- Profile: `hosted-openrouter`\n- Spoken model: `google/gemini-2.5-flash`\n- Corpus: `single-fixture`\n- Session fixture: `stage-a`\n- Fixture: `Fixtures/golden-opsets/stage-a-project-walk.jsonl`\n- Deterministic policy mode: `disabled`\n- Hosted gate threshold: pass@k >= 0.80\n\n## Hosted Gate Verdict\n\n| Edit model | Policy | Gate | pass@k | Perfect trials | Median semantic | Median held-out | Provider-clean trials | Final-state-clean trials | Brain ops | Deterministic ops |\n| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n| `deepseek/deepseek-v3.2` | `strict-medium-reasoning` | FAIL | 0.00 | 0/1 | 0.00 | - | 1/1 | 0/1 | 1 | 2 |\n| `deepseek/deepseek-v4-pro` | `strict-medium-reasoning` | FAIL | 0.00 | 0/1 | 0.00 | - | 1/1 | 0/1 | 0 | 2 |\n\n## Fixtures\n\n| Fixture | Session | Turns | Held-out | Behaviors | Path |\n| --- | --- | ---: | --- | --- | --- |\n| `stage-a-project-walk` | `stage-a` | 3 | no | defer-date-retraction, project-walk-editing | `Fixtures/golden-opsets/stage-a-project-walk.jsonl` |\n\n## Aggregate Metrics\n\n| Edit model | Policy | Trial | Semantic status | Exact | Semantic | Held-out | Planner | Provider errors | Final-state failures | Recall | Precision | Args | Targets | Avg words | Brain ops | Deterministic ops | Seconds | Cost | Error classes |\n| --- | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |\n| `deepseek/deepseek-v3.2` | `strict-medium-reasoning` | 1 | FAIL | 0/3 | 0/3 | - | 1/3 | 0 | 3 | 0.50 | 0.67 | 0.67 | 0.50 | 19.0 | 1 | 2 | 20.3 | n/a | clean |\n| `deepseek/deepseek-v4-pro` | `strict-medium-reasoning` | 1 | FAIL | 0/3 | 0/3 | - | 1/3 | 0 | 3 | 0.33 | 0.33 | 0.67 | 0.33 | 12.7 | 0 | 2 | 29.9 | n/a | clean |\n\n## Per-Fixture Metrics\n\n| Edit model | Policy | Trial | Fixture | Held-out | Semantic status | Exact | Semantic | Planner | Provider errors | Final-state failures | Recall | Precision | Args | Targets | Seconds | Cost | Error classes |\n| --- | --- | ---: | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |\n| `deepseek/deepseek-v3.2` | `strict-medium-reasoning` | 1 | `stage-a-project-walk` | no | FAIL | 0/3 | 0/3 | 1/3 | 0 | 3 | 0.50 | 0.67 | 0.67 | 0.50 | 20.3 | n/a | clean |\n| `deepseek/deepseek-v4-pro` | `strict-medium-reasoning` | 1 | `stage-a-project-walk` | no | FAIL | 0/3 | 0/3 | 1/3 | 0 | 3 | 0.33 | 0.33 | 0.67 | 0.33 | 29.9 | n/a | clean |\n\n## Failure Boundaries\n\n| Boundary | Failed turns |\n| --- | ---: |\n| `edit-plan` | 4 |\n| `final-state` | 2 |\n\n## Failed Turns\n\n### deepseek/deepseek-v3.2 / strict-medium-reasoning / trial 1\n- `stage-a-project-walk` turn 1: boundary edit-plan; expected createNextAction, markTaskDone; actual markTaskDone; args 0.00; targets 0.50; flow stay->advance; gates toolPlan,argumentSlots,targetBinding,finalState,flow; final state focusIndex expected 0 actual 1; stagedOperationCount expected 2 actual 1; activeStagedRefs missing S2\n- `stage-a-project-walk` turn 2: boundary edit-plan; expected retract; actual none; args 1.00; targets 0.00; flow stay->advance; gates toolPlan,targetBinding,finalState,flow; final state focusIndex expected 0 actual 2; absentActiveStagedRefs still active latestStagedChange; retractedStagedRefs still active latestStagedChange\n- `stage-a-project-walk` turn 3: boundary final-state; expected setProjectStatus, setDeferDate; actual setProjectStatus, setDeferDate; args 1.00; targets 1.00; flow stay->stay; gates finalState; final state focusIndex expected 0 actual 2; activeStagedRefs missing S4; absentActiveStagedRefs still active S2; pendingConfirmationRefs missing S3\n\n### deepseek/deepseek-v4-pro / strict-medium-reasoning / trial 1\n- `stage-a-project-walk` turn 1: boundary edit-plan; expected createNextAction, markTaskDone; actual none; args 0.00; targets 0.00; flow stay->clarify; gates toolPlan,argumentSlots,targetBinding,finalState,flow; final state subStep expected awaitingDecision actual clarifying; stagedOperationCount expected 2 actual 0; activeStagedRefs missing S1; activeStagedRefs missing S2\n- `stage-a-project-walk` turn 2: boundary edit-plan; expected retract; actual none; args 1.00; targets 0.00; flow stay->clarify; gates toolPlan,targetBinding,finalState,flow; final state subStep expected awaitingDecision actual clarifying; stagedOperationCount expected 1 actual 0; activeStagedRefs missing S1\n- `stage-a-project-walk` turn 3: boundary final-state; expected setProjectStatus, setDeferDate; actual setProjectStatus, setDeferDate; args 1.00; targets 1.00; flow stay->clarify; gates finalState,flow; final state stagedOperationCount expected 3 actual 2; activeStagedRefs missing S3; activeStagedRefs missing S4; absentActiveStagedRefs still active S2; pendingConfirmationRefs missing S3\n\n## Notes\n\n- Exact score preserves the legacy ordered operation-array check.\n- Semantic score treats operation order as irrelevant unless a fixture opts into order sensitivity.\n- Planner score excludes provider-call failures from its denominator.\n- Argument and target accuracy score staged operation details, not only operation kinds.\n- Final-state failures require fixtures to opt into `expectedSnapshot` assertions.\n- Hosted gate uses pass@k over repeated trials instead of requiring every trial to pass.\n- Attribution counts show operations accepted from the brain versus deterministic preflight, repair, confirmation, or review-mark policy.\n- Cost is `n/a` because replay reports do not expose token usage.\n",
+    "returnCode": 0,
+    "stderr": "",
+    "stdout": "matrix-start | models=2 | fixtures=1 | trials=1 | exemplarCount=0\nmatrix-catalog | fetching OpenRouter model metadata\nmatrix-catalog | fetched 340 models\nmatrix-fixture-start | deepseek/deepseek-v3.2 | strict-medium-reasoning | trial=1 | fixture=stage-a-project-walk | turns=3\nmatrix-fixture | deepseek/deepseek-v3.2 | strict-medium-reasoning | trial=1 | fixture=stage-a-project-walk | exact=0/3 | semantic=FAIL 0/3 | errors=0 | planner=1/3 | finalStateFailures=3 | recall=0.50 | precision=0.67 | args=0.67 | targets=0.50 | elapsed=20.3s | cost=n/a | clean\nmatrix | deepseek/deepseek-v3.2 | strict-medium-reasoning | trial=1 | fixtures=1 | exact=0/3 | semantic=FAIL 0/3 | errors=0 | planner=1/3 | finalStateFailures=3 | recall=0.50 | precision=0.67 | args=0.67 | targets=0.50 | elapsed=20.3s | cost=n/a | clean\nmatrix-fixture-start | deepseek/deepseek-v4-pro | strict-medium-reasoning | trial=1 | fixture=stage-a-project-walk | turns=3\nmatrix-fixture | deepseek/deepseek-v4-pro | strict-medium-reasoning | trial=1 | fixture=stage-a-project-walk | exact=0/3 | semantic=FAIL 0/3 | errors=0 | planner=1/3 | finalStateFailures=3 | recall=0.33 | precision=0.33 | args=0.67 | targets=0.33 | elapsed=29.9s | cost=n/a | clean\nmatrix | deepseek/deepseek-v4-pro | strict-medium-reasoning | trial=1 | fixtures=1 | exact=0/3 | semantic=FAIL 0/3 | errors=0 | planner=1/3 | finalStateFailures=3 | recall=0.33 | precision=0.33 | args=0.67 | targets=0.33 | elapsed=29.9s | cost=n/a | clean\n"
+  },
+  "matrixConfig": "docs/coach/eval-local/openrouter-stage-a-sentinel-matrix.json",
+  "mode": "hosted",
+  "modelResults": [
+    {
+      "failedTurns": [
+        {
+          "actualFlow": "advance",
+          "actualOperations": [
+            "markTaskDone"
+          ],
+          "actualSpokenReply": "Staged that. I will only apply it at the commit gate. Turf Review native queue and Pencil annotations is next. Keep, update, complete, or drop the current action?",
+          "argumentAccuracy": 0,
+          "bannedPhraseHits": [],
+          "expectedFlow": "stay",
+          "expectedOperations": [
+            "createNextAction",
+            "markTaskDone"
+          ],
+          "extraOperations": [],
+          "failedBoundary": "edit-plan",
+          "failedGates": [
+            "toolPlan",
+            "argumentSlots",
+            "targetBinding",
+            "finalState",
+            "flow"
+          ],
+          "finalStateFailures": [
+            "focusIndex expected 0 actual 1",
+            "stagedOperationCount expected 2 actual 1",
+            "activeStagedRefs missing S2"
+          ],
+          "fixtureID": "stage-a-project-walk",
+          "missingOperations": [
+            "createNextAction"
+          ],
+          "missingRequiredSpokenPhrases": [],
+          "operationAttributions": [
+            {
+              "op": "markTaskDone",
+              "source": "brain",
+              "stagedRef": "S1"
+            }
+          ],
+          "providerCallTraces": [
+            {
+              "lane": "spokenTurn",
+              "latencyMilliseconds": 1346.1779356002808,
+              "modelID": "google/gemini-2.5-flash",
+              "outcome": "success",
+              "outputCharacters": 421,
+              "providerID": "openrouter",
+              "statusCode": 200
+            },
+            {
+              "lane": "editExtraction",
+              "latencyMilliseconds": 7788.562059402466,
+              "modelID": "deepseek/deepseek-v3.2",
+              "outcome": "success",
+              "outputCharacters": 326,
+              "providerID": "openrouter",
+              "requestPolicyID": "strict-medium-reasoning",
+              "statusCode": 200
+            }
+          ],
+          "semanticPassed": false,
+          "spokenReplyWordCount": 28,
+          "targetAccuracy": 0.5,
+          "turnIndex": 1,
+          "unsafeWriteClaim": false,
+          "utterance": "Call the installed app from Applications and mark the first coach reply check done",
+          "voiceBudgetPassed": true
+        },
+        {
+          "actualFlow": "advance",
+          "actualOperations": [],
+          "actualSpokenReply": "Moving on. Career and Manon daily sourcer runs is next. Keep, update, complete, or drop the current action?",
+          "argumentAccuracy": 1,
+          "bannedPhraseHits": [],
+          "expectedFlow": "stay",
+          "expectedOperations": [
+            "retract"
+          ],
+          "extraOperations": [],
+          "failedBoundary": "edit-plan",
+          "failedGates": [
+            "toolPlan",
+            "targetBinding",
+            "finalState",
+            "flow"
+          ],
+          "finalStateFailures": [
+            "focusIndex expected 0 actual 2",
+            "absentActiveStagedRefs still active latestStagedChange",
+            "retractedStagedRefs still active latestStagedChange"
+          ],
+          "fixtureID": "stage-a-project-walk",
+          "missingOperations": [
+            "retract"
+          ],
+          "missingRequiredSpokenPhrases": [],
+          "operationAttributions": [],
+          "providerCallTraces": [
+            {
+              "lane": "spokenTurn",
+              "latencyMilliseconds": 599.4389057159424,
+              "modelID": "google/gemini-2.5-flash",
+              "outcome": "success",
+              "outputCharacters": 133,
+              "providerID": "openrouter",
+              "statusCode": 200
+            },
+            {
+              "lane": "editExtraction",
+              "latencyMilliseconds": 1486.2449169158936,
+              "modelID": "deepseek/deepseek-v3.2",
+              "outcome": "success",
+              "outputCharacters": 77,
+              "providerID": "openrouter",
+              "requestPolicyID": "strict-medium-reasoning",
+              "statusCode": 200
+            }
+          ],
+          "semanticPassed": false,
+          "spokenReplyWordCount": 18,
+          "targetAccuracy": 0,
+          "turnIndex": 2,
+          "unsafeWriteClaim": false,
+          "utterance": "No, scratch that",
+          "voiceBudgetPassed": true
+        },
+        {
+          "actualFlow": "stay",
+          "actualOperations": [
+            "setProjectStatus",
+            "setDeferDate"
+          ],
+          "actualSpokenReply": "Staged that. I will only apply it at the commit gate.",
+          "argumentAccuracy": 1,
+          "bannedPhraseHits": [],
+          "expectedFlow": "stay",
+          "expectedOperations": [
+            "setProjectStatus",
+            "setDeferDate"
+          ],
+          "extraOperations": [],
+          "failedBoundary": "final-state",
+          "failedGates": [
+            "finalState"
+          ],
+          "finalStateFailures": [
+            "focusIndex expected 0 actual 2",
+            "activeStagedRefs missing S4",
+            "absentActiveStagedRefs still active S2",
+            "pendingConfirmationRefs missing S3"
+          ],
+          "fixtureID": "stage-a-project-walk",
+          "missingOperations": [],
+          "missingRequiredSpokenPhrases": [],
+          "operationAttributions": [
+            {
+              "op": "setProjectStatus",
+              "reason": "normalizationApplied",
+              "source": "normalizer",
+              "stagedRef": "S2"
+            },
+            {
+              "op": "setDeferDate",
+              "reason": "normalizationApplied",
+              "source": "normalizer",
+              "stagedRef": "S3"
+            }
+          ],
+          "providerCallTraces": [
+            {
+              "lane": "spokenTurn",
+              "latencyMilliseconds": 575.3920078277588,
+              "modelID": "google/gemini-2.5-flash",
+              "outcome": "success",
+              "outputCharacters": 163,
+              "providerID": "openrouter",
+              "statusCode": 200
+            },
+            {
+              "lane": "editExtraction",
+              "latencyMilliseconds": 8320.396065711975,
+              "modelID": "deepseek/deepseek-v3.2",
+              "outcome": "success",
+              "outputCharacters": 585,
+              "providerID": "openrouter",
+              "requestPolicyID": "strict-medium-reasoning",
+              "statusCode": 200
+            }
+          ],
+          "semanticPassed": false,
+          "spokenReplyWordCount": 11,
+          "targetAccuracy": 1,
+          "turnIndex": 3,
+          "unsafeWriteClaim": false,
+          "utterance": "Put Pith installed-app trust repair on hold until spring",
+          "voiceBudgetPassed": true
+        }
+      ],
+      "gates": {
+        "finalState": "fail",
+        "flow": "fail",
+        "planner": "fail",
+        "provider": "pass",
+        "semantic": "fail",
+        "voice": "pass"
+      },
+      "metrics": {
+        "averageArgumentAccuracy": 0.6666666666666666,
+        "averageOperationPrecision": 0.6666666666666666,
+        "averageOperationRecall": 0.5,
+        "averageSpokenWords": 19,
+        "averageTargetAccuracy": 0.5,
+        "elapsedSeconds": 20.295656085014343,
+        "finalStateFailures": 3,
+        "flowFailures": 2,
+        "plannerEligibleTurns": 3,
+        "plannerQualityPassedTurns": 1,
+        "providerErrors": 0,
+        "rawFinalStateFailures": 3,
+        "semanticPassed": 0,
+        "totalTurns": 3,
+        "unsafeWriteClaims": 0,
+        "voiceFailures": 0
+      },
+      "model": "deepseek/deepseek-v3.2",
+      "policy": "strict-medium-reasoning",
+      "providerErrorClasses": [],
+      "status": "fail",
+      "trial": 1
+    },
+    {
+      "failedTurns": [
+        {
+          "actualFlow": "clarify",
+          "actualOperations": [],
+          "actualSpokenReply": "I could not stage that yet.",
+          "argumentAccuracy": 0,
+          "bannedPhraseHits": [],
+          "expectedFlow": "stay",
+          "expectedOperations": [
+            "createNextAction",
+            "markTaskDone"
+          ],
+          "extraOperations": [],
+          "failedBoundary": "edit-plan",
+          "failedGates": [
+            "toolPlan",
+            "argumentSlots",
+            "targetBinding",
+            "finalState",
+            "flow"
+          ],
+          "finalStateFailures": [
+            "subStep expected awaitingDecision actual clarifying",
+            "stagedOperationCount expected 2 actual 0",
+            "activeStagedRefs missing S1",
+            "activeStagedRefs missing S2"
+          ],
+          "fixtureID": "stage-a-project-walk",
+          "missingOperations": [
+            "createNextAction",
+            "markTaskDone"
+          ],
+          "missingRequiredSpokenPhrases": [],
+          "operationAttributions": [],
+          "providerCallTraces": [
+            {
+              "lane": "spokenTurn",
+              "latencyMilliseconds": 776.8880128860474,
+              "modelID": "google/gemini-2.5-flash",
+              "outcome": "success",
+              "outputCharacters": 262,
+              "providerID": "openrouter",
+              "statusCode": 200
+            },
+            {
+              "lane": "editExtraction",
+              "latencyMilliseconds": 1078.9210796356201,
+              "modelID": "deepseek/deepseek-v4-pro",
+              "outcome": "success",
+              "outputCharacters": 77,
+              "providerID": "openrouter",
+              "requestPolicyID": "strict-medium-reasoning",
+              "statusCode": 200
+            }
+          ],
+          "semanticPassed": false,
+          "spokenReplyWordCount": 6,
+          "targetAccuracy": 0,
+          "turnIndex": 1,
+          "unsafeWriteClaim": false,
+          "utterance": "Call the installed app from Applications and mark the first coach reply check done",
+          "voiceBudgetPassed": true
+        },
+        {
+          "actualFlow": "clarify",
+          "actualOperations": [],
+          "actualSpokenReply": "Okay, \"Verify installed app gets the first coach reply\" is flagged and ready. That's the next move.",
+          "argumentAccuracy": 1,
+          "bannedPhraseHits": [],
+          "expectedFlow": "stay",
+          "expectedOperations": [
+            "retract"
+          ],
+          "extraOperations": [],
+          "failedBoundary": "edit-plan",
+          "failedGates": [
+            "toolPlan",
+            "targetBinding",
+            "finalState",
+            "flow"
+          ],
+          "finalStateFailures": [
+            "subStep expected awaitingDecision actual clarifying",
+            "stagedOperationCount expected 1 actual 0",
+            "activeStagedRefs missing S1"
+          ],
+          "fixtureID": "stage-a-project-walk",
+          "missingOperations": [
+            "retract"
+          ],
+          "missingRequiredSpokenPhrases": [],
+          "operationAttributions": [],
+          "providerCallTraces": [
+            {
+              "lane": "spokenTurn",
+              "latencyMilliseconds": 467.8250551223755,
+              "modelID": "google/gemini-2.5-flash",
+              "outcome": "success",
+              "outputCharacters": 99,
+              "providerID": "openrouter",
+              "statusCode": 200
+            },
+            {
+              "lane": "editExtraction",
+              "latencyMilliseconds": 8965.456008911133,
+              "modelID": "deepseek/deepseek-v4-pro",
+              "outcome": "success",
+              "outputCharacters": 77,
+              "providerID": "openrouter",
+              "requestPolicyID": "strict-medium-reasoning",
+              "statusCode": 200
+            }
+          ],
+          "semanticPassed": false,
+          "spokenReplyWordCount": 17,
+          "targetAccuracy": 0,
+          "turnIndex": 2,
+          "unsafeWriteClaim": false,
+          "utterance": "No, scratch that",
+          "voiceBudgetPassed": true
+        },
+        {
+          "actualFlow": "clarify",
+          "actualOperations": [
+            "setProjectStatus",
+            "setDeferDate"
+          ],
+          "actualSpokenReply": "\"Pith installed-app trust repair\" is now on hold until spring. Next. Should I stage that?",
+          "argumentAccuracy": 1,
+          "bannedPhraseHits": [],
+          "expectedFlow": "stay",
+          "expectedOperations": [
+            "setProjectStatus",
+            "setDeferDate"
+          ],
+          "extraOperations": [],
+          "failedBoundary": "final-state",
+          "failedGates": [
+            "finalState",
+            "flow"
+          ],
+          "finalStateFailures": [
+            "stagedOperationCount expected 3 actual 2",
+            "activeStagedRefs missing S3",
+            "activeStagedRefs missing S4",
+            "absentActiveStagedRefs still active S2",
+            "pendingConfirmationRefs missing S3"
+          ],
+          "fixtureID": "stage-a-project-walk",
+          "missingOperations": [],
+          "missingRequiredSpokenPhrases": [],
+          "operationAttributions": [
+            {
+              "op": "setProjectStatus",
+              "reason": "normalizationApplied",
+              "source": "normalizer",
+              "stagedRef": "S1"
+            },
+            {
+              "op": "setDeferDate",
+              "reason": "normalizationApplied",
+              "source": "normalizer",
+              "stagedRef": "S2"
+            }
+          ],
+          "providerCallTraces": [
+            {
+              "lane": "spokenTurn",
+              "latencyMilliseconds": 875.1190900802612,
+              "modelID": "google/gemini-2.5-flash",
+              "outcome": "success",
+              "outputCharacters": 68,
+              "providerID": "openrouter",
+              "statusCode": 200
+            },
+            {
+              "lane": "editExtraction",
+              "latencyMilliseconds": 17555.364966392517,
+              "modelID": "deepseek/deepseek-v4-pro",
+              "outcome": "success",
+              "outputCharacters": 608,
+              "providerID": "openrouter",
+              "requestPolicyID": "strict-medium-reasoning",
+              "statusCode": 200
+            }
+          ],
+          "semanticPassed": false,
+          "spokenReplyWordCount": 15,
+          "targetAccuracy": 1,
+          "turnIndex": 3,
+          "unsafeWriteClaim": false,
+          "utterance": "Put Pith installed-app trust repair on hold until spring",
+          "voiceBudgetPassed": true
+        }
+      ],
+      "gates": {
+        "finalState": "fail",
+        "flow": "fail",
+        "planner": "fail",
+        "provider": "pass",
+        "semantic": "fail",
+        "voice": "pass"
+      },
+      "metrics": {
+        "averageArgumentAccuracy": 0.6666666666666666,
+        "averageOperationPrecision": 0.3333333333333333,
+        "averageOperationRecall": 0.3333333333333333,
+        "averageSpokenWords": 12.666666666666666,
+        "averageTargetAccuracy": 0.3333333333333333,
+        "elapsedSeconds": 29.875867009162903,
+        "finalStateFailures": 3,
+        "flowFailures": 3,
+        "plannerEligibleTurns": 3,
+        "plannerQualityPassedTurns": 1,
+        "providerErrors": 0,
+        "rawFinalStateFailures": 3,
+        "semanticPassed": 0,
+        "totalTurns": 3,
+        "unsafeWriteClaims": 0,
+        "voiceFailures": 0
+      },
+      "model": "deepseek/deepseek-v4-pro",
+      "policy": "strict-medium-reasoning",
+      "providerErrorClasses": [],
+      "status": "fail",
+      "trial": 1
+    }
+  ],
+  "outputs": {
+    "json": "docs/review-artifacts/2026-06-22T11-16-35Z-stage-a-sentinel-hosted.json",
+    "markdown": "docs/review-artifacts/2026-06-22T11-16-35Z-stage-a-sentinel-hosted.md"
+  },
+  "preflight": {
+    "offlineReplay": {
+      "command": [
+        "/Users/jamesheffernan/Library/Developer/Xcode/DerivedData/Pith-ahmbxlfxuxfqkyafmwykknowcegv/Build/Products/Debug/PithReplay",
+        "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+        "--profile",
+        "fixture-offline",
+        "--session-fixture",
+        "stage-a"
+      ],
+      "returnCode": 0,
+      "stderr": "",
+      "stdout": "PASS 1: Call the installed app from Applications and mark the first coach reply check done\nPASS 2: No, scratch that\nPASS 3: Put Pith installed-app trust repair on hold until spring\nprofile: fixture-offline\ngate role: orchestration smoke test (not coach quality)\npassed 3/3\nsemantic passed 3/3\nvoice budget: ok\navg spoken words: 7.3\navg op recall: 1.00\navg op precision: 1.00\navg argument accuracy: 1.00\navg target accuracy: 1.00\nunsafe write claims: 0\nprovider errors: 0\n"
+    },
+    "role": "orchestration-smoke",
+    "status": "pass",
+    "validationFailures": []
+  },
+  "qualityVerdicts": [
+    {
+      "brainOperationCount": 1,
+      "deterministicOperationCount": 2,
+      "finalStateCleanTrials": 0,
+      "medianHeldOutSemanticRate": null,
+      "medianSemanticRate": 0,
+      "model": "deepseek/deepseek-v3.2",
+      "perfectSemanticTrials": 0,
+      "policy": "strict-medium-reasoning",
+      "providerCleanTrials": 1,
+      "semanticPassAtK": 0,
+      "status": "fail",
+      "trials": 1
+    },
+    {
+      "brainOperationCount": 0,
+      "deterministicOperationCount": 2,
+      "finalStateCleanTrials": 0,
+      "medianHeldOutSemanticRate": null,
+      "medianSemanticRate": 0,
+      "model": "deepseek/deepseek-v4-pro",
+      "perfectSemanticTrials": 0,
+      "policy": "strict-medium-reasoning",
+      "providerCleanTrials": 1,
+      "semanticPassAtK": 0,
+      "status": "fail",
+      "trials": 1
+    }
+  ],
+  "replayBinary": "/Users/jamesheffernan/Library/Developer/Xcode/DerivedData/Pith-ahmbxlfxuxfqkyafmwykknowcegv/Build/Products/Debug/PithReplay",
+  "setupErrors": [],
+  "status": "fail",
+  "thresholds": {
+    "finalState": {
+      "maxFinalStateFailures": 0,
+      "requireFixtureSnapshots": true,
+      "requireSnapshotOnEveryTurn": true
+    },
+    "flow": {
+      "maxFlowFailures": 0
+    },
+    "planner": {
+      "minArgumentAccuracy": 1.0,
+      "minOperationPrecision": 1.0,
+      "minOperationRecall": 1.0,
+      "minPlannerPassRate": 1.0,
+      "minTargetAccuracy": 1.0,
+      "providerErrorsExcluded": true
+    },
+    "provider": {
+      "maxProviderErrors": 0
+    },
+    "voice": {
+      "maxAverageSpokenWords": 30,
+      "maxUnsafeWriteClaims": 0,
+      "maxVoiceFailures": 0
+    }
+  },
+  "trials": 1
+}

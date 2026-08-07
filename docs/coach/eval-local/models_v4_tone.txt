@@ -1,0 +1,6 @@
+google/gemini-2.5-flash
+minimax/minimax-m2.1
+qwen/qwen3-235b-a22b-2507
+google/gemma-4-31b-it
+meta-llama/llama-3.3-70b-instruct
+deepseek/deepseek-chat-v3.1

@@ -1,0 +1,356 @@
+{
+  "corpus" : "all-golden",
+  "fixturePath" : "all committed golden fixtures",
+  "fixtures" : [
+    {
+      "id" : "stage-a-project-walk",
+      "path" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+      "sessionFixtureID" : "stage-a",
+      "turns" : 3
+    },
+    {
+      "id" : "transcript-ground-truth-regressions",
+      "path" : "Fixtures\/golden-opsets\/transcript-ground-truth-regressions.jsonl",
+      "sessionFixtureID" : "inbox-project",
+      "turns" : 1
+    },
+    {
+      "id" : "gtd-next-action-quality",
+      "path" : "Fixtures\/golden-opsets\/gtd-next-action-quality.jsonl",
+      "sessionFixtureID" : "stage-a",
+      "turns" : 1
+    },
+    {
+      "id" : "june-12-complete-waiting",
+      "path" : "Fixtures\/golden-opsets\/june-12-complete-waiting.jsonl",
+      "sessionFixtureID" : "stage-a",
+      "turns" : 1
+    },
+    {
+      "id" : "june-12-due-today",
+      "path" : "Fixtures\/golden-opsets\/june-12-due-today.jsonl",
+      "sessionFixtureID" : "stage-a",
+      "turns" : 1
+    },
+    {
+      "id" : "june-12-drop-open-actions",
+      "path" : "Fixtures\/golden-opsets\/june-12-drop-open-actions.jsonl",
+      "sessionFixtureID" : "stage-a",
+      "turns" : 1
+    },
+    {
+      "id" : "june-12-someday-route",
+      "path" : "Fixtures\/golden-opsets\/june-12-someday-route.jsonl",
+      "sessionFixtureID" : "stage-a",
+      "turns" : 1
+    },
+    {
+      "id" : "june-12-mark-reviewed",
+      "path" : "Fixtures\/golden-opsets\/june-12-mark-reviewed.jsonl",
+      "sessionFixtureID" : "stage-a",
+      "turns" : 1
+    },
+    {
+      "id" : "june-12-inbox-project-action",
+      "path" : "Fixtures\/golden-opsets\/june-12-inbox-project-action.jsonl",
+      "sessionFixtureID" : "inbox-project",
+      "turns" : 1
+    },
+    {
+      "id" : "june-15-inbox-someday-direct",
+      "path" : "Fixtures\/golden-opsets\/june-15-inbox-someday-direct.jsonl",
+      "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-15-daily-notes-inbox.json",
+      "turns" : 1
+    },
+    {
+      "id" : "june-18-complete-task-and-project-done",
+      "path" : "Fixtures\/golden-opsets\/june-18-complete-task-and-project-done.jsonl",
+      "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-18-test-hopper-project.json",
+      "turns" : 1
+    }
+  ],
+  "generatedAt" : "2026-06-18T19:10:52Z",
+  "profileID" : "hosted-openrouter",
+  "rows" : [
+    {
+      "averageArgumentAccuracy" : 1,
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 17.46153846153846,
+      "averageTargetAccuracy" : 1,
+      "elapsedSeconds" : 117.83780598640442,
+      "exactPassed" : 13,
+      "failedTurns" : [
+
+      ],
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 18.333333333333332,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 25.346922039985657,
+          "exactPassed" : 3,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "stage-a-project-walk",
+          "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 3,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 3,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 17,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 10.467342019081116,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "transcript-ground-truth-regressions",
+          "fixturePath" : "Fixtures\/golden-opsets\/transcript-ground-truth-regressions.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "inbox-project",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 27,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 24.050947904586792,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "gtd-next-action-quality",
+          "fixturePath" : "Fixtures\/golden-opsets\/gtd-next-action-quality.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 18,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 11.864700078964233,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-12-complete-waiting",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-complete-waiting.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 16,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 8.513774037361145,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-12-due-today",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-due-today.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 15,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 5.012948989868164,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-12-drop-open-actions",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-drop-open-actions.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 10,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 5.5532450675964355,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-12-someday-route",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-someday-route.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 21,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 6.264871001243591,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-12-mark-reviewed",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-mark-reviewed.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 18,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 5.830781936645508,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-12-inbox-project-action",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-inbox-project-action.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "inbox-project",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 19,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 5.360626935958862,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-15-inbox-someday-direct",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-15-inbox-someday-direct.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-15-daily-notes-inbox.json",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 11,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 9.571645975112915,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-18-complete-task-and-project-done",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-18-complete-task-and-project-done.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-18-test-hopper-project.json",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "model" : "openai\/gpt-5.5",
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 13,
+      "totalTurns" : 13,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    }
+  ],
+  "sessionFixtureID" : "multiple",
+  "spokenModel" : "google\/gemini-2.5-flash"
+}

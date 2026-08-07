@@ -1,0 +1,386 @@
+{
+  "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+  "generatedAt" : "2026-06-13T20:03:26Z",
+  "profileID" : "hosted-openrouter",
+  "rows" : [
+    {
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 16.666666666666668,
+      "elapsedSeconds" : 13.701634049415588,
+      "exactPassed" : 3,
+      "model" : "google\/gemini-2.5-flash",
+      "policy" : "schema-no-reasoning-param",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 16,
+      "elapsedSeconds" : 6.734676003456116,
+      "exactPassed" : 2,
+      "model" : "google\/gemini-2.5-flash",
+      "policy" : "strict-exclude-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 16.666666666666668,
+      "elapsedSeconds" : 19.65485906600952,
+      "exactPassed" : 2,
+      "model" : "google\/gemini-2.5-flash",
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 0.8333333333333334,
+      "averageOperationRecall" : 0.8333333333333334,
+      "averageSpokenWords" : 16.333333333333332,
+      "elapsedSeconds" : 51.305790066719055,
+      "exactPassed" : 2,
+      "model" : "openai\/gpt-5.2",
+      "policy" : "schema-no-reasoning-param",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 2,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 0.8333333333333334,
+      "averageOperationRecall" : 0.8333333333333334,
+      "averageSpokenWords" : 16.666666666666668,
+      "elapsedSeconds" : 26.10399901866913,
+      "exactPassed" : 2,
+      "model" : "openai\/gpt-5.2",
+      "policy" : "strict-exclude-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 2,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 17.333333333333332,
+      "elapsedSeconds" : 14.25679099559784,
+      "exactPassed" : 2,
+      "model" : "openai\/gpt-5.2",
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 16,
+      "elapsedSeconds" : 30.76575493812561,
+      "exactPassed" : 3,
+      "model" : "openai\/gpt-5.5",
+      "policy" : "schema-no-reasoning-param",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 16,
+      "elapsedSeconds" : 33.50089395046234,
+      "exactPassed" : 3,
+      "model" : "openai\/gpt-5.5",
+      "policy" : "strict-exclude-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 18,
+      "elapsedSeconds" : 20.363655924797058,
+      "exactPassed" : 3,
+      "model" : "openai\/gpt-5.5",
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 0.8333333333333334,
+      "averageSpokenWords" : 17.333333333333332,
+      "elapsedSeconds" : 26.45645296573639,
+      "exactPassed" : 1,
+      "model" : "openai\/gpt-5.4-mini",
+      "policy" : "schema-no-reasoning-param",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 2,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 20.666666666666668,
+      "elapsedSeconds" : 7.203853011131287,
+      "exactPassed" : 2,
+      "model" : "openai\/gpt-5.4-mini",
+      "policy" : "strict-exclude-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 0.3333333333333333,
+      "averageOperationRecall" : 0.3333333333333333,
+      "averageSpokenWords" : 9,
+      "elapsedSeconds" : 23.73402202129364,
+      "exactPassed" : 1,
+      "model" : "openai\/gpt-5.4-mini",
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+        "missingContent"
+      ],
+      "providerErrors" : 1,
+      "semanticPassed" : 1,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 0.8333333333333334,
+      "averageOperationRecall" : 0.8333333333333334,
+      "averageSpokenWords" : 16,
+      "elapsedSeconds" : 18.37752604484558,
+      "exactPassed" : 2,
+      "model" : "anthropic\/claude-sonnet-4.6",
+      "policy" : "schema-no-reasoning-param",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 2,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 0.8333333333333334,
+      "averageSpokenWords" : 17,
+      "elapsedSeconds" : 17.03102195262909,
+      "exactPassed" : 2,
+      "model" : "anthropic\/claude-sonnet-4.6",
+      "policy" : "strict-exclude-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 2,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 0.3333333333333333,
+      "averageOperationRecall" : 0.3333333333333333,
+      "averageSpokenWords" : 4,
+      "elapsedSeconds" : 104.62987697124481,
+      "exactPassed" : 1,
+      "model" : "anthropic\/claude-sonnet-4.6",
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+        "providerTimeout"
+      ],
+      "providerErrors" : 2,
+      "semanticPassed" : 1,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 15.666666666666666,
+      "elapsedSeconds" : 20.635313987731934,
+      "exactPassed" : 2,
+      "model" : "x-ai\/grok-4.3",
+      "policy" : "schema-no-reasoning-param",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 14.666666666666666,
+      "elapsedSeconds" : 26.844792008399963,
+      "exactPassed" : 2,
+      "model" : "x-ai\/grok-4.3",
+      "policy" : "strict-exclude-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 17.333333333333332,
+      "elapsedSeconds" : 30.081382036209106,
+      "exactPassed" : 3,
+      "model" : "x-ai\/grok-4.3",
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 16,
+      "elapsedSeconds" : 13.735313057899475,
+      "exactPassed" : 2,
+      "model" : "mistralai\/mistral-large-2512",
+      "policy" : "schema-no-reasoning-param",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 18.666666666666668,
+      "elapsedSeconds" : 11.23120403289795,
+      "exactPassed" : 2,
+      "model" : "mistralai\/mistral-large-2512",
+      "policy" : "strict-exclude-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 0.8333333333333334,
+      "averageOperationRecall" : 0.8333333333333334,
+      "averageSpokenWords" : 14.333333333333334,
+      "elapsedSeconds" : 11.35218596458435,
+      "exactPassed" : 2,
+      "model" : "mistralai\/mistral-large-2512",
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 2,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    }
+  ],
+  "spokenModel" : "google\/gemma-4-31b-it"
+}

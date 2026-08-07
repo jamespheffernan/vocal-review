@@ -1,0 +1,6 @@
+anthropic/claude-sonnet-4.6
+google/gemini-2.5-flash
+google/gemma-4-31b-it
+qwen/qwen3-235b-a22b-2507
+minimax/minimax-m2.1
+x-ai/grok-4.3

@@ -1,0 +1,50 @@
+{
+  "id": "B3AF290A-7739-4EDE-9996-4D2603CC2E49",
+  "stage": "projectWalk",
+  "subStep": "confirming",
+  "focusIndex": 0,
+  "focusObjects": [
+    {
+      "kind": "inboxItem",
+      "task": {
+        "id": "inbox_redacted_gift",
+        "name": "Redacted gift plan",
+        "flagged": false,
+        "completed": false,
+        "tags": []
+      },
+      "title": "Redacted gift plan"
+    }
+  ],
+  "availableTags": [],
+  "routingDestinations": [],
+  "githubRepositories": [],
+  "stagedOperations": [
+    {
+      "id": "9128EA6B-6331-4B2E-A2E7-30157513E102",
+      "ref": "S1",
+      "kind": "dropTask",
+      "targetRef": "T1",
+      "targetID": "inbox_redacted_gift",
+      "targetName": "Redacted gift plan",
+      "targetKind": "task",
+      "targetTags": [],
+      "destinationRef": null,
+      "destinationID": null,
+      "destinationName": null,
+      "destinationKind": null,
+      "appliedTags": null,
+      "text": null,
+      "date": null,
+      "status": null,
+      "summary": "Drop task",
+      "needsConfirmation": true,
+      "state": "pendingConfirmation",
+      "createdAt": "2026-06-09T08:50:00Z"
+    }
+  ],
+  "transcript": [],
+  "events": [],
+  "createdAt": "2026-06-09T08:50:00Z",
+  "updatedAt": "2026-06-09T08:50:00Z"
+}

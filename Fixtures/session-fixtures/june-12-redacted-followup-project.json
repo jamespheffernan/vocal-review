@@ -1,0 +1,43 @@
+{
+  "id": "3B9C0DE1-6B61-481A-AE9A-F28359F53D9A",
+  "stage": "projectWalk",
+  "subStep": "awaitingDecision",
+  "focusIndex": 0,
+  "focusObjects": [
+    {
+      "kind": "project",
+      "project": {
+        "id": "redacted_export_project",
+        "name": "Redacted export automation",
+        "folder": "Apps Business",
+        "status": "active",
+        "remainingTaskCount": 1,
+        "recentlyCompletedTaskCount": 0,
+        "stalled": false,
+        "tasks": [
+          {
+            "id": "redacted_export_task",
+            "name": "Finish the redacted export setup",
+            "flagged": false,
+            "completed": false,
+            "tags": ["Tools : Computer"]
+          }
+        ],
+        "recentlyCompletedTasks": [],
+        "obsidianExcerpt": "Redacted source fixture for completion plus follow-up verification."
+      },
+      "title": "Redacted export automation",
+      "obsidianExcerpt": "Redacted source fixture for completion plus follow-up verification."
+    }
+  ],
+  "availableTags": [
+    {"id": "tag_computer", "name": "Computer", "path": "Tools : Computer"}
+  ],
+  "routingDestinations": [],
+  "githubRepositories": [],
+  "stagedOperations": [],
+  "transcript": [],
+  "events": [],
+  "createdAt": "2026-06-12T09:30:00Z",
+  "updatedAt": "2026-06-12T09:30:00Z"
+}

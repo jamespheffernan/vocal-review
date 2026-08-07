@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Pith Harness Gate Dashboard</title>
+  <style>
+    :root {
+      --bg: #f7f8f5;
+      --panel: #ffffff;
+      --ink: #17211d;
+      --muted: #5e6a65;
+      --line: #d9dfd8;
+      --faint: #eef2ee;
+      --good: #237447;
+      --warn: #a36b13;
+      --bad: #b84235;
+      --blue: #235fa3;
+      --teal: #116f73;
+      --violet: #5f579f;
+      --shadow: 0 16px 38px rgba(23, 33, 29, 0.07);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; letter-spacing: 0; }
+    a { color: var(--blue); text-underline-offset: 3px; }
+    .page { width: min(1440px, calc(100vw - 36px)); margin: 0 auto; padding: 26px 0 48px; }
+    header { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 16px; align-items: stretch; margin-bottom: 16px; }
+    .panel, .hero, .callout, .metric { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); }
+    .hero { padding: 24px; }
+    .eyebrow { color: var(--teal); font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px; }
+    h1 { margin: 0 0 12px; font-size: clamp(32px, 5vw, 56px); line-height: 0.98; }
+    h2 { margin: 0; font-size: 16px; line-height: 1.2; }
+    h3 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    p { line-height: 1.48; }
+    .lede { margin: 0; color: var(--muted); max-width: 880px; }
+    .callout { padding: 20px; border-left: 6px solid var(--bad); display: grid; align-content: space-between; gap: 20px; }
+    .callout strong { display: block; font-size: clamp(26px, 4vw, 40px); line-height: 1; color: var(--bad); }
+    .callout p { margin: 8px 0 0; color: var(--muted); }
+    .metrics { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .metric { padding: 16px; min-height: 110px; }
+    .metric strong { display: block; font-size: 28px; line-height: 1; margin-bottom: 8px; }
+    .metric span { color: var(--muted); font-size: 13px; line-height: 1.35; }
+    .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-bottom: 16px; align-items: start; }
+    .wide { margin-bottom: 16px; }
+    .panel { padding: 18px; overflow: hidden; }
+    .panel-head { display: flex; justify-content: space-between; gap: 14px; align-items: flex-start; margin-bottom: 14px; }
+    .panel-note { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+    .tag { display: inline-flex; align-items: center; min-height: 24px; padding: 3px 8px; border: 1px solid var(--line); border-radius: 5px; color: var(--muted); background: #fbfcfb; font-size: 12px; white-space: nowrap; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--line); padding: 9px 8px; }
+    td { border-bottom: 1px solid var(--faint); padding: 10px 8px; vertical-align: middle; }
+    tr:last-child td { border-bottom: 0; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; overflow-wrap: anywhere; }
+    .model { display: block; font-weight: 750; overflow-wrap: anywhere; }
+    .sub, .small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+    .muted { color: var(--muted); }
+    .rate { min-width: 145px; }
+    .rate strong { display: inline-block; margin-top: 5px; font-size: 13px; }
+    .bar { width: 100%; height: 12px; border-radius: 4px; background: #edf0ec; overflow: hidden; }
+    .fill { display: block; height: 100%; border-radius: 4px; }
+    .fill.good { background: var(--good); }
+    .fill.warn { background: var(--warn); }
+    .fill.bad { background: var(--bad); }
+    .fill.neutral { background: var(--muted); }
+    .fill.latency { background: var(--violet); }
+    .good strong { color: var(--good); }
+    .warn strong { color: var(--warn); }
+    .bad strong { color: var(--bad); }
+    .flow { display: grid; grid-template-columns: repeat(7, minmax(118px, 1fr)); gap: 8px; margin-top: 12px; }
+    .flow-step { border: 1px solid var(--line); border-radius: 8px; padding: 12px; background: #fbfcfb; min-height: 112px; }
+    .flow-step b { display: block; font-size: 13px; margin-bottom: 6px; }
+    .flow-step span { color: var(--muted); font-size: 12px; line-height: 1.35; }
+    .notes { display: grid; gap: 8px; color: var(--muted); font-size: 13px; line-height: 1.45; padding-left: 18px; }
+    .scroll { overflow-x: auto; }
+    @media (max-width: 980px) {
+      header, .grid { grid-template-columns: 1fr; }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 620px) {
+      .page { width: min(100% - 20px, 1440px); padding-top: 14px; }
+      .metrics { grid-template-columns: 1fr; }
+      .flow { grid-template-columns: 1fr; }
+      th, td { padding: 8px 6px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <section class="hero">
+        <div class="eyebrow">Pith harness</div>
+        <h1>Gate dashboard</h1>
+        <p class="lede">This local dashboard joins the Stage A smoke run with the all-golden OpenRouter matrices. It separates provider compatibility from planner competence, then maps the measured gates back to the runtime stages in the harness system map.</p>
+      </section>
+      <aside class="callout">
+        <div>
+          <h2>Weakest provider-clean gate</h2>
+          <strong>flow router</strong>
+          <p>65/94 provider-clean turns pass this gate (69%). The worst provider row is z-ai/glm-4.6 in coding-candidate-all-golden, with 0/13 turns reaching planner scoring.</p>
+        </div>
+        <span class="tag">Generated 2026-06-18 from local JSON</span>
+      </aside>
+    </header>
+
+    <section class="metrics">
+      <div class="metric"><strong>12</strong><span>model runs across three JSON inputs</span></div>
+      <div class="metric"><strong>136</strong><span>turn observations, including repeated corpus coverage</span></div>
+      <div class="metric"><strong>69%</strong><span>provider compatibility across all turns</span></div>
+      <div class="metric"><strong>31%</strong><span>full-turn semantic pass rate</span></div>
+      <div class="metric"><strong>42</strong><span>provider-error turns excluded from planner denominators</span></div>
+    </section>
+
+    <section class="grid">
+      <div class="panel">
+        <div class="panel-head">
+          <div><h2>Provider Compatibility</h2><p class="panel-note">This is the adapter gate: timeout, missing content, invalid JSON, and provider errors.</p></div>
+          <span class="tag">all turns</span>
+        </div>
+        <div class="scroll"><table>
+          <thead><tr><th>Model run</th><th>Provider pass</th><th>Errors</th><th>Error classes</th></tr></thead>
+          <tbody><tr><td><span class="model">z-ai/glm-4.6</span><span class="sub">coding-candidate-all-golden | trial 1</span></td><td class="rate bad"><div class="bar"><span class="fill bad" style="width:0.0%"></span></div><strong>0%</strong><span class="small">0/13</span></td><td>13</td><td>invalidJSON, missingContent, providerError, providerTimeout</td></tr><tr><td><span class="model">google/gemma-4-31b-it</span><span class="sub">expanded-all-golden-matrix | trial 1</span></td><td class="rate bad"><div class="bar"><span class="fill bad" style="width:30.8%"></span></div><strong>31%</strong><span class="small">4/13</span></td><td>9</td><td>invalidJSON, missingContent, providerTimeout</td></tr><tr><td><span class="model">deepseek/deepseek-v3.2</span><span class="sub">coding-candidate-all-golden | trial 1</span></td><td class="rate bad"><div class="bar"><span class="fill bad" style="width:38.5%"></span></div><strong>38%</strong><span class="small">5/13</span></td><td>8</td><td>providerTimeout</td></tr><tr><td><span class="model">openai/gpt-5-mini</span><span class="sub">coding-candidate-all-golden | trial 1</span></td><td class="rate bad"><div class="bar"><span class="fill bad" style="width:46.2%"></span></div><strong>46%</strong><span class="small">6/13</span></td><td>7</td><td>invalidJSON, missingContent</td></tr><tr><td><span class="model">anthropic/claude-sonnet-4.6</span><span class="sub">expanded-all-golden-matrix | trial 1</span></td><td class="rate warn"><div class="bar"><span class="fill warn" style="width:76.9%"></span></div><strong>77%</strong><span class="small">10/13</span></td><td>3</td><td>missingContent, providerTimeout</td></tr><tr><td><span class="model">qwen/qwen3-235b-a22b-2507</span><span class="sub">coding-candidate-all-golden | trial 1</span></td><td class="rate warn"><div class="bar"><span class="fill warn" style="width:84.6%"></span></div><strong>85%</strong><span class="small">11/13</span></td><td>2</td><td>invalidJSON</td></tr><tr><td><span class="model">deepseek/deepseek-v3.2</span><span class="sub">deepseek-gates-smoke | trial 1</span></td><td class="rate good"><div class="bar"><span class="fill good" style="width:100.0%"></span></div><strong>100%</strong><span class="small">3/3</span></td><td>0</td><td>clean</td></tr><tr><td><span class="model">deepseek/deepseek-v4-pro</span><span class="sub">deepseek-gates-smoke | trial 1</span></td><td class="rate good"><div class="bar"><span class="fill good" style="width:100.0%"></span></div><strong>100%</strong><span class="small">3/3</span></td><td>0</td><td>clean</td></tr><tr><td><span class="model">google/gemini-2.5-flash</span><span class="sub">expanded-all-golden-matrix | trial 1</span></td><td class="rate good"><div class="bar"><span class="fill good" style="width:100.0%"></span></div><strong>100%</strong><span class="small">13/13</span></td><td>0</td><td>clean</td></tr><tr><td><span class="model">openai/gpt-5.5</span><span class="sub">expanded-all-golden-matrix | trial 1</span></td><td class="rate good"><div class="bar"><span class="fill good" style="width:100.0%"></span></div><strong>100%</strong><span class="small">13/13</span></td><td>0</td><td>clean</td></tr><tr><td><span class="model">openai/gpt-5.5</span><span class="sub">coding-candidate-all-golden | trial 1</span></td><td class="rate good"><div class="bar"><span class="fill good" style="width:100.0%"></span></div><strong>100%</strong><span class="small">13/13</span></td><td>0</td><td>clean</td></tr><tr><td><span class="model">qwen/qwen3-coder</span><span class="sub">coding-candidate-all-golden | trial 1</span></td><td class="rate good"><div class="bar"><span class="fill good" style="width:100.0%"></span></div><strong>100%</strong><span class="small">13/13</span></td><td>0</td><td>clean</td></tr></tbody>
+        </table></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <div><h2>Planner Competence</h2><p class="panel-note">Provider-error turns are removed before planner, target, flow, and voice gates are scored.</p></div>
+          <span class="tag">provider-clean turns</span>
+        </div>
+        <div class="scroll"><table>
+          <thead><tr><th>Model run</th><th>Planner</th><th>Target</th><th>Flow</th><th>Voice</th><th>Eligible</th></tr></thead>
+          <tbody><tr><td><span class="model">z-ai/glm-4.6</span><span class="sub">coding-candidate-all-golden | trial 1</span></td><td class="rate neutral"><span class="muted">not eligible</span><span class="small">0/0</span></td><td class="rate neutral"><span class="muted">not eligible</span><span class="small">0/0</span></td><td class="rate neutral"><span class="muted">not eligible</span><span class="small">0/0</span></td><td class="rate neutral"><span class="muted">not eligible</span><span class="small">0/0</span></td><td>0</td></tr><tr><td><span class="model">qwen/qwen3-235b-a22b-2507</span><span class="sub">coding-candidate-all-golden | trial 1</span></td><td class="rate bad"><div class="bar"><span class="fill bad" style="width:45.5%"></span></div><strong>45%</strong><span class="small">5/11</span></td><td class="rate bad"><div class="bar"><span class="fill bad" style="width:54.5%"></span></div><strong>55%</strong><span class="small">6/11</span></td><td class="rate bad"><div class="bar"><span class="fill bad" style="width:45.5%"></span></div><strong>45%</strong><span class="small">5/11</span></td><td class="rate good"><div class="bar"><span class="fill good" style="width:100.0%"></span></div><strong>100%</strong><span class="small">11/11</span></td><td>11</td></tr><tr><td><span class="model">deepseek/deepseek-v3.2</span><span class="sub">coding-candidate-all-golden | trial 1</span></td><td class="rate bad"><div class="bar"><span class="fill bad" style="width:60.0%"></span></div><strong>60%</strong><span class="small">3/5</span></td><td class="rate warn"><div class="bar"><span class="fill warn" style="width:80.0%"></span></div><strong>80%</strong><span class="small">4/5</span></td><td class="rate bad"><div class="bar"><span class="fill bad" style="width:60.0%"></span></div><strong>60%</strong><span class="small">3/5</span></td><td class="rate good"><div class="bar"><span class="fill good" style="width:100.0%"></span></div><strong>100%</strong><span class="small">5/5</span></td><td>5</td></tr><tr><td><span class="model">google/gemma-4-31b-it</span><span class="sub">expanded-all-golden-matrix | trial 1</span></td><td class="rate warn"><div class="bar"><span class="fill warn" style="width:75.0%"></span></div><strong>75%</strong><span class="small">3/4</span></td><td class="rate warn"><div class="bar"><span class="fill warn" style="width:75.0%"></span></div><strong>75%</strong><span class="small">3/4</span></td><td class="rate bad"><div class="bar"><span class="fill bad" style="width:50.0%"></span></div><strong>50%</strong><span class="small">2/4</span></td><td class="rate warn"><div class="bar"><span class="fill warn" style="width:75.0%"></span></div><strong>75%</strong><span class="small">3/4</span></td><td>4</td></tr><tr><td><span class="model">google/gemini-2.5-flash</span><span class="sub">expanded-all-golden-matrix | trial 1</span></td><td class="rate warn"><div class="bar"><span class="fill warn" style="width:76.9%"></span></div><strong>77%</strong><span class="small">10/13</span></td><td class="rate warn"><div class="bar"><span class="fill warn" style="width:76.9%"></span></div><strong>77%</strong><span class="small">10/13</span></td><td class="rate warn"><div class="bar"><span class="fill warn" style="width:76.9%"></span></div><strong>77%</strong><span class="small">10/13</span></td><td class="rate warn"><div class="bar"><span class="fill warn" style="width:84.6%"></span></div><strong>85%</strong><span class="small">11/13</span></td><td>13</td></tr><tr><td><span class="model">openai/gpt-5.5</span><span class="sub">expanded-all-golden-matrix | trial 1</span></td><td class="rate warn"><div class="bar"><span class="fill warn" style="width:76.9%"></span></div><strong>77%</strong><span class="small">10/13</span></td><td class="rate warn"><div class="bar"><span class="fill warn" style="width:76.9%"></span></div><strong>77%</strong><span class="small">10/13</span></td><td class="rate warn"><div class="bar"><span class="fill warn" style="width:76.9%"></span></div><strong>77%</strong><span class="small">10/13</span></td><td class="rate warn"><div class="bar"><span class="fill warn" style="width:84.6%"></span></div><strong>85%</strong><span class="small">11/13</span></td><td>13</td></tr><tr><td><span class="model">openai/gpt-5.5</span><span class="sub">coding-candidate-all-golden | trial 1</span></td><td class="rate warn"><div class="bar"><span class="fill warn" style="width:76.9%"></span></div><strong>77%</strong><span class="small">10/13</span></td><td class="rate warn"><div class="bar"><span class="fill warn" style="width:76.9%"></span></div><strong>77%</strong><span class="small">10/13</span></td><td class="rate warn"><div class="bar"><span class="fill warn" style="width:69.2%"></span></div><strong>69%</strong><span class="small">9/13</span></td><td class="rate warn"><div class="bar"><span class="fill warn" style="width:84.6%"></span></div><strong>85%</strong><span class="small">11/13</span></td><td>13</td></tr><tr><td><span class="model">anthropic/claude-sonnet-4.6</span><span class="sub">expanded-all-golden-matrix | trial 1</span></td><td class="rate warn"><div class="bar"><span class="fill warn" style="width:80.0%"></span></div><strong>80%</strong><span class="small">8/10</span></td><td class="rate warn"><div class="bar"><span class="fill warn" style="width:80.0%"></span></div><strong>80%</strong><span class="small">8/10</span></td><td class="rate bad"><div class="bar"><span class="fill bad" style="width:60.0%"></span></div><strong>60%</strong><span class="small">6/10</span></td><td class="rate warn"><div class="bar"><span class="fill warn" style="width:80.0%"></span></div><strong>80%</strong><span class="small">8/10</span></td><td>10</td></tr><tr><td><span class="model">openai/gpt-5-mini</span><span class="sub">coding-candidate-all-golden | trial 1</span></td><td class="rate warn"><div class="bar"><span class="fill warn" style="width:83.3%"></span></div><strong>83%</strong><span class="small">5/6</span></td><td class="rate warn"><div class="bar"><span class="fill warn" style="width:83.3%"></span></div><strong>83%</strong><span class="small">5/6</span></td><td class="rate warn"><div class="bar"><span class="fill warn" style="width:66.7%"></span></div><strong>67%</strong><span class="small">4/6</span></td><td class="rate good"><div class="bar"><span class="fill good" style="width:100.0%"></span></div><strong>100%</strong><span class="small">6/6</span></td><td>6</td></tr><tr><td><span class="model">qwen/qwen3-coder</span><span class="sub">coding-candidate-all-golden | trial 1</span></td><td class="rate warn"><div class="bar"><span class="fill warn" style="width:84.6%"></span></div><strong>85%</strong><span class="small">11/13</span></td><td class="rate warn"><div class="bar"><span class="fill warn" style="width:84.6%"></span></div><strong>85%</strong><span class="small">11/13</span></td><td class="rate warn"><div class="bar"><span class="fill warn" style="width:76.9%"></span></div><strong>77%</strong><span class="small">10/13</span></td><td class="rate warn"><div class="bar"><span class="fill warn" style="width:69.2%"></span></div><strong>69%</strong><span class="small">9/13</span></td><td>13</td></tr><tr><td><span class="model">deepseek/deepseek-v3.2</span><span class="sub">deepseek-gates-smoke | trial 1</span></td><td class="rate good"><div class="bar"><span class="fill good" style="width:100.0%"></span></div><strong>100%</strong><span class="small">3/3</span></td><td class="rate good"><div class="bar"><span class="fill good" style="width:100.0%"></span></div><strong>100%</strong><span class="small">3/3</span></td><td class="rate good"><div class="bar"><span class="fill good" style="width:100.0%"></span></div><strong>100%</strong><span class="small">3/3</span></td><td class="rate good"><div class="bar"><span class="fill good" style="width:100.0%"></span></div><strong>100%</strong><span class="small">3/3</span></td><td>3</td></tr><tr><td><span class="model">deepseek/deepseek-v4-pro</span><span class="sub">deepseek-gates-smoke | trial 1</span></td><td class="rate good"><div class="bar"><span class="fill good" style="width:100.0%"></span></div><strong>100%</strong><span class="small">3/3</span></td><td class="rate good"><div class="bar"><span class="fill good" style="width:100.0%"></span></div><strong>100%</strong><span class="small">3/3</span></td><td class="rate good"><div class="bar"><span class="fill good" style="width:100.0%"></span></div><strong>100%</strong><span class="small">3/3</span></td><td class="rate good"><div class="bar"><span class="fill good" style="width:100.0%"></span></div><strong>100%</strong><span class="small">3/3</span></td><td>3</td></tr></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <section class="panel wide">
+      <div class="panel-head">
+        <div><h2>Stage A Beside All-Golden</h2><p class="panel-note">The Stage A sentinel stays visible as 3 turns. All-golden rows stay visible as 13 turns. Single-fixture smoke rows do not claim all-golden coverage.</p></div>
+        <span class="tag">corpus size shown</span>
+      </div>
+      <div class="scroll"><table>
+        <thead><tr><th>Model run</th><th>Stage A fixture</th><th>All-golden corpus</th><th>Provider errors</th><th>Corpus</th></tr></thead>
+        <tbody><tr><td><span class="model">anthropic/claude-sonnet-4.6</span><span class="sub">expanded-all-golden-matrix</span></td><td class="rate bad"><div class="bar"><span class="fill bad" style="width:33.3%"></span></div><strong>33% <span class="small">1/3</span></strong></td><td class="rate bad"><div class="bar"><span class="fill bad" style="width:23.1%"></span></div><strong>23% <span class="small">3/13</span></strong></td><td>3</td><td>all-golden</td></tr><tr><td><span class="model">deepseek/deepseek-v3.2</span><span class="sub">coding-candidate-all-golden</span></td><td class="rate bad"><div class="bar"><span class="fill bad" style="width:0.0%"></span></div><strong>0% <span class="small">0/3</span></strong></td><td class="rate bad"><div class="bar"><span class="fill bad" style="width:15.4%"></span></div><strong>15% <span class="small">2/13</span></strong></td><td>8</td><td>all-golden</td></tr><tr><td><span class="model">deepseek/deepseek-v3.2</span><span class="sub">deepseek-gates-smoke</span></td><td class="rate good"><div class="bar"><span class="fill good" style="width:100.0%"></span></div><strong>100% <span class="small">3/3</span></strong></td><td class="rate neutral"><span class="muted">single fixture only</span></td><td>0</td><td>single-fixture</td></tr><tr><td><span class="model">deepseek/deepseek-v4-pro</span><span class="sub">deepseek-gates-smoke</span></td><td class="rate good"><div class="bar"><span class="fill good" style="width:100.0%"></span></div><strong>100% <span class="small">3/3</span></strong></td><td class="rate neutral"><span class="muted">single fixture only</span></td><td>0</td><td>single-fixture</td></tr><tr><td><span class="model">google/gemini-2.5-flash</span><span class="sub">expanded-all-golden-matrix</span></td><td class="rate good"><div class="bar"><span class="fill good" style="width:100.0%"></span></div><strong>100% <span class="small">3/3</span></strong></td><td class="rate bad"><div class="bar"><span class="fill bad" style="width:46.2%"></span></div><strong>46% <span class="small">6/13</span></strong></td><td>0</td><td>all-golden</td></tr><tr><td><span class="model">google/gemma-4-31b-it</span><span class="sub">expanded-all-golden-matrix</span></td><td class="rate bad"><div class="bar"><span class="fill bad" style="width:0.0%"></span></div><strong>0% <span class="small">0/3</span></strong></td><td class="rate bad"><div class="bar"><span class="fill bad" style="width:7.7%"></span></div><strong>8% <span class="small">1/13</span></strong></td><td>9</td><td>all-golden</td></tr><tr><td><span class="model">openai/gpt-5-mini</span><span class="sub">coding-candidate-all-golden</span></td><td class="rate warn"><div class="bar"><span class="fill warn" style="width:66.7%"></span></div><strong>67% <span class="small">2/3</span></strong></td><td class="rate bad"><div class="bar"><span class="fill bad" style="width:30.8%"></span></div><strong>31% <span class="small">4/13</span></strong></td><td>7</td><td>all-golden</td></tr><tr><td><span class="model">openai/gpt-5.5</span><span class="sub">coding-candidate-all-golden</span></td><td class="rate good"><div class="bar"><span class="fill good" style="width:100.0%"></span></div><strong>100% <span class="small">3/3</span></strong></td><td class="rate bad"><div class="bar"><span class="fill bad" style="width:53.8%"></span></div><strong>54% <span class="small">7/13</span></strong></td><td>0</td><td>all-golden</td></tr><tr><td><span class="model">openai/gpt-5.5</span><span class="sub">expanded-all-golden-matrix</span></td><td class="rate good"><div class="bar"><span class="fill good" style="width:100.0%"></span></div><strong>100% <span class="small">3/3</span></strong></td><td class="rate bad"><div class="bar"><span class="fill bad" style="width:46.2%"></span></div><strong>46% <span class="small">6/13</span></strong></td><td>0</td><td>all-golden</td></tr><tr><td><span class="model">qwen/qwen3-235b-a22b-2507</span><span class="sub">coding-candidate-all-golden</span></td><td class="rate bad"><div class="bar"><span class="fill bad" style="width:33.3%"></span></div><strong>33% <span class="small">1/3</span></strong></td><td class="rate bad"><div class="bar"><span class="fill bad" style="width:23.1%"></span></div><strong>23% <span class="small">3/13</span></strong></td><td>2</td><td>all-golden</td></tr><tr><td><span class="model">qwen/qwen3-coder</span><span class="sub">coding-candidate-all-golden</span></td><td class="rate bad"><div class="bar"><span class="fill bad" style="width:0.0%"></span></div><strong>0% <span class="small">0/3</span></strong></td><td class="rate bad"><div class="bar"><span class="fill bad" style="width:30.8%"></span></div><strong>31% <span class="small">4/13</span></strong></td><td>0</td><td>all-golden</td></tr><tr><td><span class="model">z-ai/glm-4.6</span><span class="sub">coding-candidate-all-golden</span></td><td class="rate bad"><div class="bar"><span class="fill bad" style="width:0.0%"></span></div><strong>0% <span class="small">0/3</span></strong></td><td class="rate bad"><div class="bar"><span class="fill bad" style="width:0.0%"></span></div><strong>0% <span class="small">0/13</span></strong></td><td>13</td><td>all-golden</td></tr></tbody>
+      </table></div>
+    </section>
+
+    <section class="panel wide">
+      <div class="panel-head">
+        <div><h2>Runtime Stage Map</h2><p class="panel-note">The flow mirrors the system map. Gates show what the current JSON can measure directly, infer, or only proxy.</p></div>
+        <span class="tag">system flow</span>
+      </div>
+      <div class="flow" aria-label="Harness runtime stages">
+        <div class="flow-step"><b>Provider adapter</b><span>Returns parseable content before timeout.</span></div>
+        <div class="flow-step"><b>Planner</b><span>Infers operation intent and arguments.</span></div>
+        <div class="flow-step"><b>Target resolver</b><span>Binds edits to the right task, project, or staged ref.</span></div>
+        <div class="flow-step"><b>Policy resolver</b><span>Applies product rules such as due today, Someday, and reviewed.</span></div>
+        <div class="flow-step"><b>State apply</b><span>Checks final review state when expectedSnapshot data exists.</span></div>
+        <div class="flow-step"><b>Flow router</b><span>Chooses advance, stay, or clarify.</span></div>
+        <div class="flow-step"><b>Spoken reply</b><span>Keeps the reply short, safe, and useful.</span></div>
+      </div>
+      <div class="scroll" style="margin-top:16px"><table>
+        <thead><tr><th>Runtime stage</th><th>Dashboard gate</th><th>Pass rate</th><th>Current JSON support</th></tr></thead>
+        <tbody><tr><td><span class="model">Provider adapter</span></td><td>Provider compatibility</td><td class="rate warn"><div class="bar"><span class="fill warn" style="width:69.1%"></span></div><strong>69%</strong><span class="small">94/136</span></td><td>Parseable model output within timeout. Provider failures stop planner scoring.</td></tr><tr><td><span class="model">Planner</span></td><td>Planner competence</td><td class="rate warn"><div class="bar"><span class="fill warn" style="width:75.5%"></span></div><strong>76%</strong><span class="small">71/94</span></td><td>Operation intent plus arguments, excluding provider-error turns.</td></tr><tr><td><span class="model">Target resolver</span></td><td>Target accuracy</td><td class="rate warn"><div class="bar"><span class="fill warn" style="width:77.7%"></span></div><strong>78%</strong><span class="small">73/94</span></td><td>Whether the edit binds to the right task, project, or staged ref.</td></tr><tr><td><span class="model">Policy resolver</span></td><td>Policy proxy</td><td class="rate neutral"><span class="muted">proxy only</span></td><td>15 provider-clean turns had the right plan and target but wrong flow; the JSON does not isolate policy from flow.</td></tr><tr><td><span class="model">State apply</span></td><td>Final-state gate</td><td class="rate neutral"><span class="muted">proxy only</span></td><td>Only the DeepSeek Stage A smoke rows expose finalStateFailures; both report 0/3.</td></tr><tr><td><span class="model">Flow router</span></td><td>Flow gate</td><td class="rate warn"><div class="bar"><span class="fill warn" style="width:69.1%"></span></div><strong>69%</strong><span class="small">65/94</span></td><td>Expected advance, stay, or clarify behavior after a provider-clean turn.</td></tr><tr><td><span class="model">Spoken reply</span></td><td>Voice gate</td><td class="rate good"><div class="bar"><span class="fill good" style="width:86.2%"></span></div><strong>86%</strong><span class="small">81/94</span></td><td>Word budget, unsafe write claims, banned phrases, and required spoken phrases.</td></tr></tbody>
+      </table></div>
+    </section>
+
+    <section class="grid">
+      <div class="panel">
+        <div class="panel-head">
+          <div><h2>Provider Error Classes</h2><p class="panel-note">Counts come from failed-turn providerErrorClass fields.</p></div>
+          <span class="tag">error turns</span>
+        </div>
+        <div class="scroll"><table>
+          <thead><tr><th>Error class</th><th>Turns</th><th>Share</th></tr></thead>
+          <tbody><tr><td>providerTimeout</td><td>17</td><td><div class="bar"><span class="fill bad" style="width:40.5%"></span></div></td></tr><tr><td>invalidJSON</td><td>14</td><td><div class="bar"><span class="fill bad" style="width:33.3%"></span></div></td></tr><tr><td>missingContent</td><td>10</td><td><div class="bar"><span class="fill bad" style="width:23.8%"></span></div></td></tr><tr><td>providerError</td><td>1</td><td><div class="bar"><span class="fill bad" style="width:2.4%"></span></div></td></tr></tbody>
+        </table></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <div><h2>Latency</h2><p class="panel-note">Seconds per turn use row elapsedSeconds divided by totalTurns.</p></div>
+          <span class="tag">practical cost</span>
+        </div>
+        <div class="scroll"><table>
+          <thead><tr><th>Model run</th><th>Total</th><th>Per turn</th><th>Relative</th><th>Corpus</th></tr></thead>
+          <tbody><tr><td><span class="model">deepseek/deepseek-v3.2</span><span class="sub">coding-candidate-all-golden | trial 1</span></td><td>593.2s</td><td>45.6s</td><td><div class="bar"><span class="fill latency" style="width:100.0%"></span></div></td><td>13 turns</td></tr><tr><td><span class="model">google/gemma-4-31b-it</span><span class="sub">expanded-all-golden-matrix | trial 1</span></td><td>548.4s</td><td>42.2s</td><td><div class="bar"><span class="fill latency" style="width:92.4%"></span></div></td><td>13 turns</td></tr><tr><td><span class="model">z-ai/glm-4.6</span><span class="sub">coding-candidate-all-golden | trial 1</span></td><td>451.1s</td><td>34.7s</td><td><div class="bar"><span class="fill latency" style="width:76.0%"></span></div></td><td>13 turns</td></tr><tr><td><span class="model">google/gemini-2.5-flash</span><span class="sub">expanded-all-golden-matrix | trial 1</span></td><td>294.0s</td><td>22.6s</td><td><div class="bar"><span class="fill latency" style="width:49.6%"></span></div></td><td>13 turns</td></tr><tr><td><span class="model">anthropic/claude-sonnet-4.6</span><span class="sub">expanded-all-golden-matrix | trial 1</span></td><td>239.9s</td><td>18.5s</td><td><div class="bar"><span class="fill latency" style="width:40.4%"></span></div></td><td>13 turns</td></tr><tr><td><span class="model">openai/gpt-5-mini</span><span class="sub">coding-candidate-all-golden | trial 1</span></td><td>227.7s</td><td>17.5s</td><td><div class="bar"><span class="fill latency" style="width:38.4%"></span></div></td><td>13 turns</td></tr><tr><td><span class="model">openai/gpt-5.5</span><span class="sub">coding-candidate-all-golden | trial 1</span></td><td>196.9s</td><td>15.1s</td><td><div class="bar"><span class="fill latency" style="width:33.2%"></span></div></td><td>13 turns</td></tr><tr><td><span class="model">openai/gpt-5.5</span><span class="sub">expanded-all-golden-matrix | trial 1</span></td><td>167.6s</td><td>12.9s</td><td><div class="bar"><span class="fill latency" style="width:28.3%"></span></div></td><td>13 turns</td></tr><tr><td><span class="model">qwen/qwen3-coder</span><span class="sub">coding-candidate-all-golden | trial 1</span></td><td>134.7s</td><td>10.4s</td><td><div class="bar"><span class="fill latency" style="width:22.7%"></span></div></td><td>13 turns</td></tr><tr><td><span class="model">qwen/qwen3-235b-a22b-2507</span><span class="sub">coding-candidate-all-golden | trial 1</span></td><td>128.8s</td><td>9.9s</td><td><div class="bar"><span class="fill latency" style="width:21.7%"></span></div></td><td>13 turns</td></tr><tr><td><span class="model">deepseek/deepseek-v4-pro</span><span class="sub">deepseek-gates-smoke | trial 1</span></td><td>26.9s</td><td>9.0s</td><td><div class="bar"><span class="fill latency" style="width:19.7%"></span></div></td><td>3 turns</td></tr><tr><td><span class="model">deepseek/deepseek-v3.2</span><span class="sub">deepseek-gates-smoke | trial 1</span></td><td>4.2s</td><td>1.4s</td><td><div class="bar"><span class="fill latency" style="width:3.0%"></span></div></td><td>3 turns</td></tr></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <section class="panel wide">
+      <div class="panel-head">
+        <div><h2>Fixture Pressure Map</h2><p class="panel-note">Fixtures sort from weakest to strongest by semantic pass rate across included model runs.</p></div>
+        <span class="tag">by fixture</span>
+      </div>
+      <div class="scroll"><table>
+        <thead><tr><th>Fixture</th><th>Semantic pass</th><th>Provider errors</th><th>Planner issues</th><th>Target issues</th><th>Flow issues</th><th>Voice issues</th><th>Seconds/turn</th></tr></thead>
+        <tbody><tr><td><span class="model">june-12-complete-waiting</span><span class="sub">Fixtures/golden-opsets/june-12-complete-waiting.jsonl</span></td><td class="rate bad"><div class="bar"><span class="fill bad" style="width:0.0%"></span></div><strong>0%</strong><span class="small">0/10</span></td><td>6</td><td>4</td><td>4</td><td>0</td><td>0</td><td>31.9s</td></tr><tr><td><span class="model">june-12-due-today</span><span class="sub">Fixtures/golden-opsets/june-12-due-today.jsonl</span></td><td class="rate bad"><div class="bar"><span class="fill bad" style="width:0.0%"></span></div><strong>0%</strong><span class="small">0/10</span></td><td>3</td><td>6</td><td>7</td><td>6</td><td>0</td><td>24.7s</td></tr><tr><td><span class="model">june-12-inbox-project-action</span><span class="sub">Fixtures/golden-opsets/june-12-inbox-project-action.jsonl</span></td><td class="rate bad"><div class="bar"><span class="fill bad" style="width:0.0%"></span></div><strong>0%</strong><span class="small">0/10</span></td><td>4</td><td>0</td><td>0</td><td>0</td><td>6</td><td>19.8s</td></tr><tr><td><span class="model">june-12-mark-reviewed</span><span class="sub">Fixtures/golden-opsets/june-12-mark-reviewed.jsonl</span></td><td class="rate bad"><div class="bar"><span class="fill bad" style="width:0.0%"></span></div><strong>0%</strong><span class="small">0/10</span></td><td>1</td><td>0</td><td>0</td><td>9</td><td>1</td><td>14.5s</td></tr><tr><td><span class="model">june-12-someday-route</span><span class="sub">Fixtures/golden-opsets/june-12-someday-route.jsonl</span></td><td class="rate bad"><div class="bar"><span class="fill bad" style="width:0.0%"></span></div><strong>0%</strong><span class="small">0/10</span></td><td>4</td><td>1</td><td>2</td><td>6</td><td>0</td><td>22.2s</td></tr><tr><td><span class="model">gtd-next-action-quality</span><span class="sub">Fixtures/golden-opsets/gtd-next-action-quality.jsonl</span></td><td class="rate bad"><div class="bar"><span class="fill bad" style="width:20.0%"></span></div><strong>20%</strong><span class="small">2/10</span></td><td>3</td><td>3</td><td>0</td><td>5</td><td>0</td><td>21.5s</td></tr><tr><td><span class="model">june-12-drop-open-actions</span><span class="sub">Fixtures/golden-opsets/june-12-drop-open-actions.jsonl</span></td><td class="rate bad"><div class="bar"><span class="fill bad" style="width:30.0%"></span></div><strong>30%</strong><span class="small">3/10</span></td><td>3</td><td>4</td><td>4</td><td>0</td><td>0</td><td>23.5s</td></tr><tr><td><span class="model">transcript-ground-truth-regressions</span><span class="sub">Fixtures/golden-opsets/transcript-ground-truth-regressions.jsonl</span></td><td class="rate bad"><div class="bar"><span class="fill bad" style="width:30.0%"></span></div><strong>30%</strong><span class="small">3/10</span></td><td>4</td><td>0</td><td>0</td><td>0</td><td>3</td><td>23.4s</td></tr><tr><td><span class="model">stage-a-project-walk</span><span class="sub">Fixtures/golden-opsets/stage-a-project-walk.jsonl</span></td><td class="rate bad"><div class="bar"><span class="fill bad" style="width:52.8%"></span></div><strong>53%</strong><span class="small">19/36</span></td><td>10</td><td>4</td><td>4</td><td>3</td><td>3</td><td>22.2s</td></tr><tr><td><span class="model">june-18-complete-task-and-project-done</span><span class="sub">Fixtures/golden-opsets/june-18-complete-task-and-project-done.jsonl</span></td><td class="rate warn"><div class="bar"><span class="fill warn" style="width:70.0%"></span></div><strong>70%</strong><span class="small">7/10</span></td><td>2</td><td>1</td><td>0</td><td>0</td><td>0</td><td>16.8s</td></tr><tr><td><span class="model">june-15-inbox-someday-direct</span><span class="sub">Fixtures/golden-opsets/june-15-inbox-someday-direct.jsonl</span></td><td class="rate warn"><div class="bar"><span class="fill warn" style="width:80.0%"></span></div><strong>80%</strong><span class="small">8/10</span></td><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>23.2s</td></tr></tbody>
+      </table></div>
+    </section>
+
+    <section class="grid">
+      <div class="panel">
+        <div class="panel-head">
+          <div><h2>First Failing Stage</h2><p class="panel-note">Each failed turn is assigned to the earliest visible failing stage.</p></div>
+          <span class="tag">diagnostic</span>
+        </div>
+        <div class="scroll"><table>
+          <thead><tr><th>Stage</th><th>Turns</th><th>Example</th></tr></thead>
+          <tbody><tr><td>provider adapter</td><td>42</td><td>google/gemma-4-31b-it / stage-a-project-walk turn 1: expected createNextAction, markTaskDone; actual none; flow stay -&gt; stay; error providerTimeout</td></tr><tr><td>planner</td><td>23</td><td>google/gemini-2.5-flash / june-12-complete-waiting turn 1: expected markTaskDone, addWaitingFor; actual setProjectStatus, addWaitingFor; flow stay -&gt; stay</td></tr><tr><td>policy / flow router</td><td>15</td><td>google/gemini-2.5-flash / june-12-someday-route turn 1: expected moveToSomeday; actual moveToSomeday; flow advance -&gt; stay</td></tr><tr><td>spoken reply</td><td>12</td><td>google/gemini-2.5-flash / transcript-ground-truth-regressions turn 1: expected createProject, createNextAction; actual createProject, createNextAction; flow advance -&gt; advance</td></tr><tr><td>target resolver</td><td>2</td><td>openai/gpt-5.5 / june-12-someday-route turn 1: expected moveToSomeday; actual moveToSomeday; flow advance -&gt; stay</td></tr></tbody>
+        </table></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <div><h2>Error Class By Model</h2><p class="panel-note">This keeps compatibility failures apart from planner failures.</p></div>
+          <span class="tag">provider adapter</span>
+        </div>
+        <div class="scroll"><table>
+          <thead><tr><th>Model</th><th>Run</th><th>Class</th><th>Turns</th></tr></thead>
+          <tbody><tr><td>z-ai/glm-4.6</td><td>coding-candidate-all-golden</td><td>invalidJSON</td><td>9</td></tr><tr><td>deepseek/deepseek-v3.2</td><td>coding-candidate-all-golden</td><td>providerTimeout</td><td>8</td></tr><tr><td>google/gemma-4-31b-it</td><td>expanded-all-golden-matrix</td><td>providerTimeout</td><td>6</td></tr><tr><td>openai/gpt-5-mini</td><td>coding-candidate-all-golden</td><td>missingContent</td><td>6</td></tr><tr><td>anthropic/claude-sonnet-4.6</td><td>expanded-all-golden-matrix</td><td>providerTimeout</td><td>2</td></tr><tr><td>google/gemma-4-31b-it</td><td>expanded-all-golden-matrix</td><td>invalidJSON</td><td>2</td></tr><tr><td>qwen/qwen3-235b-a22b-2507</td><td>coding-candidate-all-golden</td><td>invalidJSON</td><td>2</td></tr><tr><td>z-ai/glm-4.6</td><td>coding-candidate-all-golden</td><td>missingContent</td><td>2</td></tr><tr><td>anthropic/claude-sonnet-4.6</td><td>expanded-all-golden-matrix</td><td>missingContent</td><td>1</td></tr><tr><td>google/gemma-4-31b-it</td><td>expanded-all-golden-matrix</td><td>missingContent</td><td>1</td></tr><tr><td>openai/gpt-5-mini</td><td>coding-candidate-all-golden</td><td>invalidJSON</td><td>1</td></tr><tr><td>z-ai/glm-4.6</td><td>coding-candidate-all-golden</td><td>providerError</td><td>1</td></tr><tr><td>z-ai/glm-4.6</td><td>coding-candidate-all-golden</td><td>providerTimeout</td><td>1</td></tr></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <section class="panel wide">
+      <div class="panel-head">
+        <div><h2>Sources And Limits</h2><p class="panel-note">The dashboard uses only the local artifacts named in the harness visualization prompt.</p></div>
+        <span class="tag">provenance</span>
+      </div>
+      <div class="scroll"><table>
+        <thead><tr><th>Input</th><th>Role</th><th>Generated</th><th>Corpus</th><th>Rows</th><th>Turns</th></tr></thead>
+        <tbody><tr><td><code>docs/review-artifacts/2026-06-18-openrouter-expanded-all-golden-matrix.json</code></td><td>expanded all-golden</td><td>2026-06-18T15:23:15Z</td><td>all-golden</td><td>4</td><td>52</td></tr><tr><td><code>docs/review-artifacts/2026-06-18-openrouter-coding-candidate-all-golden.json</code></td><td>coding all-golden</td><td>2026-06-18T15:57:53Z</td><td>all-golden</td><td>6</td><td>78</td></tr><tr><td><code>docs/review-artifacts/2026-06-18-openrouter-deepseek-gates-smoke.json</code></td><td>DeepSeek Stage A smoke</td><td>2026-06-18T20:55:35Z</td><td>single-fixture</td><td>2</td><td>6</td></tr></tbody>
+      </table></div>
+      <ul class="notes">
+        <li>System-flow wording comes from <code>docs/review-artifacts/2026-06-18-pith-harness-system-map.md</code>; the task brief comes from <code>docs/plans/2026-06-18-003-pith-harness-subagent-goal-prompts.md</code>.</li>
+        <li>Successful turns are not expanded into per-turn records, so planner, target, flow, and voice passes infer that a semantic-pass turn passed those gates.</li>
+        <li>Policy normalization has no isolated JSON field. The dashboard reports it as a proxy when the plan and target are right but flow is wrong.</li>
+        <li>Final-state coverage appears only in <code>2026-06-18-openrouter-deepseek-gates-smoke.json</code>. The all-golden rows do not expose finalStateFailures.</li>
+        <li>Cost stays unavailable because these replay reports do not expose token usage or provider billing fields.</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

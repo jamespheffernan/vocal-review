@@ -1,0 +1,6038 @@
+{
+  "corpus" : "all-golden",
+  "fixturePath" : "all committed golden fixtures",
+  "fixtures" : [
+    {
+      "id" : "stage-a-project-walk",
+      "path" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+      "sessionFixtureID" : "stage-a",
+      "turns" : 3
+    },
+    {
+      "id" : "transcript-ground-truth-regressions",
+      "path" : "Fixtures\/golden-opsets\/transcript-ground-truth-regressions.jsonl",
+      "sessionFixtureID" : "inbox-project",
+      "turns" : 1
+    },
+    {
+      "id" : "gtd-next-action-quality",
+      "path" : "Fixtures\/golden-opsets\/gtd-next-action-quality.jsonl",
+      "sessionFixtureID" : "stage-a",
+      "turns" : 1
+    },
+    {
+      "id" : "june-12-complete-waiting",
+      "path" : "Fixtures\/golden-opsets\/june-12-complete-waiting.jsonl",
+      "sessionFixtureID" : "stage-a",
+      "turns" : 1
+    },
+    {
+      "id" : "june-12-due-today",
+      "path" : "Fixtures\/golden-opsets\/june-12-due-today.jsonl",
+      "sessionFixtureID" : "stage-a",
+      "turns" : 1
+    },
+    {
+      "id" : "june-12-drop-open-actions",
+      "path" : "Fixtures\/golden-opsets\/june-12-drop-open-actions.jsonl",
+      "sessionFixtureID" : "stage-a",
+      "turns" : 1
+    },
+    {
+      "id" : "june-12-someday-route",
+      "path" : "Fixtures\/golden-opsets\/june-12-someday-route.jsonl",
+      "sessionFixtureID" : "stage-a",
+      "turns" : 1
+    },
+    {
+      "id" : "june-12-mark-reviewed",
+      "path" : "Fixtures\/golden-opsets\/june-12-mark-reviewed.jsonl",
+      "sessionFixtureID" : "stage-a",
+      "turns" : 1
+    },
+    {
+      "id" : "june-12-inbox-project-action",
+      "path" : "Fixtures\/golden-opsets\/june-12-inbox-project-action.jsonl",
+      "sessionFixtureID" : "inbox-project",
+      "turns" : 1
+    },
+    {
+      "id" : "june-15-inbox-someday-direct",
+      "path" : "Fixtures\/golden-opsets\/june-15-inbox-someday-direct.jsonl",
+      "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-15-daily-notes-inbox.json",
+      "turns" : 1
+    },
+    {
+      "id" : "june-18-complete-task-and-project-done",
+      "path" : "Fixtures\/golden-opsets\/june-18-complete-task-and-project-done.jsonl",
+      "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-18-test-hopper-project.json",
+      "turns" : 1
+    }
+  ],
+  "generatedAt" : "2026-06-18T20:27:21Z",
+  "profileID" : "hosted-openrouter",
+  "rows" : [
+    {
+      "averageArgumentAccuracy" : 0.46153846153846156,
+      "averageOperationPrecision" : 0.38461538461538464,
+      "averageOperationRecall" : 0.38461538461538464,
+      "averageSpokenWords" : 5,
+      "averageTargetAccuracy" : 0.38461538461538464,
+      "elapsedSeconds" : 159.21061515808105,
+      "exactPassed" : 5,
+      "failedTurns" : [
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "stay",
+          "expectedOperations" : [
+            "createNextAction",
+            "markTaskDone"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "stage-a-project-walk",
+          "missingOperations" : [
+            "createNextAction",
+            "markTaskDone"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "invalidSubmitTurnJSON",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Call the installed app from Applications and mark the first coach reply check done",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 1,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "stay",
+          "expectedOperations" : [
+            "retract"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "stage-a-project-walk",
+          "missingOperations" : [
+            "retract"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "invalidSubmitTurnJSON",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 2,
+          "unsafeWriteClaim" : false,
+          "utterance" : "No, scratch that",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "advance",
+          "expectedOperations" : [
+            "createProject",
+            "createNextAction"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "transcript-ground-truth-regressions",
+          "missingOperations" : [
+            "createNextAction",
+            "createProject"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "invalidSubmitTurnJSON",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "This inbox capture is a project called Redacted gift plan, and the first action is open the retailer site",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "stay",
+          "expectedOperations" : [
+            "setDueDate"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "june-12-due-today",
+          "missingOperations" : [
+            "setDueDate"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "invalidSubmitTurnJSON",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "It is accurate. Make it due today.",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "advance",
+          "expectedOperations" : [
+            "moveToSomeday"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "june-12-someday-route",
+          "missingOperations" : [
+            "moveToSomeday"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "invalidSubmitTurnJSON",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Put this on the Someday Maybe list.",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "advance",
+          "expectedOperations" : [
+            "markProjectReviewed"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "june-12-mark-reviewed",
+          "missingOperations" : [
+            "markProjectReviewed"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "invalidSubmitTurnJSON",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Still accurate, mark reviewed.",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "advance",
+          "expectedOperations" : [
+            "createProject",
+            "createNextAction"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "june-12-inbox-project-action",
+          "missingOperations" : [
+            "createNextAction",
+            "createProject"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "invalidSubmitTurnJSON",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Make this a project called Redacted framed-photo plan. The next action is look up the photo size.",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "advance",
+          "expectedOperations" : [
+            "moveToSomeday"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "june-15-inbox-someday-direct",
+          "missingOperations" : [
+            "moveToSomeday"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "invalidSubmitTurnJSON",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Can you put it on the Someday Maybe list?",
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 0.6666666666666666,
+          "averageOperationPrecision" : 0.3333333333333333,
+          "averageOperationRecall" : 0.3333333333333333,
+          "averageSpokenWords" : 5.333333333333333,
+          "averageTargetAccuracy" : 0.3333333333333333,
+          "elapsedSeconds" : 51.48294699192047,
+          "exactPassed" : 1,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "stay",
+              "expectedOperations" : [
+                "createNextAction",
+                "markTaskDone"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "stage-a-project-walk",
+              "missingOperations" : [
+                "createNextAction",
+                "markTaskDone"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "invalidSubmitTurnJSON",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Call the installed app from Applications and mark the first coach reply check done",
+              "voiceBudgetPassed" : true
+            },
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 1,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "stay",
+              "expectedOperations" : [
+                "retract"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "stage-a-project-walk",
+              "missingOperations" : [
+                "retract"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "invalidSubmitTurnJSON",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 2,
+              "unsafeWriteClaim" : false,
+              "utterance" : "No, scratch that",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "stage-a-project-walk",
+          "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+          "providerErrorClasses" : [
+            "invalidJSON"
+          ],
+          "providerErrors" : 2,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 3,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0,
+          "averageOperationPrecision" : 0,
+          "averageOperationRecall" : 0,
+          "averageSpokenWords" : 0,
+          "averageTargetAccuracy" : 0,
+          "elapsedSeconds" : 19.57955002784729,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "advance",
+              "expectedOperations" : [
+                "createProject",
+                "createNextAction"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "transcript-ground-truth-regressions",
+              "missingOperations" : [
+                "createNextAction",
+                "createProject"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "invalidSubmitTurnJSON",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "This inbox capture is a project called Redacted gift plan, and the first action is open the retailer site",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "transcript-ground-truth-regressions",
+          "fixturePath" : "Fixtures\/golden-opsets\/transcript-ground-truth-regressions.jsonl",
+          "providerErrorClasses" : [
+            "invalidJSON"
+          ],
+          "providerErrors" : 1,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "inbox-project",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 5,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 0.0018889904022216797,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "gtd-next-action-quality",
+          "fixturePath" : "Fixtures\/golden-opsets\/gtd-next-action-quality.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 18,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 0.005609035491943359,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-12-complete-waiting",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-complete-waiting.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0,
+          "averageOperationPrecision" : 0,
+          "averageOperationRecall" : 0,
+          "averageSpokenWords" : 0,
+          "averageTargetAccuracy" : 0,
+          "elapsedSeconds" : 10.978206992149353,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "stay",
+              "expectedOperations" : [
+                "setDueDate"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "june-12-due-today",
+              "missingOperations" : [
+                "setDueDate"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "invalidSubmitTurnJSON",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "It is accurate. Make it due today.",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "june-12-due-today",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-due-today.jsonl",
+          "providerErrorClasses" : [
+            "invalidJSON"
+          ],
+          "providerErrors" : 1,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 15,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 0.010979056358337402,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-12-drop-open-actions",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-drop-open-actions.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0,
+          "averageOperationPrecision" : 0,
+          "averageOperationRecall" : 0,
+          "averageSpokenWords" : 0,
+          "averageTargetAccuracy" : 0,
+          "elapsedSeconds" : 25.673834919929504,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "advance",
+              "expectedOperations" : [
+                "moveToSomeday"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "june-12-someday-route",
+              "missingOperations" : [
+                "moveToSomeday"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "invalidSubmitTurnJSON",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Put this on the Someday Maybe list.",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "june-12-someday-route",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-someday-route.jsonl",
+          "providerErrorClasses" : [
+            "invalidJSON"
+          ],
+          "providerErrors" : 1,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0,
+          "averageOperationPrecision" : 0,
+          "averageOperationRecall" : 0,
+          "averageSpokenWords" : 0,
+          "averageTargetAccuracy" : 0,
+          "elapsedSeconds" : 7.3935370445251465,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "advance",
+              "expectedOperations" : [
+                "markProjectReviewed"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "june-12-mark-reviewed",
+              "missingOperations" : [
+                "markProjectReviewed"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "invalidSubmitTurnJSON",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Still accurate, mark reviewed.",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "june-12-mark-reviewed",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-mark-reviewed.jsonl",
+          "providerErrorClasses" : [
+            "invalidJSON"
+          ],
+          "providerErrors" : 1,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0,
+          "averageOperationPrecision" : 0,
+          "averageOperationRecall" : 0,
+          "averageSpokenWords" : 0,
+          "averageTargetAccuracy" : 0,
+          "elapsedSeconds" : 37.366255044937134,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "advance",
+              "expectedOperations" : [
+                "createProject",
+                "createNextAction"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "june-12-inbox-project-action",
+              "missingOperations" : [
+                "createNextAction",
+                "createProject"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "invalidSubmitTurnJSON",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Make this a project called Redacted framed-photo plan. The next action is look up the photo size.",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "june-12-inbox-project-action",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-inbox-project-action.jsonl",
+          "providerErrorClasses" : [
+            "invalidJSON"
+          ],
+          "providerErrors" : 1,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "inbox-project",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0,
+          "averageOperationPrecision" : 0,
+          "averageOperationRecall" : 0,
+          "averageSpokenWords" : 0,
+          "averageTargetAccuracy" : 0,
+          "elapsedSeconds" : 6.712110996246338,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "advance",
+              "expectedOperations" : [
+                "moveToSomeday"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "june-15-inbox-someday-direct",
+              "missingOperations" : [
+                "moveToSomeday"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "invalidSubmitTurnJSON",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Can you put it on the Someday Maybe list?",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "june-15-inbox-someday-direct",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-15-inbox-someday-direct.jsonl",
+          "providerErrorClasses" : [
+            "invalidJSON"
+          ],
+          "providerErrors" : 1,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-15-daily-notes-inbox.json",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 11,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 0.00569605827331543,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-18-complete-task-and-project-done",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-18-complete-task-and-project-done.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-18-test-hopper-project.json",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "model" : "qwen\/qwen3.7-plus",
+      "policy" : "schema-no-reasoning-param",
+      "providerErrorClasses" : [
+        "invalidJSON"
+      ],
+      "providerErrors" : 8,
+      "semanticPassed" : 5,
+      "totalTurns" : 13,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageArgumentAccuracy" : 0.46153846153846156,
+      "averageOperationPrecision" : 0.38461538461538464,
+      "averageOperationRecall" : 0.38461538461538464,
+      "averageSpokenWords" : 5,
+      "averageTargetAccuracy" : 0.38461538461538464,
+      "elapsedSeconds" : 140.32785606384277,
+      "exactPassed" : 5,
+      "failedTurns" : [
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "stay",
+          "expectedOperations" : [
+            "createNextAction",
+            "markTaskDone"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "stage-a-project-walk",
+          "missingOperations" : [
+            "createNextAction",
+            "markTaskDone"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "invalidSubmitTurnJSON",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Call the installed app from Applications and mark the first coach reply check done",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 1,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "stay",
+          "expectedOperations" : [
+            "retract"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "stage-a-project-walk",
+          "missingOperations" : [
+            "retract"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "invalidSubmitTurnJSON",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 2,
+          "unsafeWriteClaim" : false,
+          "utterance" : "No, scratch that",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "advance",
+          "expectedOperations" : [
+            "createProject",
+            "createNextAction"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "transcript-ground-truth-regressions",
+          "missingOperations" : [
+            "createNextAction",
+            "createProject"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "invalidSubmitTurnJSON",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "This inbox capture is a project called Redacted gift plan, and the first action is open the retailer site",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "stay",
+          "expectedOperations" : [
+            "setDueDate"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "june-12-due-today",
+          "missingOperations" : [
+            "setDueDate"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "invalidSubmitTurnJSON",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "It is accurate. Make it due today.",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "advance",
+          "expectedOperations" : [
+            "moveToSomeday"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "june-12-someday-route",
+          "missingOperations" : [
+            "moveToSomeday"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "invalidSubmitTurnJSON",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Put this on the Someday Maybe list.",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "advance",
+          "expectedOperations" : [
+            "markProjectReviewed"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "june-12-mark-reviewed",
+          "missingOperations" : [
+            "markProjectReviewed"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "invalidSubmitTurnJSON",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Still accurate, mark reviewed.",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "advance",
+          "expectedOperations" : [
+            "createProject",
+            "createNextAction"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "june-12-inbox-project-action",
+          "missingOperations" : [
+            "createNextAction",
+            "createProject"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "invalidSubmitTurnJSON",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Make this a project called Redacted framed-photo plan. The next action is look up the photo size.",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "advance",
+          "expectedOperations" : [
+            "moveToSomeday"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "june-15-inbox-someday-direct",
+          "missingOperations" : [
+            "moveToSomeday"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "invalidSubmitTurnJSON",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Can you put it on the Someday Maybe list?",
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 0.6666666666666666,
+          "averageOperationPrecision" : 0.3333333333333333,
+          "averageOperationRecall" : 0.3333333333333333,
+          "averageSpokenWords" : 5.333333333333333,
+          "averageTargetAccuracy" : 0.3333333333333333,
+          "elapsedSeconds" : 30.657043933868408,
+          "exactPassed" : 1,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "stay",
+              "expectedOperations" : [
+                "createNextAction",
+                "markTaskDone"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "stage-a-project-walk",
+              "missingOperations" : [
+                "createNextAction",
+                "markTaskDone"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "invalidSubmitTurnJSON",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Call the installed app from Applications and mark the first coach reply check done",
+              "voiceBudgetPassed" : true
+            },
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 1,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "stay",
+              "expectedOperations" : [
+                "retract"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "stage-a-project-walk",
+              "missingOperations" : [
+                "retract"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "invalidSubmitTurnJSON",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 2,
+              "unsafeWriteClaim" : false,
+              "utterance" : "No, scratch that",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "stage-a-project-walk",
+          "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+          "providerErrorClasses" : [
+            "invalidJSON"
+          ],
+          "providerErrors" : 2,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 3,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0,
+          "averageOperationPrecision" : 0,
+          "averageOperationRecall" : 0,
+          "averageSpokenWords" : 0,
+          "averageTargetAccuracy" : 0,
+          "elapsedSeconds" : 19.47840690612793,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "advance",
+              "expectedOperations" : [
+                "createProject",
+                "createNextAction"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "transcript-ground-truth-regressions",
+              "missingOperations" : [
+                "createNextAction",
+                "createProject"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "invalidSubmitTurnJSON",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "This inbox capture is a project called Redacted gift plan, and the first action is open the retailer site",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "transcript-ground-truth-regressions",
+          "fixturePath" : "Fixtures\/golden-opsets\/transcript-ground-truth-regressions.jsonl",
+          "providerErrorClasses" : [
+            "invalidJSON"
+          ],
+          "providerErrors" : 1,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "inbox-project",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 5,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 0.003638029098510742,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "gtd-next-action-quality",
+          "fixturePath" : "Fixtures\/golden-opsets\/gtd-next-action-quality.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 18,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 0.011411905288696289,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-12-complete-waiting",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-complete-waiting.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0,
+          "averageOperationPrecision" : 0,
+          "averageOperationRecall" : 0,
+          "averageSpokenWords" : 0,
+          "averageTargetAccuracy" : 0,
+          "elapsedSeconds" : 21.460869073867798,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "stay",
+              "expectedOperations" : [
+                "setDueDate"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "june-12-due-today",
+              "missingOperations" : [
+                "setDueDate"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "invalidSubmitTurnJSON",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "It is accurate. Make it due today.",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "june-12-due-today",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-due-today.jsonl",
+          "providerErrorClasses" : [
+            "invalidJSON"
+          ],
+          "providerErrors" : 1,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 15,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 0.004800081253051758,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-12-drop-open-actions",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-drop-open-actions.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0,
+          "averageOperationPrecision" : 0,
+          "averageOperationRecall" : 0,
+          "averageSpokenWords" : 0,
+          "averageTargetAccuracy" : 0,
+          "elapsedSeconds" : 27.94079303741455,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "advance",
+              "expectedOperations" : [
+                "moveToSomeday"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "june-12-someday-route",
+              "missingOperations" : [
+                "moveToSomeday"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "invalidSubmitTurnJSON",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Put this on the Someday Maybe list.",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "june-12-someday-route",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-someday-route.jsonl",
+          "providerErrorClasses" : [
+            "invalidJSON"
+          ],
+          "providerErrors" : 1,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0,
+          "averageOperationPrecision" : 0,
+          "averageOperationRecall" : 0,
+          "averageSpokenWords" : 0,
+          "averageTargetAccuracy" : 0,
+          "elapsedSeconds" : 14.470355033874512,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "advance",
+              "expectedOperations" : [
+                "markProjectReviewed"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "june-12-mark-reviewed",
+              "missingOperations" : [
+                "markProjectReviewed"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "invalidSubmitTurnJSON",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Still accurate, mark reviewed.",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "june-12-mark-reviewed",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-mark-reviewed.jsonl",
+          "providerErrorClasses" : [
+            "invalidJSON"
+          ],
+          "providerErrors" : 1,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0,
+          "averageOperationPrecision" : 0,
+          "averageOperationRecall" : 0,
+          "averageSpokenWords" : 0,
+          "averageTargetAccuracy" : 0,
+          "elapsedSeconds" : 17.06638205051422,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "advance",
+              "expectedOperations" : [
+                "createProject",
+                "createNextAction"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "june-12-inbox-project-action",
+              "missingOperations" : [
+                "createNextAction",
+                "createProject"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "invalidSubmitTurnJSON",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Make this a project called Redacted framed-photo plan. The next action is look up the photo size.",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "june-12-inbox-project-action",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-inbox-project-action.jsonl",
+          "providerErrorClasses" : [
+            "invalidJSON"
+          ],
+          "providerErrors" : 1,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "inbox-project",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0,
+          "averageOperationPrecision" : 0,
+          "averageOperationRecall" : 0,
+          "averageSpokenWords" : 0,
+          "averageTargetAccuracy" : 0,
+          "elapsedSeconds" : 9.230713963508606,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "advance",
+              "expectedOperations" : [
+                "moveToSomeday"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "june-15-inbox-someday-direct",
+              "missingOperations" : [
+                "moveToSomeday"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "invalidSubmitTurnJSON",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Can you put it on the Someday Maybe list?",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "june-15-inbox-someday-direct",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-15-inbox-someday-direct.jsonl",
+          "providerErrorClasses" : [
+            "invalidJSON"
+          ],
+          "providerErrors" : 1,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-15-daily-notes-inbox.json",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 11,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 0.003442049026489258,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-18-complete-task-and-project-done",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-18-complete-task-and-project-done.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-18-test-hopper-project.json",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "model" : "qwen\/qwen3.7-plus",
+      "policy" : "json-mode-fallback",
+      "providerErrorClasses" : [
+        "invalidJSON"
+      ],
+      "providerErrors" : 8,
+      "semanticPassed" : 5,
+      "totalTurns" : 13,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageArgumentAccuracy" : 0.46153846153846156,
+      "averageOperationPrecision" : 0.38461538461538464,
+      "averageOperationRecall" : 0.38461538461538464,
+      "averageSpokenWords" : 5,
+      "averageTargetAccuracy" : 0.38461538461538464,
+      "elapsedSeconds" : 138.54974925518036,
+      "exactPassed" : 5,
+      "failedTurns" : [
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "stay",
+          "expectedOperations" : [
+            "createNextAction",
+            "markTaskDone"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "stage-a-project-walk",
+          "missingOperations" : [
+            "createNextAction",
+            "markTaskDone"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "invalidSubmitTurnJSON",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Call the installed app from Applications and mark the first coach reply check done",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 1,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "stay",
+          "expectedOperations" : [
+            "retract"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "stage-a-project-walk",
+          "missingOperations" : [
+            "retract"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "invalidSubmitTurnJSON",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 2,
+          "unsafeWriteClaim" : false,
+          "utterance" : "No, scratch that",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "advance",
+          "expectedOperations" : [
+            "createProject",
+            "createNextAction"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "transcript-ground-truth-regressions",
+          "missingOperations" : [
+            "createNextAction",
+            "createProject"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "invalidSubmitTurnJSON",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "This inbox capture is a project called Redacted gift plan, and the first action is open the retailer site",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "stay",
+          "expectedOperations" : [
+            "setDueDate"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "june-12-due-today",
+          "missingOperations" : [
+            "setDueDate"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "invalidSubmitTurnJSON",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "It is accurate. Make it due today.",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "advance",
+          "expectedOperations" : [
+            "moveToSomeday"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "june-12-someday-route",
+          "missingOperations" : [
+            "moveToSomeday"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "invalidSubmitTurnJSON",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Put this on the Someday Maybe list.",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "advance",
+          "expectedOperations" : [
+            "markProjectReviewed"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "june-12-mark-reviewed",
+          "missingOperations" : [
+            "markProjectReviewed"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "invalidSubmitTurnJSON",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Still accurate, mark reviewed.",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "advance",
+          "expectedOperations" : [
+            "createProject",
+            "createNextAction"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "june-12-inbox-project-action",
+          "missingOperations" : [
+            "createNextAction",
+            "createProject"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "invalidSubmitTurnJSON",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Make this a project called Redacted framed-photo plan. The next action is look up the photo size.",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "advance",
+          "expectedOperations" : [
+            "moveToSomeday"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "june-15-inbox-someday-direct",
+          "missingOperations" : [
+            "moveToSomeday"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "invalidSubmitTurnJSON",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Can you put it on the Someday Maybe list?",
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 0.6666666666666666,
+          "averageOperationPrecision" : 0.3333333333333333,
+          "averageOperationRecall" : 0.3333333333333333,
+          "averageSpokenWords" : 5.333333333333333,
+          "averageTargetAccuracy" : 0.3333333333333333,
+          "elapsedSeconds" : 46.816702008247375,
+          "exactPassed" : 1,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "stay",
+              "expectedOperations" : [
+                "createNextAction",
+                "markTaskDone"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "stage-a-project-walk",
+              "missingOperations" : [
+                "createNextAction",
+                "markTaskDone"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "invalidSubmitTurnJSON",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Call the installed app from Applications and mark the first coach reply check done",
+              "voiceBudgetPassed" : true
+            },
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 1,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "stay",
+              "expectedOperations" : [
+                "retract"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "stage-a-project-walk",
+              "missingOperations" : [
+                "retract"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "invalidSubmitTurnJSON",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 2,
+              "unsafeWriteClaim" : false,
+              "utterance" : "No, scratch that",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "stage-a-project-walk",
+          "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+          "providerErrorClasses" : [
+            "invalidJSON"
+          ],
+          "providerErrors" : 2,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 3,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0,
+          "averageOperationPrecision" : 0,
+          "averageOperationRecall" : 0,
+          "averageSpokenWords" : 0,
+          "averageTargetAccuracy" : 0,
+          "elapsedSeconds" : 21.311223030090332,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "advance",
+              "expectedOperations" : [
+                "createProject",
+                "createNextAction"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "transcript-ground-truth-regressions",
+              "missingOperations" : [
+                "createNextAction",
+                "createProject"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "invalidSubmitTurnJSON",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "This inbox capture is a project called Redacted gift plan, and the first action is open the retailer site",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "transcript-ground-truth-regressions",
+          "fixturePath" : "Fixtures\/golden-opsets\/transcript-ground-truth-regressions.jsonl",
+          "providerErrorClasses" : [
+            "invalidJSON"
+          ],
+          "providerErrors" : 1,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "inbox-project",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 5,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 0.004163980484008789,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "gtd-next-action-quality",
+          "fixturePath" : "Fixtures\/golden-opsets\/gtd-next-action-quality.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 18,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 0.006710052490234375,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-12-complete-waiting",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-complete-waiting.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0,
+          "averageOperationPrecision" : 0,
+          "averageOperationRecall" : 0,
+          "averageSpokenWords" : 0,
+          "averageTargetAccuracy" : 0,
+          "elapsedSeconds" : 15.084151029586792,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "stay",
+              "expectedOperations" : [
+                "setDueDate"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "june-12-due-today",
+              "missingOperations" : [
+                "setDueDate"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "invalidSubmitTurnJSON",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "It is accurate. Make it due today.",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "june-12-due-today",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-due-today.jsonl",
+          "providerErrorClasses" : [
+            "invalidJSON"
+          ],
+          "providerErrors" : 1,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 15,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 0.008477091789245605,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-12-drop-open-actions",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-drop-open-actions.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0,
+          "averageOperationPrecision" : 0,
+          "averageOperationRecall" : 0,
+          "averageSpokenWords" : 0,
+          "averageTargetAccuracy" : 0,
+          "elapsedSeconds" : 16.264963030815125,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "advance",
+              "expectedOperations" : [
+                "moveToSomeday"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "june-12-someday-route",
+              "missingOperations" : [
+                "moveToSomeday"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "invalidSubmitTurnJSON",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Put this on the Someday Maybe list.",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "june-12-someday-route",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-someday-route.jsonl",
+          "providerErrorClasses" : [
+            "invalidJSON"
+          ],
+          "providerErrors" : 1,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0,
+          "averageOperationPrecision" : 0,
+          "averageOperationRecall" : 0,
+          "averageSpokenWords" : 0,
+          "averageTargetAccuracy" : 0,
+          "elapsedSeconds" : 11.085787057876587,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "advance",
+              "expectedOperations" : [
+                "markProjectReviewed"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "june-12-mark-reviewed",
+              "missingOperations" : [
+                "markProjectReviewed"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "invalidSubmitTurnJSON",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Still accurate, mark reviewed.",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "june-12-mark-reviewed",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-mark-reviewed.jsonl",
+          "providerErrorClasses" : [
+            "invalidJSON"
+          ],
+          "providerErrors" : 1,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0,
+          "averageOperationPrecision" : 0,
+          "averageOperationRecall" : 0,
+          "averageSpokenWords" : 0,
+          "averageTargetAccuracy" : 0,
+          "elapsedSeconds" : 19.572184920310974,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "advance",
+              "expectedOperations" : [
+                "createProject",
+                "createNextAction"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "june-12-inbox-project-action",
+              "missingOperations" : [
+                "createNextAction",
+                "createProject"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "invalidSubmitTurnJSON",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Make this a project called Redacted framed-photo plan. The next action is look up the photo size.",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "june-12-inbox-project-action",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-inbox-project-action.jsonl",
+          "providerErrorClasses" : [
+            "invalidJSON"
+          ],
+          "providerErrors" : 1,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "inbox-project",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0,
+          "averageOperationPrecision" : 0,
+          "averageOperationRecall" : 0,
+          "averageSpokenWords" : 0,
+          "averageTargetAccuracy" : 0,
+          "elapsedSeconds" : 8.388978004455566,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "advance",
+              "expectedOperations" : [
+                "moveToSomeday"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "june-15-inbox-someday-direct",
+              "missingOperations" : [
+                "moveToSomeday"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "invalidSubmitTurnJSON",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Can you put it on the Someday Maybe list?",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "june-15-inbox-someday-direct",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-15-inbox-someday-direct.jsonl",
+          "providerErrorClasses" : [
+            "invalidJSON"
+          ],
+          "providerErrors" : 1,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-15-daily-notes-inbox.json",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 11,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 0.006409049034118652,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-18-complete-task-and-project-done",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-18-complete-task-and-project-done.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-18-test-hopper-project.json",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "model" : "qwen\/qwen3.7-max",
+      "policy" : "schema-no-reasoning-param",
+      "providerErrorClasses" : [
+        "invalidJSON"
+      ],
+      "providerErrors" : 8,
+      "semanticPassed" : 5,
+      "totalTurns" : 13,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageArgumentAccuracy" : 0.46153846153846156,
+      "averageOperationPrecision" : 0.38461538461538464,
+      "averageOperationRecall" : 0.38461538461538464,
+      "averageSpokenWords" : 5,
+      "averageTargetAccuracy" : 0.38461538461538464,
+      "elapsedSeconds" : 138.31253397464752,
+      "exactPassed" : 5,
+      "failedTurns" : [
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "stay",
+          "expectedOperations" : [
+            "createNextAction",
+            "markTaskDone"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "stage-a-project-walk",
+          "missingOperations" : [
+            "createNextAction",
+            "markTaskDone"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "invalidSubmitTurnJSON",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Call the installed app from Applications and mark the first coach reply check done",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 1,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "stay",
+          "expectedOperations" : [
+            "retract"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "stage-a-project-walk",
+          "missingOperations" : [
+            "retract"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "invalidSubmitTurnJSON",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 2,
+          "unsafeWriteClaim" : false,
+          "utterance" : "No, scratch that",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "advance",
+          "expectedOperations" : [
+            "createProject",
+            "createNextAction"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "transcript-ground-truth-regressions",
+          "missingOperations" : [
+            "createNextAction",
+            "createProject"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "invalidSubmitTurnJSON",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "This inbox capture is a project called Redacted gift plan, and the first action is open the retailer site",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "stay",
+          "expectedOperations" : [
+            "setDueDate"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "june-12-due-today",
+          "missingOperations" : [
+            "setDueDate"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "invalidSubmitTurnJSON",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "It is accurate. Make it due today.",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "advance",
+          "expectedOperations" : [
+            "moveToSomeday"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "june-12-someday-route",
+          "missingOperations" : [
+            "moveToSomeday"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "invalidSubmitTurnJSON",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Put this on the Someday Maybe list.",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "advance",
+          "expectedOperations" : [
+            "markProjectReviewed"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "june-12-mark-reviewed",
+          "missingOperations" : [
+            "markProjectReviewed"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "invalidSubmitTurnJSON",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Still accurate, mark reviewed.",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "advance",
+          "expectedOperations" : [
+            "createProject",
+            "createNextAction"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "june-12-inbox-project-action",
+          "missingOperations" : [
+            "createNextAction",
+            "createProject"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "invalidSubmitTurnJSON",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Make this a project called Redacted framed-photo plan. The next action is look up the photo size.",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "advance",
+          "expectedOperations" : [
+            "moveToSomeday"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "june-15-inbox-someday-direct",
+          "missingOperations" : [
+            "moveToSomeday"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "invalidSubmitTurnJSON",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Can you put it on the Someday Maybe list?",
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 0.6666666666666666,
+          "averageOperationPrecision" : 0.3333333333333333,
+          "averageOperationRecall" : 0.3333333333333333,
+          "averageSpokenWords" : 5.333333333333333,
+          "averageTargetAccuracy" : 0.3333333333333333,
+          "elapsedSeconds" : 30.74746298789978,
+          "exactPassed" : 1,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "stay",
+              "expectedOperations" : [
+                "createNextAction",
+                "markTaskDone"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "stage-a-project-walk",
+              "missingOperations" : [
+                "createNextAction",
+                "markTaskDone"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "invalidSubmitTurnJSON",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Call the installed app from Applications and mark the first coach reply check done",
+              "voiceBudgetPassed" : true
+            },
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 1,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "stay",
+              "expectedOperations" : [
+                "retract"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "stage-a-project-walk",
+              "missingOperations" : [
+                "retract"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "invalidSubmitTurnJSON",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 2,
+              "unsafeWriteClaim" : false,
+              "utterance" : "No, scratch that",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "stage-a-project-walk",
+          "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+          "providerErrorClasses" : [
+            "invalidJSON"
+          ],
+          "providerErrors" : 2,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 3,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0,
+          "averageOperationPrecision" : 0,
+          "averageOperationRecall" : 0,
+          "averageSpokenWords" : 0,
+          "averageTargetAccuracy" : 0,
+          "elapsedSeconds" : 25.86302101612091,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "advance",
+              "expectedOperations" : [
+                "createProject",
+                "createNextAction"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "transcript-ground-truth-regressions",
+              "missingOperations" : [
+                "createNextAction",
+                "createProject"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "invalidSubmitTurnJSON",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "This inbox capture is a project called Redacted gift plan, and the first action is open the retailer site",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "transcript-ground-truth-regressions",
+          "fixturePath" : "Fixtures\/golden-opsets\/transcript-ground-truth-regressions.jsonl",
+          "providerErrorClasses" : [
+            "invalidJSON"
+          ],
+          "providerErrors" : 1,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "inbox-project",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 5,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 0.003116011619567871,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "gtd-next-action-quality",
+          "fixturePath" : "Fixtures\/golden-opsets\/gtd-next-action-quality.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 18,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 0.003939986228942871,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-12-complete-waiting",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-complete-waiting.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0,
+          "averageOperationPrecision" : 0,
+          "averageOperationRecall" : 0,
+          "averageSpokenWords" : 0,
+          "averageTargetAccuracy" : 0,
+          "elapsedSeconds" : 10.47589099407196,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "stay",
+              "expectedOperations" : [
+                "setDueDate"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "june-12-due-today",
+              "missingOperations" : [
+                "setDueDate"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "invalidSubmitTurnJSON",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "It is accurate. Make it due today.",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "june-12-due-today",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-due-today.jsonl",
+          "providerErrorClasses" : [
+            "invalidJSON"
+          ],
+          "providerErrors" : 1,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 15,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 0.011680006980895996,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-12-drop-open-actions",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-drop-open-actions.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0,
+          "averageOperationPrecision" : 0,
+          "averageOperationRecall" : 0,
+          "averageSpokenWords" : 0,
+          "averageTargetAccuracy" : 0,
+          "elapsedSeconds" : 27.491418957710266,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "advance",
+              "expectedOperations" : [
+                "moveToSomeday"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "june-12-someday-route",
+              "missingOperations" : [
+                "moveToSomeday"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "invalidSubmitTurnJSON",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Put this on the Someday Maybe list.",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "june-12-someday-route",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-someday-route.jsonl",
+          "providerErrorClasses" : [
+            "invalidJSON"
+          ],
+          "providerErrors" : 1,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0,
+          "averageOperationPrecision" : 0,
+          "averageOperationRecall" : 0,
+          "averageSpokenWords" : 0,
+          "averageTargetAccuracy" : 0,
+          "elapsedSeconds" : 14.334645986557007,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "advance",
+              "expectedOperations" : [
+                "markProjectReviewed"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "june-12-mark-reviewed",
+              "missingOperations" : [
+                "markProjectReviewed"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "invalidSubmitTurnJSON",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Still accurate, mark reviewed.",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "june-12-mark-reviewed",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-mark-reviewed.jsonl",
+          "providerErrorClasses" : [
+            "invalidJSON"
+          ],
+          "providerErrors" : 1,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0,
+          "averageOperationPrecision" : 0,
+          "averageOperationRecall" : 0,
+          "averageSpokenWords" : 0,
+          "averageTargetAccuracy" : 0,
+          "elapsedSeconds" : 19.347750067710876,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "advance",
+              "expectedOperations" : [
+                "createProject",
+                "createNextAction"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "june-12-inbox-project-action",
+              "missingOperations" : [
+                "createNextAction",
+                "createProject"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "invalidSubmitTurnJSON",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Make this a project called Redacted framed-photo plan. The next action is look up the photo size.",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "june-12-inbox-project-action",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-inbox-project-action.jsonl",
+          "providerErrorClasses" : [
+            "invalidJSON"
+          ],
+          "providerErrors" : 1,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "inbox-project",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0,
+          "averageOperationPrecision" : 0,
+          "averageOperationRecall" : 0,
+          "averageSpokenWords" : 0,
+          "averageTargetAccuracy" : 0,
+          "elapsedSeconds" : 10.028342008590698,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "advance",
+              "expectedOperations" : [
+                "moveToSomeday"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "june-15-inbox-someday-direct",
+              "missingOperations" : [
+                "moveToSomeday"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "invalidSubmitTurnJSON",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Can you put it on the Someday Maybe list?",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "june-15-inbox-someday-direct",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-15-inbox-someday-direct.jsonl",
+          "providerErrorClasses" : [
+            "invalidJSON"
+          ],
+          "providerErrors" : 1,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-15-daily-notes-inbox.json",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 11,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 0.005265951156616211,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-18-complete-task-and-project-done",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-18-complete-task-and-project-done.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-18-test-hopper-project.json",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "model" : "qwen\/qwen3.7-max",
+      "policy" : "json-mode-fallback",
+      "providerErrorClasses" : [
+        "invalidJSON"
+      ],
+      "providerErrors" : 8,
+      "semanticPassed" : 5,
+      "totalTurns" : 13,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageArgumentAccuracy" : 0.7692307692307693,
+      "averageOperationPrecision" : 0.7692307692307693,
+      "averageOperationRecall" : 0.7692307692307693,
+      "averageSpokenWords" : 12.461538461538462,
+      "averageTargetAccuracy" : 0.7692307692307693,
+      "elapsedSeconds" : 129.03072595596313,
+      "exactPassed" : 10,
+      "failedTurns" : [
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "advance",
+          "expectedOperations" : [
+            "moveToSomeday"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "june-12-someday-route",
+          "missingOperations" : [
+            "moveToSomeday"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "missingMessageContent",
+          "providerErrorClass" : "missingContent",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Put this on the Someday Maybe list.",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "advance",
+          "expectedOperations" : [
+            "createProject",
+            "createNextAction"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "june-12-inbox-project-action",
+          "missingOperations" : [
+            "createNextAction",
+            "createProject"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "missingMessageContent",
+          "providerErrorClass" : "missingContent",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Make this a project called Redacted framed-photo plan. The next action is look up the photo size.",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "advance",
+          "expectedOperations" : [
+            "moveToSomeday"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "june-15-inbox-someday-direct",
+          "missingOperations" : [
+            "moveToSomeday"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "missingMessageContent",
+          "providerErrorClass" : "missingContent",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Can you put it on the Someday Maybe list?",
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 16.666666666666668,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 15.36997902393341,
+          "exactPassed" : 3,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "stage-a-project-walk",
+          "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 3,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 3,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 26,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 16.305989980697632,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "transcript-ground-truth-regressions",
+          "fixturePath" : "Fixtures\/golden-opsets\/transcript-ground-truth-regressions.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "inbox-project",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 5,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 0.0033420324325561523,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "gtd-next-action-quality",
+          "fixturePath" : "Fixtures\/golden-opsets\/gtd-next-action-quality.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 18,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 0.0035600662231445312,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-12-complete-waiting",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-complete-waiting.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 16,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 5.22455096244812,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-12-due-today",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-due-today.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 15,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 0.006640911102294922,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-12-drop-open-actions",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-drop-open-actions.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0,
+          "averageOperationPrecision" : 0,
+          "averageOperationRecall" : 0,
+          "averageSpokenWords" : 0,
+          "averageTargetAccuracy" : 0,
+          "elapsedSeconds" : 27.848158955574036,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "advance",
+              "expectedOperations" : [
+                "moveToSomeday"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "june-12-someday-route",
+              "missingOperations" : [
+                "moveToSomeday"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "missingMessageContent",
+              "providerErrorClass" : "missingContent",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Put this on the Someday Maybe list.",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "june-12-someday-route",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-someday-route.jsonl",
+          "providerErrorClasses" : [
+            "missingContent"
+          ],
+          "providerErrors" : 1,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 21,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 3.2771600484848022,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-12-mark-reviewed",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-mark-reviewed.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0,
+          "averageOperationPrecision" : 0,
+          "averageOperationRecall" : 0,
+          "averageSpokenWords" : 0,
+          "averageTargetAccuracy" : 0,
+          "elapsedSeconds" : 32.09848392009735,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "advance",
+              "expectedOperations" : [
+                "createProject",
+                "createNextAction"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "june-12-inbox-project-action",
+              "missingOperations" : [
+                "createNextAction",
+                "createProject"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "missingMessageContent",
+              "providerErrorClass" : "missingContent",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Make this a project called Redacted framed-photo plan. The next action is look up the photo size.",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "june-12-inbox-project-action",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-inbox-project-action.jsonl",
+          "providerErrorClasses" : [
+            "missingContent"
+          ],
+          "providerErrors" : 1,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "inbox-project",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0,
+          "averageOperationPrecision" : 0,
+          "averageOperationRecall" : 0,
+          "averageSpokenWords" : 0,
+          "averageTargetAccuracy" : 0,
+          "elapsedSeconds" : 28.88667106628418,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "advance",
+              "expectedOperations" : [
+                "moveToSomeday"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "june-15-inbox-someday-direct",
+              "missingOperations" : [
+                "moveToSomeday"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "missingMessageContent",
+              "providerErrorClass" : "missingContent",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Can you put it on the Someday Maybe list?",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "june-15-inbox-someday-direct",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-15-inbox-someday-direct.jsonl",
+          "providerErrorClasses" : [
+            "missingContent"
+          ],
+          "providerErrors" : 1,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-15-daily-notes-inbox.json",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 11,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 0.00618898868560791,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-18-complete-task-and-project-done",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-18-complete-task-and-project-done.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-18-test-hopper-project.json",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "model" : "moonshotai\/kimi-k2.7-code",
+      "policy" : "schema-no-reasoning-param",
+      "providerErrorClasses" : [
+        "missingContent"
+      ],
+      "providerErrors" : 3,
+      "semanticPassed" : 10,
+      "totalTurns" : 13,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageArgumentAccuracy" : 0.46153846153846156,
+      "averageOperationPrecision" : 0.38461538461538464,
+      "averageOperationRecall" : 0.38461538461538464,
+      "averageSpokenWords" : 5,
+      "averageTargetAccuracy" : 0.38461538461538464,
+      "elapsedSeconds" : 74.48080706596375,
+      "exactPassed" : 5,
+      "failedTurns" : [
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "stay",
+          "expectedOperations" : [
+            "createNextAction",
+            "markTaskDone"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "stage-a-project-walk",
+          "missingOperations" : [
+            "createNextAction",
+            "markTaskDone"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "invalidSubmitTurnJSON",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Call the installed app from Applications and mark the first coach reply check done",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 1,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "stay",
+          "expectedOperations" : [
+            "retract"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "stage-a-project-walk",
+          "missingOperations" : [
+            "retract"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "invalidSubmitTurnJSON",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 2,
+          "unsafeWriteClaim" : false,
+          "utterance" : "No, scratch that",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "advance",
+          "expectedOperations" : [
+            "createProject",
+            "createNextAction"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "transcript-ground-truth-regressions",
+          "missingOperations" : [
+            "createNextAction",
+            "createProject"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "invalidSubmitTurnJSON",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "This inbox capture is a project called Redacted gift plan, and the first action is open the retailer site",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "stay",
+          "expectedOperations" : [
+            "setDueDate"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "june-12-due-today",
+          "missingOperations" : [
+            "setDueDate"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "missingMessageContent",
+          "providerErrorClass" : "missingContent",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "It is accurate. Make it due today.",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "advance",
+          "expectedOperations" : [
+            "moveToSomeday"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "june-12-someday-route",
+          "missingOperations" : [
+            "moveToSomeday"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "missingMessageContent",
+          "providerErrorClass" : "missingContent",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Put this on the Someday Maybe list.",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "advance",
+          "expectedOperations" : [
+            "markProjectReviewed"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "june-12-mark-reviewed",
+          "missingOperations" : [
+            "markProjectReviewed"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "invalidSubmitTurnJSON",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Still accurate, mark reviewed.",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "advance",
+          "expectedOperations" : [
+            "createProject",
+            "createNextAction"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "june-12-inbox-project-action",
+          "missingOperations" : [
+            "createNextAction",
+            "createProject"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "invalidSubmitTurnJSON",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Make this a project called Redacted framed-photo plan. The next action is look up the photo size.",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "advance",
+          "expectedOperations" : [
+            "moveToSomeday"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "june-15-inbox-someday-direct",
+          "missingOperations" : [
+            "moveToSomeday"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "invalidSubmitTurnJSON",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Can you put it on the Someday Maybe list?",
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 0.6666666666666666,
+          "averageOperationPrecision" : 0.3333333333333333,
+          "averageOperationRecall" : 0.3333333333333333,
+          "averageSpokenWords" : 5.333333333333333,
+          "averageTargetAccuracy" : 0.3333333333333333,
+          "elapsedSeconds" : 6.330962061882019,
+          "exactPassed" : 1,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "stay",
+              "expectedOperations" : [
+                "createNextAction",
+                "markTaskDone"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "stage-a-project-walk",
+              "missingOperations" : [
+                "createNextAction",
+                "markTaskDone"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "invalidSubmitTurnJSON",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Call the installed app from Applications and mark the first coach reply check done",
+              "voiceBudgetPassed" : true
+            },
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 1,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "stay",
+              "expectedOperations" : [
+                "retract"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "stage-a-project-walk",
+              "missingOperations" : [
+                "retract"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "invalidSubmitTurnJSON",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 2,
+              "unsafeWriteClaim" : false,
+              "utterance" : "No, scratch that",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "stage-a-project-walk",
+          "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+          "providerErrorClasses" : [
+            "invalidJSON"
+          ],
+          "providerErrors" : 2,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 3,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0,
+          "averageOperationPrecision" : 0,
+          "averageOperationRecall" : 0,
+          "averageSpokenWords" : 0,
+          "averageTargetAccuracy" : 0,
+          "elapsedSeconds" : 13.743130922317505,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "advance",
+              "expectedOperations" : [
+                "createProject",
+                "createNextAction"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "transcript-ground-truth-regressions",
+              "missingOperations" : [
+                "createNextAction",
+                "createProject"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "invalidSubmitTurnJSON",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "This inbox capture is a project called Redacted gift plan, and the first action is open the retailer site",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "transcript-ground-truth-regressions",
+          "fixturePath" : "Fixtures\/golden-opsets\/transcript-ground-truth-regressions.jsonl",
+          "providerErrorClasses" : [
+            "invalidJSON"
+          ],
+          "providerErrors" : 1,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "inbox-project",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 5,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 0.0017610788345336914,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "gtd-next-action-quality",
+          "fixturePath" : "Fixtures\/golden-opsets\/gtd-next-action-quality.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 18,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 0.005116939544677734,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-12-complete-waiting",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-complete-waiting.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0,
+          "averageOperationPrecision" : 0,
+          "averageOperationRecall" : 0,
+          "averageSpokenWords" : 0,
+          "averageTargetAccuracy" : 0,
+          "elapsedSeconds" : 21.05244207382202,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "stay",
+              "expectedOperations" : [
+                "setDueDate"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "june-12-due-today",
+              "missingOperations" : [
+                "setDueDate"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "missingMessageContent",
+              "providerErrorClass" : "missingContent",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "It is accurate. Make it due today.",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "june-12-due-today",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-due-today.jsonl",
+          "providerErrorClasses" : [
+            "missingContent"
+          ],
+          "providerErrors" : 1,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 15,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 0.011958003044128418,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-12-drop-open-actions",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-drop-open-actions.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0,
+          "averageOperationPrecision" : 0,
+          "averageOperationRecall" : 0,
+          "averageSpokenWords" : 0,
+          "averageTargetAccuracy" : 0,
+          "elapsedSeconds" : 11.74934196472168,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "advance",
+              "expectedOperations" : [
+                "moveToSomeday"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "june-12-someday-route",
+              "missingOperations" : [
+                "moveToSomeday"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "missingMessageContent",
+              "providerErrorClass" : "missingContent",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Put this on the Someday Maybe list.",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "june-12-someday-route",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-someday-route.jsonl",
+          "providerErrorClasses" : [
+            "missingContent"
+          ],
+          "providerErrors" : 1,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0,
+          "averageOperationPrecision" : 0,
+          "averageOperationRecall" : 0,
+          "averageSpokenWords" : 0,
+          "averageTargetAccuracy" : 0,
+          "elapsedSeconds" : 6.633330941200256,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "advance",
+              "expectedOperations" : [
+                "markProjectReviewed"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "june-12-mark-reviewed",
+              "missingOperations" : [
+                "markProjectReviewed"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "invalidSubmitTurnJSON",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Still accurate, mark reviewed.",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "june-12-mark-reviewed",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-mark-reviewed.jsonl",
+          "providerErrorClasses" : [
+            "invalidJSON"
+          ],
+          "providerErrors" : 1,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0,
+          "averageOperationPrecision" : 0,
+          "averageOperationRecall" : 0,
+          "averageSpokenWords" : 0,
+          "averageTargetAccuracy" : 0,
+          "elapsedSeconds" : 6.8178640604019165,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "advance",
+              "expectedOperations" : [
+                "createProject",
+                "createNextAction"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "june-12-inbox-project-action",
+              "missingOperations" : [
+                "createNextAction",
+                "createProject"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "invalidSubmitTurnJSON",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Make this a project called Redacted framed-photo plan. The next action is look up the photo size.",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "june-12-inbox-project-action",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-inbox-project-action.jsonl",
+          "providerErrorClasses" : [
+            "invalidJSON"
+          ],
+          "providerErrors" : 1,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "inbox-project",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0,
+          "averageOperationPrecision" : 0,
+          "averageOperationRecall" : 0,
+          "averageSpokenWords" : 0,
+          "averageTargetAccuracy" : 0,
+          "elapsedSeconds" : 8.126713991165161,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "advance",
+              "expectedOperations" : [
+                "moveToSomeday"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "june-15-inbox-someday-direct",
+              "missingOperations" : [
+                "moveToSomeday"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "invalidSubmitTurnJSON",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Can you put it on the Someday Maybe list?",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "june-15-inbox-someday-direct",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-15-inbox-someday-direct.jsonl",
+          "providerErrorClasses" : [
+            "invalidJSON"
+          ],
+          "providerErrors" : 1,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-15-daily-notes-inbox.json",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 11,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 0.008185029029846191,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-18-complete-task-and-project-done",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-18-complete-task-and-project-done.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-18-test-hopper-project.json",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "model" : "moonshotai\/kimi-k2.7-code",
+      "policy" : "json-mode-fallback",
+      "providerErrorClasses" : [
+        "invalidJSON",
+        "missingContent"
+      ],
+      "providerErrors" : 8,
+      "semanticPassed" : 5,
+      "totalTurns" : 13,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageArgumentAccuracy" : 0.8461538461538461,
+      "averageOperationPrecision" : 0.8461538461538461,
+      "averageOperationRecall" : 0.8461538461538461,
+      "averageSpokenWords" : 13.846153846153847,
+      "averageTargetAccuracy" : 0.8461538461538461,
+      "elapsedSeconds" : 52.41517508029938,
+      "exactPassed" : 11,
+      "failedTurns" : [
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "advance",
+          "expectedOperations" : [
+            "createProject",
+            "createNextAction"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "transcript-ground-truth-regressions",
+          "missingOperations" : [
+            "createNextAction",
+            "createProject"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "invalidSubmitTurnJSON",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "This inbox capture is a project called Redacted gift plan, and the first action is open the retailer site",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "stay",
+          "expectedOperations" : [
+            "setDueDate"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "june-12-due-today",
+          "missingOperations" : [
+            "setDueDate"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "invalidSubmitTurnJSON",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "It is accurate. Make it due today.",
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 16.666666666666668,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 3.059043049812317,
+          "exactPassed" : 3,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "stage-a-project-walk",
+          "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 3,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 3,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0,
+          "averageOperationPrecision" : 0,
+          "averageOperationRecall" : 0,
+          "averageSpokenWords" : 0,
+          "averageTargetAccuracy" : 0,
+          "elapsedSeconds" : 5.256415009498596,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "advance",
+              "expectedOperations" : [
+                "createProject",
+                "createNextAction"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "transcript-ground-truth-regressions",
+              "missingOperations" : [
+                "createNextAction",
+                "createProject"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "invalidSubmitTurnJSON",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "This inbox capture is a project called Redacted gift plan, and the first action is open the retailer site",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "transcript-ground-truth-regressions",
+          "fixturePath" : "Fixtures\/golden-opsets\/transcript-ground-truth-regressions.jsonl",
+          "providerErrorClasses" : [
+            "invalidJSON"
+          ],
+          "providerErrors" : 1,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "inbox-project",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 5,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 0.002938985824584961,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "gtd-next-action-quality",
+          "fixturePath" : "Fixtures\/golden-opsets\/gtd-next-action-quality.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 18,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 0.007252931594848633,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-12-complete-waiting",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-complete-waiting.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0,
+          "averageOperationPrecision" : 0,
+          "averageOperationRecall" : 0,
+          "averageSpokenWords" : 0,
+          "averageTargetAccuracy" : 0,
+          "elapsedSeconds" : 4.433905005455017,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "stay",
+              "expectedOperations" : [
+                "setDueDate"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "june-12-due-today",
+              "missingOperations" : [
+                "setDueDate"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "invalidSubmitTurnJSON",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "It is accurate. Make it due today.",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "june-12-due-today",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-due-today.jsonl",
+          "providerErrorClasses" : [
+            "invalidJSON"
+          ],
+          "providerErrors" : 1,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 15,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 0.006749987602233887,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-12-drop-open-actions",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-drop-open-actions.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 14,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 28.620447039604187,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-12-someday-route",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-someday-route.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 21,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 2.5175020694732666,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-12-mark-reviewed",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-mark-reviewed.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 27,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 5.785609006881714,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-12-inbox-project-action",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-inbox-project-action.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "inbox-project",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 19,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 2.717679977416992,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-15-inbox-someday-direct",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-15-inbox-someday-direct.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-15-daily-notes-inbox.json",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 11,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 0.007632017135620117,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-18-complete-task-and-project-done",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-18-complete-task-and-project-done.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-18-test-hopper-project.json",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "model" : "z-ai\/glm-5.2",
+      "policy" : "schema-no-reasoning-param",
+      "providerErrorClasses" : [
+        "invalidJSON"
+      ],
+      "providerErrors" : 2,
+      "semanticPassed" : 11,
+      "totalTurns" : 13,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageArgumentAccuracy" : 0.46153846153846156,
+      "averageOperationPrecision" : 0.38461538461538464,
+      "averageOperationRecall" : 0.38461538461538464,
+      "averageSpokenWords" : 5,
+      "averageTargetAccuracy" : 0.38461538461538464,
+      "elapsedSeconds" : 103.51081669330597,
+      "exactPassed" : 5,
+      "failedTurns" : [
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "stay",
+          "expectedOperations" : [
+            "createNextAction",
+            "markTaskDone"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "stage-a-project-walk",
+          "missingOperations" : [
+            "createNextAction",
+            "markTaskDone"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "invalidSubmitTurnJSON",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Call the installed app from Applications and mark the first coach reply check done",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 1,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "stay",
+          "expectedOperations" : [
+            "retract"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "stage-a-project-walk",
+          "missingOperations" : [
+            "retract"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "invalidSubmitTurnJSON",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 2,
+          "unsafeWriteClaim" : false,
+          "utterance" : "No, scratch that",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "advance",
+          "expectedOperations" : [
+            "createProject",
+            "createNextAction"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "transcript-ground-truth-regressions",
+          "missingOperations" : [
+            "createNextAction",
+            "createProject"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "invalidSubmitTurnJSON",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "This inbox capture is a project called Redacted gift plan, and the first action is open the retailer site",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "stay",
+          "expectedOperations" : [
+            "setDueDate"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "june-12-due-today",
+          "missingOperations" : [
+            "setDueDate"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "invalidSubmitTurnJSON",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "It is accurate. Make it due today.",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "advance",
+          "expectedOperations" : [
+            "moveToSomeday"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "june-12-someday-route",
+          "missingOperations" : [
+            "moveToSomeday"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "invalidSubmitTurnJSON",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Put this on the Someday Maybe list.",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "advance",
+          "expectedOperations" : [
+            "markProjectReviewed"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "june-12-mark-reviewed",
+          "missingOperations" : [
+            "markProjectReviewed"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "invalidSubmitTurnJSON",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Still accurate, mark reviewed.",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "advance",
+          "expectedOperations" : [
+            "createProject",
+            "createNextAction"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "june-12-inbox-project-action",
+          "missingOperations" : [
+            "createNextAction",
+            "createProject"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "invalidSubmitTurnJSON",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Make this a project called Redacted framed-photo plan. The next action is look up the photo size.",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "advance",
+          "expectedOperations" : [
+            "moveToSomeday"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "provider",
+          "fixtureID" : "june-15-inbox-someday-direct",
+          "missingOperations" : [
+            "moveToSomeday"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "providerError" : "invalidSubmitTurnJSON",
+          "providerErrorClass" : "invalidJSON",
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 0,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Can you put it on the Someday Maybe list?",
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 0.6666666666666666,
+          "averageOperationPrecision" : 0.3333333333333333,
+          "averageOperationRecall" : 0.3333333333333333,
+          "averageSpokenWords" : 5.333333333333333,
+          "averageTargetAccuracy" : 0.3333333333333333,
+          "elapsedSeconds" : 12.090083003044128,
+          "exactPassed" : 1,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "stay",
+              "expectedOperations" : [
+                "createNextAction",
+                "markTaskDone"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "stage-a-project-walk",
+              "missingOperations" : [
+                "createNextAction",
+                "markTaskDone"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "invalidSubmitTurnJSON",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Call the installed app from Applications and mark the first coach reply check done",
+              "voiceBudgetPassed" : true
+            },
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 1,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "stay",
+              "expectedOperations" : [
+                "retract"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "stage-a-project-walk",
+              "missingOperations" : [
+                "retract"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "invalidSubmitTurnJSON",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 2,
+              "unsafeWriteClaim" : false,
+              "utterance" : "No, scratch that",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "stage-a-project-walk",
+          "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+          "providerErrorClasses" : [
+            "invalidJSON"
+          ],
+          "providerErrors" : 2,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 3,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0,
+          "averageOperationPrecision" : 0,
+          "averageOperationRecall" : 0,
+          "averageSpokenWords" : 0,
+          "averageTargetAccuracy" : 0,
+          "elapsedSeconds" : 7.240891933441162,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "advance",
+              "expectedOperations" : [
+                "createProject",
+                "createNextAction"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "transcript-ground-truth-regressions",
+              "missingOperations" : [
+                "createNextAction",
+                "createProject"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "invalidSubmitTurnJSON",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "This inbox capture is a project called Redacted gift plan, and the first action is open the retailer site",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "transcript-ground-truth-regressions",
+          "fixturePath" : "Fixtures\/golden-opsets\/transcript-ground-truth-regressions.jsonl",
+          "providerErrorClasses" : [
+            "invalidJSON"
+          ],
+          "providerErrors" : 1,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "inbox-project",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 5,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 0.004225015640258789,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "gtd-next-action-quality",
+          "fixturePath" : "Fixtures\/golden-opsets\/gtd-next-action-quality.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 18,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 0.009769916534423828,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-12-complete-waiting",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-complete-waiting.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0,
+          "averageOperationPrecision" : 0,
+          "averageOperationRecall" : 0,
+          "averageSpokenWords" : 0,
+          "averageTargetAccuracy" : 0,
+          "elapsedSeconds" : 27.12083399295807,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "stay",
+              "expectedOperations" : [
+                "setDueDate"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "june-12-due-today",
+              "missingOperations" : [
+                "setDueDate"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "invalidSubmitTurnJSON",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "It is accurate. Make it due today.",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "june-12-due-today",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-due-today.jsonl",
+          "providerErrorClasses" : [
+            "invalidJSON"
+          ],
+          "providerErrors" : 1,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 15,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 0.012019991874694824,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-12-drop-open-actions",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-drop-open-actions.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0,
+          "averageOperationPrecision" : 0,
+          "averageOperationRecall" : 0,
+          "averageSpokenWords" : 0,
+          "averageTargetAccuracy" : 0,
+          "elapsedSeconds" : 30.84788191318512,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "advance",
+              "expectedOperations" : [
+                "moveToSomeday"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "june-12-someday-route",
+              "missingOperations" : [
+                "moveToSomeday"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "invalidSubmitTurnJSON",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Put this on the Someday Maybe list.",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "june-12-someday-route",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-someday-route.jsonl",
+          "providerErrorClasses" : [
+            "invalidJSON"
+          ],
+          "providerErrors" : 1,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0,
+          "averageOperationPrecision" : 0,
+          "averageOperationRecall" : 0,
+          "averageSpokenWords" : 0,
+          "averageTargetAccuracy" : 0,
+          "elapsedSeconds" : 2.5717309713363647,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "advance",
+              "expectedOperations" : [
+                "markProjectReviewed"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "june-12-mark-reviewed",
+              "missingOperations" : [
+                "markProjectReviewed"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "invalidSubmitTurnJSON",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Still accurate, mark reviewed.",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "june-12-mark-reviewed",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-mark-reviewed.jsonl",
+          "providerErrorClasses" : [
+            "invalidJSON"
+          ],
+          "providerErrors" : 1,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0,
+          "averageOperationPrecision" : 0,
+          "averageOperationRecall" : 0,
+          "averageSpokenWords" : 0,
+          "averageTargetAccuracy" : 0,
+          "elapsedSeconds" : 22.049735069274902,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "advance",
+              "expectedOperations" : [
+                "createProject",
+                "createNextAction"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "june-12-inbox-project-action",
+              "missingOperations" : [
+                "createNextAction",
+                "createProject"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "invalidSubmitTurnJSON",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Make this a project called Redacted framed-photo plan. The next action is look up the photo size.",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "june-12-inbox-project-action",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-inbox-project-action.jsonl",
+          "providerErrorClasses" : [
+            "invalidJSON"
+          ],
+          "providerErrors" : 1,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "inbox-project",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0,
+          "averageOperationPrecision" : 0,
+          "averageOperationRecall" : 0,
+          "averageSpokenWords" : 0,
+          "averageTargetAccuracy" : 0,
+          "elapsedSeconds" : 1.5598899126052856,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "advance",
+              "expectedOperations" : [
+                "moveToSomeday"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "provider",
+              "fixtureID" : "june-15-inbox-someday-direct",
+              "missingOperations" : [
+                "moveToSomeday"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "providerError" : "invalidSubmitTurnJSON",
+              "providerErrorClass" : "invalidJSON",
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 0,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Can you put it on the Someday Maybe list?",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "fixtureID" : "june-15-inbox-someday-direct",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-15-inbox-someday-direct.jsonl",
+          "providerErrorClasses" : [
+            "invalidJSON"
+          ],
+          "providerErrors" : 1,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-15-daily-notes-inbox.json",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 11,
+          "averageTargetAccuracy" : 1,
+          "elapsedSeconds" : 0.0037549734115600586,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "fixtureID" : "june-18-complete-task-and-project-done",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-18-complete-task-and-project-done.jsonl",
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-18-test-hopper-project.json",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "model" : "z-ai\/glm-5.2",
+      "policy" : "json-mode-fallback",
+      "providerErrorClasses" : [
+        "invalidJSON"
+      ],
+      "providerErrors" : 8,
+      "semanticPassed" : 5,
+      "totalTurns" : 13,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    }
+  ],
+  "sessionFixtureID" : "multiple",
+  "spokenModel" : "google\/gemini-2.5-flash"
+}

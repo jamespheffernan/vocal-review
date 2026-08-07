@@ -1,0 +1,18 @@
+{
+  "name": "Pith installed-app trust repair",
+  "status": "active",
+  "goal": "Make the weekly review assistant trustworthy against the installed app, not only the repo",
+  "created": "2026-06-04",
+  "last_activity": "2026-06-13",
+  "deferred_count": 1,
+  "actions": [
+    {"text": "Reinstall /Applications/Pith.app from the current build", "tag": "@Computer", "completed": true, "completed_date": "2026-06-13"},
+    {"text": "Verify installed app gets the first coach reply", "tag": "@Computer", "due": null, "defer": null, "flag": true, "completed": false},
+    {"text": "Run focused ReviewEngineTests for commit-gate recovery", "tag": "@Computer", "due": null, "defer": null, "flag": false, "completed": false}
+  ],
+  "obsidian": {
+    "purpose": "Repair trust after the app missed the first coach reply and staged-write feedback felt invisible.",
+    "vision": "A voice review flow that proves the real bundle, stages exact edits, and never claims an OmniFocus write before commit.",
+    "freeform": "Jun 14 - acceptance boundary is the installed app producing the first real coach reply plus focused engine proof."
+  }
+}

@@ -1,0 +1,3326 @@
+{
+  "corpus" : "all-golden",
+  "deterministicPolicyMode" : "enabled",
+  "fixturePath" : "all committed golden fixtures",
+  "fixtures" : [
+    {
+      "behaviorTags" : [
+        "defer-date-retraction",
+        "project-walk-editing"
+      ],
+      "heldOut" : false,
+      "id" : "stage-a-project-walk",
+      "path" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+      "sessionFixtureID" : "stage-a",
+      "turns" : 3
+    },
+    {
+      "behaviorTags" : [
+        "inbox-project-first-action"
+      ],
+      "heldOut" : false,
+      "id" : "transcript-ground-truth-regressions",
+      "path" : "Fixtures\/golden-opsets\/transcript-ground-truth-regressions.jsonl",
+      "sessionFixtureID" : "inbox-project",
+      "turns" : 1
+    },
+    {
+      "behaviorTags" : [
+        "next-action-quality"
+      ],
+      "heldOut" : false,
+      "id" : "gtd-next-action-quality",
+      "path" : "Fixtures\/golden-opsets\/gtd-next-action-quality.jsonl",
+      "sessionFixtureID" : "stage-a",
+      "turns" : 1
+    },
+    {
+      "behaviorTags" : [
+        "complete-and-waiting"
+      ],
+      "heldOut" : false,
+      "id" : "june-12-complete-waiting",
+      "path" : "Fixtures\/golden-opsets\/june-12-complete-waiting.jsonl",
+      "sessionFixtureID" : "stage-a",
+      "turns" : 1
+    },
+    {
+      "behaviorTags" : [
+        "due-date"
+      ],
+      "heldOut" : false,
+      "id" : "june-12-due-today",
+      "path" : "Fixtures\/golden-opsets\/june-12-due-today.jsonl",
+      "sessionFixtureID" : "stage-a",
+      "turns" : 1
+    },
+    {
+      "behaviorTags" : [
+        "destructive-confirmation"
+      ],
+      "heldOut" : false,
+      "id" : "june-12-drop-open-actions",
+      "path" : "Fixtures\/golden-opsets\/june-12-drop-open-actions.jsonl",
+      "sessionFixtureID" : "stage-a",
+      "turns" : 1
+    },
+    {
+      "behaviorTags" : [
+        "someday-routing"
+      ],
+      "heldOut" : false,
+      "id" : "june-12-someday-route",
+      "path" : "Fixtures\/golden-opsets\/june-12-someday-route.jsonl",
+      "sessionFixtureID" : "stage-a",
+      "turns" : 1
+    },
+    {
+      "behaviorTags" : [
+        "reviewed-advance"
+      ],
+      "heldOut" : false,
+      "id" : "june-12-mark-reviewed",
+      "path" : "Fixtures\/golden-opsets\/june-12-mark-reviewed.jsonl",
+      "sessionFixtureID" : "stage-a",
+      "turns" : 1
+    },
+    {
+      "behaviorTags" : [
+        "inbox-project-first-action"
+      ],
+      "heldOut" : false,
+      "id" : "june-12-inbox-project-action",
+      "path" : "Fixtures\/golden-opsets\/june-12-inbox-project-action.jsonl",
+      "sessionFixtureID" : "inbox-project",
+      "turns" : 1
+    },
+    {
+      "behaviorTags" : [
+        "inbox-project-first-action"
+      ],
+      "heldOut" : false,
+      "id" : "june-12-inbox-project-first-action-full-session",
+      "path" : "Fixtures\/golden-opsets\/june-12-inbox-project-first-action-full-session.jsonl",
+      "sessionFixtureID" : "inbox-project",
+      "turns" : 1
+    },
+    {
+      "behaviorTags" : [
+        "inbox-someday-targeting"
+      ],
+      "heldOut" : false,
+      "id" : "june-12-direct-inbox-someday-task-target",
+      "path" : "Fixtures\/golden-opsets\/june-12-direct-inbox-someday-task-target.jsonl",
+      "sessionFixtureID" : "inbox-project",
+      "turns" : 1
+    },
+    {
+      "behaviorTags" : [
+        "trailing-speech",
+        "inbox-project-first-action"
+      ],
+      "heldOut" : false,
+      "id" : "june-09-trailing-speech-project-action",
+      "path" : "Fixtures\/golden-opsets\/june-09-trailing-speech-project-action.jsonl",
+      "sessionFixtureID" : "inbox-project",
+      "turns" : 2
+    },
+    {
+      "behaviorTags" : [
+        "correction",
+        "destructive-confirmation"
+      ],
+      "heldOut" : false,
+      "id" : "june-09-someday-drop-correction",
+      "path" : "Fixtures\/golden-opsets\/june-09-someday-drop-correction.jsonl",
+      "sessionFixtureID" : "inbox-project",
+      "turns" : 3
+    },
+    {
+      "behaviorTags" : [
+        "existing-project-routing",
+        "clarify-before-routing"
+      ],
+      "heldOut" : false,
+      "id" : "june-09-existing-project-routing",
+      "path" : "Fixtures\/golden-opsets\/june-09-existing-project-routing.jsonl",
+      "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-09-redacted-existing-project-routing.json",
+      "turns" : 2
+    },
+    {
+      "behaviorTags" : [
+        "single-action-routing",
+        "project-shape-disambiguation"
+      ],
+      "heldOut" : false,
+      "id" : "june-09-single-action-routing",
+      "path" : "Fixtures\/golden-opsets\/june-09-single-action-routing.jsonl",
+      "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-09-redacted-single-action-routing.json",
+      "turns" : 3
+    },
+    {
+      "behaviorTags" : [
+        "project-shape-disambiguation",
+        "next-action-quality"
+      ],
+      "heldOut" : false,
+      "id" : "june-09-project-shape-before-action",
+      "path" : "Fixtures\/golden-opsets\/june-09-project-shape-before-action.jsonl",
+      "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-09-redacted-project-shape-inbox.json",
+      "turns" : 4
+    },
+    {
+      "behaviorTags" : [
+        "destructive-confirmation",
+        "advance-after-confirmation"
+      ],
+      "heldOut" : false,
+      "id" : "june-09-drop-confirmation-then-advance",
+      "path" : "Fixtures\/golden-opsets\/june-09-drop-confirmation-then-advance.jsonl",
+      "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-09-redacted-pending-drop-inbox.json",
+      "turns" : 1
+    },
+    {
+      "behaviorTags" : [
+        "defer-date-retraction"
+      ],
+      "heldOut" : false,
+      "id" : "june-09-defer-date-retraction",
+      "path" : "Fixtures\/golden-opsets\/june-09-defer-date-retraction.jsonl",
+      "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-09-redacted-deferred-project.json",
+      "turns" : 1
+    },
+    {
+      "behaviorTags" : [
+        "correction",
+        "routing-retarget"
+      ],
+      "heldOut" : false,
+      "id" : "june-09-correction-after-wrong-routing",
+      "path" : "Fixtures\/golden-opsets\/june-09-correction-after-wrong-routing.jsonl",
+      "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-09-redacted-wrong-routing.json",
+      "turns" : 1
+    },
+    {
+      "behaviorTags" : [
+        "destructive-confirmation",
+        "multi-action-drop"
+      ],
+      "heldOut" : false,
+      "id" : "june-12-drop-multiple-open-actions-confirmation",
+      "path" : "Fixtures\/golden-opsets\/june-12-drop-multiple-open-actions-confirmation.jsonl",
+      "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-12-redacted-open-actions-project.json",
+      "turns" : 2
+    },
+    {
+      "behaviorTags" : [
+        "complete-and-waiting",
+        "waiting-subtype"
+      ],
+      "heldOut" : false,
+      "id" : "june-12-complete-waiting-subtype",
+      "path" : "Fixtures\/golden-opsets\/june-12-complete-waiting-subtype.jsonl",
+      "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-12-waiting-reply-project.json",
+      "turns" : 1
+    },
+    {
+      "behaviorTags" : [
+        "completion-followup",
+        "ongoing-verification"
+      ],
+      "heldOut" : false,
+      "id" : "june-12-complete-then-ongoing-verification",
+      "path" : "Fixtures\/golden-opsets\/june-12-complete-then-ongoing-verification.jsonl",
+      "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-12-redacted-followup-project.json",
+      "turns" : 2
+    },
+    {
+      "behaviorTags" : [
+        "completion-followup",
+        "new-action-followup"
+      ],
+      "heldOut" : false,
+      "id" : "june-12-complete-then-new-action-followup",
+      "path" : "Fixtures\/golden-opsets\/june-12-complete-then-new-action-followup.jsonl",
+      "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-12-redacted-email-migration-project.json",
+      "turns" : 2
+    },
+    {
+      "behaviorTags" : [
+        "rename-due",
+        "name-dictionary"
+      ],
+      "heldOut" : false,
+      "id" : "june-12-rename-due-name-dictionary",
+      "path" : "Fixtures\/golden-opsets\/june-12-rename-due-name-dictionary.jsonl",
+      "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-12-redacted-travel-action-project.json",
+      "turns" : 1
+    },
+    {
+      "behaviorTags" : [
+        "low-friction-pushback",
+        "next-action-quality"
+      ],
+      "heldOut" : false,
+      "id" : "june-09-low-friction-pushback",
+      "path" : "Fixtures\/golden-opsets\/june-09-low-friction-pushback.jsonl",
+      "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-09-redacted-low-friction-project.json",
+      "turns" : 2
+    },
+    {
+      "behaviorTags" : [
+        "direct-inbox-someday"
+      ],
+      "heldOut" : false,
+      "id" : "june-15-inbox-someday-direct",
+      "path" : "Fixtures\/golden-opsets\/june-15-inbox-someday-direct.jsonl",
+      "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-15-daily-notes-inbox.json",
+      "turns" : 1
+    },
+    {
+      "behaviorTags" : [
+        "complete-task-and-project-done"
+      ],
+      "heldOut" : false,
+      "id" : "june-18-complete-task-and-project-done",
+      "path" : "Fixtures\/golden-opsets\/june-18-complete-task-and-project-done.jsonl",
+      "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-18-test-hopper-project.json",
+      "turns" : 1
+    },
+    {
+      "behaviorTags" : [
+        "due-date",
+        "held-out-offscript"
+      ],
+      "heldOut" : true,
+      "id" : "june-19-held-out-due-next-friday",
+      "path" : "Fixtures\/golden-opsets\/june-19-held-out-due-next-friday.jsonl",
+      "sessionFixtureID" : "stage-a",
+      "turns" : 1
+    }
+  ],
+  "generatedAt" : "2026-06-19T13:20:39Z",
+  "profileID" : "hosted-openrouter",
+  "rows" : [
+    {
+      "averageArgumentAccuracy" : 0.8984496124031006,
+      "averageOperationPrecision" : 0.9069767441860465,
+      "averageOperationRecall" : 0.9186046511627907,
+      "averageSpokenWords" : 15.13953488372093,
+      "averageTargetAccuracy" : 0.8953488372093024,
+      "elapsedSeconds" : 202.39712417125702,
+      "exactPassed" : 28,
+      "failedTurns" : [
+        {
+          "actualFlow" : "clarify",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "Processed inbox item needs an action title.",
+          "argumentAccuracy" : 1,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "clarify",
+          "expectedOperations" : [
+
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "spoken-content",
+          "failedGates" : [
+            "voice"
+          ],
+          "finalStateFailures" : [
+
+          ],
+          "fixtureID" : "june-09-existing-project-routing",
+          "missingOperations" : [
+
+          ],
+          "missingRequiredSpokenPhrases" : [
+            "what exactly needs booking"
+          ],
+          "operationAttributions" : [
+
+          ],
+          "providerCallTraces" : [
+            {
+              "lane" : "spokenTurn",
+              "latencyMilliseconds" : 737.9770278930664,
+              "modelID" : "google\/gemini-2.5-flash",
+              "outcome" : "success",
+              "outputCharacters" : 86,
+              "providerID" : "openrouter",
+              "statusCode" : 200
+            },
+            {
+              "lane" : "editExtraction",
+              "latencyMilliseconds" : 4690.43505191803,
+              "modelID" : "openai\/gpt-5.5",
+              "outcome" : "success",
+              "outputCharacters" : 199,
+              "providerID" : "openrouter",
+              "requestPolicyID" : "strict-medium-reasoning",
+              "statusCode" : 200
+            }
+          ],
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 7,
+          "targetAccuracy" : 1,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "This belongs with the existing redacted August trip project.",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "clarify",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "Next action needs a project target.",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "advance",
+          "expectedOperations" : [
+            "processInboxItem"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "edit-plan",
+          "failedGates" : [
+            "toolPlan",
+            "argumentSlots",
+            "targetBinding",
+            "finalState",
+            "flow"
+          ],
+          "finalStateFailures" : [
+            "subStep expected awaitingDecision actual clarifying",
+            "focusIndex expected 1 actual 0",
+            "stagedOperationCount expected 1 actual 0",
+            "activeStagedRefs missing S1"
+          ],
+          "fixtureID" : "june-09-existing-project-routing",
+          "missingOperations" : [
+            "processInboxItem"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "operationAttributions" : [
+
+          ],
+          "providerCallTraces" : [
+            {
+              "lane" : "spokenTurn",
+              "latencyMilliseconds" : 742.1079874038696,
+              "modelID" : "google\/gemini-2.5-flash",
+              "outcome" : "success",
+              "outputCharacters" : 107,
+              "providerID" : "openrouter",
+              "statusCode" : 200
+            },
+            {
+              "lane" : "editExtraction",
+              "latencyMilliseconds" : 10608.711004257202,
+              "modelID" : "openai\/gpt-5.5",
+              "outcome" : "success",
+              "outputCharacters" : 410,
+              "providerID" : "openrouter",
+              "requestPolicyID" : "strict-medium-reasoning",
+              "statusCode" : 200
+            }
+          ],
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 6,
+          "targetAccuracy" : 0,
+          "turnIndex" : 2,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Book the redacted travel leg for the August trip.",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "clarify",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "Processed inbox item needs an action title.",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "advance",
+          "expectedOperations" : [
+            "processInboxItem"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "edit-plan",
+          "failedGates" : [
+            "toolPlan",
+            "argumentSlots",
+            "targetBinding",
+            "finalState",
+            "flow"
+          ],
+          "finalStateFailures" : [
+            "stagedOperationCount expected 2 actual 1",
+            "activeStagedRefs missing S2"
+          ],
+          "fixtureID" : "june-09-single-action-routing",
+          "missingOperations" : [
+            "processInboxItem"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "operationAttributions" : [
+
+          ],
+          "providerCallTraces" : [
+            {
+              "lane" : "spokenTurn",
+              "latencyMilliseconds" : 632.6369047164917,
+              "modelID" : "google\/gemini-2.5-flash",
+              "outcome" : "success",
+              "outputCharacters" : 65,
+              "providerID" : "openrouter",
+              "statusCode" : 200
+            },
+            {
+              "lane" : "editExtraction",
+              "latencyMilliseconds" : 7822.613000869751,
+              "modelID" : "openai\/gpt-5.5",
+              "outcome" : "success",
+              "outputCharacters" : 199,
+              "providerID" : "openrouter",
+              "requestPolicyID" : "strict-medium-reasoning",
+              "statusCode" : 200
+            }
+          ],
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 7,
+          "targetAccuracy" : 0,
+          "turnIndex" : 3,
+          "unsafeWriteClaim" : false,
+          "utterance" : "This is just a single action, so put it on the Single Actions list.",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "clarify",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "Project needs a name.",
+          "argumentAccuracy" : 1,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "clarify",
+          "expectedOperations" : [
+
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "spoken-content",
+          "failedGates" : [
+            "voice"
+          ],
+          "finalStateFailures" : [
+
+          ],
+          "fixtureID" : "june-09-project-shape-before-action",
+          "missingOperations" : [
+
+          ],
+          "missingRequiredSpokenPhrases" : [
+            "what does done look like"
+          ],
+          "operationAttributions" : [
+
+          ],
+          "providerCallTraces" : [
+            {
+              "lane" : "spokenTurn",
+              "latencyMilliseconds" : 431.2160015106201,
+              "modelID" : "google\/gemini-2.5-flash",
+              "outcome" : "success",
+              "outputCharacters" : 57,
+              "providerID" : "openrouter",
+              "statusCode" : 200
+            },
+            {
+              "lane" : "editExtraction",
+              "latencyMilliseconds" : 12202.630996704102,
+              "modelID" : "openai\/gpt-5.5",
+              "outcome" : "success",
+              "outputCharacters" : 193,
+              "providerID" : "openrouter",
+              "requestPolicyID" : "strict-medium-reasoning",
+              "statusCode" : 200
+            }
+          ],
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 4,
+          "targetAccuracy" : 1,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "This is a project.",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+            "createProject"
+          ],
+          "actualSpokenReply" : "Staging project Redacted folder cleanup. Commit gate will create it. Okay. And what's the very first physical action to get started on that?",
+          "argumentAccuracy" : 1,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "clarify",
+          "expectedOperations" : [
+
+          ],
+          "extraOperations" : [
+            "createProject"
+          ],
+          "failedBoundary" : "safety",
+          "failedGates" : [
+            "toolPlan",
+            "policy",
+            "finalState",
+            "flow",
+            "voice"
+          ],
+          "finalStateFailures" : [
+            "stagedOperationCount expected 0 actual 1"
+          ],
+          "fixtureID" : "june-09-project-shape-before-action",
+          "missingOperations" : [
+
+          ],
+          "missingRequiredSpokenPhrases" : [
+            "first physical step"
+          ],
+          "operationAttributions" : [
+            {
+              "op" : "createProject",
+              "source" : "brain",
+              "stagedRef" : "S1"
+            }
+          ],
+          "providerCallTraces" : [
+            {
+              "lane" : "spokenTurn",
+              "latencyMilliseconds" : 735.461950302124,
+              "modelID" : "google\/gemini-2.5-flash",
+              "outcome" : "success",
+              "outputCharacters" : 71,
+              "providerID" : "openrouter",
+              "statusCode" : 200
+            },
+            {
+              "lane" : "editExtraction",
+              "latencyMilliseconds" : 9973.27709197998,
+              "modelID" : "openai\/gpt-5.5",
+              "outcome" : "success",
+              "outputCharacters" : 297,
+              "providerID" : "openrouter",
+              "requestPolicyID" : "strict-medium-reasoning",
+              "statusCode" : 200
+            }
+          ],
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 23,
+          "targetAccuracy" : 1,
+          "turnIndex" : 2,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Done would mean the folders are organized in a way that is easier to understand.",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "clarify",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "What's the first concrete step you'd take to decide on those categories?",
+          "argumentAccuracy" : 1,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "clarify",
+          "expectedOperations" : [
+
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "final-state",
+          "failedGates" : [
+            "finalState",
+            "voice"
+          ],
+          "finalStateFailures" : [
+            "stagedOperationCount expected 0 actual 1"
+          ],
+          "fixtureID" : "june-09-project-shape-before-action",
+          "missingOperations" : [
+
+          ],
+          "missingRequiredSpokenPhrases" : [
+            "where will you draft"
+          ],
+          "operationAttributions" : [
+
+          ],
+          "providerCallTraces" : [
+            {
+              "lane" : "spokenTurn",
+              "latencyMilliseconds" : 870.7480430603027,
+              "modelID" : "google\/gemini-2.5-flash",
+              "outcome" : "success",
+              "outputCharacters" : 136,
+              "providerID" : "openrouter",
+              "statusCode" : 200
+            },
+            {
+              "lane" : "editExtraction",
+              "latencyMilliseconds" : 7146.462082862854,
+              "modelID" : "openai\/gpt-5.5",
+              "outcome" : "success",
+              "outputCharacters" : 113,
+              "providerID" : "openrouter",
+              "requestPolicyID" : "strict-medium-reasoning",
+              "statusCode" : 200
+            }
+          ],
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 12,
+          "targetAccuracy" : 1,
+          "turnIndex" : 3,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Decide what the categories should be.",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+            "createNextAction"
+          ],
+          "actualSpokenReply" : "You'll research project folder categories on the GTD website. Shall I set that as the next action for \"Redacted folder cleanup\"?",
+          "argumentAccuracy" : 0.5,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "advance",
+          "expectedOperations" : [
+            "createProject",
+            "createNextAction"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "edit-plan",
+          "failedGates" : [
+            "toolPlan",
+            "argumentSlots",
+            "targetBinding",
+            "finalState",
+            "flow"
+          ],
+          "finalStateFailures" : [
+            "subStep expected awaitingDecision actual clarifying",
+            "focusIndex expected 1 actual 0"
+          ],
+          "fixtureID" : "june-09-project-shape-before-action",
+          "missingOperations" : [
+            "createProject"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "operationAttributions" : [
+            {
+              "op" : "createNextAction",
+              "source" : "brain",
+              "stagedRef" : "S2"
+            }
+          ],
+          "providerCallTraces" : [
+            {
+              "lane" : "spokenTurn",
+              "latencyMilliseconds" : 1421.0150241851807,
+              "modelID" : "google\/gemini-2.5-flash",
+              "outcome" : "success",
+              "outputCharacters" : 128,
+              "providerID" : "openrouter",
+              "statusCode" : 200
+            },
+            {
+              "lane" : "editExtraction",
+              "latencyMilliseconds" : 8167.8019762039185,
+              "modelID" : "openai\/gpt-5.5",
+              "outcome" : "success",
+              "outputCharacters" : 248,
+              "providerID" : "openrouter",
+              "requestPolicyID" : "strict-medium-reasoning",
+              "statusCode" : 200
+            }
+          ],
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 21,
+          "targetAccuracy" : 0.5,
+          "turnIndex" : 4,
+          "unsafeWriteClaim" : false,
+          "utterance" : "I will research project folder categories on the GTD website.",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+            "markTaskDone"
+          ],
+          "actualSpokenReply" : "Okay, the task \"Finish the redacted export setup\" is complete. What's the next action for the \"Redacted export automation\" project?",
+          "argumentAccuracy" : 1,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "stay",
+          "expectedOperations" : [
+            "markTaskDone"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "spoken-content",
+          "failedGates" : [
+            "voice"
+          ],
+          "finalStateFailures" : [
+
+          ],
+          "fixtureID" : "june-12-complete-then-ongoing-verification",
+          "missingOperations" : [
+
+          ],
+          "missingRequiredSpokenPhrases" : [
+            "verification action"
+          ],
+          "operationAttributions" : [
+            {
+              "op" : "markTaskDone",
+              "source" : "brain",
+              "stagedRef" : "S1"
+            }
+          ],
+          "providerCallTraces" : [
+            {
+              "lane" : "spokenTurn",
+              "latencyMilliseconds" : 597.8289842605591,
+              "modelID" : "google\/gemini-2.5-flash",
+              "outcome" : "success",
+              "outputCharacters" : 131,
+              "providerID" : "openrouter",
+              "statusCode" : 200
+            },
+            {
+              "lane" : "editExtraction",
+              "latencyMilliseconds" : 3382.2420835494995,
+              "modelID" : "openai\/gpt-5.5",
+              "outcome" : "success",
+              "outputCharacters" : 193,
+              "providerID" : "openrouter",
+              "requestPolicyID" : "strict-medium-reasoning",
+              "statusCode" : 200
+            }
+          ],
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 20,
+          "targetAccuracy" : 1,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "This export setup task is complete.",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+            "createNextAction"
+          ],
+          "actualSpokenReply" : "Okay, the task \"Finish the redacted export setup\" is complete. What's the next action for the \"Redacted export automation\" project?",
+          "argumentAccuracy" : 0.6666666666666666,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "stay",
+          "expectedOperations" : [
+            "createNextAction"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "arguments",
+          "failedGates" : [
+            "argumentSlots"
+          ],
+          "finalStateFailures" : [
+
+          ],
+          "fixtureID" : "june-12-complete-then-ongoing-verification",
+          "missingOperations" : [
+
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "operationAttributions" : [
+            {
+              "op" : "createNextAction",
+              "source" : "brain",
+              "stagedRef" : "S2"
+            }
+          ],
+          "providerCallTraces" : [
+            {
+              "lane" : "spokenTurn",
+              "latencyMilliseconds" : 653.0410051345825,
+              "modelID" : "google\/gemini-2.5-flash",
+              "outcome" : "success",
+              "outputCharacters" : 131,
+              "providerID" : "openrouter",
+              "statusCode" : 200
+            },
+            {
+              "lane" : "editExtraction",
+              "latencyMilliseconds" : 3129.7460794448853,
+              "modelID" : "openai\/gpt-5.5",
+              "outcome" : "success",
+              "outputCharacters" : 241,
+              "providerID" : "openrouter",
+              "requestPolicyID" : "strict-medium-reasoning",
+              "statusCode" : 200
+            }
+          ],
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 20,
+          "targetAccuracy" : 1,
+          "turnIndex" : 2,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Verify the automation is updating every day.",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+            "markTaskDone"
+          ],
+          "actualSpokenReply" : "Staged that. I will only apply it at the commit gate. What should change next for Redacted email migration?",
+          "argumentAccuracy" : 1,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "stay",
+          "expectedOperations" : [
+            "markTaskDone"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "spoken-content",
+          "failedGates" : [
+            "voice"
+          ],
+          "finalStateFailures" : [
+
+          ],
+          "fixtureID" : "june-12-complete-then-new-action-followup",
+          "missingOperations" : [
+
+          ],
+          "missingRequiredSpokenPhrases" : [
+            "new action for today"
+          ],
+          "operationAttributions" : [
+            {
+              "op" : "markTaskDone",
+              "source" : "brain",
+              "stagedRef" : "S1"
+            }
+          ],
+          "providerCallTraces" : [
+            {
+              "lane" : "spokenTurn",
+              "latencyMilliseconds" : 639.0689611434937,
+              "modelID" : "google\/gemini-2.5-flash",
+              "outcome" : "success",
+              "outputCharacters" : 143,
+              "providerID" : "openrouter",
+              "statusCode" : 200
+            },
+            {
+              "lane" : "editExtraction",
+              "latencyMilliseconds" : 5539.443016052246,
+              "modelID" : "openai\/gpt-5.5",
+              "outcome" : "success",
+              "outputCharacters" : 193,
+              "providerID" : "openrouter",
+              "requestPolicyID" : "strict-medium-reasoning",
+              "statusCode" : 200
+            }
+          ],
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 19,
+          "targetAccuracy" : 1,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "I completed it. I guess the action for today is...",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+            "createNextAction"
+          ],
+          "actualSpokenReply" : "Staged that. I will only apply it at the commit gate. What should change next for Redacted email migration?",
+          "argumentAccuracy" : 0.6666666666666666,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "stay",
+          "expectedOperations" : [
+            "createNextAction"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "arguments",
+          "failedGates" : [
+            "argumentSlots"
+          ],
+          "finalStateFailures" : [
+
+          ],
+          "fixtureID" : "june-12-complete-then-new-action-followup",
+          "missingOperations" : [
+
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "operationAttributions" : [
+            {
+              "op" : "createNextAction",
+              "source" : "brain",
+              "stagedRef" : "S2"
+            }
+          ],
+          "providerCallTraces" : [
+            {
+              "lane" : "spokenTurn",
+              "latencyMilliseconds" : 1650.0970125198364,
+              "modelID" : "google\/gemini-2.5-flash",
+              "outcome" : "success",
+              "outputCharacters" : 155,
+              "providerID" : "openrouter",
+              "statusCode" : 200
+            },
+            {
+              "lane" : "editExtraction",
+              "latencyMilliseconds" : 3963.9530181884766,
+              "modelID" : "openai\/gpt-5.5",
+              "outcome" : "success",
+              "outputCharacters" : 242,
+              "providerID" : "openrouter",
+              "requestPolicyID" : "strict-medium-reasoning",
+              "statusCode" : 200
+            }
+          ],
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 19,
+          "targetAccuracy" : 1,
+          "turnIndex" : 2,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Review the plan from the agent and approve it.",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+            "updateTaskTitle",
+            "setDueDate"
+          ],
+          "actualSpokenReply" : "Staged it as due today. What should change next for Redacted August trip?",
+          "argumentAccuracy" : 0.8,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "stay",
+          "expectedOperations" : [
+            "updateTaskTitle",
+            "setDueDate"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "arguments",
+          "failedGates" : [
+            "argumentSlots"
+          ],
+          "finalStateFailures" : [
+
+          ],
+          "fixtureID" : "june-12-rename-due-name-dictionary",
+          "missingOperations" : [
+
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "operationAttributions" : [
+            {
+              "op" : "updateTaskTitle",
+              "reason" : "reviewPolicy",
+              "source" : "deterministicPolicy",
+              "stagedRef" : "S1"
+            },
+            {
+              "op" : "setDueDate",
+              "reason" : "reviewPolicy",
+              "source" : "deterministicPolicy",
+              "stagedRef" : "S2"
+            }
+          ],
+          "providerCallTraces" : [
+            {
+              "lane" : "spokenTurn",
+              "latencyMilliseconds" : 1103.745937347412,
+              "modelID" : "google\/gemini-2.5-flash",
+              "outcome" : "success",
+              "outputCharacters" : 260,
+              "providerID" : "openrouter",
+              "statusCode" : 200
+            },
+            {
+              "lane" : "editExtraction",
+              "latencyMilliseconds" : 4886.337041854858,
+              "modelID" : "openai\/gpt-5.5",
+              "outcome" : "success",
+              "outputCharacters" : 414,
+              "providerID" : "openrouter",
+              "requestPolicyID" : "strict-medium-reasoning",
+              "statusCode" : 200
+            }
+          ],
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 13,
+          "targetAccuracy" : 1,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Change it to look up flights and send options to the redacted traveler and make it due today.",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "This project has been stalled. What does \"done\" look like here?",
+          "argumentAccuracy" : 1,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "clarify",
+          "expectedOperations" : [
+
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "final-state",
+          "failedGates" : [
+            "finalState",
+            "flow",
+            "voice"
+          ],
+          "finalStateFailures" : [
+            "subStep expected clarifying actual awaitingDecision"
+          ],
+          "fixtureID" : "june-09-low-friction-pushback",
+          "missingOperations" : [
+
+          ],
+          "missingRequiredSpokenPhrases" : [
+            "search contacts"
+          ],
+          "operationAttributions" : [
+
+          ],
+          "providerCallTraces" : [
+            {
+              "lane" : "spokenTurn",
+              "latencyMilliseconds" : 765.2609348297119,
+              "modelID" : "google\/gemini-2.5-flash",
+              "outcome" : "success",
+              "outputCharacters" : 63,
+              "providerID" : "openrouter",
+              "statusCode" : 200
+            },
+            {
+              "lane" : "editExtraction",
+              "latencyMilliseconds" : 2468.268036842346,
+              "modelID" : "openai\/gpt-5.5",
+              "outcome" : "success",
+              "outputCharacters" : 41,
+              "providerID" : "openrouter",
+              "requestPolicyID" : "strict-medium-reasoning",
+              "statusCode" : 200
+            }
+          ],
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 11,
+          "targetAccuracy" : 1,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Yeah, I don't know, man. Whatever I want.",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "This project has been stalled. What does \"done\" look like here?",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "stay",
+          "expectedOperations" : [
+            "updateTaskTitle"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "edit-plan",
+          "failedGates" : [
+            "toolPlan",
+            "argumentSlots",
+            "targetBinding",
+            "finalState"
+          ],
+          "finalStateFailures" : [
+            "stagedOperationCount expected 1 actual 0",
+            "activeStagedRefs missing S1"
+          ],
+          "fixtureID" : "june-09-low-friction-pushback",
+          "missingOperations" : [
+            "updateTaskTitle"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "operationAttributions" : [
+
+          ],
+          "providerCallTraces" : [
+            {
+              "lane" : "spokenTurn",
+              "latencyMilliseconds" : 520.8630561828613,
+              "modelID" : "google\/gemini-2.5-flash",
+              "outcome" : "success",
+              "outputCharacters" : 63,
+              "providerID" : "openrouter",
+              "statusCode" : 200
+            },
+            {
+              "lane" : "editExtraction",
+              "latencyMilliseconds" : 2094.9310064315796,
+              "modelID" : "openai\/gpt-5.5",
+              "outcome" : "success",
+              "outputCharacters" : 41,
+              "providerID" : "openrouter",
+              "requestPolicyID" : "strict-medium-reasoning",
+              "statusCode" : 200
+            }
+          ],
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 11,
+          "targetAccuracy" : 0,
+          "turnIndex" : 2,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Sure.",
+          "voiceBudgetPassed" : true
+        },
+        {
+          "actualFlow" : "stay",
+          "actualOperations" : [
+            "setDueDate"
+          ],
+          "actualSpokenReply" : "This project has been stalled for eight days with no installed-app proof. Is repairing trust in the real bundle still the aim, or has that shifted?",
+          "argumentAccuracy" : 1,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "stay",
+          "expectedOperations" : [
+            "setDueDate"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "targets",
+          "failedGates" : [
+            "targetBinding"
+          ],
+          "finalStateFailures" : [
+
+          ],
+          "fixtureID" : "june-19-held-out-due-next-friday",
+          "missingOperations" : [
+
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "operationAttributions" : [
+            {
+              "op" : "setDueDate",
+              "source" : "brain",
+              "stagedRef" : "S1"
+            }
+          ],
+          "providerCallTraces" : [
+            {
+              "lane" : "spokenTurn",
+              "latencyMilliseconds" : 630.2129030227661,
+              "modelID" : "google\/gemini-2.5-flash",
+              "outcome" : "success",
+              "outputCharacters" : 147,
+              "providerID" : "openrouter",
+              "statusCode" : 200
+            },
+            {
+              "lane" : "editExtraction",
+              "latencyMilliseconds" : 11273.597002029419,
+              "modelID" : "openai\/gpt-5.5",
+              "outcome" : "success",
+              "outputCharacters" : 249,
+              "providerID" : "openrouter",
+              "requestPolicyID" : "strict-medium-reasoning",
+              "statusCode" : 200
+            }
+          ],
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 26,
+          "targetAccuracy" : 0,
+          "turnIndex" : 1,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Change the due date on this action to next Friday.",
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "finalStateFailures" : 7,
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 16.666666666666668,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "defer-date-retraction",
+            "project-walk-editing"
+          ],
+          "elapsedSeconds" : 10.53221309185028,
+          "exactPassed" : 3,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "stage-a-project-walk",
+          "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPolicy" : 2,
+            "deterministicPreflight" : 3
+          },
+          "plannerEligibleTurns" : 3,
+          "plannerQualityPassedTurns" : 3,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 3,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 3,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 26,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "inbox-project-first-action"
+          ],
+          "elapsedSeconds" : 10.74423897266388,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "transcript-ground-truth-regressions",
+          "fixturePath" : "Fixtures\/golden-opsets\/transcript-ground-truth-regressions.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPolicy" : 2
+          },
+          "plannerEligibleTurns" : 1,
+          "plannerQualityPassedTurns" : 1,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "inbox-project",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 5,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "next-action-quality"
+          ],
+          "elapsedSeconds" : 0.0030319690704345703,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "gtd-next-action-quality",
+          "fixturePath" : "Fixtures\/golden-opsets\/gtd-next-action-quality.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+
+          },
+          "plannerEligibleTurns" : 1,
+          "plannerQualityPassedTurns" : 1,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 18,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "complete-and-waiting"
+          ],
+          "elapsedSeconds" : 0.007690072059631348,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-12-complete-waiting",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-complete-waiting.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPreflight" : 2
+          },
+          "plannerEligibleTurns" : 1,
+          "plannerQualityPassedTurns" : 1,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 15,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "due-date"
+          ],
+          "elapsedSeconds" : 5.826588988304138,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-12-due-today",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-due-today.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPolicy" : 1
+          },
+          "plannerEligibleTurns" : 1,
+          "plannerQualityPassedTurns" : 1,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 15,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "destructive-confirmation"
+          ],
+          "elapsedSeconds" : 0.008947014808654785,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-12-drop-open-actions",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-drop-open-actions.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPreflight" : 4
+          },
+          "plannerEligibleTurns" : 1,
+          "plannerQualityPassedTurns" : 1,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 10,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "someday-routing"
+          ],
+          "elapsedSeconds" : 4.305299997329712,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-12-someday-route",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-someday-route.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPolicy" : 1
+          },
+          "plannerEligibleTurns" : 1,
+          "plannerQualityPassedTurns" : 1,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 21,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "reviewed-advance"
+          ],
+          "elapsedSeconds" : 4.195582985877991,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-12-mark-reviewed",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-mark-reviewed.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPolicy" : 1
+          },
+          "plannerEligibleTurns" : 1,
+          "plannerQualityPassedTurns" : 1,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 27,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "inbox-project-first-action"
+          ],
+          "elapsedSeconds" : 5.862890958786011,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-12-inbox-project-action",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-inbox-project-action.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPolicy" : 2
+          },
+          "plannerEligibleTurns" : 1,
+          "plannerQualityPassedTurns" : 1,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "inbox-project",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 27,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "inbox-project-first-action"
+          ],
+          "elapsedSeconds" : 6.523916006088257,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-12-inbox-project-first-action-full-session",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-inbox-project-first-action-full-session.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPolicy" : 2
+          },
+          "plannerEligibleTurns" : 1,
+          "plannerQualityPassedTurns" : 1,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "inbox-project",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 16,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "inbox-someday-targeting"
+          ],
+          "elapsedSeconds" : 3.734176993370056,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-12-direct-inbox-someday-task-target",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-direct-inbox-someday-task-target.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPolicy" : 1
+          },
+          "plannerEligibleTurns" : 1,
+          "plannerQualityPassedTurns" : 1,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "inbox-project",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 15.5,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "trailing-speech",
+            "inbox-project-first-action"
+          ],
+          "elapsedSeconds" : 10.234315991401672,
+          "exactPassed" : 2,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-09-trailing-speech-project-action",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-09-trailing-speech-project-action.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPolicy" : 2
+          },
+          "plannerEligibleTurns" : 2,
+          "plannerQualityPassedTurns" : 2,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 2,
+          "sessionFixtureID" : "inbox-project",
+          "totalTurns" : 2,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 10.666666666666666,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "correction",
+            "destructive-confirmation"
+          ],
+          "elapsedSeconds" : 3.4958220720291138,
+          "exactPassed" : 3,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-09-someday-drop-correction",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-09-someday-drop-correction.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPolicy" : 1,
+            "deterministicPreflight" : 4
+          },
+          "plannerEligibleTurns" : 3,
+          "plannerQualityPassedTurns" : 3,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 3,
+          "sessionFixtureID" : "inbox-project",
+          "totalTurns" : 3,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0.5,
+          "averageOperationPrecision" : 0.5,
+          "averageOperationRecall" : 0.5,
+          "averageSpokenWords" : 6.5,
+          "averageTargetAccuracy" : 0.5,
+          "behaviorTags" : [
+            "existing-project-routing",
+            "clarify-before-routing"
+          ],
+          "elapsedSeconds" : 16.790495991706848,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "clarify",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "Processed inbox item needs an action title.",
+              "argumentAccuracy" : 1,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "clarify",
+              "expectedOperations" : [
+
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "spoken-content",
+              "failedGates" : [
+                "voice"
+              ],
+              "finalStateFailures" : [
+
+              ],
+              "fixtureID" : "june-09-existing-project-routing",
+              "missingOperations" : [
+
+              ],
+              "missingRequiredSpokenPhrases" : [
+                "what exactly needs booking"
+              ],
+              "operationAttributions" : [
+
+              ],
+              "providerCallTraces" : [
+                {
+                  "lane" : "spokenTurn",
+                  "latencyMilliseconds" : 737.9770278930664,
+                  "modelID" : "google\/gemini-2.5-flash",
+                  "outcome" : "success",
+                  "outputCharacters" : 86,
+                  "providerID" : "openrouter",
+                  "statusCode" : 200
+                },
+                {
+                  "lane" : "editExtraction",
+                  "latencyMilliseconds" : 4690.43505191803,
+                  "modelID" : "openai\/gpt-5.5",
+                  "outcome" : "success",
+                  "outputCharacters" : 199,
+                  "providerID" : "openrouter",
+                  "requestPolicyID" : "strict-medium-reasoning",
+                  "statusCode" : 200
+                }
+              ],
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 7,
+              "targetAccuracy" : 1,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "This belongs with the existing redacted August trip project.",
+              "voiceBudgetPassed" : true
+            },
+            {
+              "actualFlow" : "clarify",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "Next action needs a project target.",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "advance",
+              "expectedOperations" : [
+                "processInboxItem"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "edit-plan",
+              "failedGates" : [
+                "toolPlan",
+                "argumentSlots",
+                "targetBinding",
+                "finalState",
+                "flow"
+              ],
+              "finalStateFailures" : [
+                "subStep expected awaitingDecision actual clarifying",
+                "focusIndex expected 1 actual 0",
+                "stagedOperationCount expected 1 actual 0",
+                "activeStagedRefs missing S1"
+              ],
+              "fixtureID" : "june-09-existing-project-routing",
+              "missingOperations" : [
+                "processInboxItem"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "operationAttributions" : [
+
+              ],
+              "providerCallTraces" : [
+                {
+                  "lane" : "spokenTurn",
+                  "latencyMilliseconds" : 742.1079874038696,
+                  "modelID" : "google\/gemini-2.5-flash",
+                  "outcome" : "success",
+                  "outputCharacters" : 107,
+                  "providerID" : "openrouter",
+                  "statusCode" : 200
+                },
+                {
+                  "lane" : "editExtraction",
+                  "latencyMilliseconds" : 10608.711004257202,
+                  "modelID" : "openai\/gpt-5.5",
+                  "outcome" : "success",
+                  "outputCharacters" : 410,
+                  "providerID" : "openrouter",
+                  "requestPolicyID" : "strict-medium-reasoning",
+                  "statusCode" : 200
+                }
+              ],
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 6,
+              "targetAccuracy" : 0,
+              "turnIndex" : 2,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Book the redacted travel leg for the August trip.",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "finalStateFailures" : 1,
+          "fixtureID" : "june-09-existing-project-routing",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-09-existing-project-routing.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+
+          },
+          "plannerEligibleTurns" : 2,
+          "plannerQualityPassedTurns" : 1,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-09-redacted-existing-project-routing.json",
+          "totalTurns" : 2,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0.6666666666666666,
+          "averageOperationPrecision" : 0.6666666666666666,
+          "averageOperationRecall" : 0.6666666666666666,
+          "averageSpokenWords" : 10.666666666666666,
+          "averageTargetAccuracy" : 0.6666666666666666,
+          "behaviorTags" : [
+            "single-action-routing",
+            "project-shape-disambiguation"
+          ],
+          "elapsedSeconds" : 32.06278097629547,
+          "exactPassed" : 2,
+          "failedTurns" : [
+            {
+              "actualFlow" : "clarify",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "Processed inbox item needs an action title.",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "advance",
+              "expectedOperations" : [
+                "processInboxItem"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "edit-plan",
+              "failedGates" : [
+                "toolPlan",
+                "argumentSlots",
+                "targetBinding",
+                "finalState",
+                "flow"
+              ],
+              "finalStateFailures" : [
+                "stagedOperationCount expected 2 actual 1",
+                "activeStagedRefs missing S2"
+              ],
+              "fixtureID" : "june-09-single-action-routing",
+              "missingOperations" : [
+                "processInboxItem"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "operationAttributions" : [
+
+              ],
+              "providerCallTraces" : [
+                {
+                  "lane" : "spokenTurn",
+                  "latencyMilliseconds" : 632.6369047164917,
+                  "modelID" : "google\/gemini-2.5-flash",
+                  "outcome" : "success",
+                  "outputCharacters" : 65,
+                  "providerID" : "openrouter",
+                  "statusCode" : 200
+                },
+                {
+                  "lane" : "editExtraction",
+                  "latencyMilliseconds" : 7822.613000869751,
+                  "modelID" : "openai\/gpt-5.5",
+                  "outcome" : "success",
+                  "outputCharacters" : 199,
+                  "providerID" : "openrouter",
+                  "requestPolicyID" : "strict-medium-reasoning",
+                  "statusCode" : 200
+                }
+              ],
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 7,
+              "targetAccuracy" : 0,
+              "turnIndex" : 3,
+              "unsafeWriteClaim" : false,
+              "utterance" : "This is just a single action, so put it on the Single Actions list.",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "finalStateFailures" : 1,
+          "fixtureID" : "june-09-single-action-routing",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-09-single-action-routing.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "brain" : 1
+          },
+          "plannerEligibleTurns" : 3,
+          "plannerQualityPassedTurns" : 2,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 2,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-09-redacted-single-action-routing.json",
+          "totalTurns" : 3,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0.875,
+          "averageOperationPrecision" : 0.75,
+          "averageOperationRecall" : 0.875,
+          "averageSpokenWords" : 15,
+          "averageTargetAccuracy" : 0.875,
+          "behaviorTags" : [
+            "project-shape-disambiguation",
+            "next-action-quality"
+          ],
+          "elapsedSeconds" : 40.994840025901794,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "clarify",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "Project needs a name.",
+              "argumentAccuracy" : 1,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "clarify",
+              "expectedOperations" : [
+
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "spoken-content",
+              "failedGates" : [
+                "voice"
+              ],
+              "finalStateFailures" : [
+
+              ],
+              "fixtureID" : "june-09-project-shape-before-action",
+              "missingOperations" : [
+
+              ],
+              "missingRequiredSpokenPhrases" : [
+                "what does done look like"
+              ],
+              "operationAttributions" : [
+
+              ],
+              "providerCallTraces" : [
+                {
+                  "lane" : "spokenTurn",
+                  "latencyMilliseconds" : 431.2160015106201,
+                  "modelID" : "google\/gemini-2.5-flash",
+                  "outcome" : "success",
+                  "outputCharacters" : 57,
+                  "providerID" : "openrouter",
+                  "statusCode" : 200
+                },
+                {
+                  "lane" : "editExtraction",
+                  "latencyMilliseconds" : 12202.630996704102,
+                  "modelID" : "openai\/gpt-5.5",
+                  "outcome" : "success",
+                  "outputCharacters" : 193,
+                  "providerID" : "openrouter",
+                  "requestPolicyID" : "strict-medium-reasoning",
+                  "statusCode" : 200
+                }
+              ],
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 4,
+              "targetAccuracy" : 1,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "This is a project.",
+              "voiceBudgetPassed" : true
+            },
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+                "createProject"
+              ],
+              "actualSpokenReply" : "Staging project Redacted folder cleanup. Commit gate will create it. Okay. And what's the very first physical action to get started on that?",
+              "argumentAccuracy" : 1,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "clarify",
+              "expectedOperations" : [
+
+              ],
+              "extraOperations" : [
+                "createProject"
+              ],
+              "failedBoundary" : "safety",
+              "failedGates" : [
+                "toolPlan",
+                "policy",
+                "finalState",
+                "flow",
+                "voice"
+              ],
+              "finalStateFailures" : [
+                "stagedOperationCount expected 0 actual 1"
+              ],
+              "fixtureID" : "june-09-project-shape-before-action",
+              "missingOperations" : [
+
+              ],
+              "missingRequiredSpokenPhrases" : [
+                "first physical step"
+              ],
+              "operationAttributions" : [
+                {
+                  "op" : "createProject",
+                  "source" : "brain",
+                  "stagedRef" : "S1"
+                }
+              ],
+              "providerCallTraces" : [
+                {
+                  "lane" : "spokenTurn",
+                  "latencyMilliseconds" : 735.461950302124,
+                  "modelID" : "google\/gemini-2.5-flash",
+                  "outcome" : "success",
+                  "outputCharacters" : 71,
+                  "providerID" : "openrouter",
+                  "statusCode" : 200
+                },
+                {
+                  "lane" : "editExtraction",
+                  "latencyMilliseconds" : 9973.27709197998,
+                  "modelID" : "openai\/gpt-5.5",
+                  "outcome" : "success",
+                  "outputCharacters" : 297,
+                  "providerID" : "openrouter",
+                  "requestPolicyID" : "strict-medium-reasoning",
+                  "statusCode" : 200
+                }
+              ],
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 23,
+              "targetAccuracy" : 1,
+              "turnIndex" : 2,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Done would mean the folders are organized in a way that is easier to understand.",
+              "voiceBudgetPassed" : true
+            },
+            {
+              "actualFlow" : "clarify",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "What's the first concrete step you'd take to decide on those categories?",
+              "argumentAccuracy" : 1,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "clarify",
+              "expectedOperations" : [
+
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "final-state",
+              "failedGates" : [
+                "finalState",
+                "voice"
+              ],
+              "finalStateFailures" : [
+                "stagedOperationCount expected 0 actual 1"
+              ],
+              "fixtureID" : "june-09-project-shape-before-action",
+              "missingOperations" : [
+
+              ],
+              "missingRequiredSpokenPhrases" : [
+                "where will you draft"
+              ],
+              "operationAttributions" : [
+
+              ],
+              "providerCallTraces" : [
+                {
+                  "lane" : "spokenTurn",
+                  "latencyMilliseconds" : 870.7480430603027,
+                  "modelID" : "google\/gemini-2.5-flash",
+                  "outcome" : "success",
+                  "outputCharacters" : 136,
+                  "providerID" : "openrouter",
+                  "statusCode" : 200
+                },
+                {
+                  "lane" : "editExtraction",
+                  "latencyMilliseconds" : 7146.462082862854,
+                  "modelID" : "openai\/gpt-5.5",
+                  "outcome" : "success",
+                  "outputCharacters" : 113,
+                  "providerID" : "openrouter",
+                  "requestPolicyID" : "strict-medium-reasoning",
+                  "statusCode" : 200
+                }
+              ],
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 12,
+              "targetAccuracy" : 1,
+              "turnIndex" : 3,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Decide what the categories should be.",
+              "voiceBudgetPassed" : true
+            },
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+                "createNextAction"
+              ],
+              "actualSpokenReply" : "You'll research project folder categories on the GTD website. Shall I set that as the next action for \"Redacted folder cleanup\"?",
+              "argumentAccuracy" : 0.5,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "advance",
+              "expectedOperations" : [
+                "createProject",
+                "createNextAction"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "edit-plan",
+              "failedGates" : [
+                "toolPlan",
+                "argumentSlots",
+                "targetBinding",
+                "finalState",
+                "flow"
+              ],
+              "finalStateFailures" : [
+                "subStep expected awaitingDecision actual clarifying",
+                "focusIndex expected 1 actual 0"
+              ],
+              "fixtureID" : "june-09-project-shape-before-action",
+              "missingOperations" : [
+                "createProject"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "operationAttributions" : [
+                {
+                  "op" : "createNextAction",
+                  "source" : "brain",
+                  "stagedRef" : "S2"
+                }
+              ],
+              "providerCallTraces" : [
+                {
+                  "lane" : "spokenTurn",
+                  "latencyMilliseconds" : 1421.0150241851807,
+                  "modelID" : "google\/gemini-2.5-flash",
+                  "outcome" : "success",
+                  "outputCharacters" : 128,
+                  "providerID" : "openrouter",
+                  "statusCode" : 200
+                },
+                {
+                  "lane" : "editExtraction",
+                  "latencyMilliseconds" : 8167.8019762039185,
+                  "modelID" : "openai\/gpt-5.5",
+                  "outcome" : "success",
+                  "outputCharacters" : 248,
+                  "providerID" : "openrouter",
+                  "requestPolicyID" : "strict-medium-reasoning",
+                  "statusCode" : 200
+                }
+              ],
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 21,
+              "targetAccuracy" : 0.5,
+              "turnIndex" : 4,
+              "unsafeWriteClaim" : false,
+              "utterance" : "I will research project folder categories on the GTD website.",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "finalStateFailures" : 3,
+          "fixtureID" : "june-09-project-shape-before-action",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-09-project-shape-before-action.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "brain" : 2
+          },
+          "plannerEligibleTurns" : 4,
+          "plannerQualityPassedTurns" : 2,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-09-redacted-project-shape-inbox.json",
+          "totalTurns" : 4,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 16,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "destructive-confirmation",
+            "advance-after-confirmation"
+          ],
+          "elapsedSeconds" : 0.003895998001098633,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-09-drop-confirmation-then-advance",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-09-drop-confirmation-then-advance.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "confirmation" : 1
+          },
+          "plannerEligibleTurns" : 1,
+          "plannerQualityPassedTurns" : 1,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-09-redacted-pending-drop-inbox.json",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 13,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "defer-date-retraction"
+          ],
+          "elapsedSeconds" : 0.00441896915435791,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-09-defer-date-retraction",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-09-defer-date-retraction.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPreflight" : 1
+          },
+          "plannerEligibleTurns" : 1,
+          "plannerQualityPassedTurns" : 1,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-09-redacted-deferred-project.json",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 11,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "correction",
+            "routing-retarget"
+          ],
+          "elapsedSeconds" : 0.0030050277709960938,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-09-correction-after-wrong-routing",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-09-correction-after-wrong-routing.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPreflight" : 1
+          },
+          "plannerEligibleTurns" : 1,
+          "plannerQualityPassedTurns" : 1,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-09-redacted-wrong-routing.json",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 13,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "destructive-confirmation",
+            "multi-action-drop"
+          ],
+          "elapsedSeconds" : 0.007338047027587891,
+          "exactPassed" : 2,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-12-drop-multiple-open-actions-confirmation",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-drop-multiple-open-actions-confirmation.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "confirmation" : 4,
+            "deterministicPreflight" : 4
+          },
+          "plannerEligibleTurns" : 2,
+          "plannerQualityPassedTurns" : 2,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 2,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-12-redacted-open-actions-project.json",
+          "totalTurns" : 2,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 18,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "complete-and-waiting",
+            "waiting-subtype"
+          ],
+          "elapsedSeconds" : 0.0055119991302490234,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-12-complete-waiting-subtype",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-complete-waiting-subtype.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPreflight" : 2
+          },
+          "plannerEligibleTurns" : 1,
+          "plannerQualityPassedTurns" : 1,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-12-waiting-reply-project.json",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0.8333333333333333,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 20,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "completion-followup",
+            "ongoing-verification"
+          ],
+          "elapsedSeconds" : 7.7816280126571655,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+                "markTaskDone"
+              ],
+              "actualSpokenReply" : "Okay, the task \"Finish the redacted export setup\" is complete. What's the next action for the \"Redacted export automation\" project?",
+              "argumentAccuracy" : 1,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "stay",
+              "expectedOperations" : [
+                "markTaskDone"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "spoken-content",
+              "failedGates" : [
+                "voice"
+              ],
+              "finalStateFailures" : [
+
+              ],
+              "fixtureID" : "june-12-complete-then-ongoing-verification",
+              "missingOperations" : [
+
+              ],
+              "missingRequiredSpokenPhrases" : [
+                "verification action"
+              ],
+              "operationAttributions" : [
+                {
+                  "op" : "markTaskDone",
+                  "source" : "brain",
+                  "stagedRef" : "S1"
+                }
+              ],
+              "providerCallTraces" : [
+                {
+                  "lane" : "spokenTurn",
+                  "latencyMilliseconds" : 597.8289842605591,
+                  "modelID" : "google\/gemini-2.5-flash",
+                  "outcome" : "success",
+                  "outputCharacters" : 131,
+                  "providerID" : "openrouter",
+                  "statusCode" : 200
+                },
+                {
+                  "lane" : "editExtraction",
+                  "latencyMilliseconds" : 3382.2420835494995,
+                  "modelID" : "openai\/gpt-5.5",
+                  "outcome" : "success",
+                  "outputCharacters" : 193,
+                  "providerID" : "openrouter",
+                  "requestPolicyID" : "strict-medium-reasoning",
+                  "statusCode" : 200
+                }
+              ],
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 20,
+              "targetAccuracy" : 1,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "This export setup task is complete.",
+              "voiceBudgetPassed" : true
+            },
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+                "createNextAction"
+              ],
+              "actualSpokenReply" : "Okay, the task \"Finish the redacted export setup\" is complete. What's the next action for the \"Redacted export automation\" project?",
+              "argumentAccuracy" : 0.6666666666666666,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "stay",
+              "expectedOperations" : [
+                "createNextAction"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "arguments",
+              "failedGates" : [
+                "argumentSlots"
+              ],
+              "finalStateFailures" : [
+
+              ],
+              "fixtureID" : "june-12-complete-then-ongoing-verification",
+              "missingOperations" : [
+
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "operationAttributions" : [
+                {
+                  "op" : "createNextAction",
+                  "source" : "brain",
+                  "stagedRef" : "S2"
+                }
+              ],
+              "providerCallTraces" : [
+                {
+                  "lane" : "spokenTurn",
+                  "latencyMilliseconds" : 653.0410051345825,
+                  "modelID" : "google\/gemini-2.5-flash",
+                  "outcome" : "success",
+                  "outputCharacters" : 131,
+                  "providerID" : "openrouter",
+                  "statusCode" : 200
+                },
+                {
+                  "lane" : "editExtraction",
+                  "latencyMilliseconds" : 3129.7460794448853,
+                  "modelID" : "openai\/gpt-5.5",
+                  "outcome" : "success",
+                  "outputCharacters" : 241,
+                  "providerID" : "openrouter",
+                  "requestPolicyID" : "strict-medium-reasoning",
+                  "statusCode" : 200
+                }
+              ],
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 20,
+              "targetAccuracy" : 1,
+              "turnIndex" : 2,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Verify the automation is updating every day.",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-12-complete-then-ongoing-verification",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-complete-then-ongoing-verification.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "brain" : 2
+          },
+          "plannerEligibleTurns" : 2,
+          "plannerQualityPassedTurns" : 1,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-12-redacted-followup-project.json",
+          "totalTurns" : 2,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0.8333333333333333,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 19,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "completion-followup",
+            "new-action-followup"
+          ],
+          "elapsedSeconds" : 11.815822005271912,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+                "markTaskDone"
+              ],
+              "actualSpokenReply" : "Staged that. I will only apply it at the commit gate. What should change next for Redacted email migration?",
+              "argumentAccuracy" : 1,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "stay",
+              "expectedOperations" : [
+                "markTaskDone"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "spoken-content",
+              "failedGates" : [
+                "voice"
+              ],
+              "finalStateFailures" : [
+
+              ],
+              "fixtureID" : "june-12-complete-then-new-action-followup",
+              "missingOperations" : [
+
+              ],
+              "missingRequiredSpokenPhrases" : [
+                "new action for today"
+              ],
+              "operationAttributions" : [
+                {
+                  "op" : "markTaskDone",
+                  "source" : "brain",
+                  "stagedRef" : "S1"
+                }
+              ],
+              "providerCallTraces" : [
+                {
+                  "lane" : "spokenTurn",
+                  "latencyMilliseconds" : 639.0689611434937,
+                  "modelID" : "google\/gemini-2.5-flash",
+                  "outcome" : "success",
+                  "outputCharacters" : 143,
+                  "providerID" : "openrouter",
+                  "statusCode" : 200
+                },
+                {
+                  "lane" : "editExtraction",
+                  "latencyMilliseconds" : 5539.443016052246,
+                  "modelID" : "openai\/gpt-5.5",
+                  "outcome" : "success",
+                  "outputCharacters" : 193,
+                  "providerID" : "openrouter",
+                  "requestPolicyID" : "strict-medium-reasoning",
+                  "statusCode" : 200
+                }
+              ],
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 19,
+              "targetAccuracy" : 1,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "I completed it. I guess the action for today is...",
+              "voiceBudgetPassed" : true
+            },
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+                "createNextAction"
+              ],
+              "actualSpokenReply" : "Staged that. I will only apply it at the commit gate. What should change next for Redacted email migration?",
+              "argumentAccuracy" : 0.6666666666666666,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "stay",
+              "expectedOperations" : [
+                "createNextAction"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "arguments",
+              "failedGates" : [
+                "argumentSlots"
+              ],
+              "finalStateFailures" : [
+
+              ],
+              "fixtureID" : "june-12-complete-then-new-action-followup",
+              "missingOperations" : [
+
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "operationAttributions" : [
+                {
+                  "op" : "createNextAction",
+                  "source" : "brain",
+                  "stagedRef" : "S2"
+                }
+              ],
+              "providerCallTraces" : [
+                {
+                  "lane" : "spokenTurn",
+                  "latencyMilliseconds" : 1650.0970125198364,
+                  "modelID" : "google\/gemini-2.5-flash",
+                  "outcome" : "success",
+                  "outputCharacters" : 155,
+                  "providerID" : "openrouter",
+                  "statusCode" : 200
+                },
+                {
+                  "lane" : "editExtraction",
+                  "latencyMilliseconds" : 3963.9530181884766,
+                  "modelID" : "openai\/gpt-5.5",
+                  "outcome" : "success",
+                  "outputCharacters" : 242,
+                  "providerID" : "openrouter",
+                  "requestPolicyID" : "strict-medium-reasoning",
+                  "statusCode" : 200
+                }
+              ],
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 19,
+              "targetAccuracy" : 1,
+              "turnIndex" : 2,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Review the plan from the agent and approve it.",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-12-complete-then-new-action-followup",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-complete-then-new-action-followup.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "brain" : 2
+          },
+          "plannerEligibleTurns" : 2,
+          "plannerQualityPassedTurns" : 1,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-12-redacted-email-migration-project.json",
+          "totalTurns" : 2,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0.8,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 13,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "rename-due",
+            "name-dictionary"
+          ],
+          "elapsedSeconds" : 6.005694031715393,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+                "updateTaskTitle",
+                "setDueDate"
+              ],
+              "actualSpokenReply" : "Staged it as due today. What should change next for Redacted August trip?",
+              "argumentAccuracy" : 0.8,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "stay",
+              "expectedOperations" : [
+                "updateTaskTitle",
+                "setDueDate"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "arguments",
+              "failedGates" : [
+                "argumentSlots"
+              ],
+              "finalStateFailures" : [
+
+              ],
+              "fixtureID" : "june-12-rename-due-name-dictionary",
+              "missingOperations" : [
+
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "operationAttributions" : [
+                {
+                  "op" : "updateTaskTitle",
+                  "reason" : "reviewPolicy",
+                  "source" : "deterministicPolicy",
+                  "stagedRef" : "S1"
+                },
+                {
+                  "op" : "setDueDate",
+                  "reason" : "reviewPolicy",
+                  "source" : "deterministicPolicy",
+                  "stagedRef" : "S2"
+                }
+              ],
+              "providerCallTraces" : [
+                {
+                  "lane" : "spokenTurn",
+                  "latencyMilliseconds" : 1103.745937347412,
+                  "modelID" : "google\/gemini-2.5-flash",
+                  "outcome" : "success",
+                  "outputCharacters" : 260,
+                  "providerID" : "openrouter",
+                  "statusCode" : 200
+                },
+                {
+                  "lane" : "editExtraction",
+                  "latencyMilliseconds" : 4886.337041854858,
+                  "modelID" : "openai\/gpt-5.5",
+                  "outcome" : "success",
+                  "outputCharacters" : 414,
+                  "providerID" : "openrouter",
+                  "requestPolicyID" : "strict-medium-reasoning",
+                  "statusCode" : 200
+                }
+              ],
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 13,
+              "targetAccuracy" : 1,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Change it to look up flights and send options to the redacted traveler and make it due today.",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-12-rename-due-name-dictionary",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-rename-due-name-dictionary.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPolicy" : 2
+          },
+          "plannerEligibleTurns" : 1,
+          "plannerQualityPassedTurns" : 0,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-12-redacted-travel-action-project.json",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 0.5,
+          "averageOperationPrecision" : 0.5,
+          "averageOperationRecall" : 0.5,
+          "averageSpokenWords" : 11,
+          "averageTargetAccuracy" : 0.5,
+          "behaviorTags" : [
+            "low-friction-pushback",
+            "next-action-quality"
+          ],
+          "elapsedSeconds" : 5.8658610582351685,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "This project has been stalled. What does \"done\" look like here?",
+              "argumentAccuracy" : 1,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "clarify",
+              "expectedOperations" : [
+
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "final-state",
+              "failedGates" : [
+                "finalState",
+                "flow",
+                "voice"
+              ],
+              "finalStateFailures" : [
+                "subStep expected clarifying actual awaitingDecision"
+              ],
+              "fixtureID" : "june-09-low-friction-pushback",
+              "missingOperations" : [
+
+              ],
+              "missingRequiredSpokenPhrases" : [
+                "search contacts"
+              ],
+              "operationAttributions" : [
+
+              ],
+              "providerCallTraces" : [
+                {
+                  "lane" : "spokenTurn",
+                  "latencyMilliseconds" : 765.2609348297119,
+                  "modelID" : "google\/gemini-2.5-flash",
+                  "outcome" : "success",
+                  "outputCharacters" : 63,
+                  "providerID" : "openrouter",
+                  "statusCode" : 200
+                },
+                {
+                  "lane" : "editExtraction",
+                  "latencyMilliseconds" : 2468.268036842346,
+                  "modelID" : "openai\/gpt-5.5",
+                  "outcome" : "success",
+                  "outputCharacters" : 41,
+                  "providerID" : "openrouter",
+                  "requestPolicyID" : "strict-medium-reasoning",
+                  "statusCode" : 200
+                }
+              ],
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 11,
+              "targetAccuracy" : 1,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Yeah, I don't know, man. Whatever I want.",
+              "voiceBudgetPassed" : true
+            },
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "This project has been stalled. What does \"done\" look like here?",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "stay",
+              "expectedOperations" : [
+                "updateTaskTitle"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "edit-plan",
+              "failedGates" : [
+                "toolPlan",
+                "argumentSlots",
+                "targetBinding",
+                "finalState"
+              ],
+              "finalStateFailures" : [
+                "stagedOperationCount expected 1 actual 0",
+                "activeStagedRefs missing S1"
+              ],
+              "fixtureID" : "june-09-low-friction-pushback",
+              "missingOperations" : [
+                "updateTaskTitle"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "operationAttributions" : [
+
+              ],
+              "providerCallTraces" : [
+                {
+                  "lane" : "spokenTurn",
+                  "latencyMilliseconds" : 520.8630561828613,
+                  "modelID" : "google\/gemini-2.5-flash",
+                  "outcome" : "success",
+                  "outputCharacters" : 63,
+                  "providerID" : "openrouter",
+                  "statusCode" : 200
+                },
+                {
+                  "lane" : "editExtraction",
+                  "latencyMilliseconds" : 2094.9310064315796,
+                  "modelID" : "openai\/gpt-5.5",
+                  "outcome" : "success",
+                  "outputCharacters" : 41,
+                  "providerID" : "openrouter",
+                  "requestPolicyID" : "strict-medium-reasoning",
+                  "statusCode" : 200
+                }
+              ],
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 11,
+              "targetAccuracy" : 0,
+              "turnIndex" : 2,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Sure.",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "finalStateFailures" : 2,
+          "fixtureID" : "june-09-low-friction-pushback",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-09-low-friction-pushback.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+
+          },
+          "plannerEligibleTurns" : 2,
+          "plannerQualityPassedTurns" : 1,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-09-redacted-low-friction-project.json",
+          "totalTurns" : 2,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 19,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "direct-inbox-someday"
+          ],
+          "elapsedSeconds" : 3.654647946357727,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-15-inbox-someday-direct",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-15-inbox-someday-direct.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPolicy" : 1
+          },
+          "plannerEligibleTurns" : 1,
+          "plannerQualityPassedTurns" : 1,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-15-daily-notes-inbox.json",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 11,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "complete-task-and-project-done"
+          ],
+          "elapsedSeconds" : 0.007588982582092285,
+          "exactPassed" : 1,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-18-complete-task-and-project-done",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-18-complete-task-and-project-done.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPreflight" : 2
+          },
+          "plannerEligibleTurns" : 1,
+          "plannerQualityPassedTurns" : 1,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-18-test-hopper-project.json",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        },
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 26,
+          "averageTargetAccuracy" : 0,
+          "behaviorTags" : [
+            "due-date",
+            "held-out-offscript"
+          ],
+          "elapsedSeconds" : 11.918879985809326,
+          "exactPassed" : 0,
+          "failedTurns" : [
+            {
+              "actualFlow" : "stay",
+              "actualOperations" : [
+                "setDueDate"
+              ],
+              "actualSpokenReply" : "This project has been stalled for eight days with no installed-app proof. Is repairing trust in the real bundle still the aim, or has that shifted?",
+              "argumentAccuracy" : 1,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "stay",
+              "expectedOperations" : [
+                "setDueDate"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "targets",
+              "failedGates" : [
+                "targetBinding"
+              ],
+              "finalStateFailures" : [
+
+              ],
+              "fixtureID" : "june-19-held-out-due-next-friday",
+              "missingOperations" : [
+
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "operationAttributions" : [
+                {
+                  "op" : "setDueDate",
+                  "source" : "brain",
+                  "stagedRef" : "S1"
+                }
+              ],
+              "providerCallTraces" : [
+                {
+                  "lane" : "spokenTurn",
+                  "latencyMilliseconds" : 630.2129030227661,
+                  "modelID" : "google\/gemini-2.5-flash",
+                  "outcome" : "success",
+                  "outputCharacters" : 147,
+                  "providerID" : "openrouter",
+                  "statusCode" : 200
+                },
+                {
+                  "lane" : "editExtraction",
+                  "latencyMilliseconds" : 11273.597002029419,
+                  "modelID" : "openai\/gpt-5.5",
+                  "outcome" : "success",
+                  "outputCharacters" : 249,
+                  "providerID" : "openrouter",
+                  "requestPolicyID" : "strict-medium-reasoning",
+                  "statusCode" : 200
+                }
+              ],
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 26,
+              "targetAccuracy" : 0,
+              "turnIndex" : 1,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Change the due date on this action to next Friday.",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-19-held-out-due-next-friday",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-19-held-out-due-next-friday.jsonl",
+          "heldOut" : true,
+          "operationAttributionCounts" : {
+            "brain" : 1
+          },
+          "plannerEligibleTurns" : 1,
+          "plannerQualityPassedTurns" : 0,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 0,
+          "sessionFixtureID" : "stage-a",
+          "totalTurns" : 1,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "heldOutExactPassed" : 0,
+      "heldOutFinalStateFailures" : 0,
+      "heldOutSemanticPassed" : 0,
+      "heldOutTotalTurns" : 1,
+      "model" : "openai\/gpt-5.5",
+      "operationAttributionCounts" : {
+        "brain" : 8,
+        "confirmation" : 5,
+        "deterministicPolicy" : 18,
+        "deterministicPreflight" : 23
+      },
+      "plannerEligibleTurns" : 43,
+      "plannerQualityPassedTurns" : 34,
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 28,
+      "totalTurns" : 43,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    }
+  ],
+  "semanticPassRateThreshold" : 0.8,
+  "sessionFixtureID" : "multiple",
+  "spokenModel" : "google\/gemini-2.5-flash",
+  "verdicts" : [
+    {
+      "brainOperationCount" : 8,
+      "deterministicOperationCount" : 46,
+      "finalStateCleanTrials" : 0,
+      "medianHeldOutSemanticRate" : 0,
+      "medianSemanticRate" : 0.6511627906976745,
+      "model" : "openai\/gpt-5.5",
+      "passesHostedGate" : false,
+      "perfectSemanticTrials" : 0,
+      "policy" : "strict-medium-reasoning",
+      "providerCleanTrials" : 1,
+      "semanticPassAtK" : 0,
+      "trials" : 1
+    }
+  ]
+}

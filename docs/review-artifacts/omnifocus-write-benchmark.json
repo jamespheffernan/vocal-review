@@ -1,0 +1,79 @@
+{
+  "adapter" : "AppleEventOmniRunner.evaluateJavaScript",
+  "cases" : [
+    {
+      "durationSeconds" : 0.04728400707244873,
+      "mode" : "sequentialCurrentAdapter",
+      "name" : "oneWrite",
+      "operationCount" : 1,
+      "trueBatch" : false,
+      "verifiedCount" : 1
+    },
+    {
+      "durationSeconds" : 0.10088300704956055,
+      "mode" : "labBatchOmniAutomation",
+      "name" : "oneWriteBatch",
+      "operationCount" : 1,
+      "trueBatch" : true,
+      "verifiedCount" : 1
+    },
+    {
+      "durationSeconds" : 1.0654770135879517,
+      "mode" : "sequentialCurrentAdapter",
+      "name" : "tenWrites",
+      "operationCount" : 10,
+      "trueBatch" : false,
+      "verifiedCount" : 10
+    },
+    {
+      "durationSeconds" : 0.1653909683227539,
+      "mode" : "labBatchOmniAutomation",
+      "name" : "tenWritesBatch",
+      "operationCount" : 10,
+      "trueBatch" : true,
+      "verifiedCount" : 10
+    },
+    {
+      "durationSeconds" : 12.775560975074768,
+      "mode" : "sequentialCurrentAdapter",
+      "name" : "oneHundredWrites",
+      "operationCount" : 100,
+      "trueBatch" : false,
+      "verifiedCount" : 100
+    },
+    {
+      "durationSeconds" : 2.0194720029830933,
+      "mode" : "labBatchOmniAutomation",
+      "name" : "oneHundredWritesBatch",
+      "operationCount" : 100,
+      "trueBatch" : true,
+      "verifiedCount" : 100
+    },
+    {
+      "durationSeconds" : 0.6278359889984131,
+      "mode" : "sequentialCurrentAdapter",
+      "name" : "mixedSequence",
+      "operationCount" : 5,
+      "trueBatch" : false,
+      "verifiedCount" : 5
+    },
+    {
+      "durationSeconds" : 0.1654970645904541,
+      "mode" : "labBatchOmniAutomation",
+      "name" : "mixedBatch",
+      "operationCount" : 5,
+      "trueBatch" : true,
+      "verifiedCount" : 5
+    }
+  ],
+  "generatedAt" : "2026-06-13T16:41:29Z",
+  "liveMode" : true,
+  "namespace" : "[Pith Test 04A5667B]",
+  "notes" : [
+    "Live benchmark is gated by scripts\/run-omni-operation-suite.sh --live.",
+    "Batch cases use the lab-only supported Omni Automation batch writer; sequential cases use the current per-operation Apple Event path.",
+    "All benchmark objects share the sacrificial namespace and are removed by the live suite cleanup."
+  ],
+  "outputPath" : "\/Users\/jamesheffernan\/GitHub\/Pith\/docs\/review-artifacts\/omnifocus-write-benchmark.json",
+  "schemaVersion" : 1
+}

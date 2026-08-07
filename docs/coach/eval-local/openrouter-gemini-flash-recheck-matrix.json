@@ -1,0 +1,12 @@
+{
+  "name": "openrouter-gemini-flash-recheck",
+  "description": "Post-fix re-gate of the two viable newer Gemini flash models (both lanes) after the project-walk stay guardrail. schema-no-reasoning-param is the policy Gemini structured output tolerates.",
+  "spokenModel": "google/gemini-3-flash-preview",
+  "models": [
+    "google/gemini-3-flash-preview",
+    "google/gemini-3.1-flash-lite"
+  ],
+  "policies": [
+    "schema-no-reasoning-param"
+  ]
+}

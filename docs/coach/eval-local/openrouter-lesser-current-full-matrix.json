@@ -1,0 +1,15 @@
+{
+  "spokenModel": "google/gemini-2.5-flash",
+  "models": [
+    "google/gemini-2.5-flash",
+    "qwen/qwen3-coder",
+    "moonshotai/kimi-k2.7-code",
+    "minimax/minimax-m3",
+    "deepseek/deepseek-v3.2",
+    "deepseek/deepseek-v4-pro",
+    "z-ai/glm-5.2"
+  ],
+  "policies": [
+    "strict-medium-reasoning"
+  ]
+}

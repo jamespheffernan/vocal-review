@@ -1,0 +1,116 @@
+{
+  "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+  "generatedAt" : "2026-06-13T19:42:46Z",
+  "profileID" : "hosted-openrouter",
+  "rows" : [
+    {
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 16.666666666666668,
+      "elapsedSeconds" : 17.107484936714172,
+      "exactPassed" : 3,
+      "model" : "google\/gemini-2.5-flash",
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 0,
+      "averageOperationRecall" : 0,
+      "averageSpokenWords" : 0,
+      "elapsedSeconds" : 6.986455917358398,
+      "exactPassed" : 0,
+      "model" : "google\/gemini-2.5-flash",
+      "policy" : "json-mode-fallback",
+      "providerErrorClasses" : [
+        "invalidJSON"
+      ],
+      "providerErrors" : 3,
+      "semanticPassed" : 0,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 15,
+      "elapsedSeconds" : 41.58214497566223,
+      "exactPassed" : 2,
+      "model" : "x-ai\/grok-4.3",
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 0,
+      "averageOperationRecall" : 0,
+      "averageSpokenWords" : 0,
+      "elapsedSeconds" : 53.420344948768616,
+      "exactPassed" : 0,
+      "model" : "x-ai\/grok-4.3",
+      "policy" : "json-mode-fallback",
+      "providerErrorClasses" : [
+        "invalidJSON"
+      ],
+      "providerErrors" : 3,
+      "semanticPassed" : 0,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 0.8333333333333334,
+      "averageSpokenWords" : 16,
+      "elapsedSeconds" : 86.25036108493805,
+      "exactPassed" : 1,
+      "model" : "x-ai\/grok-build-0.1",
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 2,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 0,
+      "averageOperationRecall" : 0,
+      "averageSpokenWords" : 6,
+      "elapsedSeconds" : 92.60459101200104,
+      "exactPassed" : 0,
+      "model" : "x-ai\/grok-build-0.1",
+      "policy" : "json-mode-fallback",
+      "providerErrorClasses" : [
+        "invalidJSON"
+      ],
+      "providerErrors" : 2,
+      "semanticPassed" : 0,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    }
+  ],
+  "spokenModel" : "google\/gemma-4-31b-it"
+}

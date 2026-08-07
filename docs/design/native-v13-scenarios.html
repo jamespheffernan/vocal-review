@@ -1,0 +1,337 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Pith — Native v13 (storyboard scenarios)</title>
+<style>
+:root{
+  --board:#e7e5e1; --content:#ffffff; --bar:#f7f7f9; --ledger:#f6f6f8; --inset:#f4f4f7; --elevated:#ffffff;
+  --ink:#1b1c1e; --ink2:#5a616a; --faint:#9aa0a8; --hair:#e6e6ea; --hair2:#eeeef1;
+  --accent:#1f7d5c; --accent-text:#176049; --accent-soft:#d8efe4; --accent-tint:#f0f9f4;
+  --done:#9aa0a8; --rec:#ff3b30; --on-accent:#ffffff; --script:#fbfaf8;
+  --hud:#ffffff; --hudshadow:0 2px 6px rgba(20,30,45,.08),0 30px 64px -26px rgba(20,30,45,.42);
+}
+.dark{
+  --board:#121214; --content:#1d1d20; --bar:#252529; --ledger:#161618; --inset:#27272c; --elevated:#2b2b30;
+  --ink:#f1f1f4; --ink2:#b2b2ba; --faint:#7f7f88; --hair:#34343a; --hair2:#2a2a2f;
+  --accent:#46c596; --accent-text:#46c596; --accent-soft:rgba(70,197,150,.16); --accent-tint:rgba(70,197,150,.08);
+  --done:#7f7f88; --rec:#ff5a52; --on-accent:#1e1e21; --script:#19191c;
+  --hud:#2c2c31; --hudshadow:0 2px 8px rgba(0,0,0,.5),0 36px 72px -22px rgba(0,0,0,.8);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;background:#c9ccd1;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;-webkit-font-smoothing:antialiased;}
+.stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;}
+.win{width:1360px;height:838px;flex:none;position:relative;transform-origin:center;background:var(--board);border-radius:14px;overflow:hidden;display:flex;box-shadow:0 44px 100px -26px rgba(0,0,0,.5);}
+.rounded{font-family:ui-rounded,-apple-system,system-ui,sans-serif;}
+
+.script{width:392px;flex:none;background:var(--script);border-right:.5px solid var(--hair);display:flex;flex-direction:column;padding:22px 24px 16px;}
+.tabs{display:flex;gap:6px;margin-bottom:16px;}
+.tab{font-size:11.5px;font-weight:600;padding:6px 11px;border-radius:8px;color:var(--ink2);background:var(--inset);border:.5px solid var(--hair);cursor:pointer;}
+.tab.on{background:var(--accent);color:var(--on-accent);border-color:transparent;}
+.shdr .k{font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--accent-text);}
+.shdr .t{font-size:18px;font-weight:600;letter-spacing:-.3px;margin-top:5px;}
+.shdr .s{font-size:11.5px;color:var(--faint);margin-top:4px;}
+.beats{flex:1;margin-top:16px;overflow:hidden;display:flex;flex-direction:column;gap:13px;}
+.beat{opacity:.32;transition:opacity .35s ease;}
+.beat.active{opacity:1;}.beat.past{opacity:.5;}
+.turn{display:flex;gap:9px;font-size:13px;line-height:1.42;}
+.turn + .turn{margin-top:6px;}
+.turn .w{flex:none;width:40px;font-size:9px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--faint);padding-top:3px;}
+.turn.coach .w{color:var(--accent-text);}
+.turn .x{color:var(--ink);}.turn.you .x{color:var(--ink2);}
+.ann{display:flex;align-items:center;gap:7px;margin-top:7px;margin-left:49px;font-size:11px;color:var(--accent-text);}
+.ann::before{content:"→";opacity:.7;}
+.ann.soft{color:var(--ink2);}
+.ctrls{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:12px;border-top:.5px solid var(--hair);}
+.cbtn{width:32px;height:32px;border-radius:9px;border:.5px solid var(--hair);background:var(--content);color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer;}
+.cbtn.play{background:var(--accent);color:var(--on-accent);border-color:transparent;width:auto;padding:0 14px;font-size:12.5px;font-weight:600;gap:6px;}
+.counter{margin-left:auto;font-size:12px;color:var(--faint);}
+
+.screen{flex:1;padding:18px;display:flex;}
+.appwin{flex:1;background:var(--content);color:var(--ink);border-radius:11px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 30px 60px -24px rgba(0,0,0,.45),0 0 0 .5px rgba(0,0,0,.14);position:relative;}
+.tb{height:44px;flex:none;display:flex;align-items:center;gap:10px;padding:0 14px;background:var(--bar);border-bottom:.5px solid var(--hair);}
+.lights{display:flex;gap:7px;}.lights i{width:11px;height:11px;border-radius:50%;}
+.lights .r{background:#ff5f57;}.lights .y{background:#febc2e;}.lights .g{background:#28c840;}
+.htext{display:flex;align-items:baseline;gap:8px;margin-left:5px;}
+.htitle{font-size:13px;font-weight:600;}.hsub{font-size:11px;color:var(--ink2);}
+.pbar{display:flex;gap:3px;margin-left:5px;}.pbar i{width:13px;height:3px;border-radius:2px;background:var(--hair);}.pbar i.on{background:var(--accent);}
+.sp{flex:1;}
+.tbtn{font-size:11.5px;color:var(--ink2);border:.5px solid var(--hair);background:var(--inset);padding:5px 10px;border-radius:7px;}
+.tbtn.fin{color:var(--on-accent);background:var(--accent);border-color:transparent;font-weight:600;}
+
+.abody{flex:1;display:flex;min-height:0;}
+.page{flex:1;min-width:0;padding:18px 22px;overflow:hidden;}
+.eyebrow{font-size:10px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--accent-text);}
+.titlerow{margin-top:5px;display:flex;align-items:center;gap:10px;}
+.dtitle{font-size:20px;font-weight:600;letter-spacing:-.35px;}
+.statusBadge{font-size:9.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--on-accent);background:var(--ink2);padding:3px 8px;border-radius:6px;display:none;}
+.statusBadge.show{display:inline-block;}
+.tmeta{font-size:11.5px;color:var(--faint);margin-top:3px;}
+.reason{margin-top:8px;font-size:12.5px;color:var(--ink2);line-height:1.4;}
+.reason b{color:var(--accent-text);font-weight:600;}
+.crossHint{display:none;align-items:center;gap:8px;margin-top:11px;padding:8px 11px;background:var(--accent-tint);border:.5px solid var(--accent-soft);border-radius:9px;font-size:11.5px;color:var(--accent-text);font-weight:500;}
+.crossHint.show{display:flex;}
+.lab{font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--faint);}
+
+.next{position:relative;margin-top:9px;padding:13px 16px 14px 17px;border-radius:12px;background:var(--inset);border:.5px solid var(--hair);overflow:hidden;transition:.35s;}
+.next::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--hair);transition:.35s;}
+.next.touched{background:var(--accent-tint);border-color:var(--accent-soft);}
+.next.touched::before{background:var(--accent);}
+.next.paused{opacity:.5;filter:grayscale(.5);}
+.next .k{display:flex;align-items:center;gap:8px;}
+.next .k .l{font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--faint);}
+.next.touched .k .l{color:var(--accent-text);}
+.next .k .badge{font-size:8.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--on-accent);background:var(--accent);padding:3px 7px;border-radius:5px;display:none;}
+.next.touched .k .badge{display:inline-block;}
+#naText{font-size:18px;font-weight:600;letter-spacing:-.25px;line-height:1.22;margin-top:8px;}
+.next .m{display:flex;align-items:center;gap:9px;margin-top:10px;}
+.tag{font-size:11.5px;font-weight:600;color:var(--accent-text);background:var(--accent-soft);padding:4px 9px;border-radius:7px;}
+#naDue{font-size:11.5px;color:var(--ink2);}#naDue.over{color:var(--accent-text);font-weight:600;}
+.flash{animation:flash .7s ease;}@keyframes flash{0%{box-shadow:0 0 0 6px var(--accent-soft);}100%{box-shadow:0 0 0 0 transparent;}}
+
+.noteH{margin-top:16px;display:flex;align-items:center;gap:8px;}
+.noteH .src{margin-left:auto;font-size:9px;font-weight:600;letter-spacing:.3px;text-transform:uppercase;color:var(--faint);}
+.note{margin-top:7px;border:.5px solid var(--hair);border-radius:10px;background:var(--content);padding:11px 13px;min-height:60px;transition:.3s;}
+.note.focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-tint);}
+.note .empty{font-size:12px;color:var(--faint);font-style:italic;}
+.note .ln{font-size:12.5px;line-height:1.55;color:var(--ink2);}
+.note .ln.added{color:var(--accent-text);}
+.note .ln.added .mk{font-size:8.5px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:var(--on-accent);background:var(--accent);padding:2px 6px;border-radius:4px;margin-left:7px;vertical-align:1px;}
+
+.edits{width:300px;flex:none;background:var(--ledger);border-left:.5px solid var(--hair);padding:16px 15px;display:flex;flex-direction:column;overflow:hidden;}
+.eh{display:flex;align-items:baseline;justify-content:space-between;}
+.eh .t{font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--faint);}
+.eh .a{font-size:11px;color:var(--accent-text);font-weight:600;}
+.esub{font-size:10.5px;color:var(--faint);margin:5px 0 11px;line-height:1.4;}
+.empty2{font-size:12px;color:var(--faint);font-style:italic;margin-top:6px;}
+.erow{display:flex;gap:9px;padding:10px 0;border-bottom:.5px solid var(--hair2);}
+.erow .i{width:20px;height:20px;border-radius:6px;background:var(--accent-soft);color:var(--accent-text);display:flex;align-items:center;justify-content:center;font-size:10px;flex:none;}
+.erow .bd{flex:1;min-width:0;}
+.erow .op{font-size:9.5px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:var(--accent-text);}
+.erow .val{font-size:12.5px;color:var(--ink);font-weight:500;margin-top:3px;line-height:1.3;}
+.erow .sub{font-size:10.5px;color:var(--faint);margin-top:3px;line-height:1.4;}
+.erow .sub .tg{color:var(--accent-text);font-weight:600;}
+.erow .sub .strike{text-decoration:line-through;}
+.erow .sub .other{color:var(--accent-text);font-weight:700;}
+.erow .u{font-size:11px;color:var(--ink2);flex:none;}
+.erow.fresh{background:var(--accent-tint);margin:0 -8px;padding:10px 8px;border-radius:8px;border-bottom:none;animation:slidein .5s ease;}
+@keyframes slidein{from{opacity:0;transform:translateY(-7px);}to{opacity:1;transform:none;}}
+.erow.heavy{border:1px solid var(--accent-soft);border-radius:9px;margin:6px -8px;padding:10px 8px;background:var(--content);}
+.erow.heavy .i{background:var(--ink2);color:var(--on-accent);}
+.erow.heavy .u{font-size:10.5px;font-weight:700;color:var(--accent-text);border:.5px solid var(--accent-soft);background:var(--accent-tint);padding:4px 9px;border-radius:6px;}
+.erow.cross .i{background:var(--accent);color:var(--on-accent);}
+.erow.cross{box-shadow:-2px 0 0 var(--accent);padding-left:9px;}
+.efoot{margin-top:auto;font-size:10px;color:var(--faint);line-height:1.5;border-top:.5px solid var(--hair2);padding-top:10px;}
+
+.voicebar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:82%;height:42px;padding:0 15px 0 6px;background:var(--hud);border:.5px solid var(--hair);border-radius:99px;box-shadow:var(--hudshadow);}
+.voicebar .mic{width:31px;height:31px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;font-size:12px;flex:none;}
+.voicebar .vq{font-size:12px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.voicebar .vq b{color:var(--accent-text);font-weight:600;}
+</style></head>
+<body><div class="stage"><div class="win" id="c">
+
+  <div class="script">
+    <div class="tabs" id="tabs"></div>
+    <div class="shdr"><div class="k">Ideal exchange</div><div class="t rounded" id="shTitle"></div><div class="s" id="shSub"></div></div>
+    <div class="beats" id="beats"></div>
+    <div class="ctrls">
+      <div class="cbtn" onclick="step(-1)">◀</div>
+      <div class="cbtn play" id="playbtn" onclick="togglePlay()">▶ Play</div>
+      <div class="cbtn" onclick="step(1)">▶</div>
+      <span class="counter"><span id="cur">1</span> / <span id="tot">4</span></span>
+    </div>
+  </div>
+
+  <div class="screen">
+    <div class="appwin" id="appwin">
+      <div class="tb">
+        <div class="lights"><i class="r"></i><i class="y"></i><i class="g"></i></div>
+        <div class="htext"><span class="htitle">Pith</span><span class="hsub" id="hsub">Get Current</span></div>
+        <div class="pbar" id="pbar"></div>
+        <div class="sp"></div>
+        <div class="tbtn">↶ Undo</div>
+        <div class="tbtn fin">Finish review</div>
+      </div>
+      <div class="abody">
+        <div class="page">
+          <div class="eyebrow" id="eyebrow"></div>
+          <div class="titlerow"><div class="dtitle rounded" id="dtitle"></div><span class="statusBadge" id="statusBadge">On hold</span></div>
+          <div class="tmeta" id="tmeta"></div>
+          <div class="reason" id="reason"></div>
+          <div class="crossHint" id="crossHint">↗ This turn also edited another project — confirm it in the ledger.</div>
+          <div class="lab" style="margin-top:14px;">Next action</div>
+          <div class="next" id="na">
+            <div class="k"><span class="l">Next action</span><span class="badge" id="naBadge">Updated</span></div>
+            <div id="naText" class="rounded"></div>
+            <div class="m"><span class="tag" id="naTag"></span><span id="naDue"></span></div>
+          </div>
+          <div class="noteH"><span class="lab">Notes</span><span class="src">Obsidian</span></div>
+          <div class="note" id="note"></div>
+        </div>
+        <div class="edits">
+          <div class="eh"><span class="t">Edits this review</span><span class="a" id="undoAll" style="display:none;">Undo all</span></div>
+          <div class="esub">Confirm each — this is exactly what gets written.</div>
+          <div id="ledger"></div>
+          <div class="efoot">Edits apply live and sync to OmniFocus &amp; Obsidian when you finish. Undo anything until then.</div>
+        </div>
+      </div>
+      <div class="voicebar" id="voice"><div class="mic">●</div><div class="vq" id="coachLine"></div></div>
+    </div>
+  </div>
+
+</div></div>
+<script>
+function L(op,val,sub,i,opt){opt=opt||{};return{op:op,val:val,sub:sub,i:i,fresh:!!opt.fresh,heavy:!!opt.heavy,cross:!!opt.cross,undo:opt.undo};}
+
+var SCENARIOS=[
+{
+  tab:'Drop / hold', title:'Convert the spare room into a home gym', sub:'Fictional · stalled 2 months',
+  eyebrow:'Get Current · Project 2 of 4', hsub:'Get Current · 2 of 4', prog:1, meta:'Home · last reviewed Apr 2',
+  reason:'<b>Up for review</b> — nothing has moved in two months and the last note sounded unsure.',
+  beats:[
+    { script:[{w:'Coach',x:'“Convert the spare room into a home gym — nothing’s moved in two months. Keep it active, put it on hold, or drop it?”'}], ann:'surfaced — stalled 2 months · offers hold vs drop',
+      na:{text:'Price out rubber flooring tiles',tag:'⌗ Errands',due:'no date',over:false}, status:'active', ledger:[], note:null,
+      coach:'<b>Coach:</b> Keep it active, put it on hold, or drop it?' },
+    { script:[{w:'You',x:'“Put it on hold — we might move next year, so no point sinking money in now.”'},{w:'Coach',x:'“On hold it is — it leaves your active reviews and the actions go dormant. Reactivate any time. Done.”'}], ann:'project → on hold · applied live, fully reversible',
+      na:{text:'Price out rubber flooring tiles',tag:'⌗ Errands',due:'paused',over:false}, status:'hold', paused:true,
+      ledger:[L('Project put on hold','Convert the spare room into a home gym','→ OmniFocus · status: on-hold','⏸',{fresh:true,heavy:true,undo:'Undo'})], note:null,
+      coach:'<b>Coach:</b> On hold — actions go dormant. Reactivate any time. Done.' },
+    { script:[{w:'You',x:'“Note that we’ll revisit after the house decision in spring.”'},{w:'Coach',x:'“Noted on the page.”'}], ann:'note appended · captures why it’s paused',
+      na:{text:'Price out rubber flooring tiles',tag:'⌗ Errands',due:'paused',over:false}, status:'hold', paused:true,
+      ledger:[L('Project put on hold','Convert the spare room into a home gym','→ OmniFocus · status: on-hold','⏸',{heavy:true,undo:'Undo'}),
+              L('Note appended','“Revisit after the spring house decision.”','→ Obsidian','✦',{fresh:true})], note:'Revisit after the spring house decision.',
+      coach:'<b>Coach:</b> Noted on the page.' },
+    { script:[{w:'Coach',x:'“If you change your mind, just say ‘bring it back’ — here or in any future review.”'},{w:'You',x:'“Good, move on.”'}], ann:'one word reverses it — apply live, undo any time',
+      na:{text:'Price out rubber flooring tiles',tag:'⌗ Errands',due:'paused',over:false}, status:'hold', paused:true,
+      ledger:[L('Project put on hold','Convert the spare room into a home gym','→ OmniFocus · status: on-hold','⏸',{heavy:true,undo:'Undo'}),
+              L('Note appended','“Revisit after the spring house decision.”','→ Obsidian','✦',{})], note:'Revisit after the spring house decision.',
+      coach:'<b>Coach:</b> Done. Next: “Find a regular climbing partner.”' }
+  ]
+},
+{
+  tab:'Multi-project', title:'Plan a weekend trip to the Lake District', sub:'Fictional · one answer, edits across two projects',
+  eyebrow:'Get Current · Project 4 of 4', hsub:'Get Current · 4 of 4', prog:3, meta:'Personal · last reviewed Jun 2',
+  reason:'<b>Up for review</b> — the next action “Book a cottage” is overdue.',
+  beats:[
+    { script:[{w:'Coach',x:'“Plan a weekend trip to the Lake District — ‘Book a cottage’ is overdue. Where’s this at?”'}], ann:'surfaced — next action overdue',
+      na:{text:'Book a cottage',tag:'⌗ Computer',due:'due Jun 3 · overdue',over:true}, status:'active', ledger:[], note:null,
+      coach:'<b>Coach:</b> “Book a cottage” is overdue. Where’s this at?' },
+    { script:[{w:'You',x:'“Cottage is booked. Next is the driving route — and I need to replace my hiking boots first, but that’s separate.”'},
+              {w:'Coach',x:'“Three edits: marked the cottage booked, set ‘Plan the driving route’ as next, and added ‘Replace hiking boots’ to your existing Outdoor gear list. Right?”'}],
+      ann:'one answer → three edits, across two projects', cross:true,
+      na:{text:'Plan the driving route',tag:'⌗ Computer',due:'this week',over:false,touched:true,flash:true},
+      status:'active',
+      ledger:[ L('Marked complete','Book a cottage','→ Lake District trip','✓',{fresh:true}),
+               L('Next action set','Plan the driving route','<span class="tg">⌗ Computer</span> · → Lake District trip','✎',{fresh:true}),
+               L('Added to another project','Replace hiking boots','→ <span class="other">Outdoor gear</span> (existing) · ⌗ Errands','＋',{fresh:true,cross:true}) ],
+      note:null,
+      coach:'<b>Coach:</b> Three edits — also added “Replace hiking boots” to your Outdoor gear list. Right?' },
+    { script:[{w:'You',x:'“Yes — but the boots need to come before the trip. Make them due Friday.”'},{w:'Coach',x:'“Set ‘Replace hiking boots’ due Friday on Outdoor gear.”'}],
+      ann:'cross-project edit confirmed & dated', cross:true,
+      na:{text:'Plan the driving route',tag:'⌗ Computer',due:'this week',over:false,touched:true},
+      status:'active',
+      ledger:[ L('Marked complete','Book a cottage','→ Lake District trip','✓',{}),
+               L('Next action set','Plan the driving route','<span class="tg">⌗ Computer</span> · → Lake District trip','✎',{}),
+               L('Added to another project','Replace hiking boots','due Fri · → <span class="other">Outdoor gear</span> · ⌗ Errands','＋',{fresh:true,cross:true}) ],
+      note:null,
+      coach:'<b>Coach:</b> Set “Replace hiking boots” due Friday on Outdoor gear.' },
+    { script:[{w:'You',x:'“Perfect, next.”'},{w:'Coach',x:'“That’s all four reviewed — here’s your wrap-up.”'}], ann:'“next” → acts immediately, no re-confirm',
+      na:{text:'Plan the driving route',tag:'⌗ Computer',due:'this week',over:false,touched:true}, status:'active',
+      ledger:[ L('Marked complete','Book a cottage','→ Lake District trip','✓',{}),
+               L('Next action set','Plan the driving route','<span class="tg">⌗ Computer</span> · → Lake District trip','✎',{}),
+               L('Added to another project','Replace hiking boots','due Fri · → <span class="other">Outdoor gear</span> · ⌗ Errands','＋',{cross:true}),
+               L('Marked reviewed','Plan a weekend trip to the Lake District','→ OmniFocus · review date today','✓',{fresh:true}) ],
+      note:null,
+      coach:'<b>Coach:</b> That’s all four reviewed — here’s your wrap-up.' }
+  ]
+},
+{
+  tab:'Correction', title:'Find a regular climbing partner', sub:'Fictional · vague capture → exact intent',
+  eyebrow:'Get Current · Project 3 of 4', hsub:'Get Current · 3 of 4', prog:2, meta:'Personal · last reviewed May 30',
+  reason:'<b>Up for review</b> — the next action’s been overdue for about a week.',
+  beats:[
+    { script:[{w:'Coach',x:'“Find a regular climbing partner — overdue about a week. Still the plan, or has it shifted?”'}], ann:'surfaced — next action overdue',
+      na:{text:'Post in the Tuesday gym chat looking for a partner',tag:'⌗ Phone',due:'due Jun 1 · overdue',over:true}, status:'active', ledger:[], note:null,
+      coach:'<b>Coach:</b> Overdue about a week. Still the plan?' },
+    { script:[{w:'You',x:'“Shifted — I’d rather just ask Dana directly than post in the group.”'},{w:'Coach',x:'“Updated to ‘Ask Dana about climbing,’ tagged @Phone, due today. Right?”'}], ann:'next action rewritten · @Phone · due today',
+      na:{text:'Ask Dana about climbing',tag:'⌗ Phone',due:'due today',over:false,touched:true,flash:true}, status:'active',
+      ledger:[L('Next action updated','Ask Dana about climbing','<span class="tg">⌗ Phone</span> · due today · → Find a climbing partner','✎',{fresh:true})], note:null,
+      coach:'<b>Coach:</b> “Ask Dana about climbing,” @Phone, due today. Right?' },
+    { script:[{w:'You',x:'“Almost — be specific: ask if she wants a standing Wednesday-night session, not just ‘about climbing.’”'},{w:'Coach',x:'“Tightened it — ‘Ask Dana to make Wednesday nights our standing session.’”'}], ann:'action text corrected — exact intent captured',
+      na:{text:'Ask Dana to make Wednesday nights our standing session',tag:'⌗ Phone',due:'due today',over:false,touched:true,flash:true}, status:'active',
+      ledger:[L('Next action updated','Ask Dana to make Wednesday nights our standing session','<span class="strike">was: Ask Dana about climbing</span> · <span class="tg">⌗ Phone</span> · due today','✎',{fresh:true})], note:null,
+      coach:'<b>Coach:</b> Tightened it — “…make Wednesday nights our standing session.”' },
+    { script:[{w:'You',x:'“And note she’s also looking for a consistent partner.”'},{w:'Coach',x:'“Added. Reviewed — ready for the next?”'}], ann:'note appended · reviewed',
+      na:{text:'Ask Dana to make Wednesday nights our standing session',tag:'⌗ Phone',due:'due today',over:false,touched:true}, status:'active',
+      ledger:[L('Next action updated','Ask Dana to make Wednesday nights our standing session','<span class="tg">⌗ Phone</span> · due today','✎',{}),
+              L('Note appended','“Dana’s also looking for a consistent partner.”','→ Obsidian','✦',{fresh:true})], note:'Dana’s also looking for a consistent partner.',
+      coach:'<b>Coach:</b> Added, and reviewed. Ready for the next?' }
+  ]
+}];
+
+var cur=0, beat=0, playing=false, timer=null;
+
+function renderTabs(){
+  document.getElementById('tabs').innerHTML=SCENARIOS.map(function(s,i){return '<div class="tab'+(i===cur?' on':'')+'" onclick="pick('+i+')">'+s.tab+'</div>';}).join('');
+}
+function renderScript(){
+  var s=SCENARIOS[cur];
+  document.getElementById('shTitle').textContent=s.title;
+  document.getElementById('shSub').textContent=s.sub;
+  document.getElementById('beats').innerHTML=s.beats.map(function(b,i){
+    var turns=b.script.map(function(t){return '<div class="turn '+(t.w==='Coach'?'coach':'you')+'"><span class="w">'+t.w+'</span><span class="x">'+t.x+'</span></div>';}).join('');
+    var ann=b.ann?'<div class="ann'+(b.annSoft?' soft':'')+'">'+b.ann+'</div>':'';
+    return '<div class="beat" data-b="'+i+'">'+turns+ann+'</div>';
+  }).join('');
+  document.getElementById('tot').textContent=s.beats.length;
+}
+function render(){
+  var s=SCENARIOS[cur], d=s.beats[beat];
+  document.getElementById('eyebrow').textContent=s.eyebrow;
+  document.getElementById('hsub').textContent=s.hsub;
+  document.getElementById('dtitle').textContent=s.title;
+  document.getElementById('tmeta').textContent=s.meta;
+  document.getElementById('reason').innerHTML=s.reason;
+  document.getElementById('pbar').innerHTML=[0,1,2,3].map(function(i){return '<i class="'+(i<s.prog?'on':'')+'"></i>';}).join('');
+  // status badge
+  var sb=document.getElementById('statusBadge'); sb.className='statusBadge'+(d.status==='hold'?' show':'');
+  // next action
+  var na=document.getElementById('na');
+  na.className='next'+(d.na.touched?' touched':'')+(d.na.flash?' flash':'')+(d.paused?' paused':'');
+  document.getElementById('naText').textContent=d.na.text;
+  document.getElementById('naTag').textContent=d.na.tag;
+  var due=document.getElementById('naDue'); due.textContent=d.na.due; due.className=d.na.over?'over':'';
+  // cross hint
+  document.getElementById('crossHint').className='crossHint'+(d.cross?' show':'');
+  // note
+  var note=document.getElementById('note');
+  if(d.note){ note.className='note focus'; note.innerHTML='<div class="ln added">'+d.note+'<span class="mk">added</span></div>'; }
+  else { note.className='note'; note.innerHTML='<div class="empty">No notes yet — say a note and it’s written to the page.</div>'; }
+  // ledger
+  var L2=document.getElementById('ledger');
+  if(!d.ledger.length){ L2.innerHTML='<div class="empty2">Nothing yet for this project.</div>'; document.getElementById('undoAll').style.display='none'; }
+  else { document.getElementById('undoAll').style.display='inline';
+    L2.innerHTML=d.ledger.map(function(r){
+      var cls='erow'+(r.fresh?' fresh':'')+(r.heavy?' heavy':'')+(r.cross?' cross':'');
+      var u=r.undo?'<span class="u">'+r.undo+'</span>':'<span class="u">↶</span>';
+      return '<div class="'+cls+'"><span class="i">'+r.i+'</span><div class="bd"><div class="op">'+r.op+'</div><div class="val">'+r.val+'</div><div class="sub">'+r.sub+'</div></div>'+u+'</div>';
+    }).join('');
+  }
+  document.getElementById('coachLine').innerHTML=d.coach;
+  // script highlight
+  var bs=document.querySelectorAll('.beat');
+  for(var i=0;i<bs.length;i++){ bs[i].className='beat'+(i===beat?' active':(i<beat?' past':'')); }
+  document.getElementById('cur').textContent=(beat+1);
+}
+function pick(i){ if(playing)togglePlay(); cur=i; beat=0; renderTabs(); renderScript(); render(); }
+function step(n){ beat=Math.max(0,Math.min(SCENARIOS[cur].beats.length-1,beat+n)); render(); }
+function togglePlay(){
+  playing=!playing; document.getElementById('playbtn').innerHTML=playing?'❚❚ Pause':'▶ Play';
+  if(playing){ timer=setInterval(function(){ var n=SCENARIOS[cur].beats.length; if(beat>=n-1){clearInterval(timer);playing=false;document.getElementById('playbtn').innerHTML='▶ Replay';beat=-1;} beat++; render(); },2900); }
+  else { clearInterval(timer); }
+}
+renderTabs(); renderScript(); render();
+
+function fit(){var c=document.getElementById('c');var k=Math.min(innerWidth/1360,innerHeight/838);c.style.transform='scale('+k+')';}addEventListener('resize',fit);addEventListener('load',fit);fit();
+</script>
+<button onclick="document.body.classList.toggle('dark')" style="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:99;font:600 12px/1 -apple-system,system-ui,sans-serif;padding:8px 15px;border-radius:99px;border:1px solid rgba(128,128,128,.3);background:rgba(150,150,150,.2);color:#999;cursor:pointer;backdrop-filter:blur(10px);">light / dark</button>
+</body></html>

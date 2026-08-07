@@ -1,0 +1,32 @@
+{
+  "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+  "generatedAt" : "2026-06-18T12:39:24Z",
+  "profileID" : "hosted-openrouter",
+  "rows" : [
+    {
+      "averageArgumentAccuracy" : 1,
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 15.666666666666666,
+      "averageTargetAccuracy" : 1,
+      "elapsedSeconds" : 18.4858740568161,
+      "exactPassed" : 3,
+      "failedTurns" : [
+
+      ],
+      "model" : "google\/gemini-2.5-flash",
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    }
+  ],
+  "sessionFixtureID" : "stage-a",
+  "spokenModel" : "google\/gemma-4-31b-it"
+}

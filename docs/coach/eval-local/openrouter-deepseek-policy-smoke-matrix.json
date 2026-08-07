@@ -1,0 +1,10 @@
+{
+  "spokenModel": "google/gemini-2.5-flash",
+  "models": [
+    "deepseek/deepseek-v3.2",
+    "deepseek/deepseek-v4-pro"
+  ],
+  "policies": [
+    "strict-medium-reasoning"
+  ]
+}

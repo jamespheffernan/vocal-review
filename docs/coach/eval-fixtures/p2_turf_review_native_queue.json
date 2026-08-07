@@ -1,0 +1,18 @@
+{
+  "name": "Turf Review native queue and Pencil annotations",
+  "status": "active",
+  "goal": "Make review packets easy to triage on iPad with native pending decisions",
+  "created": "2026-06-10",
+  "last_activity": "2026-06-13",
+  "deferred_count": 0,
+  "actions": [
+    {"text": "Add pending-tab review targets to the backend queue", "tag": "@Computer", "completed": true, "completed_date": "2026-06-13"},
+    {"text": "Run simulator queue proof for pending decisions", "tag": "@iPad", "due": null, "defer": null, "flag": false, "completed": false},
+    {"text": "Check Pencil annotation replay on a review item", "tag": "@iPad", "due": null, "defer": null, "flag": true, "completed": false}
+  ],
+  "obsidian": {
+    "purpose": "Use Turf Review as the default review surface for plans, audits, drafts, and per-item decisions.",
+    "vision": "A native queue where pending review items and Pencil annotations stay visible without losing source provenance.",
+    "freeform": "Jun 14 - simulator proof and physical-iPad proof are separate. Do not treat one as the other."
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "FM26 Deepener tactics guide and save checks",
+  "status": "active",
+  "goal": "Keep the tactics guide useful while separating generated sample data from the live Newcastle save",
+  "created": "2026-06-05",
+  "last_activity": "2026-06-14",
+  "deferred_count": 0,
+  "actions": [
+    {"text": "Refresh tactics.turfterrace.com tunnel proof", "tag": "@Computer", "completed": true, "completed_date": "2026-06-14"},
+    {"text": "Filter decoded corpus for mid-block examples", "tag": "@Computer", "due": null, "defer": null, "flag": false, "completed": false},
+    {"text": "Trace suspicious ledger row back to source artifact", "tag": "@Computer", "due": null, "defer": null, "flag": true, "completed": false}
+  ],
+  "obsidian": {
+    "purpose": "Use decoded FM26 material to make better tactical guidance without polluting live-save advice.",
+    "vision": null,
+    "freeform": "Jun 14 - real-name realization stays at the output boundary; suspicious ledger rows need source tracing."
+  }
+}

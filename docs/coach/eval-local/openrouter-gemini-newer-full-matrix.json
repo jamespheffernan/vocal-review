@@ -1,0 +1,13 @@
+{
+  "name": "openrouter-gemini-newer-full",
+  "description": "Full golden-corpus gate for Gemini models newer than 2.5 that survived Stage A. Spoken lane on a new Gemini (3-flash-preview); edit lane swept across the three survivors. schema-no-reasoning-param is the only policy Gemini structured output tolerates (reasoning policies corrupt the submit-turn JSON).",
+  "spokenModel": "google/gemini-3-flash-preview",
+  "models": [
+    "google/gemini-3-flash-preview",
+    "google/gemini-3.1-flash-lite",
+    "google/gemini-3.1-pro-preview"
+  ],
+  "policies": [
+    "schema-no-reasoning-param"
+  ]
+}

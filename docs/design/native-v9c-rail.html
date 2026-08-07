@@ -1,0 +1,233 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Pith — Native v9c (facts rail dossier)</title>
+<style>
+:root{
+  --content:#ffffff; --bar:#f7f7f9; --rail:#f3f3f5; --inspector:#f5f5f7; --inset:#f4f4f7; --elevated:#ffffff;
+  --ink:#1b1c1e; --ink2:#5a616a; --faint:#9aa0a8; --hair:#e6e6ea; --hair2:#eeeef1;
+  --accent:#1f7d5c; --accent-text:#176049; --accent-soft:#d8efe4; --accent-tint:#f0f9f4;
+  --success:#2aa747; --rec:#ff3b30; --on-accent:#ffffff;
+  --shadow:0 1px 2px rgba(20,30,45,.05),0 18px 40px -28px rgba(20,30,45,.22);
+  --hud:#ffffff; --hudshadow:0 2px 6px rgba(20,30,45,.08),0 34px 70px -26px rgba(20,30,45,.42);
+}
+.dark{
+  --content:#1d1d20; --bar:#252529; --rail:#161618; --inspector:#161618; --inset:#27272c; --elevated:#2b2b30;
+  --ink:#f1f1f4; --ink2:#b2b2ba; --faint:#7f7f88; --hair:#34343a; --hair2:#2a2a2f;
+  --accent:#46c596; --accent-text:#46c596; --accent-soft:rgba(70,197,150,.16); --accent-tint:rgba(238,180,94,.07);
+  --success:#49c869; --rec:#ff5a52; --on-accent:#1e1e21;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 20px 44px -28px rgba(0,0,0,.6);
+  --hud:#2c2c31; --hudshadow:0 2px 8px rgba(0,0,0,.5),0 40px 80px -22px rgba(0,0,0,.8);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;background:#c9ccd1;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;-webkit-font-smoothing:antialiased;}
+.stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;}
+.win{width:1360px;height:838px;flex:none;position:relative;transform-origin:center;background:var(--content);color:var(--ink);
+  border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 44px 100px -26px rgba(0,0,0,.5),0 0 0 .5px rgba(0,0,0,.12);}
+.rounded{font-family:ui-rounded,-apple-system,system-ui,sans-serif;}
+.mono{font-variant-numeric:tabular-nums;font-feature-settings:"tnum";}
+
+.tb{height:50px;flex:none;display:flex;align-items:center;gap:13px;padding:0 16px;background:var(--bar);border-bottom:.5px solid var(--hair);}
+.lights{display:flex;gap:8px;}.lights i{width:12px;height:12px;border-radius:50%;}
+.lights .r{background:#ff5f57;}.lights .y{background:#febc2e;}.lights .g{background:#28c840;}
+.htext{display:flex;align-items:baseline;gap:9px;margin-left:6px;}
+.htitle{font-size:14px;font-weight:600;}.hsub{font-size:11.5px;color:var(--ink2);}
+.sp{flex:1;}
+.iconbtn{width:27px;height:27px;border-radius:7px;display:flex;align-items:center;justify-content:center;color:var(--ink2);font-size:14px;border:.5px solid var(--hair);background:var(--inset);}
+.commit{font-size:12.5px;font-weight:600;color:var(--on-accent);background:var(--accent);padding:6px 13px;border-radius:7px;}
+
+.body{flex:1;display:flex;min-height:0;position:relative;}
+
+/* LEFT — facts rail (reclaimed from nav) */
+.rail{width:268px;flex:none;background:var(--rail);border-right:.5px solid var(--hair);padding:18px 18px;overflow:hidden;}
+.rhead .eb{font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--accent-text);}
+.rhead .pj{font-size:12.5px;color:var(--ink2);margin-top:4px;}
+.rbar{display:flex;gap:3px;margin-top:9px;}.rbar i{flex:1;height:3px;border-radius:2px;background:var(--hair);}.rbar i.on{background:var(--accent);}
+.rlab{font-size:9.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--faint);margin:20px 0 4px;}
+.frow{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:.5px solid var(--hair2);font-size:12.5px;}
+.frow:last-child{border-bottom:none;}
+.frow .k{color:var(--faint);flex:none;}
+.frow .v{color:var(--ink);text-align:right;font-weight:500;}
+.frow .v.amber{color:var(--accent-text);font-weight:600;}
+.frow .v small{color:var(--ink2);font-weight:400;}
+
+/* CENTER — narrative dossier */
+.dossier{flex:1;min-width:0;overflow:hidden;position:relative;}
+.doc{padding:22px 34px 80px;}
+.titlerow{display:flex;align-items:baseline;gap:13px;}
+.dtitle{font-size:24px;font-weight:600;letter-spacing:-.4px;}
+.meta{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink2);}
+.meta .s{display:flex;align-items:center;gap:6px;color:var(--accent-text);font-weight:600;}
+.meta .s .d{width:7px;height:7px;border-radius:50%;background:var(--accent);}
+.meta .sep{color:var(--hair);}
+.meta .fl{color:var(--accent-text);font-weight:600;}
+.reason{margin-top:8px;font-size:13px;color:var(--ink2);line-height:1.45;}
+.reason b{color:var(--accent-text);font-weight:600;}
+
+.shead{margin-top:20px;display:flex;align-items:baseline;gap:10px;padding-bottom:5px;border-bottom:.5px solid var(--hair2);}
+.shead .t{font-size:10.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--ink2);}
+.shead .c{font-size:11px;color:var(--faint);}
+.shead .src{margin-left:auto;font-size:9.5px;font-weight:600;letter-spacing:.3px;text-transform:uppercase;color:var(--faint);}
+
+.alist{margin-top:2px;}
+.arow{display:flex;align-items:center;gap:11px;height:31px;border-bottom:.5px solid var(--hair2);font-size:13.5px;}
+.arow .ck{width:15px;height:15px;border-radius:5px;border:1.5px solid var(--faint);flex:none;}
+.arow.flag .ck{border-color:var(--accent);background:var(--accent-soft);}
+.arow .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.arow .r{margin-left:auto;font-size:11px;color:var(--faint);display:flex;align-items:center;gap:8px;flex:none;}
+.arow .r .due{color:var(--ink2);}.arow .r .due.soon{color:var(--accent-text);font-weight:600;}
+.arow .r .fl{color:var(--accent);}.arow .r .wait{font-style:italic;}
+.arow.staged{background:var(--accent-tint);margin:0 -8px;padding:0 8px;border-radius:6px;border-bottom:none;}
+.arow.staged .ck{border:none;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;font-size:10px;}
+.arow.staged .tag{font-size:9px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--accent-text);}
+.arow.done{height:29px;color:var(--faint);}
+.arow.done .ck{border:none;background:var(--success);color:#fff;display:flex;align-items:center;justify-content:center;font-size:9px;border-radius:50%;width:14px;height:14px;}
+.arow.done .lbl{text-decoration:line-through;}
+.arow:last-child{border-bottom:none;}
+
+.cols{display:flex;gap:26px;}
+.cols .c1{flex:1.15;min-width:0;}
+.cols .c2{flex:1;min-width:0;}
+.brief{margin-top:7px;font-size:13px;line-height:1.55;color:var(--ink2);}
+.brief b{color:var(--ink);font-weight:600;}
+.brief p{margin-top:6px;}
+.plist{margin-top:4px;}
+.pe{padding:7px 0;border-bottom:.5px solid var(--hair2);font-size:12.5px;line-height:1.48;color:var(--ink2);}
+.pe:last-child{border-bottom:none;}
+.pe .d{font-weight:700;color:var(--ink);margin-right:4px;}
+.pe.now .d{color:var(--accent-text);}
+.pe .ago{font-size:10px;color:var(--faint);margin-left:4px;}
+.dfade{position:absolute;left:0;right:0;bottom:0;height:64px;background:linear-gradient(180deg,transparent,var(--content));pointer-events:none;}
+
+/* RIGHT — staged */
+.insp{width:236px;flex:none;background:var(--inspector);border-left:.5px solid var(--hair);padding:18px 16px;}
+.ih{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;}
+.ih .t{font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--faint);}
+.ih .c{font-size:11.5px;color:var(--faint);}
+.scard{border-left:2px solid var(--accent);padding:1px 0 1px 12px;margin-bottom:14px;}
+.scard .row{display:flex;align-items:center;}
+.scard .k{font-size:9px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--accent-text);}
+.scard .x{margin-left:auto;color:var(--faint);font-size:11px;}
+.scard .v{font-size:13.5px;font-weight:600;margin-top:3px;}.scard .v small{display:block;font-weight:400;color:var(--ink2);font-size:12px;margin-top:2px;}
+.hint{font-size:11.5px;line-height:1.5;color:var(--faint);border-top:.5px solid var(--hair2);padding-top:12px;}
+
+/* voice */
+.voicebar{position:absolute;left:calc(50% + 16px);bottom:22px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;
+  height:46px;padding:0 15px 0 6px;background:var(--hud);border:.5px solid var(--hair);border-radius:99px;box-shadow:var(--hudshadow);}
+.voicebar .mic{width:35px;height:35px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;font-size:14px;flex:none;}
+.voicebar .vq{font-size:12.5px;color:var(--ink2);max-width:440px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.voicebar .vq b{color:var(--accent-text);font-weight:600;}
+.voicebar .kbd{font-size:10px;font-weight:600;color:var(--faint);border:.5px solid var(--hair);border-radius:6px;padding:3px 8px;flex:none;}
+.scrim{position:absolute;left:0;right:0;bottom:0;height:210px;pointer-events:none;display:none;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--content) 55%,transparent));}
+.hud{position:absolute;left:calc(50% + 12px);bottom:22px;transform:translateX(-50%);width:630px;display:none;background:var(--hud);border:.5px solid var(--hair);border-radius:18px;box-shadow:var(--hudshadow);padding:15px 19px 13px;flex-direction:column;gap:11px;}
+.talking .voicebar{display:none;}.talking .hud{display:flex;}.talking .scrim{display:block;}
+.hud .ask{display:flex;align-items:flex-start;gap:11px;}
+.hud .ask .badge{font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--accent-text);background:var(--accent-soft);padding:4px 8px;border-radius:6px;flex:none;margin-top:2px;}
+.hud .ask .q{font-size:17px;line-height:1.32;font-weight:500;letter-spacing:-.2px;}
+.hud .listen{display:flex;align-items:center;gap:12px;padding:9px 12px;background:var(--accent-tint);border-radius:11px;}
+.hud .wave{display:flex;align-items:center;gap:3px;height:30px;flex:none;filter:drop-shadow(0 0 9px color-mix(in srgb,var(--accent) 45%,transparent));}
+.hud .wave i{width:3px;border-radius:3px;background:var(--accent);animation:eq 1s ease-in-out infinite;}
+@keyframes eq{0%,100%{transform:scaleY(.18);}50%{transform:scaleY(1);}}
+.hud .partial{font-size:14px;font-style:italic;color:var(--ink2);flex:1;}
+.hud .rec{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:600;color:var(--accent-text);flex:none;}
+.hud .rec .d{width:8px;height:8px;border-radius:50%;background:var(--rec);box-shadow:0 0 8px var(--rec);animation:bl 1.3s infinite;}
+@keyframes bl{50%{opacity:.35;}}
+.hud .foot{display:flex;align-items:center;gap:9px;}
+.hud .chips{display:flex;gap:7px;flex:1;}
+.chip{font-size:11.5px;font-weight:500;padding:6px 10px;border-radius:7px;border:.5px solid var(--hair);background:var(--elevated);color:var(--ink);}
+.chip.primary{background:var(--accent);color:var(--on-accent);border-color:transparent;}
+.hud .sw{width:33px;height:20px;border-radius:99px;background:var(--accent);position:relative;flex:none;}
+.hud .sw::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:2px;right:2px;}
+.hud .swl{font-size:10.5px;color:var(--faint);}
+</style></head>
+<body><div class="stage"><div class="win" id="c">
+  <div class="tb">
+    <div class="lights"><i class="r"></i><i class="y"></i><i class="g"></i></div>
+    <div class="htext"><span class="htitle">Pith</span><span class="hsub">Get Current · Project 1 of 4</span></div>
+    <div class="sp"></div><div class="iconbtn">◐</div><div class="iconbtn">⟲</div><div class="commit">Commit Stage</div>
+  </div>
+
+  <div class="body">
+    <!-- LEFT facts rail -->
+    <div class="rail">
+      <div class="rhead">
+        <div class="eb">Get Current</div>
+        <div class="pj">Project 1 of 4</div>
+        <div class="rbar"><i class="on"></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="rlab">At a glance</div>
+      <div class="frow"><span class="k">Status</span><span class="v amber">Stalled · 3 wks</span></div>
+      <div class="frow"><span class="k">Momentum</span><span class="v">↓ no moves</span></div>
+      <div class="frow"><span class="k">Open actions</span><span class="v">2 <small>· 1 flagged</small></span></div>
+      <div class="frow"><span class="k">Last activity</span><span class="v mono">May 28</span></div>
+      <div class="frow"><span class="k">Last reviewed</span><span class="v mono">May 14</span></div>
+      <div class="frow"><span class="k">Waiting on</span><span class="v amber">Tiler quote</span></div>
+      <div class="frow"><span class="k">Target</span><span class="v">Before August</span></div>
+      <div class="frow"><span class="k">Area</span><span class="v">Home › Renovation</span></div>
+      <div class="frow"><span class="k">Budget</span><span class="v mono">$18k <small>+$2k</small></span></div>
+    </div>
+
+    <!-- CENTER narrative dossier -->
+    <div class="dossier">
+      <div class="doc">
+        <div class="titlerow">
+          <div class="dtitle rounded">Kitchen remodel</div>
+          <div class="meta"><span class="s"><span class="d"></span>Stalled</span><span class="sep">·</span><span class="fl">⚑ 1 flagged</span></div>
+        </div>
+        <div class="reason"><b>Up for review</b> — no action has moved in 3 weeks, and the last pulse flagged a blocker.</div>
+
+        <div class="shead"><span class="t">Actions</span><span class="c">4 open · 2 done</span><span class="src">OmniFocus</span></div>
+        <div class="alist">
+          <div class="arow staged"><span class="ck">+</span><span class="lbl">Call the contractor Monday</span><span class="r"><span class="tag">Staged</span><span class="due soon mono">due Mon</span></span></div>
+          <div class="arow"><span class="ck"></span><span class="lbl">Get a quote from the tiling contractor</span><span class="r"><span class="wait">waiting on Reyes</span></span></div>
+          <div class="arow flag"><span class="ck"></span><span class="lbl">Decide vanity finish — oak or walnut</span><span class="r"><span class="fl">⚑</span></span></div>
+          <div class="arow"><span class="ck"></span><span class="lbl">Confirm tile install date</span><span class="r"><span class="due mono">defer Jun 12</span></span></div>
+          <div class="arow done"><span class="ck">✓</span><span class="lbl">Measure the back wall</span><span class="r mono">May 28</span></div>
+          <div class="arow done"><span class="ck">✓</span><span class="lbl">Order cabinets</span><span class="r mono">May 19</span></div>
+        </div>
+
+        <div class="cols">
+          <div class="c1">
+            <div class="shead"><span class="t">Pulse Check history</span><span class="c">3</span><span class="src">Obsidian</span></div>
+            <div class="plist">
+              <div class="pe now"><span class="d">Jun 4</span><span class="ago">yesterday</span> — Stalled. Tiler never called back. Chase Reyes or line up a second quote this week. Vanity finish still open — leaning walnut but want a sample.</div>
+              <div class="pe"><span class="d">May 21</span><span class="ago">2 wks ago</span> — Cabinets ordered (6-week lead). Back wall measured. Momentum felt good heading into the long weekend.</div>
+              <div class="pe"><span class="d">May 7</span><span class="ago">4 wks ago</span> — Kicked off. Budget approved, contractor booked.</div>
+            </div>
+          </div>
+          <div class="c2">
+            <div class="shead"><span class="t">Brief</span><span class="src">Obsidian</span></div>
+            <div class="brief"><b>Full gut before we host in August.</b> Keeping the footprint; new cabinets, counters, tile, refinished island.<p>Contractor is Reyes &amp; Co. Risk is the tile lead time — everything waits on the install date.</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="dfade"></div>
+    </div>
+
+    <!-- RIGHT staged -->
+    <div class="insp">
+      <div class="ih"><span class="t">Staged Changes</span><span class="c">1</span></div>
+      <div class="scard"><div class="row"><span class="k">Next Action</span><span class="x">✕</span></div><div class="v">Call the contractor Monday<small>→ Kitchen remodel · due Mon</small></div></div>
+      <div class="hint">Commit writes staged changes back to OmniFocus &amp; Obsidian, then moves to the next project.</div>
+    </div>
+
+    <div class="voicebar">
+      <div class="mic">●</div>
+      <div class="vq"><b>Coach:</b> This one's stalled — what's the next physical step?</div>
+      <div class="kbd">⌘R reply</div>
+    </div>
+
+    <div class="scrim"></div>
+    <div class="hud">
+      <div class="ask"><span class="badge">Coach</span><span class="q rounded">This one's stalled. What's the very next physical step — or should it go on hold?</span></div>
+      <div class="listen"><span class="wave" id="wave"></span><span class="partial">“call the contractor monday…”</span><span class="rec"><span class="d"></span>Listening</span></div>
+      <div class="foot"><div class="chips"><span class="chip primary">Add next action</span><span class="chip">Put on hold</span><span class="chip">Move on</span></div><div class="sw"></div><span class="swl">Auto</span></div>
+    </div>
+  </div>
+</div></div>
+<script>
+var w=document.getElementById('wave');for(var i=0;i<26;i++){var b=document.createElement('i');b.style.animationDelay=(-(i*0.055)).toFixed(2)+'s';b.style.animationDuration=(0.7+((i*53)%11)/10).toFixed(2)+'s';b.style.height=(8+((i*37)%22))+'px';w.appendChild(b);}
+function fit(){var c=document.getElementById('c');var k=Math.min(innerWidth/1360,innerHeight/838);c.style.transform='scale('+k+')';}addEventListener('resize',fit);addEventListener('load',fit);fit();</script>
+<button onclick="document.body.classList.toggle('dark')" style="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:99;font:600 12px/1 -apple-system,system-ui,sans-serif;padding:8px 15px;border-radius:99px;border:1px solid rgba(128,128,128,.3);background:rgba(150,150,150,.2);color:#999;cursor:pointer;backdrop-filter:blur(10px);">light / dark</button>
+<button onclick="document.body.classList.toggle('talking')" style="position:fixed;top:12px;left:calc(50% + 90px);z-index:99;font:600 12px/1 -apple-system,system-ui,sans-serif;padding:8px 15px;border-radius:99px;border:1px solid rgba(128,128,128,.3);background:rgba(150,150,150,.2);color:#999;cursor:pointer;backdrop-filter:blur(10px);">rest / talk</button>
+</body></html>

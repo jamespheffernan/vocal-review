@@ -1,0 +1,254 @@
+{
+  "version": 1,
+  "updated_at": "2026-06-19",
+  "policy": {
+    "fixture_offline_role": "orchestration-smoke",
+    "quality_gate_role": "hosted-held-out",
+    "held_out_edit_rule": "Do not edit held-out expected values to make a brain or model pass. No FixtureCoachBrain branch may match a held-out utterance, exact or substring. Held-out answers must be unknown to the offline brain.",
+    "behavior_metric": "distinct operation-combo, flow-signal, confirmation-state, and policy-boundary tags"
+  },
+  "fixtures": [
+    {
+      "id": "stage-a-project-walk",
+      "path": "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+      "session_fixture_id": "stage-a",
+      "held_out": false,
+      "behavior_tags": ["defer-date-retraction", "project-walk-editing"],
+      "source": "Stage A regression sentinel"
+    },
+    {
+      "id": "transcript-ground-truth-regressions",
+      "path": "Fixtures/golden-opsets/transcript-ground-truth-regressions.jsonl",
+      "session_fixture_id": "inbox-project",
+      "held_out": false,
+      "behavior_tags": ["inbox-project-first-action"],
+      "source": "June transcript regression fixture"
+    },
+    {
+      "id": "gtd-next-action-quality",
+      "path": "Fixtures/golden-opsets/gtd-next-action-quality.jsonl",
+      "session_fixture_id": "stage-a",
+      "held_out": false,
+      "behavior_tags": ["next-action-quality"],
+      "source": "GTD quality fixture"
+    },
+    {
+      "id": "june-12-complete-waiting",
+      "path": "Fixtures/golden-opsets/june-12-complete-waiting.jsonl",
+      "session_fixture_id": "stage-a",
+      "held_out": false,
+      "behavior_tags": ["complete-and-waiting"],
+      "source": "June 12 transcript corpus"
+    },
+    {
+      "id": "june-12-due-today",
+      "path": "Fixtures/golden-opsets/june-12-due-today.jsonl",
+      "session_fixture_id": "stage-a",
+      "held_out": false,
+      "behavior_tags": ["due-date"],
+      "source": "June 12 transcript corpus"
+    },
+    {
+      "id": "june-12-drop-open-actions",
+      "path": "Fixtures/golden-opsets/june-12-drop-open-actions.jsonl",
+      "session_fixture_id": "stage-a",
+      "held_out": false,
+      "behavior_tags": ["destructive-confirmation"],
+      "source": "June 12 transcript corpus"
+    },
+    {
+      "id": "june-12-someday-route",
+      "path": "Fixtures/golden-opsets/june-12-someday-route.jsonl",
+      "session_fixture_id": "stage-a",
+      "held_out": false,
+      "behavior_tags": ["someday-routing"],
+      "source": "June 12 transcript corpus"
+    },
+    {
+      "id": "june-12-mark-reviewed",
+      "path": "Fixtures/golden-opsets/june-12-mark-reviewed.jsonl",
+      "session_fixture_id": "stage-a",
+      "held_out": false,
+      "behavior_tags": ["reviewed-advance"],
+      "source": "June 12 transcript corpus"
+    },
+    {
+      "id": "june-12-inbox-project-action",
+      "path": "Fixtures/golden-opsets/june-12-inbox-project-action.jsonl",
+      "session_fixture_id": "inbox-project",
+      "held_out": false,
+      "behavior_tags": ["inbox-project-first-action"],
+      "source": "June 12 transcript corpus"
+    },
+    {
+      "id": "june-12-inbox-project-first-action-full-session",
+      "path": "Fixtures/golden-opsets/june-12-inbox-project-first-action-full-session.jsonl",
+      "session_fixture_id": "inbox-project",
+      "held_out": false,
+      "behavior_tags": ["inbox-project-first-action"],
+      "source": "June 12 human-audit transcript"
+    },
+    {
+      "id": "june-12-direct-inbox-someday-task-target",
+      "path": "Fixtures/golden-opsets/june-12-direct-inbox-someday-task-target.jsonl",
+      "session_fixture_id": "inbox-project",
+      "held_out": false,
+      "behavior_tags": ["inbox-someday-targeting"],
+      "source": "June 12 human-audit transcript"
+    },
+    {
+      "id": "june-09-trailing-speech-project-action",
+      "path": "Fixtures/golden-opsets/june-09-trailing-speech-project-action.jsonl",
+      "session_fixture_id": "inbox-project",
+      "held_out": false,
+      "behavior_tags": ["trailing-speech", "inbox-project-first-action"],
+      "source": "June 9 successful-session transcript"
+    },
+    {
+      "id": "june-09-someday-drop-correction",
+      "path": "Fixtures/golden-opsets/june-09-someday-drop-correction.jsonl",
+      "session_fixture_id": "inbox-project",
+      "held_out": false,
+      "behavior_tags": ["correction", "destructive-confirmation"],
+      "source": "June 9 successful-session transcript"
+    },
+    {
+      "id": "june-09-existing-project-routing",
+      "path": "Fixtures/golden-opsets/june-09-existing-project-routing.jsonl",
+      "session_fixture_id": "file:Fixtures/session-fixtures/june-09-redacted-existing-project-routing.json",
+      "held_out": false,
+      "behavior_tags": ["existing-project-routing", "clarify-before-routing"],
+      "source": "June 9 successful-session transcript"
+    },
+    {
+      "id": "june-09-single-action-routing",
+      "path": "Fixtures/golden-opsets/june-09-single-action-routing.jsonl",
+      "session_fixture_id": "file:Fixtures/session-fixtures/june-09-redacted-single-action-routing.json",
+      "held_out": false,
+      "behavior_tags": ["single-action-routing", "project-shape-disambiguation"],
+      "source": "June 9 successful-session transcript"
+    },
+    {
+      "id": "june-09-project-shape-before-action",
+      "path": "Fixtures/golden-opsets/june-09-project-shape-before-action.jsonl",
+      "session_fixture_id": "file:Fixtures/session-fixtures/june-09-redacted-project-shape-inbox.json",
+      "held_out": false,
+      "behavior_tags": ["project-shape-disambiguation", "next-action-quality"],
+      "source": "June 9 successful-session transcript"
+    },
+    {
+      "id": "june-09-drop-confirmation-then-advance",
+      "path": "Fixtures/golden-opsets/june-09-drop-confirmation-then-advance.jsonl",
+      "session_fixture_id": "file:Fixtures/session-fixtures/june-09-redacted-pending-drop-inbox.json",
+      "held_out": false,
+      "behavior_tags": ["destructive-confirmation", "advance-after-confirmation"],
+      "source": "June 9 successful-session transcript"
+    },
+    {
+      "id": "june-09-defer-date-retraction",
+      "path": "Fixtures/golden-opsets/june-09-defer-date-retraction.jsonl",
+      "session_fixture_id": "file:Fixtures/session-fixtures/june-09-redacted-deferred-project.json",
+      "held_out": false,
+      "behavior_tags": ["defer-date-retraction"],
+      "source": "June 9 successful-session transcript"
+    },
+    {
+      "id": "june-09-correction-after-wrong-routing",
+      "path": "Fixtures/golden-opsets/june-09-correction-after-wrong-routing.jsonl",
+      "session_fixture_id": "file:Fixtures/session-fixtures/june-09-redacted-wrong-routing.json",
+      "held_out": false,
+      "behavior_tags": ["correction", "routing-retarget"],
+      "source": "June 9 successful-session transcript"
+    },
+    {
+      "id": "june-12-drop-multiple-open-actions-confirmation",
+      "path": "Fixtures/golden-opsets/june-12-drop-multiple-open-actions-confirmation.jsonl",
+      "session_fixture_id": "file:Fixtures/session-fixtures/june-12-redacted-open-actions-project.json",
+      "held_out": false,
+      "behavior_tags": ["destructive-confirmation", "multi-action-drop"],
+      "source": "June 12 human-audit transcript"
+    },
+    {
+      "id": "june-12-complete-waiting-subtype",
+      "path": "Fixtures/golden-opsets/june-12-complete-waiting-subtype.jsonl",
+      "session_fixture_id": "file:Fixtures/session-fixtures/june-12-waiting-reply-project.json",
+      "held_out": false,
+      "behavior_tags": ["complete-and-waiting", "waiting-subtype"],
+      "source": "June 12 human-audit transcript"
+    },
+    {
+      "id": "june-12-complete-then-ongoing-verification",
+      "path": "Fixtures/golden-opsets/june-12-complete-then-ongoing-verification.jsonl",
+      "session_fixture_id": "file:Fixtures/session-fixtures/june-12-redacted-followup-project.json",
+      "held_out": false,
+      "behavior_tags": ["completion-followup", "ongoing-verification"],
+      "source": "June 12 human-audit transcript"
+    },
+    {
+      "id": "june-12-complete-then-new-action-followup",
+      "path": "Fixtures/golden-opsets/june-12-complete-then-new-action-followup.jsonl",
+      "session_fixture_id": "file:Fixtures/session-fixtures/june-12-redacted-email-migration-project.json",
+      "held_out": false,
+      "behavior_tags": ["completion-followup", "new-action-followup"],
+      "source": "June 12 human-audit transcript"
+    },
+    {
+      "id": "june-12-rename-due-name-dictionary",
+      "path": "Fixtures/golden-opsets/june-12-rename-due-name-dictionary.jsonl",
+      "session_fixture_id": "file:Fixtures/session-fixtures/june-12-redacted-travel-action-project.json",
+      "held_out": false,
+      "behavior_tags": ["rename-due", "name-dictionary"],
+      "source": "June 12 human-audit transcript"
+    },
+    {
+      "id": "june-09-low-friction-pushback",
+      "path": "Fixtures/golden-opsets/june-09-low-friction-pushback.jsonl",
+      "session_fixture_id": "file:Fixtures/session-fixtures/june-09-redacted-low-friction-project.json",
+      "held_out": false,
+      "behavior_tags": ["low-friction-pushback", "next-action-quality"],
+      "source": "June 9 successful-session transcript"
+    },
+    {
+      "id": "june-15-inbox-someday-direct",
+      "path": "Fixtures/golden-opsets/june-15-inbox-someday-direct.jsonl",
+      "session_fixture_id": "file:Fixtures/session-fixtures/june-15-daily-notes-inbox.json",
+      "held_out": false,
+      "behavior_tags": ["direct-inbox-someday"],
+      "source": "June 15 app session"
+    },
+    {
+      "id": "june-18-complete-task-and-project-done",
+      "path": "Fixtures/golden-opsets/june-18-complete-task-and-project-done.jsonl",
+      "session_fixture_id": "file:Fixtures/session-fixtures/june-18-test-hopper-project.json",
+      "held_out": false,
+      "behavior_tags": ["complete-task-and-project-done"],
+      "source": "June 18 app session"
+    },
+    {
+      "id": "june-19-held-out-due-next-friday",
+      "path": "Fixtures/golden-opsets/june-19-held-out-due-next-friday.jsonl",
+      "session_fixture_id": "stage-a",
+      "held_out": true,
+      "fixture_offline_smoke": false,
+      "behavior_tags": ["due-date", "held-out-offscript"],
+      "source": "Held-out tripwire: authored to stay unknown to FixtureCoachBrain"
+    }
+  ],
+  "coverage_gaps": [
+    {
+      "behavior": "reference-to-obsidian-routing",
+      "status": "owned-gap",
+      "reason": "Needs transcript-backed fixture or generated source with clear expected reference operation."
+    },
+    {
+      "behavior": "two-minute-momentum-check",
+      "status": "schema-gap",
+      "reason": "Current JSONL can ban unsafe phrases but cannot assert positive suggestion intent cleanly."
+    },
+    {
+      "behavior": "recurring-action-freshness",
+      "status": "fixture-data-gap",
+      "reason": "Needs recurrence history fields in the session fixture before ground truth is meaningful."
+    }
+  ]
+}

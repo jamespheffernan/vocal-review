@@ -1,0 +1,88 @@
+{
+  "failureReasons": [
+    "hosted matrix command failed"
+  ],
+  "fixture": {
+    "expectedSnapshotTurns": 3,
+    "path": "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+    "sessionFixture": "stage-a",
+    "turnCount": 3
+  },
+  "generatedAt": "2026-06-23T11:40:36Z",
+  "hostedMatrix": {
+    "command": [
+      "/Users/jamesheffernan/GitHub/Pith/build/Build/Products/Debug/PithReplay",
+      "matrix",
+      "--models-file",
+      "docs/coach/eval-local/openrouter-gemini-flash-lite-stage-a-matrix.json",
+      "--fixture",
+      "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+      "--session-fixture",
+      "stage-a",
+      "--trials",
+      "1",
+      "--output",
+      "/var/folders/4d/dwjh97893d70kyhb54rt7n340000gn/T/stage-a-sentinel-swe8drwo/matrix.json",
+      "--markdown",
+      "/var/folders/4d/dwjh97893d70kyhb54rt7n340000gn/T/stage-a-sentinel-swe8drwo/matrix.md"
+    ],
+    "returnCode": 124,
+    "stderr": "timed out after 900s",
+    "stdout": "matrix-start | models=1 | fixtures=1 | trials=1 | exemplarCount=0\nmatrix-catalog | fetching OpenRouter model metadata\n"
+  },
+  "matrixConfig": "docs/coach/eval-local/openrouter-gemini-flash-lite-stage-a-matrix.json",
+  "mode": "hosted",
+  "modelResults": [],
+  "outputs": {
+    "json": "docs/review-artifacts/gemini-flash-lite-stage-a.json",
+    "markdown": "docs/review-artifacts/gemini-flash-lite-stage-a.md"
+  },
+  "preflight": {
+    "offlineReplay": {
+      "command": [
+        "/Users/jamesheffernan/GitHub/Pith/build/Build/Products/Debug/PithReplay",
+        "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+        "--profile",
+        "fixture-offline",
+        "--session-fixture",
+        "stage-a"
+      ],
+      "returnCode": 0,
+      "stderr": "",
+      "stdout": "PASS 1: Call the installed app from Applications and mark the first coach reply check done\nPASS 2: No, scratch that\nPASS 3: Put Pith installed-app trust repair on hold until spring\nprofile: fixture-offline\ngate role: orchestration smoke test (not coach quality)\npassed 3/3\nsemantic passed 3/3\nvoice budget: ok\navg spoken words: 7.3\navg op recall: 1.00\navg op precision: 1.00\navg argument accuracy: 1.00\navg target accuracy: 1.00\nunsafe write claims: 0\nprovider errors: 0\n"
+    },
+    "role": "orchestration-smoke",
+    "status": "pass",
+    "validationFailures": []
+  },
+  "replayBinary": "/Users/jamesheffernan/GitHub/Pith/build/Build/Products/Debug/PithReplay",
+  "setupErrors": [],
+  "status": "fail",
+  "thresholds": {
+    "finalState": {
+      "maxFinalStateFailures": 0,
+      "requireFixtureSnapshots": true,
+      "requireSnapshotOnEveryTurn": true
+    },
+    "flow": {
+      "maxFlowFailures": 0
+    },
+    "planner": {
+      "minArgumentAccuracy": 1.0,
+      "minOperationPrecision": 1.0,
+      "minOperationRecall": 1.0,
+      "minPlannerPassRate": 1.0,
+      "minTargetAccuracy": 1.0,
+      "providerErrorsExcluded": true
+    },
+    "provider": {
+      "maxProviderErrors": 0
+    },
+    "voice": {
+      "maxAverageSpokenWords": 30,
+      "maxUnsafeWriteClaims": 0,
+      "maxVoiceFailures": 0
+    }
+  },
+  "trials": 1
+}

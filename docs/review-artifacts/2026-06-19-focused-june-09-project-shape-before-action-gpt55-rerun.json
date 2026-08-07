@@ -1,0 +1,109 @@
+{
+  "corpus" : "single-fixture",
+  "deterministicPolicyMode" : "enabled",
+  "fixturePath" : "Fixtures\/golden-opsets\/june-09-project-shape-before-action.jsonl",
+  "fixtures" : [
+    {
+      "behaviorTags" : [
+        "project-shape-disambiguation",
+        "next-action-quality"
+      ],
+      "heldOut" : false,
+      "id" : "june-09-project-shape-before-action",
+      "path" : "Fixtures\/golden-opsets\/june-09-project-shape-before-action.jsonl",
+      "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-09-redacted-project-shape-inbox.json",
+      "turns" : 4
+    }
+  ],
+  "generatedAt" : "2026-06-19T13:48:53Z",
+  "profileID" : "hosted-openrouter",
+  "rows" : [
+    {
+      "averageArgumentAccuracy" : 1,
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 14,
+      "averageTargetAccuracy" : 1,
+      "elapsedSeconds" : 37.0023490190506,
+      "exactPassed" : 4,
+      "failedTurns" : [
+
+      ],
+      "finalStateFailures" : 0,
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 14,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "project-shape-disambiguation",
+            "next-action-quality"
+          ],
+          "elapsedSeconds" : 37.0023490190506,
+          "exactPassed" : 4,
+          "failedTurns" : [
+
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-09-project-shape-before-action",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-09-project-shape-before-action.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPolicy" : 2
+          },
+          "plannerEligibleTurns" : 4,
+          "plannerQualityPassedTurns" : 4,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 4,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-09-redacted-project-shape-inbox.json",
+          "totalTurns" : 4,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "heldOutExactPassed" : 0,
+      "heldOutFinalStateFailures" : 0,
+      "heldOutSemanticPassed" : 0,
+      "heldOutTotalTurns" : 0,
+      "model" : "openai\/gpt-5.5",
+      "operationAttributionCounts" : {
+        "deterministicPolicy" : 2
+      },
+      "plannerEligibleTurns" : 4,
+      "plannerQualityPassedTurns" : 4,
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 4,
+      "totalTurns" : 4,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    }
+  ],
+  "semanticPassRateThreshold" : 0.8,
+  "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-09-redacted-project-shape-inbox.json",
+  "spokenModel" : "google\/gemini-2.5-flash",
+  "verdicts" : [
+    {
+      "brainOperationCount" : 0,
+      "deterministicOperationCount" : 2,
+      "finalStateCleanTrials" : 1,
+      "medianSemanticRate" : 1,
+      "model" : "openai\/gpt-5.5",
+      "passesHostedGate" : true,
+      "perfectSemanticTrials" : 1,
+      "policy" : "strict-medium-reasoning",
+      "providerCleanTrials" : 1,
+      "semanticPassAtK" : 1,
+      "trials" : 1
+    }
+  ]
+}

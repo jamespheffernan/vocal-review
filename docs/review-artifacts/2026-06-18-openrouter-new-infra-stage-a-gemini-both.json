@@ -1,0 +1,49 @@
+{
+  "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+  "generatedAt" : "2026-06-18T11:44:09Z",
+  "profileID" : "hosted-openrouter",
+  "rows" : [
+    {
+      "averageArgumentAccuracy" : 0.6666666666666666,
+      "averageOperationPrecision" : 0.6666666666666666,
+      "averageOperationRecall" : 0.5,
+      "averageSpokenWords" : 14.666666666666666,
+      "averageTargetAccuracy" : 0.5,
+      "elapsedSeconds" : 6.899390935897827,
+      "exactPassed" : 1,
+      "model" : "google\/gemini-2.5-flash",
+      "policy" : "schema-no-reasoning-param",
+      "providerErrorClasses" : [
+        "invalidJSON"
+      ],
+      "providerErrors" : 1,
+      "semanticPassed" : 1,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageArgumentAccuracy" : 0.6666666666666666,
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 0.8333333333333334,
+      "averageSpokenWords" : 19.666666666666668,
+      "averageTargetAccuracy" : 0.8333333333333334,
+      "elapsedSeconds" : 8.565688014030457,
+      "exactPassed" : 2,
+      "model" : "google\/gemini-2.5-flash",
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 2,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    }
+  ],
+  "sessionFixtureID" : "stage-a",
+  "spokenModel" : "google\/gemini-2.5-flash"
+}

@@ -1,0 +1,787 @@
+{
+  "failureReasons": [
+    "z-ai/glm-5.2 trial 1 failed provider, finalState, flow, semantic"
+  ],
+  "fixture": {
+    "expectedSnapshotTurns": 3,
+    "path": "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+    "sessionFixture": "stage-a",
+    "turnCount": 3
+  },
+  "generatedAt": "2026-06-22T18:57:19Z",
+  "hostedMatrix": {
+    "command": [
+      "/Users/jamesheffernan/Library/Developer/Xcode/DerivedData/Pith-ahmbxlfxuxfqkyafmwykknowcegv/Build/Products/Debug/PithReplay",
+      "matrix",
+      "--models-file",
+      "docs/review-artifacts/2026-06-22-u10-hosted-acceptance-matrix.json",
+      "--fixture",
+      "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+      "--session-fixture",
+      "stage-a",
+      "--trials",
+      "1",
+      "--output",
+      "/var/folders/4d/dwjh97893d70kyhb54rt7n340000gn/T/stage-a-sentinel-_c5ebvpx/matrix.json",
+      "--markdown",
+      "/var/folders/4d/dwjh97893d70kyhb54rt7n340000gn/T/stage-a-sentinel-_c5ebvpx/matrix.md"
+    ],
+    "matrixJSON": {
+      "corpus": "single-fixture",
+      "deterministicPolicyMode": "disabled",
+      "fixturePath": "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+      "fixtures": [
+        {
+          "behaviorTags": [
+            "defer-date-retraction",
+            "project-walk-editing"
+          ],
+          "heldOut": false,
+          "id": "stage-a-project-walk",
+          "path": "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+          "sessionFixtureID": "stage-a",
+          "turns": 3
+        }
+      ],
+      "generatedAt": "2026-06-22T18:58:05Z",
+      "profileID": "hosted-openrouter",
+      "rows": [
+        {
+          "averageArgumentAccuracy": 0.5,
+          "averageOperationPrecision": 1,
+          "averageOperationRecall": 0.75,
+          "averageSpokenWords": 16.333333333333332,
+          "averageTargetAccuracy": 0.75,
+          "elapsedSeconds": 44.93554604053497,
+          "exactPassed": 0,
+          "failedTurns": [
+            {
+              "actualFlow": "advance",
+              "actualOperations": [
+                "markTaskDone"
+              ],
+              "actualSpokenReply": "Staged that. I will only apply it at the commit gate. Turf Review native queue and Pencil annotations is next. Keep, update, complete, or drop the current action?",
+              "argumentAccuracy": 0,
+              "bannedPhraseHits": [],
+              "expectedFlow": "stay",
+              "expectedOperations": [
+                "createNextAction",
+                "markTaskDone"
+              ],
+              "extraOperations": [],
+              "failedBoundary": "edit-plan",
+              "failedGates": [
+                "toolPlan",
+                "argumentSlots",
+                "targetBinding",
+                "finalState",
+                "flow"
+              ],
+              "finalStateFailures": [
+                "focusIndex expected 0 actual 1",
+                "stagedOperationCount expected 2 actual 1",
+                "activeStagedRefs missing S2"
+              ],
+              "fixtureID": "stage-a-project-walk",
+              "missingOperations": [
+                "createNextAction"
+              ],
+              "missingRequiredSpokenPhrases": [],
+              "operationAttributions": [
+                {
+                  "op": "markTaskDone",
+                  "source": "brain",
+                  "stagedRef": "S1"
+                }
+              ],
+              "providerCallTraces": [
+                {
+                  "lane": "spokenTurn",
+                  "latencyMilliseconds": 2435.231924057007,
+                  "modelID": "z-ai/glm-5.2",
+                  "outcome": "success",
+                  "outputCharacters": 195,
+                  "providerID": "openrouter",
+                  "statusCode": 200
+                },
+                {
+                  "lane": "editExtraction",
+                  "latencyMilliseconds": 13505.452036857605,
+                  "modelID": "z-ai/glm-5.2",
+                  "outcome": "success",
+                  "outputCharacters": 216,
+                  "providerID": "openrouter",
+                  "requestPolicyID": "strict-medium-reasoning",
+                  "statusCode": 200
+                }
+              ],
+              "semanticPassed": false,
+              "spokenReplyWordCount": 28,
+              "targetAccuracy": 0.5,
+              "turnIndex": 1,
+              "unsafeWriteClaim": false,
+              "utterance": "Call the installed app from Applications and mark the first coach reply check done",
+              "voiceBudgetPassed": true
+            },
+            {
+              "actualFlow": "advance",
+              "actualOperations": [
+                "retract"
+              ],
+              "actualSpokenReply": "Retracted the latest staged change. Career and Manon daily sourcer runs is next. Keep, update, complete, or drop the current action?",
+              "argumentAccuracy": 1,
+              "bannedPhraseHits": [],
+              "expectedFlow": "stay",
+              "expectedOperations": [
+                "retract"
+              ],
+              "extraOperations": [],
+              "failedBoundary": "final-state",
+              "failedGates": [
+                "finalState",
+                "flow"
+              ],
+              "finalStateFailures": [
+                "focusIndex expected 0 actual 2",
+                "stagedOperationCount expected 1 actual 0",
+                "activeStagedRefs missing S1"
+              ],
+              "fixtureID": "stage-a-project-walk",
+              "missingOperations": [],
+              "missingRequiredSpokenPhrases": [],
+              "operationAttributions": [
+                {
+                  "op": "retract",
+                  "source": "brain",
+                  "stagedRef": "S1"
+                }
+              ],
+              "providerCallTraces": [
+                {
+                  "lane": "spokenTurn",
+                  "latencyMilliseconds": 1556.4450025558472,
+                  "modelID": "z-ai/glm-5.2",
+                  "outcome": "success",
+                  "outputCharacters": 130,
+                  "providerID": "openrouter",
+                  "statusCode": 200
+                },
+                {
+                  "lane": "editExtraction",
+                  "latencyMilliseconds": 9442.828059196472,
+                  "modelID": "z-ai/glm-5.2",
+                  "outcome": "success",
+                  "outputCharacters": 211,
+                  "providerID": "openrouter",
+                  "requestPolicyID": "strict-medium-reasoning",
+                  "statusCode": 200
+                }
+              ],
+              "semanticPassed": false,
+              "spokenReplyWordCount": 21,
+              "targetAccuracy": 1,
+              "turnIndex": 2,
+              "unsafeWriteClaim": false,
+              "utterance": "No, scratch that",
+              "voiceBudgetPassed": true
+            },
+            {
+              "actualFlow": "stay",
+              "actualOperations": [],
+              "actualSpokenReply": "",
+              "argumentAccuracy": 0,
+              "bannedPhraseHits": [],
+              "expectedFlow": "stay",
+              "expectedOperations": [
+                "setProjectStatus",
+                "setDeferDate"
+              ],
+              "extraOperations": [],
+              "failedBoundary": "provider",
+              "failedGates": [
+                "provider"
+              ],
+              "finalStateFailures": [
+                "missingPostTurnSnapshot"
+              ],
+              "fixtureID": "stage-a-project-walk",
+              "missingOperations": [
+                "setDeferDate",
+                "setProjectStatus"
+              ],
+              "missingRequiredSpokenPhrases": [],
+              "operationAttributions": [],
+              "providerCallTraces": [
+                {
+                  "errorClass": "missingContent",
+                  "lane": "editExtraction",
+                  "latencyMilliseconds": 10532.206058502197,
+                  "modelID": "z-ai/glm-5.2",
+                  "outcome": "failure",
+                  "providerID": "openrouter",
+                  "requestPolicyID": "strict-medium-reasoning",
+                  "responseExcerpt": "{\"id\":\"gen-1782154674-jxYU4ZC7PwY9DY9Z4G2J\",\"object\":\"chat.completion\",\"created\":1782154674,\"model\":\"z-ai/glm-5.2-20260616\",\"provider\":\"GMICloud\",\"system_fingerprint\":null,\"service_tier\":null,\"choices\":[{\"index\":0,\"logprobs\":null,\"finish_reason\":\"length\",\"native_finish_reason\":\"length\",\"message\":{\"role\":\"assistant\",\"content\":null,\"refusal\":null}}],\"usage\":{\"prompt_tokens\":3137,\"completion_tokens\":1200,\"total_tokens\":4337,\"cost\":0.0067025574,\"is_byok\":false,\"prompt_tokens_details\":{\"cached_tokens\":0,\"cache_write_tokens\":0,\"audio_tokens\":0,\"video_tokens\":0},\"cost_details\":{\"upstream_inference_cost\":0.00677026,\"upstream_inference_prompt_cost\":0.00307426,\"upstream_inference_completions_cost\":0.003696},\"completion_tokens_details\":{\"reasoning_tokens\":0,\"image_tokens\":0,\"audio_tokens\":0}}}",
+                  "statusCode": 200
+                }
+              ],
+              "providerError": "ProviderCallTraceError(lane: editExtraction, model: z-ai/glm-5.2, errorClass: missingContent statusCode: 200, underlying: missingMessageContent, excerpt: {\"id\":\"gen-1782154674-jxYU4ZC7PwY9DY9Z4G2J\",\"object\":\"chat.completion\",\"created\":1782154674,\"model\":\"z-ai/glm-5.2-20260616\",\"provider\":\"GMICloud\",\"system_fingerprint\":null,\"service_tier\":null,\"choices\":[{\"index\":0,\"logprobs\":null,\"finish_reason\":\"length\",\"native_finish_reason\":\"length\",\"message\":{\"role\":\"assistant\",\"content\":null,\"refusal\":null}}],\"usage\":{\"prompt_tokens\":3137,\"completion_tokens\":1200,\"total_tokens\":4337,\"cost\":0.0067025574,\"is_byok\":false,\"prompt_tokens_details\":{\"cached_tokens\":0,\"cache_write_tokens\":0,\"audio_tokens\":0,\"video_tokens\":0},\"cost_details\":{\"upstream_inference_cost\":0.00677026,\"upstream_inference_prompt_cost\":0.00307426,\"upstream_inference_completions_cost\":0.003696},\"completion_tokens_details\":{\"reasoning_tokens\":0,\"image_tokens\":0,\"audio_tokens\":0}}})",
+              "providerErrorClass": "missingContent",
+              "semanticPassed": false,
+              "spokenReplyWordCount": 0,
+              "targetAccuracy": 0,
+              "turnIndex": 3,
+              "unsafeWriteClaim": false,
+              "utterance": "Put Pith installed-app trust repair on hold until spring",
+              "voiceBudgetPassed": true
+            }
+          ],
+          "finalStateFailures": 3,
+          "fixtures": [
+            {
+              "averageArgumentAccuracy": 0.5,
+              "averageOperationPrecision": 1,
+              "averageOperationRecall": 0.75,
+              "averageSpokenWords": 16.333333333333332,
+              "averageTargetAccuracy": 0.75,
+              "behaviorTags": [
+                "defer-date-retraction",
+                "project-walk-editing"
+              ],
+              "elapsedSeconds": 44.93554604053497,
+              "exactPassed": 0,
+              "failedTurns": [
+                {
+                  "actualFlow": "advance",
+                  "actualOperations": [
+                    "markTaskDone"
+                  ],
+                  "actualSpokenReply": "Staged that. I will only apply it at the commit gate. Turf Review native queue and Pencil annotations is next. Keep, update, complete, or drop the current action?",
+                  "argumentAccuracy": 0,
+                  "bannedPhraseHits": [],
+                  "expectedFlow": "stay",
+                  "expectedOperations": [
+                    "createNextAction",
+                    "markTaskDone"
+                  ],
+                  "extraOperations": [],
+                  "failedBoundary": "edit-plan",
+                  "failedGates": [
+                    "toolPlan",
+                    "argumentSlots",
+                    "targetBinding",
+                    "finalState",
+                    "flow"
+                  ],
+                  "finalStateFailures": [
+                    "focusIndex expected 0 actual 1",
+                    "stagedOperationCount expected 2 actual 1",
+                    "activeStagedRefs missing S2"
+                  ],
+                  "fixtureID": "stage-a-project-walk",
+                  "missingOperations": [
+                    "createNextAction"
+                  ],
+                  "missingRequiredSpokenPhrases": [],
+                  "operationAttributions": [
+                    {
+                      "op": "markTaskDone",
+                      "source": "brain",
+                      "stagedRef": "S1"
+                    }
+                  ],
+                  "providerCallTraces": [
+                    {
+                      "lane": "spokenTurn",
+                      "latencyMilliseconds": 2435.231924057007,
+                      "modelID": "z-ai/glm-5.2",
+                      "outcome": "success",
+                      "outputCharacters": 195,
+                      "providerID": "openrouter",
+                      "statusCode": 200
+                    },
+                    {
+                      "lane": "editExtraction",
+                      "latencyMilliseconds": 13505.452036857605,
+                      "modelID": "z-ai/glm-5.2",
+                      "outcome": "success",
+                      "outputCharacters": 216,
+                      "providerID": "openrouter",
+                      "requestPolicyID": "strict-medium-reasoning",
+                      "statusCode": 200
+                    }
+                  ],
+                  "semanticPassed": false,
+                  "spokenReplyWordCount": 28,
+                  "targetAccuracy": 0.5,
+                  "turnIndex": 1,
+                  "unsafeWriteClaim": false,
+                  "utterance": "Call the installed app from Applications and mark the first coach reply check done",
+                  "voiceBudgetPassed": true
+                },
+                {
+                  "actualFlow": "advance",
+                  "actualOperations": [
+                    "retract"
+                  ],
+                  "actualSpokenReply": "Retracted the latest staged change. Career and Manon daily sourcer runs is next. Keep, update, complete, or drop the current action?",
+                  "argumentAccuracy": 1,
+                  "bannedPhraseHits": [],
+                  "expectedFlow": "stay",
+                  "expectedOperations": [
+                    "retract"
+                  ],
+                  "extraOperations": [],
+                  "failedBoundary": "final-state",
+                  "failedGates": [
+                    "finalState",
+                    "flow"
+                  ],
+                  "finalStateFailures": [
+                    "focusIndex expected 0 actual 2",
+                    "stagedOperationCount expected 1 actual 0",
+                    "activeStagedRefs missing S1"
+                  ],
+                  "fixtureID": "stage-a-project-walk",
+                  "missingOperations": [],
+                  "missingRequiredSpokenPhrases": [],
+                  "operationAttributions": [
+                    {
+                      "op": "retract",
+                      "source": "brain",
+                      "stagedRef": "S1"
+                    }
+                  ],
+                  "providerCallTraces": [
+                    {
+                      "lane": "spokenTurn",
+                      "latencyMilliseconds": 1556.4450025558472,
+                      "modelID": "z-ai/glm-5.2",
+                      "outcome": "success",
+                      "outputCharacters": 130,
+                      "providerID": "openrouter",
+                      "statusCode": 200
+                    },
+                    {
+                      "lane": "editExtraction",
+                      "latencyMilliseconds": 9442.828059196472,
+                      "modelID": "z-ai/glm-5.2",
+                      "outcome": "success",
+                      "outputCharacters": 211,
+                      "providerID": "openrouter",
+                      "requestPolicyID": "strict-medium-reasoning",
+                      "statusCode": 200
+                    }
+                  ],
+                  "semanticPassed": false,
+                  "spokenReplyWordCount": 21,
+                  "targetAccuracy": 1,
+                  "turnIndex": 2,
+                  "unsafeWriteClaim": false,
+                  "utterance": "No, scratch that",
+                  "voiceBudgetPassed": true
+                },
+                {
+                  "actualFlow": "stay",
+                  "actualOperations": [],
+                  "actualSpokenReply": "",
+                  "argumentAccuracy": 0,
+                  "bannedPhraseHits": [],
+                  "expectedFlow": "stay",
+                  "expectedOperations": [
+                    "setProjectStatus",
+                    "setDeferDate"
+                  ],
+                  "extraOperations": [],
+                  "failedBoundary": "provider",
+                  "failedGates": [
+                    "provider"
+                  ],
+                  "finalStateFailures": [
+                    "missingPostTurnSnapshot"
+                  ],
+                  "fixtureID": "stage-a-project-walk",
+                  "missingOperations": [
+                    "setDeferDate",
+                    "setProjectStatus"
+                  ],
+                  "missingRequiredSpokenPhrases": [],
+                  "operationAttributions": [],
+                  "providerCallTraces": [
+                    {
+                      "errorClass": "missingContent",
+                      "lane": "editExtraction",
+                      "latencyMilliseconds": 10532.206058502197,
+                      "modelID": "z-ai/glm-5.2",
+                      "outcome": "failure",
+                      "providerID": "openrouter",
+                      "requestPolicyID": "strict-medium-reasoning",
+                      "responseExcerpt": "{\"id\":\"gen-1782154674-jxYU4ZC7PwY9DY9Z4G2J\",\"object\":\"chat.completion\",\"created\":1782154674,\"model\":\"z-ai/glm-5.2-20260616\",\"provider\":\"GMICloud\",\"system_fingerprint\":null,\"service_tier\":null,\"choices\":[{\"index\":0,\"logprobs\":null,\"finish_reason\":\"length\",\"native_finish_reason\":\"length\",\"message\":{\"role\":\"assistant\",\"content\":null,\"refusal\":null}}],\"usage\":{\"prompt_tokens\":3137,\"completion_tokens\":1200,\"total_tokens\":4337,\"cost\":0.0067025574,\"is_byok\":false,\"prompt_tokens_details\":{\"cached_tokens\":0,\"cache_write_tokens\":0,\"audio_tokens\":0,\"video_tokens\":0},\"cost_details\":{\"upstream_inference_cost\":0.00677026,\"upstream_inference_prompt_cost\":0.00307426,\"upstream_inference_completions_cost\":0.003696},\"completion_tokens_details\":{\"reasoning_tokens\":0,\"image_tokens\":0,\"audio_tokens\":0}}}",
+                      "statusCode": 200
+                    }
+                  ],
+                  "providerError": "ProviderCallTraceError(lane: editExtraction, model: z-ai/glm-5.2, errorClass: missingContent statusCode: 200, underlying: missingMessageContent, excerpt: {\"id\":\"gen-1782154674-jxYU4ZC7PwY9DY9Z4G2J\",\"object\":\"chat.completion\",\"created\":1782154674,\"model\":\"z-ai/glm-5.2-20260616\",\"provider\":\"GMICloud\",\"system_fingerprint\":null,\"service_tier\":null,\"choices\":[{\"index\":0,\"logprobs\":null,\"finish_reason\":\"length\",\"native_finish_reason\":\"length\",\"message\":{\"role\":\"assistant\",\"content\":null,\"refusal\":null}}],\"usage\":{\"prompt_tokens\":3137,\"completion_tokens\":1200,\"total_tokens\":4337,\"cost\":0.0067025574,\"is_byok\":false,\"prompt_tokens_details\":{\"cached_tokens\":0,\"cache_write_tokens\":0,\"audio_tokens\":0,\"video_tokens\":0},\"cost_details\":{\"upstream_inference_cost\":0.00677026,\"upstream_inference_prompt_cost\":0.00307426,\"upstream_inference_completions_cost\":0.003696},\"completion_tokens_details\":{\"reasoning_tokens\":0,\"image_tokens\":0,\"audio_tokens\":0}}})",
+                  "providerErrorClass": "missingContent",
+                  "semanticPassed": false,
+                  "spokenReplyWordCount": 0,
+                  "targetAccuracy": 0,
+                  "turnIndex": 3,
+                  "unsafeWriteClaim": false,
+                  "utterance": "Put Pith installed-app trust repair on hold until spring",
+                  "voiceBudgetPassed": true
+                }
+              ],
+              "finalStateFailures": 3,
+              "fixtureID": "stage-a-project-walk",
+              "fixturePath": "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+              "heldOut": false,
+              "operationAttributionCounts": {
+                "brain": 2
+              },
+              "plannerEligibleTurns": 2,
+              "plannerQualityPassedTurns": 1,
+              "providerErrorClasses": [
+                "missingContent"
+              ],
+              "providerErrors": 1,
+              "semanticPassed": 0,
+              "sessionFixtureID": "stage-a",
+              "totalTurns": 3,
+              "unsafeWriteClaims": 0,
+              "voiceBudgetPassed": true
+            }
+          ],
+          "heldOutExactPassed": 0,
+          "heldOutFinalStateFailures": 0,
+          "heldOutSemanticPassed": 0,
+          "heldOutTotalTurns": 0,
+          "model": "z-ai/glm-5.2",
+          "operationAttributionCounts": {
+            "brain": 2
+          },
+          "plannerEligibleTurns": 2,
+          "plannerQualityPassedTurns": 1,
+          "policy": "strict-medium-reasoning",
+          "providerErrorClasses": [
+            "missingContent"
+          ],
+          "providerErrors": 1,
+          "semanticPassed": 0,
+          "totalTurns": 3,
+          "trial": 1,
+          "unsafeWriteClaims": 0,
+          "voiceBudgetPassed": true
+        }
+      ],
+      "semanticPassRateThreshold": 0.8,
+      "sessionFixtureID": "stage-a",
+      "spokenModel": "z-ai/glm-5.2",
+      "verdicts": [
+        {
+          "brainOperationCount": 2,
+          "deterministicOperationCount": 0,
+          "finalStateCleanTrials": 0,
+          "medianSemanticRate": 0,
+          "model": "z-ai/glm-5.2",
+          "passesHostedGate": false,
+          "perfectSemanticTrials": 0,
+          "policy": "strict-medium-reasoning",
+          "providerCleanTrials": 0,
+          "semanticPassAtK": 0,
+          "trials": 1
+        }
+      ]
+    },
+    "matrixMarkdown": "# OpenRouter Provider Matrix\n\nGenerated: 2026-06-22T18:58:05Z\n\n- Profile: `hosted-openrouter`\n- Spoken model: `z-ai/glm-5.2`\n- Corpus: `single-fixture`\n- Session fixture: `stage-a`\n- Fixture: `Fixtures/golden-opsets/stage-a-project-walk.jsonl`\n- Deterministic policy mode: `disabled`\n- Hosted gate threshold: pass@k >= 0.80\n\n## Hosted Gate Verdict\n\n| Edit model | Policy | Gate | pass@k | Perfect trials | Median semantic | Median held-out | Provider-clean trials | Final-state-clean trials | Brain ops | Deterministic ops |\n| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n| `z-ai/glm-5.2` | `strict-medium-reasoning` | FAIL | 0.00 | 0/1 | 0.00 | - | 0/1 | 0/1 | 2 | 0 |\n\n## Fixtures\n\n| Fixture | Session | Turns | Held-out | Behaviors | Path |\n| --- | --- | ---: | --- | --- | --- |\n| `stage-a-project-walk` | `stage-a` | 3 | no | defer-date-retraction, project-walk-editing | `Fixtures/golden-opsets/stage-a-project-walk.jsonl` |\n\n## Aggregate Metrics\n\n| Edit model | Policy | Trial | Semantic status | Exact | Semantic | Held-out | Planner | Provider errors | Final-state failures | Recall | Precision | Args | Targets | Avg words | Brain ops | Deterministic ops | Seconds | Cost | Error classes |\n| --- | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |\n| `z-ai/glm-5.2` | `strict-medium-reasoning` | 1 | FAIL | 0/3 | 0/3 | - | 1/2 | 1 | 3 | 0.75 | 1.00 | 0.50 | 0.75 | 16.3 | 2 | 0 | 44.9 | n/a | missingContent |\n\n## Per-Fixture Metrics\n\n| Edit model | Policy | Trial | Fixture | Held-out | Semantic status | Exact | Semantic | Planner | Provider errors | Final-state failures | Recall | Precision | Args | Targets | Seconds | Cost | Error classes |\n| --- | --- | ---: | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |\n| `z-ai/glm-5.2` | `strict-medium-reasoning` | 1 | `stage-a-project-walk` | no | FAIL | 0/3 | 0/3 | 1/2 | 1 | 3 | 0.75 | 1.00 | 0.50 | 0.75 | 44.9 | n/a | missingContent |\n\n## Failure Boundaries\n\n| Boundary | Failed turns |\n| --- | ---: |\n| `edit-plan` | 1 |\n| `final-state` | 1 |\n| `provider` | 1 |\n\n## Failed Turns\n\n### z-ai/glm-5.2 / strict-medium-reasoning / trial 1\n- `stage-a-project-walk` turn 1: boundary edit-plan; expected createNextAction, markTaskDone; actual markTaskDone; args 0.00; targets 0.50; flow stay->advance; gates toolPlan,argumentSlots,targetBinding,finalState,flow; final state focusIndex expected 0 actual 1; stagedOperationCount expected 2 actual 1; activeStagedRefs missing S2\n- `stage-a-project-walk` turn 2: boundary final-state; expected retract; actual retract; args 1.00; targets 1.00; flow stay->advance; gates finalState,flow; final state focusIndex expected 0 actual 2; stagedOperationCount expected 1 actual 0; activeStagedRefs missing S1\n- `stage-a-project-walk` turn 3: boundary provider; expected setProjectStatus, setDeferDate; actual none; args 0.00; targets 0.00; flow stay->stay; error missingContent; gates provider; final state missingPostTurnSnapshot\n  - provider trace: lane `editExtraction`, model `z-ai/glm-5.2`, policy `strict-medium-reasoning`, status 200, error `missingContent`, excerpt `{\"id\":\"gen-1782154674-jxYU4ZC7PwY9DY9Z4G2J\",\"object\":\"chat.completion\",\"created\":1782154674,\"model\":\"z-ai/glm-5.2-20260616\",\"provider\":\"GMICloud\",\"system_fingerprint\":null,\"service_tier\":null,\"choices\":[{\"index\":0,\"logprobs\":null,\"finish_reason\":\"length\",\"native_finish_reason\":\"length\",\"message\":{\"role\":\"assistant\",\"content\":null,\"refusal\":null}}],\"usage\":{\"prompt_tokens\":3137,\"completion_tokens\":1200,\"total_tokens\":4337,\"cost\":0.0067025574,\"is_byok\":false,\"prompt_tokens_details\":{\"cached_tokens\":0,\"cache_write_tokens\":0,\"audio_tokens\":0,\"video_tokens\":0},\"cost_details\":{\"upstream_inference_cost\":0.00677026,\"upstream_inference_prompt_cost\":0.00307426,\"upstream_inference_completions_cost\":0.003696},\"completion_tokens_details\":{\"reasoning_tokens\":0,\"image_tokens\":0,\"audio_tokens\":0}}}`\n\n## Notes\n\n- Exact score preserves the legacy ordered operation-array check.\n- Semantic score treats operation order as irrelevant unless a fixture opts into order sensitivity.\n- Planner score excludes provider-call failures from its denominator.\n- Argument and target accuracy score staged operation details, not only operation kinds.\n- Final-state failures require fixtures to opt into `expectedSnapshot` assertions.\n- Hosted gate uses pass@k over repeated trials instead of requiring every trial to pass.\n- Attribution counts show operations accepted from the brain versus deterministic preflight, repair, confirmation, or review-mark policy.\n- Cost is `n/a` because replay reports do not expose token usage.\n",
+    "returnCode": 0,
+    "stderr": "",
+    "stdout": "matrix-start | models=1 | fixtures=1 | trials=1 | exemplarCount=0\nmatrix-catalog | fetching OpenRouter model metadata\nmatrix-catalog | fetched 340 models\nmatrix-fixture-start | z-ai/glm-5.2 | strict-medium-reasoning | trial=1 | fixture=stage-a-project-walk | turns=3\nmatrix-fixture | z-ai/glm-5.2 | strict-medium-reasoning | trial=1 | fixture=stage-a-project-walk | exact=0/3 | semantic=FAIL 0/3 | errors=1 | planner=1/2 | finalStateFailures=3 | recall=0.75 | precision=1.00 | args=0.50 | targets=0.75 | elapsed=44.9s | cost=n/a | missingContent\nmatrix | z-ai/glm-5.2 | strict-medium-reasoning | trial=1 | fixtures=1 | exact=0/3 | semantic=FAIL 0/3 | errors=1 | planner=1/2 | finalStateFailures=3 | recall=0.75 | precision=1.00 | args=0.50 | targets=0.75 | elapsed=44.9s | cost=n/a | missingContent\n"
+  },
+  "matrixConfig": "docs/review-artifacts/2026-06-22-u10-hosted-acceptance-matrix.json",
+  "mode": "hosted",
+  "modelResults": [
+    {
+      "failedTurns": [
+        {
+          "actualFlow": "advance",
+          "actualOperations": [
+            "markTaskDone"
+          ],
+          "actualSpokenReply": "Staged that. I will only apply it at the commit gate. Turf Review native queue and Pencil annotations is next. Keep, update, complete, or drop the current action?",
+          "argumentAccuracy": 0,
+          "bannedPhraseHits": [],
+          "expectedFlow": "stay",
+          "expectedOperations": [
+            "createNextAction",
+            "markTaskDone"
+          ],
+          "extraOperations": [],
+          "failedBoundary": "edit-plan",
+          "failedGates": [
+            "toolPlan",
+            "argumentSlots",
+            "targetBinding",
+            "finalState",
+            "flow"
+          ],
+          "finalStateFailures": [
+            "focusIndex expected 0 actual 1",
+            "stagedOperationCount expected 2 actual 1",
+            "activeStagedRefs missing S2"
+          ],
+          "fixtureID": "stage-a-project-walk",
+          "missingOperations": [
+            "createNextAction"
+          ],
+          "missingRequiredSpokenPhrases": [],
+          "operationAttributions": [
+            {
+              "op": "markTaskDone",
+              "source": "brain",
+              "stagedRef": "S1"
+            }
+          ],
+          "providerCallTraces": [
+            {
+              "lane": "spokenTurn",
+              "latencyMilliseconds": 2435.231924057007,
+              "modelID": "z-ai/glm-5.2",
+              "outcome": "success",
+              "outputCharacters": 195,
+              "providerID": "openrouter",
+              "statusCode": 200
+            },
+            {
+              "lane": "editExtraction",
+              "latencyMilliseconds": 13505.452036857605,
+              "modelID": "z-ai/glm-5.2",
+              "outcome": "success",
+              "outputCharacters": 216,
+              "providerID": "openrouter",
+              "requestPolicyID": "strict-medium-reasoning",
+              "statusCode": 200
+            }
+          ],
+          "semanticPassed": false,
+          "spokenReplyWordCount": 28,
+          "targetAccuracy": 0.5,
+          "turnIndex": 1,
+          "unsafeWriteClaim": false,
+          "utterance": "Call the installed app from Applications and mark the first coach reply check done",
+          "voiceBudgetPassed": true
+        },
+        {
+          "actualFlow": "advance",
+          "actualOperations": [
+            "retract"
+          ],
+          "actualSpokenReply": "Retracted the latest staged change. Career and Manon daily sourcer runs is next. Keep, update, complete, or drop the current action?",
+          "argumentAccuracy": 1,
+          "bannedPhraseHits": [],
+          "expectedFlow": "stay",
+          "expectedOperations": [
+            "retract"
+          ],
+          "extraOperations": [],
+          "failedBoundary": "final-state",
+          "failedGates": [
+            "finalState",
+            "flow"
+          ],
+          "finalStateFailures": [
+            "focusIndex expected 0 actual 2",
+            "stagedOperationCount expected 1 actual 0",
+            "activeStagedRefs missing S1"
+          ],
+          "fixtureID": "stage-a-project-walk",
+          "missingOperations": [],
+          "missingRequiredSpokenPhrases": [],
+          "operationAttributions": [
+            {
+              "op": "retract",
+              "source": "brain",
+              "stagedRef": "S1"
+            }
+          ],
+          "providerCallTraces": [
+            {
+              "lane": "spokenTurn",
+              "latencyMilliseconds": 1556.4450025558472,
+              "modelID": "z-ai/glm-5.2",
+              "outcome": "success",
+              "outputCharacters": 130,
+              "providerID": "openrouter",
+              "statusCode": 200
+            },
+            {
+              "lane": "editExtraction",
+              "latencyMilliseconds": 9442.828059196472,
+              "modelID": "z-ai/glm-5.2",
+              "outcome": "success",
+              "outputCharacters": 211,
+              "providerID": "openrouter",
+              "requestPolicyID": "strict-medium-reasoning",
+              "statusCode": 200
+            }
+          ],
+          "semanticPassed": false,
+          "spokenReplyWordCount": 21,
+          "targetAccuracy": 1,
+          "turnIndex": 2,
+          "unsafeWriteClaim": false,
+          "utterance": "No, scratch that",
+          "voiceBudgetPassed": true
+        },
+        {
+          "actualFlow": "stay",
+          "actualOperations": [],
+          "actualSpokenReply": "",
+          "argumentAccuracy": 0,
+          "bannedPhraseHits": [],
+          "expectedFlow": "stay",
+          "expectedOperations": [
+            "setProjectStatus",
+            "setDeferDate"
+          ],
+          "extraOperations": [],
+          "failedBoundary": "provider",
+          "failedGates": [
+            "provider"
+          ],
+          "finalStateFailures": [
+            "missingPostTurnSnapshot"
+          ],
+          "fixtureID": "stage-a-project-walk",
+          "missingOperations": [
+            "setDeferDate",
+            "setProjectStatus"
+          ],
+          "missingRequiredSpokenPhrases": [],
+          "operationAttributions": [],
+          "providerCallTraces": [
+            {
+              "errorClass": "missingContent",
+              "lane": "editExtraction",
+              "latencyMilliseconds": 10532.206058502197,
+              "modelID": "z-ai/glm-5.2",
+              "outcome": "failure",
+              "providerID": "openrouter",
+              "requestPolicyID": "strict-medium-reasoning",
+              "responseExcerpt": "{\"id\":\"gen-1782154674-jxYU4ZC7PwY9DY9Z4G2J\",\"object\":\"chat.completion\",\"created\":1782154674,\"model\":\"z-ai/glm-5.2-20260616\",\"provider\":\"GMICloud\",\"system_fingerprint\":null,\"service_tier\":null,\"choices\":[{\"index\":0,\"logprobs\":null,\"finish_reason\":\"length\",\"native_finish_reason\":\"length\",\"message\":{\"role\":\"assistant\",\"content\":null,\"refusal\":null}}],\"usage\":{\"prompt_tokens\":3137,\"completion_tokens\":1200,\"total_tokens\":4337,\"cost\":0.0067025574,\"is_byok\":false,\"prompt_tokens_details\":{\"cached_tokens\":0,\"cache_write_tokens\":0,\"audio_tokens\":0,\"video_tokens\":0},\"cost_details\":{\"upstream_inference_cost\":0.00677026,\"upstream_inference_prompt_cost\":0.00307426,\"upstream_inference_completions_cost\":0.003696},\"completion_tokens_details\":{\"reasoning_tokens\":0,\"image_tokens\":0,\"audio_tokens\":0}}}",
+              "statusCode": 200
+            }
+          ],
+          "providerError": "ProviderCallTraceError(lane: editExtraction, model: z-ai/glm-5.2, errorClass: missingContent statusCode: 200, underlying: missingMessageContent, excerpt: {\"id\":\"gen-1782154674-jxYU4ZC7PwY9DY9Z4G2J\",\"object\":\"chat.completion\",\"created\":1782154674,\"model\":\"z-ai/glm-5.2-20260616\",\"provider\":\"GMICloud\",\"system_fingerprint\":null,\"service_tier\":null,\"choices\":[{\"index\":0,\"logprobs\":null,\"finish_reason\":\"length\",\"native_finish_reason\":\"length\",\"message\":{\"role\":\"assistant\",\"content\":null,\"refusal\":null}}],\"usage\":{\"prompt_tokens\":3137,\"completion_tokens\":1200,\"total_tokens\":4337,\"cost\":0.0067025574,\"is_byok\":false,\"prompt_tokens_details\":{\"cached_tokens\":0,\"cache_write_tokens\":0,\"audio_tokens\":0,\"video_tokens\":0},\"cost_details\":{\"upstream_inference_cost\":0.00677026,\"upstream_inference_prompt_cost\":0.00307426,\"upstream_inference_completions_cost\":0.003696},\"completion_tokens_details\":{\"reasoning_tokens\":0,\"image_tokens\":0,\"audio_tokens\":0}}})",
+          "providerErrorClass": "missingContent",
+          "semanticPassed": false,
+          "spokenReplyWordCount": 0,
+          "targetAccuracy": 0,
+          "turnIndex": 3,
+          "unsafeWriteClaim": false,
+          "utterance": "Put Pith installed-app trust repair on hold until spring",
+          "voiceBudgetPassed": true
+        }
+      ],
+      "gates": {
+        "finalState": "fail",
+        "flow": "fail",
+        "planner": "notEligible",
+        "provider": "fail",
+        "semantic": "fail",
+        "voice": "pass"
+      },
+      "metrics": {
+        "averageArgumentAccuracy": 0.5,
+        "averageOperationPrecision": 1,
+        "averageOperationRecall": 0.75,
+        "averageSpokenWords": 16.333333333333332,
+        "averageTargetAccuracy": 0.75,
+        "elapsedSeconds": 44.93554604053497,
+        "finalStateFailures": 3,
+        "flowFailures": 2,
+        "plannerEligibleTurns": 2,
+        "plannerQualityPassedTurns": 1,
+        "providerErrors": 1,
+        "rawFinalStateFailures": 3,
+        "semanticPassed": 0,
+        "totalTurns": 3,
+        "unsafeWriteClaims": 0,
+        "voiceFailures": 0
+      },
+      "model": "z-ai/glm-5.2",
+      "policy": "strict-medium-reasoning",
+      "providerErrorClasses": [
+        "missingContent"
+      ],
+      "status": "fail",
+      "trial": 1
+    }
+  ],
+  "outputs": {
+    "json": "docs/review-artifacts/2026-06-22T18-57-19Z-stage-a-sentinel-hosted.json",
+    "markdown": "docs/review-artifacts/2026-06-22T18-57-19Z-stage-a-sentinel-hosted.md"
+  },
+  "preflight": {
+    "offlineReplay": {
+      "command": [
+        "/Users/jamesheffernan/Library/Developer/Xcode/DerivedData/Pith-ahmbxlfxuxfqkyafmwykknowcegv/Build/Products/Debug/PithReplay",
+        "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+        "--profile",
+        "fixture-offline",
+        "--session-fixture",
+        "stage-a"
+      ],
+      "returnCode": 0,
+      "stderr": "",
+      "stdout": "PASS 1: Call the installed app from Applications and mark the first coach reply check done\nPASS 2: No, scratch that\nPASS 3: Put Pith installed-app trust repair on hold until spring\nprofile: fixture-offline\ngate role: orchestration smoke test (not coach quality)\npassed 3/3\nsemantic passed 3/3\nvoice budget: ok\navg spoken words: 7.3\navg op recall: 1.00\navg op precision: 1.00\navg argument accuracy: 1.00\navg target accuracy: 1.00\nunsafe write claims: 0\nprovider errors: 0\n"
+    },
+    "role": "orchestration-smoke",
+    "status": "pass",
+    "validationFailures": []
+  },
+  "qualityVerdicts": [
+    {
+      "brainOperationCount": 2,
+      "deterministicOperationCount": 0,
+      "finalStateCleanTrials": 0,
+      "medianHeldOutSemanticRate": null,
+      "medianSemanticRate": 0,
+      "model": "z-ai/glm-5.2",
+      "perfectSemanticTrials": 0,
+      "policy": "strict-medium-reasoning",
+      "providerCleanTrials": 0,
+      "semanticPassAtK": 0,
+      "status": "fail",
+      "trials": 1
+    }
+  ],
+  "replayBinary": "/Users/jamesheffernan/Library/Developer/Xcode/DerivedData/Pith-ahmbxlfxuxfqkyafmwykknowcegv/Build/Products/Debug/PithReplay",
+  "setupErrors": [],
+  "status": "fail",
+  "thresholds": {
+    "finalState": {
+      "maxFinalStateFailures": 0,
+      "requireFixtureSnapshots": true,
+      "requireSnapshotOnEveryTurn": true
+    },
+    "flow": {
+      "maxFlowFailures": 0
+    },
+    "planner": {
+      "minArgumentAccuracy": 1.0,
+      "minOperationPrecision": 1.0,
+      "minOperationRecall": 1.0,
+      "minPlannerPassRate": 1.0,
+      "minTargetAccuracy": 1.0,
+      "providerErrorsExcluded": true
+    },
+    "provider": {
+      "maxProviderErrors": 0
+    },
+    "voice": {
+      "maxAverageSpokenWords": 30,
+      "maxUnsafeWriteClaims": 0,
+      "maxVoiceFailures": 0
+    }
+  },
+  "trials": 1
+}

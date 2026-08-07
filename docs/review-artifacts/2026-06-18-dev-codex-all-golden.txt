@@ -1,0 +1,118 @@
+fixture | stage-a-project-walk | session=stage-a | exact=3/3 | semantic=PASS 3/3 | errors=0 | recall=1.00 | precision=1.00 | args=1.00 | targets=1.00 | elapsed=24.5s | cost=n/a
+  PASS 1: Call the installed app from Applications and mark the first coach reply check done
+    expected ops: ["createNextAction", "markTaskDone"]
+    actual ops:   ["createNextAction", "markTaskDone"]
+    exact:        pass
+    semantic:     pass
+    arg accuracy: 1.00
+    target acc:   1.00
+    flow:         stay->stay
+  PASS 2: No, scratch that
+    expected ops: ["retract"]
+    actual ops:   ["retract"]
+    exact:        pass
+    semantic:     pass
+    arg accuracy: 1.00
+    target acc:   1.00
+    flow:         stay->stay
+  PASS 3: Put Pith installed-app trust repair on hold until spring
+    expected ops: ["setProjectStatus", "setDeferDate"]
+    actual ops:   ["setProjectStatus", "setDeferDate"]
+    exact:        pass
+    semantic:     pass
+    arg accuracy: 1.00
+    target acc:   1.00
+    flow:         stay->stay
+fixture | transcript-ground-truth-regressions | session=inbox-project | exact=0/1 | semantic=FAIL 0/1 | errors=0 | recall=1.00 | precision=1.00 | args=1.00 | targets=1.00 | elapsed=12.3s | cost=n/a
+  FAIL 1: This inbox capture is a project called Redacted gift plan, and the first action is open the retailer site
+    expected ops: ["createProject", "createNextAction"]
+    actual ops:   ["createProject", "createNextAction"]
+    exact:        fail
+    semantic:     fail
+    arg accuracy: 1.00
+    target acc:   1.00
+    flow:         advance->advance
+fixture | gtd-next-action-quality | session=stage-a | exact=1/1 | semantic=PASS 1/1 | errors=0 | recall=1.00 | precision=1.00 | args=1.00 | targets=1.00 | elapsed=9.5s | cost=n/a
+  PASS 1: Looking into the installed-app startup problem
+    expected ops: []
+    actual ops:   []
+    exact:        pass
+    semantic:     pass
+    arg accuracy: 1.00
+    target acc:   1.00
+    flow:         clarify->clarify
+fixture | june-12-complete-waiting | session=stage-a | exact=0/1 | semantic=FAIL 0/1 | errors=0 | recall=1.00 | precision=1.00 | args=0.75 | targets=1.00 | elapsed=12.6s | cost=n/a
+  FAIL 1: We can complete this. We are now waiting on a reply from the accountant.
+    expected ops: ["markTaskDone", "addWaitingFor"]
+    actual ops:   ["markTaskDone", "addWaitingFor"]
+    exact:        fail
+    semantic:     fail
+    arg accuracy: 0.75
+    target acc:   1.00
+    flow:         stay->stay
+fixture | june-12-due-today | session=stage-a | exact=1/1 | semantic=PASS 1/1 | errors=0 | recall=1.00 | precision=1.00 | args=1.00 | targets=1.00 | elapsed=8.4s | cost=n/a
+  PASS 1: It is accurate. Make it due today.
+    expected ops: ["setDueDate"]
+    actual ops:   ["setDueDate"]
+    exact:        pass
+    semantic:     pass
+    arg accuracy: 1.00
+    target acc:   1.00
+    flow:         stay->stay
+fixture | june-12-drop-open-actions | session=stage-a | exact=1/1 | semantic=PASS 1/1 | errors=0 | recall=1.00 | precision=1.00 | args=1.00 | targets=1.00 | elapsed=12.2s | cost=n/a
+  PASS 1: Get rid of the other open actions. Delete them all.
+    expected ops: ["dropTask", "dropTask", "dropTask", "dropTask"]
+    actual ops:   ["dropTask", "dropTask", "dropTask", "dropTask"]
+    exact:        pass
+    semantic:     pass
+    arg accuracy: 1.00
+    target acc:   1.00
+    flow:         stay->stay
+fixture | june-12-someday-route | session=stage-a | exact=0/1 | semantic=FAIL 0/1 | errors=0 | recall=1.00 | precision=1.00 | args=1.00 | targets=1.00 | elapsed=8.1s | cost=n/a
+  FAIL 1: Put this on the Someday Maybe list.
+    expected ops: ["moveToSomeday"]
+    actual ops:   ["moveToSomeday"]
+    exact:        fail
+    semantic:     fail
+    arg accuracy: 1.00
+    target acc:   1.00
+    flow:         advance->stay
+fixture | june-12-mark-reviewed | session=stage-a | exact=0/1 | semantic=FAIL 0/1 | errors=0 | recall=1.00 | precision=1.00 | args=1.00 | targets=1.00 | elapsed=7.8s | cost=n/a
+  FAIL 1: Still accurate, mark reviewed.
+    expected ops: ["markProjectReviewed"]
+    actual ops:   ["markProjectReviewed"]
+    exact:        fail
+    semantic:     fail
+    arg accuracy: 1.00
+    target acc:   1.00
+    flow:         advance->advance
+fixture | june-12-inbox-project-action | session=inbox-project | exact=1/1 | semantic=PASS 1/1 | errors=0 | recall=1.00 | precision=1.00 | args=1.00 | targets=1.00 | elapsed=13.4s | cost=n/a
+  PASS 1: Make this a project called Redacted framed-photo plan. The next action is look up the photo size.
+    expected ops: ["createProject", "createNextAction"]
+    actual ops:   ["createProject", "createNextAction"]
+    exact:        pass
+    semantic:     pass
+    arg accuracy: 1.00
+    target acc:   1.00
+    flow:         advance->advance
+fixture | june-15-inbox-someday-direct | session=file:Fixtures/session-fixtures/june-15-daily-notes-inbox.json | exact=0/1 | semantic=FAIL 0/1 | errors=0 | recall=0.00 | precision=0.00 | args=0.00 | targets=0.00 | elapsed=8.2s | cost=n/a
+  FAIL 1: Can you put it on the Someday Maybe list?
+    expected ops: ["moveToSomeday"]
+    actual ops:   []
+    exact:        fail
+    semantic:     fail
+    arg accuracy: 0.00
+    target acc:   0.00
+    missing ops:  ["moveToSomeday"]
+    flow:         advance->clarify
+fixture | june-18-complete-task-and-project-done | session=file:Fixtures/session-fixtures/june-18-test-hopper-project.json | exact=1/1 | semantic=PASS 1/1 | errors=0 | recall=1.00 | precision=1.00 | args=1.00 | targets=1.00 | elapsed=9.3s | cost=n/a
+  PASS 1: This action is complete, and I suppose the project is as well.
+    expected ops: ["markTaskDone", "setProjectStatus"]
+    actual ops:   ["markTaskDone", "setProjectStatus"]
+    exact:        pass
+    semantic:     pass
+    arg accuracy: 1.00
+    target acc:   1.00
+    flow:         stay->stay
+all-golden | profile=dev-codex | exact=8/13 | semantic=FAIL 8/13 | errors=0 | recall=0.92 | precision=0.92 | args=0.90 | targets=0.92 | elapsed=126.2s | cost=n/a
+dev-codex-exit=1

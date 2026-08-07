@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Pith — Minimal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#fbfbf9; --ink:#1a1a18; --ink2:#6e6e68; --faint:#a8a89f; --hair:#e7e7e1; --accent:#c2502e;
+  --f:'Newsreader',serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;background:#d6d6d0;}
+.stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#d2d2cc;}
+.canvas{width:1320px;height:840px;position:relative;transform-origin:center;background:var(--bg);color:var(--ink);font-family:var(--f);
+  box-shadow:0 50px 110px -30px rgba(0,0,0,.4);border-radius:14px;overflow:hidden;
+  display:flex;flex-direction:column;padding:60px 120px;}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--faint);font-weight:400;}
+.top .r{font-variant-numeric:tabular-nums;}
+.mid{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:760px;}
+.ctx{font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--faint);}
+.proj{font-size:38px;font-weight:300;letter-spacing:.3px;margin-top:18px;color:var(--ink2);}
+.q{font-size:62px;font-weight:300;line-height:1.04;letter-spacing:-.5px;margin-top:10px;}
+.q em{font-style:italic;}
+.acts{margin-top:48px;display:flex;flex-direction:column;gap:16px;}
+.acts .a{font-size:19px;font-weight:300;color:var(--ink2);display:flex;align-items:baseline;gap:16px;}
+.acts .a::before{content:"";width:18px;height:1px;background:var(--faint);align-self:center;}
+.acts .a.flag{color:var(--ink);}
+.acts .a.flag span{color:var(--accent);font-size:12px;letter-spacing:2px;text-transform:uppercase;margin-left:8px;}
+.acts .a.done{color:var(--faint);text-decoration:line-through;text-decoration-thickness:.5px;}
+.bottom{display:flex;align-items:flex-end;justify-content:space-between;gap:40px;}
+.listen{display:flex;align-items:center;gap:11px;color:var(--ink2);font-size:15px;letter-spacing:1px;}
+.listen .d{width:9px;height:9px;border-radius:50%;background:var(--accent);animation:br 2.4s ease-in-out infinite;}
+@keyframes br{0%,100%{transform:scale(.7);opacity:.5;}50%{transform:scale(1);opacity:1;}}
+.field{flex:1;border-bottom:1px solid var(--hair);padding-bottom:14px;font-size:18px;font-weight:300;color:var(--faint);display:flex;justify-content:space-between;align-items:baseline;}
+.field .hint{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--faint);}
+.staged{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--faint);white-space:nowrap;}
+.staged b{color:var(--ink2);font-weight:400;}
+</style></head>
+<body><div class="stage"><div class="canvas" id="c">
+  <div class="top"><span>Pith</span><span class="r">Get Current — 01 / 04</span></div>
+  <div class="mid">
+    <div class="ctx">Kitchen remodel · active · stalled three weeks</div>
+    <div class="q">What's the very next <em>physical</em> step?</div>
+    <div class="acts">
+      <div class="a">Get quote from contractor</div>
+      <div class="a flag">Pick tile<span>flagged</span></div>
+      <div class="a done">Measure cabinet run</div>
+    </div>
+  </div>
+  <div class="bottom">
+    <div class="field">Call the contractor Monday<span class="hint">return ↵</span></div>
+  </div>
+  <div class="top" style="margin-top:34px"><span class="listen"><span class="d"></span>Listening</span><span class="staged">Staged · <b>Call contractor Monday</b></span></div>
+</div></div>
+<script>function fit(){var c=document.getElementById('c');var k=Math.min(innerWidth/1320,innerHeight/840);c.style.transform='scale('+k+')';}addEventListener('resize',fit);addEventListener('load',fit);fit();</script>
+</body></html>

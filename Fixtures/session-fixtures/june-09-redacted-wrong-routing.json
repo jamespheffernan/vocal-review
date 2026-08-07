@@ -1,0 +1,58 @@
+{
+  "id": "F3A91864-4EE9-4421-8B94-622F7C8F39F1",
+  "stage": "projectWalk",
+  "subStep": "awaitingDecision",
+  "focusIndex": 0,
+  "focusObjects": [
+    {
+      "kind": "inboxItem",
+      "task": {
+        "id": "redacted_card_update",
+        "name": "Redacted card update",
+        "flagged": false,
+        "completed": false,
+        "tags": []
+      },
+      "title": "Redacted card update"
+    }
+  ],
+  "availableTags": [],
+  "routingDestinations": [
+    {
+      "id": "redacted_wrong_project",
+      "name": "Redacted wrong project",
+      "kind": "project",
+      "folder": "Redacted",
+      "tags": []
+    }
+  ],
+  "githubRepositories": [],
+  "stagedOperations": [
+    {
+      "id": "A05DB88D-95DC-42A8-84E4-29D2E5C0E526",
+      "ref": "S1",
+      "kind": "processInboxItem",
+      "targetRef": "T1",
+      "targetID": "redacted_card_update",
+      "targetName": "Redacted card update",
+      "targetKind": "task",
+      "targetTags": [],
+      "destinationRef": "D1",
+      "destinationID": "redacted_wrong_project",
+      "destinationName": "Redacted wrong project",
+      "destinationKind": "project",
+      "appliedTags": null,
+      "text": null,
+      "date": null,
+      "status": null,
+      "summary": "Update the redacted card",
+      "needsConfirmation": false,
+      "state": "staged",
+      "createdAt": "2026-06-09T10:00:00Z"
+    }
+  ],
+  "transcript": [],
+  "events": [],
+  "createdAt": "2026-06-09T10:00:00Z",
+  "updatedAt": "2026-06-09T10:00:00Z"
+}

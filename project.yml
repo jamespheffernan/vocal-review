@@ -1,0 +1,131 @@
+name: Pith
+options:
+  bundleIdPrefix: com.jamesheffernan
+  deploymentTarget:
+    macOS: "14.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_USER_SCRIPT_SANDBOXING: "NO"
+targets:
+  Pith:
+    type: application
+    platform: macOS
+    sources:
+      - Pith
+    dependencies:
+      - target: PithCore
+      - target: PithIntegrations
+      - target: PithBackend
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.jamesheffernan.Pith
+        INFOPLIST_FILE: Pith/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Pith/Pith.entitlements
+  PithCore:
+    type: framework
+    platform: macOS
+    sources:
+      - PithCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.jamesheffernan.PithCore
+        INFOPLIST_FILE: PithCore/Info.plist
+  PithIntegrations:
+    type: framework
+    platform: macOS
+    sources:
+      - PithIntegrations
+    dependencies:
+      - target: PithCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.jamesheffernan.PithIntegrations
+        INFOPLIST_FILE: PithIntegrations/Info.plist
+  PithBackend:
+    type: framework
+    platform: macOS
+    sources:
+      - PithBackend
+    dependencies:
+      - target: PithCore
+      - target: PithIntegrations
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.jamesheffernan.PithBackend
+        GENERATE_INFOPLIST_FILE: "YES"
+  PithCoreTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - PithCoreTests
+    dependencies:
+      - target: PithCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.jamesheffernan.PithCoreTests
+        GENERATE_INFOPLIST_FILE: "YES"
+  PithReplay:
+    type: tool
+    platform: macOS
+    sources:
+      - PithReplay
+    dependencies:
+      - target: PithCore
+      - target: PithIntegrations
+      - target: PithBackend
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.jamesheffernan.PithReplay
+        CODE_SIGN_ENTITLEMENTS: Pith/Pith.entitlements
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path"
+  PithTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - PithTests
+    dependencies:
+      - target: Pith
+      - target: PithCore
+      - target: PithIntegrations
+      - target: PithBackend
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.jamesheffernan.PithTests
+        GENERATE_INFOPLIST_FILE: "YES"
+  PithBackendTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - PithBackendTests
+    dependencies:
+      - target: PithBackend
+      - target: PithCore
+      - target: PithIntegrations
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.jamesheffernan.PithBackendTests
+        GENERATE_INFOPLIST_FILE: "YES"
+
+schemes:
+  Pith:
+    build:
+      targets:
+        Pith: all
+        PithCore: all
+        PithIntegrations: all
+        PithBackend: all
+        PithReplay: all
+    test:
+      gatherCoverageData: false
+      targets:
+        - PithCoreTests
+        - PithTests
+        - PithBackendTests
+  # Shared scheme so `xcodebuild -scheme PithReplay` works on fresh clones and CI.
+  # Locally Xcode autocreates it, which hid its absence from the shared project.
+  PithReplay:
+    build:
+      targets:
+        PithReplay: all

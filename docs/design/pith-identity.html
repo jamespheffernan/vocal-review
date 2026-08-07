@@ -1,0 +1,170 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Pith — identity v1</title>
+<style>
+:root{
+  --bg:#f1ece2; --paper:#f7f3ea; --ink:#211d17; --ink2:#6a6052; --faint:#a99e8b; --hair:#ddd3c2; --brass:#9a6b2f;
+}
+body.dark{
+  --bg:#15130f; --paper:#1c1915; --ink:#f2ece0; --ink2:#b6ab98; --faint:#7d7363; --hair:#322c23; --brass:#cda05a;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100%;
+  font-family:ui-rounded,-apple-system,system-ui,sans-serif;}
+.serif{font-family:ui-serif,"New York","Hoefler Text",Georgia,serif;}
+.grot{font-family:-apple-system,"SF Pro Display",system-ui,sans-serif;}
+.wrap{max-width:980px;margin:0 auto;padding:58px 36px 100px;}
+.kicker{font-size:11px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--brass);}
+.tog{margin-top:18px;display:flex;gap:8px;}
+.tog button{font:inherit;font-size:12px;font-weight:600;color:var(--ink2);background:var(--paper);
+  border:.5px solid var(--hair);border-radius:99px;padding:7px 15px;cursor:pointer;}
+.tog button.on{color:var(--brass);border-color:var(--brass);}
+
+.hero{margin-top:34px;background:var(--paper);border:.5px solid var(--hair);border-radius:22px;
+  padding:44px 46px;display:flex;gap:44px;align-items:center;box-shadow:0 26px 64px -42px rgba(40,30,10,.55);}
+.hero .meat{flex:1;}
+.hero .word{font-size:88px;font-weight:560;letter-spacing:-2px;line-height:.9;}
+.hero .ipa{font-size:14px;letter-spacing:1px;color:var(--brass);margin-top:14px;}
+.hero .mean{font-size:20px;font-style:italic;margin-top:14px;}
+.hero .tag{font-size:15px;color:var(--ink2);margin-top:12px;line-height:1.55;max-width:430px;}
+.icn{border-radius:22.6%;filter:drop-shadow(0 16px 30px rgba(30,20,10,.34));}
+.icn.h{width:168px;height:168px;flex:none;}
+
+.rule{display:flex;align-items:center;gap:14px;margin:50px 0 6px;}
+.rule .t{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--faint);}
+.rule .l{flex:1;height:1px;background:var(--hair);}
+
+.row{display:flex;gap:28px;flex-wrap:wrap;margin-top:20px;}
+.tile{display:flex;flex-direction:column;align-items:center;gap:12px;}
+.tile .icn{width:128px;height:128px;}
+.tile .cap{font-size:12.5px;color:var(--ink2);text-align:center;}
+.tile .cap b{color:var(--ink);font-weight:640;}
+
+.words{display:flex;flex-direction:column;gap:14px;margin-top:22px;}
+.wm{background:var(--paper);border:.5px solid var(--hair);border-radius:14px;padding:20px 26px;
+  display:flex;align-items:baseline;justify-content:space-between;gap:20px;}
+.wm .w{font-size:46px;font-weight:560;letter-spacing:-1px;line-height:1;}
+.wm .lbl{font-size:11.5px;letter-spacing:.4px;color:var(--faint);text-transform:uppercase;}
+
+.sizes{display:flex;align-items:flex-end;gap:22px;margin-top:22px;}
+.sizes .s{display:flex;flex-direction:column;align-items:center;gap:9px;}
+.sizes .s .cap{font-size:11px;color:var(--faint);}
+.s64 .icn{width:64px;height:64px;} .s32 .icn{width:32px;height:32px;}
+
+.note{margin-top:30px;font-size:13.5px;line-height:1.65;color:var(--ink2);max-width:760px;}
+.note b{color:var(--ink);} .note .h{color:var(--brass);font-weight:700;}
+.fade{opacity:0;transform:translateY(14px);animation:up .7s cubic-bezier(.2,.7,.2,1) forwards;}
+@keyframes up{to{opacity:1;transform:none;}}
+</style></head>
+<body>
+<div class="wrap">
+  <div class="fade" style="animation-delay:.02s">
+    <div class="kicker">Pith · working name</div>
+    <div class="tog"><button id="bL" class="on">Paper</button><button id="bD">Dark</button></div>
+  </div>
+
+  <div class="hero fade" style="animation-delay:.1s">
+    <div class="icn h" id="heroIcon"></div>
+    <div class="meat">
+      <div class="word serif">Pith</div>
+      <div class="ipa">/pɪθ/ · noun</div>
+      <div class="mean serif">the essential core; the heart of the matter</div>
+      <div class="tag">Talk through your week — keep only the core. <b style="color:var(--ink)">Get to the pith.</b></div>
+    </div>
+  </div>
+
+  <div class="rule"><span class="t">The mark — getting to the core</span><span class="l"></span></div>
+  <div class="row" id="marks"></div>
+
+  <div class="rule"><span class="t">Wordmark cuts</span><span class="l"></span></div>
+  <div class="words" id="words"></div>
+
+  <div class="rule"><span class="t">Holds up small · and in your two live colours</span><span class="l"></span></div>
+  <div class="sizes" id="sizes"></div>
+
+  <div class="rule"><span class="t">Why it fits</span><span class="l"></span></div>
+  <div class="note fade">
+    <p><span class="h">The name.</span> <b>Pith</b> = the essential core. <b>Pithy</b> = concise and full of meaning —
+    which <i>is</i> the coach's voice you calibrated: plain facts, one sharp question, zero fluff. The whole product
+    is taking a noisy week and handing back its pith. Real word, confident, second meaning hidden one layer down —
+    same DNA as Spark / Overcast / Audible.</p>
+    <p style="margin-top:10px"><span class="h">The mark.</span> A solid core with the noise falling away around it —
+    reads at once as <i>the essence</i>, a <i>sound radiating</i> (it's voice-led), and the <i>weekly cycle</i>.
+    One idea, scales to 32px.</p>
+    <p style="margin-top:10px"><span class="h">Status.</span> Clear on both App Stores. Colour is the open call —
+    shown here in neutral ink plus your two candidates (pine / plum); the mark works in any of them.</p>
+  </div>
+</div>
+
+<script>
+const NS="http://www.w3.org/2000/svg";
+const PAL={
+  ink:{g:["#3b3833","#262420","#141210"], core:"#f2ece0"},
+  pine:{g:["#33a47c","#1f7d5c","#0f543d"], core:"#ffffff"},
+  plum:{g:["#9a4f7e","#6e2b50","#42182f"], core:"#ffffff"},
+};
+function shell(uid,p){
+  return `<defs>
+    <linearGradient id="bg${uid}" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="${p[0]}"/><stop offset=".5" stop-color="${p[1]}"/><stop offset="1" stop-color="${p[2]}"/>
+    </linearGradient>
+    <linearGradient id="sh${uid}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="f${uid}" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="9" stdDeviation="13" flood-color="#000" flood-opacity=".22"/></filter>
+   </defs>
+   <rect width="1024" height="1024" rx="232" fill="url(#bg${uid})"/>
+   <rect width="1024" height="1024" rx="232" fill="url(#sh${uid})"/>
+   <rect x="6" y="6" width="1012" height="1012" rx="226" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="3"/>`;
+}
+function svg(uid,inner,palKey){
+  const p=PAL[palKey];
+  return `<svg class="icn" viewBox="0 0 1024 1024" xmlns="${NS}">${shell(uid,p.g)}<g filter="url(#f${uid})">${inner(p.core)}</g></svg>`;
+}
+const core = c=>`<circle cx="512" cy="512" r="150" fill="${c}"/>
+  <circle cx="512" cy="512" r="270" fill="none" stroke="${c}" stroke-opacity=".5" stroke-width="16"/>
+  <circle cx="512" cy="512" r="384" fill="none" stroke="${c}" stroke-opacity=".26" stroke-width="13"/>`;
+const sounding = c=>`<circle cx="512" cy="512" r="118" fill="${c}"/>
+  <circle cx="512" cy="512" r="232" fill="none" stroke="${c}" stroke-opacity=".5" stroke-width="26"/>
+  <circle cx="512" cy="512" r="338" fill="none" stroke="${c}" stroke-opacity=".34" stroke-width="15"/>
+  <circle cx="512" cy="512" r="430" fill="none" stroke="${c}" stroke-opacity=".18" stroke-width="8"/>`;
+const seed = c=>`<path d="M512 348 Q612 512 512 676 Q412 512 512 348 Z" fill="${c}"/>
+  <circle cx="512" cy="512" r="360" fill="none" stroke="${c}" stroke-opacity=".22" stroke-width="11"/>`;
+
+// hero
+document.getElementById("heroIcon").innerHTML = svg("hero",core,"ink");
+// marks
+const marks=document.getElementById("marks");
+[["core",core,"Core","solid centre, noise falls away"],
+ ["sounding",sounding,"Sounding","a voice radiating to its core"],
+ ["seed",seed,"Seed","the kernel — more organic"]].forEach(([k,fn,nm,cap],i)=>{
+  const d=document.createElement("div"); d.className="tile fade"; d.style.animationDelay=(0.15+i*0.07)+"s";
+  d.innerHTML=svg(k,fn,"ink")+`<div class="cap"><b>${nm}</b><br>${cap}</div>`;
+  marks.appendChild(d);
+});
+// wordmark cuts
+const words=document.getElementById("words");
+[["Pith","serif","New York · editorial (the dossier soul)"],
+ ["Pith","grot","SF Pro Display · confident / modern"],
+ ["pith","rounded","SF Rounded · lowercase, native & warm"]].forEach(([w,f,lbl])=>{
+  const d=document.createElement("div"); d.className="wm";
+  d.innerHTML=`<div class="w ${f}">${w}</div><div class="lbl">${lbl}</div>`;
+  words.appendChild(d);
+});
+// sizes + colours
+const sizes=document.getElementById("sizes");
+[["s64","ink","64"],["s32","ink","32"]].forEach(([cls,pal,cap])=>{
+  const d=document.createElement("div"); d.className="s "+cls;
+  d.innerHTML=svg("z"+cls,core,pal)+`<div class="cap">${cap}px</div>`;
+  sizes.appendChild(d);
+});
+[["ink","Ink"],["pine","Pine"],["plum","Plum"]].forEach(([pal,nm])=>{
+  const d=document.createElement("div"); d.className="s s64";
+  d.innerHTML=svg("c"+pal,core,pal)+`<div class="cap">${nm}</div>`;
+  sizes.appendChild(d);
+});
+const bL=document.getElementById("bL"),bD=document.getElementById("bD");
+bL.onclick=()=>{document.body.classList.remove("dark");bL.classList.add("on");bD.classList.remove("on");};
+bD.onclick=()=>{document.body.classList.add("dark");bD.classList.add("on");bL.classList.remove("on");};
+</script>
+</body></html>

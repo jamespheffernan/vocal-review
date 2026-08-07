@@ -1,0 +1,209 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Pith — App Icon Lab</title>
+<style>
+:root{
+  --bg:#ececed; --card:#ffffff; --ink:#1b1c1e; --ink2:#595f67; --faint:#9aa0a8; --hair:#e3e3e8;
+  --accent:#176049; --accent-soft:#d8efe4; --accent-tint:#f0f9f4;
+  --shadow:0 1px 2px rgba(20,30,45,.05),0 16px 40px -24px rgba(15,40,30,.30);
+  --desk:linear-gradient(150deg,#dfe7ea,#cdd6da 60%,#bcc7cb);
+}
+body.dark{
+  --bg:#161618; --card:#202024; --ink:#f1f1f4; --ink2:#b6b6bd; --faint:#7f7f88; --hair:#34343a;
+  --accent:#46c596; --accent-soft:rgba(70,197,150,.16); --accent-tint:rgba(70,197,150,.08);
+  --shadow:0 1px 2px rgba(0,0,0,.34),0 22px 46px -26px rgba(0,0,0,.78);
+  --desk:linear-gradient(150deg,#11201b,#13302a 55%,#0c1916);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;min-height:100%;}
+.rounded{font-family:ui-rounded,-apple-system,system-ui,sans-serif;}
+.wrap{max-width:1120px;margin:0 auto;padding:50px 32px 90px;}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;}
+.head h1{font-size:31px;font-weight:650;letter-spacing:-.5px;}
+.head .sub{font-size:14px;color:var(--ink2);margin-top:8px;max-width:560px;line-height:1.55;}
+.tog{display:flex;gap:7px;align-items:center;}
+.tog button{font:inherit;font-size:12.5px;font-weight:600;color:var(--ink2);background:var(--card);
+  border:.5px solid var(--hair);border-radius:99px;padding:8px 15px;cursor:pointer;box-shadow:var(--shadow);
+  transition:border-color .14s,color .14s;}
+.tog button.on{color:var(--accent);border-color:var(--accent);}
+.lab{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--faint);
+  margin:44px 0 18px;display:flex;align-items:center;gap:11px;}
+.lab .ln{flex:1;height:.5px;background:var(--hair);}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:20px;}
+.card{background:var(--card);border:.5px solid var(--hair);border-radius:18px;
+  box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;}
+.stage{background:var(--desk);padding:30px 26px 26px;display:flex;align-items:flex-end;gap:20px;
+  justify-content:center;min-height:230px;}
+.icn{filter:drop-shadow(0 10px 22px rgba(8,30,20,.34));border-radius:22.6%;flex:none;}
+.icn.lg{width:148px;height:148px;}
+.icn.md{width:60px;height:60px;}
+.icn.sm{width:30px;height:30px;}
+.sizes{display:flex;flex-direction:column;align-items:center;gap:13px;}
+.body{padding:18px 20px 21px;}
+.body .nm{font-size:18px;font-weight:640;letter-spacing:-.2px;display:flex;align-items:baseline;gap:9px;}
+.body .nm .k{font-size:11px;font-weight:700;color:var(--accent);background:var(--accent-soft);
+  padding:3px 8px;border-radius:7px;letter-spacing:.3px;}
+.body .idea{font-size:13.5px;line-height:1.55;color:var(--ink2);margin-top:10px;}
+.body .why{font-size:12.5px;line-height:1.5;color:var(--faint);margin-top:9px;}
+.body .why b{color:var(--ink2);font-weight:600;}
+.pick{position:relative;}
+.pick::after{content:"recommended";position:absolute;top:14px;right:14px;font-size:10px;font-weight:700;
+  letter-spacing:.5px;text-transform:uppercase;color:#fff;background:var(--accent);
+  padding:4px 9px;border-radius:7px;z-index:2;}
+body:not(.dark) .pick::after{background:#176049;}
+.avoid .stage{filter:grayscale(.25) opacity(.92);}
+.note{margin-top:30px;font-size:13px;line-height:1.6;color:var(--ink2);background:var(--accent-tint);
+  border:.5px solid var(--accent-soft);border-radius:13px;padding:16px 19px;max-width:760px;}
+.note b{color:var(--ink);}
+</style></head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div>
+      <h1 class="rounded">Pith — App Icon Lab</h1>
+      <div class="sub">Five directions for the Dock icon. Same pine-green identity as the canvas; each fuses the
+        two things the app actually is — <b>voice</b> and <b>review</b> — into one mark. Shown at 1024 / 60 / 30 px
+        on a desktop swatch to test how each holds up small.</div>
+    </div>
+    <div class="tog">
+      <button id="tLight" class="on">Light desktop</button>
+      <button id="tDark">Dark desktop</button>
+    </div>
+  </div>
+
+  <div class="lab"><span>Candidates</span><span class="ln"></span></div>
+  <div class="grid" id="grid"></div>
+
+  <div class="note" id="avoidNote"></div>
+</div>
+
+<script>
+const NS="http://www.w3.org/2000/svg";
+
+/* ---------- shared squircle background + depth ---------- */
+function shell(uid){
+  return `
+   <defs>
+    <linearGradient id="bg${uid}" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#33a47c"/>
+      <stop offset=".48" stop-color="#1f7d5c"/>
+      <stop offset="1" stop-color="#0f543d"/>
+    </linearGradient>
+    <linearGradient id="sheen${uid}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".22"/>
+      <stop offset=".5" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="gsh${uid}" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#062b1d" flood-opacity=".30"/>
+    </filter>
+   </defs>
+   <rect x="0" y="0" width="1024" height="1024" rx="232" fill="url(#bg${uid})"/>
+   <rect x="0" y="0" width="1024" height="1024" rx="232" fill="url(#sheen${uid})"/>
+   <rect x="6" y="6" width="1012" height="1012" rx="226" fill="none" stroke="#ffffff" stroke-opacity=".14" stroke-width="3"/>`;
+}
+function svg(uid,inner){
+  return `<svg viewBox="0 0 1024 1024" xmlns="${NS}">${shell(uid)}<g filter="url(#gsh${uid})">${inner}</g></svg>`;
+}
+
+/* ---------- 1. Spoken Check — equalizer whose silhouette is a checkmark ---------- */
+function spokenCheck(){
+  const xs=[267,363,459,555,651,747,843], tops=[470,545,610,560,455,345,235], base=706, w=70;
+  let bars="";
+  xs.forEach((cx,i)=>{ bars+=`<rect x="${cx-w/2}" y="${tops[i]}" width="${w}" height="${base-tops[i]}" rx="${w/2}" fill="#ffffff" fill-opacity=".5"/>`; });
+  const pts=xs.map((cx,i)=>`${cx},${tops[i]}`).join(" ");
+  const line=`<polyline points="${pts}" fill="none" stroke="#ffffff" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return bars+line;
+}
+
+/* ---------- 2. Quiet Sonar — nested ripples rising from a point ---------- */
+function sonar(){
+  const cx=512, cy=754;
+  function arc(R,op){
+    const a1=32*Math.PI/180, a2=148*Math.PI/180;
+    const x1=cx+R*Math.cos(a1), y1=cy-R*Math.sin(a1);
+    const x2=cx+R*Math.cos(a2), y2=cy-R*Math.sin(a2);
+    return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} A${R} ${R} 0 0 0 ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="#ffffff" stroke-opacity="${op}" stroke-width="46" stroke-linecap="round"/>`;
+  }
+  return `<circle cx="${cx}" cy="${cy}" r="50" fill="#ffffff"/>`+arc(168,1)+arc(300,.6)+arc(432,.34);
+}
+
+/* ---------- 3. Voice Pill — the app's own resting control ---------- */
+function voicePill(){
+  const pill=`<rect x="200" y="398" width="624" height="228" rx="114" fill="#ffffff"/>`;
+  const cx0=320,pitch=64,hs=[66,108,152,182,152,108,66];
+  let bars="";
+  for(let i=0;i<7;i++){ const cx=cx0+i*pitch,h=hs[i]; bars+=`<rect x="${cx-17}" y="${512-h/2}" width="34" height="${h}" rx="17" fill="#1f7d5c"/>`; }
+  return pill+bars;
+}
+
+/* ---------- 4. Check-Pulse — a checkmark drawn by a voice ---------- */
+function checkPulse(){
+  return `<path d="M292 486 L452 660 L614 460 C 666 392 718 408 744 472 C 766 524 806 516 844 452"
+    fill="none" stroke="#ffffff" stroke-width="62" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
+
+/* ---------- 5. The Round — circular equalizer / review cycle ---------- */
+function theRound(){
+  const cx=512,cy=512,ri=190,N=36,w=27;
+  let bars="";
+  for(let i=0;i<N;i++){
+    const len=52+128*Math.abs(Math.sin(i*0.7))+26*Math.abs(Math.sin(i*0.31+0.6));
+    const deg=i*(360/N);
+    bars+=`<rect x="${cx-w/2}" y="${(cy-ri-len).toFixed(1)}" width="${w}" height="${len.toFixed(1)}" rx="${w/2}" fill="#ffffff" transform="rotate(${deg.toFixed(2)} ${cx} ${cy})"/>`;
+  }
+  return bars;
+}
+
+const CONCEPTS=[
+  {k:"01", nm:"Spoken Check", pick:true, build:spokenCheck,
+   idea:"An audio equalizer whose bar-tops trace a checkmark. Read it once and you get the whole product: you talk, it gets reviewed.",
+   why:"<b>Fuses voice + review in a single glyph.</b> The waveform is already the app's core motif, so the Dock icon and the live UI speak the same language."},
+  {k:"02", nm:"Quiet Sonar", build:sonar,
+   idea:"A single dot with calm concentric arcs — sound leaving, or ripples on still water. Maximum negative space.",
+   why:"<b>The 'calm focus' play</b> (Things&nbsp;3 × Oak). Holds up best at 30px of the five. Risk: as drawn it reads close to the <b>wifi glyph</b> — would want a tilt or off-axis source to make it ownable."},
+  {k:"03", nm:"Voice Pill", build:voicePill,
+   idea:"The app's own resting voice pill, lifted straight out of the canvas and set as the icon — white pill, pine waveform.",
+   why:"<b>Icon = the UI.</b> Tight identity loop: the thing you tap in the Dock is the thing that listens on the page."},
+  {k:"04", nm:"Check-Pulse", build:checkPulse,
+   idea:"One continuous stroke — a checkmark whose tail lifts off into a single sound ripple. A tick drawn by a voice.",
+   why:"<b>Editorial, single-line.</b> Nods to the verification soul (the edits ledger) — a proofreader's mark, not a chat bubble."},
+  {k:"05", nm:"The Round", build:theRound,
+   idea:"A radial equalizer ring — a spoken review cycle. The boldest, most ownable, most 'this is not a to-do list' of the set.",
+   why:"<b>Distinctive at a glance</b> in a Dock full of squircles. Risk: busiest at tiny sizes — needs fewer, fatter bars if it shrinks poorly."},
+];
+
+const grid=document.getElementById("grid");
+CONCEPTS.forEach((c,idx)=>{
+  const uidL="L"+idx, uidM="M"+idx, uidS="S"+idx;
+  const card=document.createElement("div");
+  card.className="card"+(c.pick?" pick":"");
+  card.innerHTML=`
+    <div class="stage">
+      <div class="icn lg">${svg(uidL,c.build())}</div>
+      <div class="sizes">
+        <div class="icn md">${svg(uidM,c.build())}</div>
+        <div class="icn sm">${svg(uidS,c.build())}</div>
+      </div>
+    </div>
+    <div class="body">
+      <div class="nm rounded">${c.nm}<span class="k">${c.k}</span></div>
+      <div class="idea">${c.idea}</div>
+      <div class="why">${c.why}</div>
+    </div>`;
+  grid.appendChild(card);
+});
+
+document.getElementById("avoidNote").innerHTML=
+  `<b>Deliberately avoided:</b> a literal <b>microphone</b> (says 'recorder/dictation', and this is a coach) and a
+   <b>speech bubble</b> (says 'chatbot' — an explicit non-goal). Both are the obvious moves for a voice app, which is
+   exactly why they'd make it look like every other one. The pine squircle keeps it shelved comfortably beside
+   OmniFocus, Things, and Bear.`;
+
+const bL=document.getElementById("tLight"), bD=document.getElementById("tDark");
+bL.onclick=()=>{document.body.classList.remove("dark");bL.classList.add("on");bD.classList.remove("on");};
+bD.onclick=()=>{document.body.classList.add("dark");bD.classList.add("on");bL.classList.remove("on");};
+</script>
+</body></html>

@@ -1,0 +1,6 @@
+Today is Sunday 14 June 2026. Known tags: @Computer, @Phone, @Turf-Review, @iPad, @Career, @Manon, @FM26, @FM-Save, @Obsidian, @Waiting.
+
+Current project (JSON):
+{"name":"FM26 Deepener tactics guide and save checks","status":"active","goal":"Keep the tactics guide useful while separating generated sample data from the live Newcastle save","last_activity":"2026-06-14","actions":[{"text":"Refresh tactics.turfterrace.com tunnel proof","tag":"@Computer","completed":true,"completed_date":"2026-06-14"},{"text":"Filter decoded corpus for mid-block examples","tag":"@Computer","completed":false},{"text":"Trace suspicious ledger row back to source artifact","tag":"@FM-Save","flag":true,"completed":false}],"obsidian":{"purpose":"Use decoded FM26 material to make better tactical guidance without polluting live-save advice.","freeform":"Jun 14 - suspicious ledger rows need source tracing before they change football guidance."}}
+
+Open the conversation for this project.

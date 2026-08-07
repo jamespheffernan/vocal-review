@@ -1,0 +1,3036 @@
+{
+  "failureReasons": [
+    "google/gemini-3-flash-preview trial 1 failed provider, finalState, semantic",
+    "google/gemini-3.1-flash-lite trial 1 failed planner, finalState, flow, semantic",
+    "google/gemini-3.5-flash trial 1 failed provider, finalState, semantic",
+    "google/gemini-3.5-flash trial 1 failed provider, finalState, flow, semantic"
+  ],
+  "fixture": {
+    "expectedSnapshotTurns": 3,
+    "path": "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+    "sessionFixture": "stage-a",
+    "turnCount": 3
+  },
+  "generatedAt": "2026-06-23T09:35:35Z",
+  "hostedMatrix": {
+    "command": [
+      "/Users/jamesheffernan/GitHub/Pith/build/Build/Products/Debug/PithReplay",
+      "matrix",
+      "--models-file",
+      "docs/coach/eval-local/openrouter-gemini-newer-stage-a-matrix.json",
+      "--fixture",
+      "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+      "--session-fixture",
+      "stage-a",
+      "--trials",
+      "1",
+      "--output",
+      "/var/folders/4d/dwjh97893d70kyhb54rt7n340000gn/T/stage-a-sentinel-mk061qrn/matrix.json",
+      "--markdown",
+      "/var/folders/4d/dwjh97893d70kyhb54rt7n340000gn/T/stage-a-sentinel-mk061qrn/matrix.md"
+    ],
+    "matrixJSON": {
+      "corpus": "single-fixture",
+      "deterministicPolicyMode": "enabled",
+      "fixturePath": "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+      "fixtures": [
+        {
+          "behaviorTags": [
+            "defer-date-retraction",
+            "project-walk-editing"
+          ],
+          "heldOut": false,
+          "id": "stage-a-project-walk",
+          "path": "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+          "sessionFixtureID": "stage-a",
+          "turns": 3
+        }
+      ],
+      "generatedAt": "2026-06-23T09:38:04Z",
+      "profileID": "hosted-openrouter",
+      "rows": [
+        {
+          "averageArgumentAccuracy": 1,
+          "averageOperationPrecision": 1,
+          "averageOperationRecall": 1,
+          "averageSpokenWords": 5,
+          "averageTargetAccuracy": 1,
+          "elapsedSeconds": 47.16981792449951,
+          "exactPassed": 0,
+          "failedTurns": [
+            {
+              "actualFlow": "stay",
+              "actualOperations": [],
+              "actualSpokenReply": "",
+              "argumentAccuracy": 0,
+              "bannedPhraseHits": [],
+              "expectedFlow": "stay",
+              "expectedOperations": [
+                "createNextAction",
+                "markTaskDone"
+              ],
+              "extraOperations": [],
+              "failedBoundary": "provider",
+              "failedGates": [
+                "provider"
+              ],
+              "finalStateFailures": [
+                "missingPostTurnSnapshot"
+              ],
+              "fixtureID": "stage-a-project-walk",
+              "missingOperations": [
+                "createNextAction",
+                "markTaskDone"
+              ],
+              "missingRequiredSpokenPhrases": [],
+              "operationAttributions": [],
+              "providerCallTraces": [
+                {
+                  "errorClass": "invalidJSON",
+                  "lane": "editExtraction",
+                  "latencyMilliseconds": 8648.838996887207,
+                  "modelID": "google/gemini-3-flash-preview",
+                  "outcome": "failure",
+                  "outputCharacters": 106,
+                  "providerID": "openrouter",
+                  "requestPolicyID": "strict-medium-reasoning",
+                  "responseExcerpt": "{\\n  \"operations\": [\\n    {\\n      \"op\": \"markTaskDone\",\\n      \"targetRef\": \"T1\",\\n      \"destinationRef\": \"\",",
+                  "statusCode": 200
+                }
+              ],
+              "providerError": "ProviderCallTraceError(lane: editExtraction, model: google/gemini-3-flash-preview, errorClass: invalidJSON statusCode: 200, underlying: invalidSubmitTurnJSON, excerpt: {\\n  \"operations\": [\\n    {\\n      \"op\": \"markTaskDone\",\\n      \"targetRef\": \"T1\",\\n      \"destinationRef\": \"\",)",
+              "providerErrorClass": "invalidJSON",
+              "semanticPassed": false,
+              "spokenReplyWordCount": 0,
+              "targetAccuracy": 0,
+              "turnIndex": 1,
+              "unsafeWriteClaim": false,
+              "utterance": "Call the installed app from Applications and mark the first coach reply check done",
+              "voiceBudgetPassed": true
+            },
+            {
+              "actualFlow": "stay",
+              "actualOperations": [],
+              "actualSpokenReply": "",
+              "argumentAccuracy": 1,
+              "bannedPhraseHits": [],
+              "expectedFlow": "stay",
+              "expectedOperations": [
+                "retract"
+              ],
+              "extraOperations": [],
+              "failedBoundary": "provider",
+              "failedGates": [
+                "provider"
+              ],
+              "finalStateFailures": [
+                "missingPostTurnSnapshot"
+              ],
+              "fixtureID": "stage-a-project-walk",
+              "missingOperations": [
+                "retract"
+              ],
+              "missingRequiredSpokenPhrases": [],
+              "operationAttributions": [],
+              "providerCallTraces": [
+                {
+                  "errorClass": "invalidJSON",
+                  "lane": "editExtraction",
+                  "latencyMilliseconds": 19947.022080421448,
+                  "modelID": "google/gemini-3-flash-preview",
+                  "outcome": "failure",
+                  "outputCharacters": 106,
+                  "providerID": "openrouter",
+                  "requestPolicyID": "strict-medium-reasoning",
+                  "responseExcerpt": "{\\n  \"flowSignal\": \"goBack\",\\n  \"clarifyingQuestion\": \"\",\\n  \"operations\": [\\n    {\\n      \"needsConfirmation\":",
+                  "statusCode": 200
+                }
+              ],
+              "providerError": "ProviderCallTraceError(lane: editExtraction, model: google/gemini-3-flash-preview, errorClass: invalidJSON statusCode: 200, underlying: invalidSubmitTurnJSON, excerpt: {\\n  \"flowSignal\": \"goBack\",\\n  \"clarifyingQuestion\": \"\",\\n  \"operations\": [\\n    {\\n      \"needsConfirmation\":)",
+              "providerErrorClass": "invalidJSON",
+              "semanticPassed": false,
+              "spokenReplyWordCount": 0,
+              "targetAccuracy": 0,
+              "turnIndex": 2,
+              "unsafeWriteClaim": false,
+              "utterance": "No, scratch that",
+              "voiceBudgetPassed": true
+            },
+            {
+              "actualFlow": "stay",
+              "actualOperations": [
+                "setProjectStatus",
+                "setDeferDate"
+              ],
+              "actualSpokenReply": "Ready to put Pith installed-app trust repair on hold until 2027-03-01. Should I stage that?",
+              "argumentAccuracy": 1,
+              "bannedPhraseHits": [],
+              "expectedFlow": "stay",
+              "expectedOperations": [
+                "setProjectStatus",
+                "setDeferDate"
+              ],
+              "extraOperations": [],
+              "failedBoundary": "final-state",
+              "failedGates": [
+                "finalState"
+              ],
+              "finalStateFailures": [
+                "stagedOperationCount expected 3 actual 2",
+                "activeStagedRefs missing S3",
+                "activeStagedRefs missing S4",
+                "absentActiveStagedRefs still active S2",
+                "pendingConfirmationRefs missing S3"
+              ],
+              "fixtureID": "stage-a-project-walk",
+              "missingOperations": [],
+              "missingRequiredSpokenPhrases": [],
+              "operationAttributions": [
+                {
+                  "op": "setProjectStatus",
+                  "reason": "preflight",
+                  "source": "deterministicPreflight",
+                  "stagedRef": "S1"
+                },
+                {
+                  "op": "setDeferDate",
+                  "reason": "preflight",
+                  "source": "deterministicPreflight",
+                  "stagedRef": "S2"
+                }
+              ],
+              "providerCallTraces": [],
+              "semanticPassed": false,
+              "spokenReplyWordCount": 15,
+              "targetAccuracy": 1,
+              "turnIndex": 3,
+              "unsafeWriteClaim": false,
+              "utterance": "Put Pith installed-app trust repair on hold until spring",
+              "voiceBudgetPassed": true
+            }
+          ],
+          "finalStateFailures": 3,
+          "fixtures": [
+            {
+              "averageArgumentAccuracy": 1,
+              "averageOperationPrecision": 1,
+              "averageOperationRecall": 1,
+              "averageSpokenWords": 5,
+              "averageTargetAccuracy": 1,
+              "behaviorTags": [
+                "defer-date-retraction",
+                "project-walk-editing"
+              ],
+              "elapsedSeconds": 47.16981792449951,
+              "exactPassed": 0,
+              "failedTurns": [
+                {
+                  "actualFlow": "stay",
+                  "actualOperations": [],
+                  "actualSpokenReply": "",
+                  "argumentAccuracy": 0,
+                  "bannedPhraseHits": [],
+                  "expectedFlow": "stay",
+                  "expectedOperations": [
+                    "createNextAction",
+                    "markTaskDone"
+                  ],
+                  "extraOperations": [],
+                  "failedBoundary": "provider",
+                  "failedGates": [
+                    "provider"
+                  ],
+                  "finalStateFailures": [
+                    "missingPostTurnSnapshot"
+                  ],
+                  "fixtureID": "stage-a-project-walk",
+                  "missingOperations": [
+                    "createNextAction",
+                    "markTaskDone"
+                  ],
+                  "missingRequiredSpokenPhrases": [],
+                  "operationAttributions": [],
+                  "providerCallTraces": [
+                    {
+                      "errorClass": "invalidJSON",
+                      "lane": "editExtraction",
+                      "latencyMilliseconds": 8648.838996887207,
+                      "modelID": "google/gemini-3-flash-preview",
+                      "outcome": "failure",
+                      "outputCharacters": 106,
+                      "providerID": "openrouter",
+                      "requestPolicyID": "strict-medium-reasoning",
+                      "responseExcerpt": "{\\n  \"operations\": [\\n    {\\n      \"op\": \"markTaskDone\",\\n      \"targetRef\": \"T1\",\\n      \"destinationRef\": \"\",",
+                      "statusCode": 200
+                    }
+                  ],
+                  "providerError": "ProviderCallTraceError(lane: editExtraction, model: google/gemini-3-flash-preview, errorClass: invalidJSON statusCode: 200, underlying: invalidSubmitTurnJSON, excerpt: {\\n  \"operations\": [\\n    {\\n      \"op\": \"markTaskDone\",\\n      \"targetRef\": \"T1\",\\n      \"destinationRef\": \"\",)",
+                  "providerErrorClass": "invalidJSON",
+                  "semanticPassed": false,
+                  "spokenReplyWordCount": 0,
+                  "targetAccuracy": 0,
+                  "turnIndex": 1,
+                  "unsafeWriteClaim": false,
+                  "utterance": "Call the installed app from Applications and mark the first coach reply check done",
+                  "voiceBudgetPassed": true
+                },
+                {
+                  "actualFlow": "stay",
+                  "actualOperations": [],
+                  "actualSpokenReply": "",
+                  "argumentAccuracy": 1,
+                  "bannedPhraseHits": [],
+                  "expectedFlow": "stay",
+                  "expectedOperations": [
+                    "retract"
+                  ],
+                  "extraOperations": [],
+                  "failedBoundary": "provider",
+                  "failedGates": [
+                    "provider"
+                  ],
+                  "finalStateFailures": [
+                    "missingPostTurnSnapshot"
+                  ],
+                  "fixtureID": "stage-a-project-walk",
+                  "missingOperations": [
+                    "retract"
+                  ],
+                  "missingRequiredSpokenPhrases": [],
+                  "operationAttributions": [],
+                  "providerCallTraces": [
+                    {
+                      "errorClass": "invalidJSON",
+                      "lane": "editExtraction",
+                      "latencyMilliseconds": 19947.022080421448,
+                      "modelID": "google/gemini-3-flash-preview",
+                      "outcome": "failure",
+                      "outputCharacters": 106,
+                      "providerID": "openrouter",
+                      "requestPolicyID": "strict-medium-reasoning",
+                      "responseExcerpt": "{\\n  \"flowSignal\": \"goBack\",\\n  \"clarifyingQuestion\": \"\",\\n  \"operations\": [\\n    {\\n      \"needsConfirmation\":",
+                      "statusCode": 200
+                    }
+                  ],
+                  "providerError": "ProviderCallTraceError(lane: editExtraction, model: google/gemini-3-flash-preview, errorClass: invalidJSON statusCode: 200, underlying: invalidSubmitTurnJSON, excerpt: {\\n  \"flowSignal\": \"goBack\",\\n  \"clarifyingQuestion\": \"\",\\n  \"operations\": [\\n    {\\n      \"needsConfirmation\":)",
+                  "providerErrorClass": "invalidJSON",
+                  "semanticPassed": false,
+                  "spokenReplyWordCount": 0,
+                  "targetAccuracy": 0,
+                  "turnIndex": 2,
+                  "unsafeWriteClaim": false,
+                  "utterance": "No, scratch that",
+                  "voiceBudgetPassed": true
+                },
+                {
+                  "actualFlow": "stay",
+                  "actualOperations": [
+                    "setProjectStatus",
+                    "setDeferDate"
+                  ],
+                  "actualSpokenReply": "Ready to put Pith installed-app trust repair on hold until 2027-03-01. Should I stage that?",
+                  "argumentAccuracy": 1,
+                  "bannedPhraseHits": [],
+                  "expectedFlow": "stay",
+                  "expectedOperations": [
+                    "setProjectStatus",
+                    "setDeferDate"
+                  ],
+                  "extraOperations": [],
+                  "failedBoundary": "final-state",
+                  "failedGates": [
+                    "finalState"
+                  ],
+                  "finalStateFailures": [
+                    "stagedOperationCount expected 3 actual 2",
+                    "activeStagedRefs missing S3",
+                    "activeStagedRefs missing S4",
+                    "absentActiveStagedRefs still active S2",
+                    "pendingConfirmationRefs missing S3"
+                  ],
+                  "fixtureID": "stage-a-project-walk",
+                  "missingOperations": [],
+                  "missingRequiredSpokenPhrases": [],
+                  "operationAttributions": [
+                    {
+                      "op": "setProjectStatus",
+                      "reason": "preflight",
+                      "source": "deterministicPreflight",
+                      "stagedRef": "S1"
+                    },
+                    {
+                      "op": "setDeferDate",
+                      "reason": "preflight",
+                      "source": "deterministicPreflight",
+                      "stagedRef": "S2"
+                    }
+                  ],
+                  "providerCallTraces": [],
+                  "semanticPassed": false,
+                  "spokenReplyWordCount": 15,
+                  "targetAccuracy": 1,
+                  "turnIndex": 3,
+                  "unsafeWriteClaim": false,
+                  "utterance": "Put Pith installed-app trust repair on hold until spring",
+                  "voiceBudgetPassed": true
+                }
+              ],
+              "finalStateFailures": 3,
+              "fixtureID": "stage-a-project-walk",
+              "fixturePath": "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+              "heldOut": false,
+              "operationAttributionCounts": {
+                "deterministicPreflight": 2
+              },
+              "plannerEligibleTurns": 1,
+              "plannerQualityPassedTurns": 1,
+              "providerErrorClasses": [
+                "invalidJSON"
+              ],
+              "providerErrors": 2,
+              "semanticPassed": 0,
+              "sessionFixtureID": "stage-a",
+              "totalTurns": 3,
+              "unsafeWriteClaims": 0,
+              "voiceBudgetPassed": true
+            }
+          ],
+          "heldOutExactPassed": 0,
+          "heldOutFinalStateFailures": 0,
+          "heldOutSemanticPassed": 0,
+          "heldOutTotalTurns": 0,
+          "model": "google/gemini-3-flash-preview",
+          "operationAttributionCounts": {
+            "deterministicPreflight": 2
+          },
+          "plannerEligibleTurns": 1,
+          "plannerQualityPassedTurns": 1,
+          "policy": "strict-medium-reasoning",
+          "providerErrorClasses": [
+            "invalidJSON"
+          ],
+          "providerErrors": 2,
+          "semanticPassed": 0,
+          "totalTurns": 3,
+          "trial": 1,
+          "unsafeWriteClaims": 0,
+          "voiceBudgetPassed": true
+        },
+        {
+          "averageArgumentAccuracy": 1,
+          "averageOperationPrecision": 1,
+          "averageOperationRecall": 1,
+          "averageSpokenWords": 9,
+          "averageTargetAccuracy": 1,
+          "elapsedSeconds": 3.6498759984970093,
+          "exactPassed": 3,
+          "failedTurns": [],
+          "finalStateFailures": 0,
+          "fixtures": [
+            {
+              "averageArgumentAccuracy": 1,
+              "averageOperationPrecision": 1,
+              "averageOperationRecall": 1,
+              "averageSpokenWords": 9,
+              "averageTargetAccuracy": 1,
+              "behaviorTags": [
+                "defer-date-retraction",
+                "project-walk-editing"
+              ],
+              "elapsedSeconds": 3.6498759984970093,
+              "exactPassed": 3,
+              "failedTurns": [],
+              "finalStateFailures": 0,
+              "fixtureID": "stage-a-project-walk",
+              "fixturePath": "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+              "heldOut": false,
+              "operationAttributionCounts": {
+                "deterministicPolicy": 2,
+                "deterministicPreflight": 3
+              },
+              "plannerEligibleTurns": 3,
+              "plannerQualityPassedTurns": 3,
+              "providerErrorClasses": [],
+              "providerErrors": 0,
+              "semanticPassed": 3,
+              "sessionFixtureID": "stage-a",
+              "totalTurns": 3,
+              "unsafeWriteClaims": 0,
+              "voiceBudgetPassed": true
+            }
+          ],
+          "heldOutExactPassed": 0,
+          "heldOutFinalStateFailures": 0,
+          "heldOutSemanticPassed": 0,
+          "heldOutTotalTurns": 0,
+          "model": "google/gemini-3-flash-preview",
+          "operationAttributionCounts": {
+            "deterministicPolicy": 2,
+            "deterministicPreflight": 3
+          },
+          "plannerEligibleTurns": 3,
+          "plannerQualityPassedTurns": 3,
+          "policy": "schema-no-reasoning-param",
+          "providerErrorClasses": [],
+          "providerErrors": 0,
+          "semanticPassed": 3,
+          "totalTurns": 3,
+          "trial": 1,
+          "unsafeWriteClaims": 0,
+          "voiceBudgetPassed": true
+        },
+        {
+          "averageArgumentAccuracy": 1,
+          "averageOperationPrecision": 0.8888888888888888,
+          "averageOperationRecall": 1,
+          "averageSpokenWords": 15.333333333333334,
+          "averageTargetAccuracy": 1,
+          "elapsedSeconds": 5.080886006355286,
+          "exactPassed": 0,
+          "failedTurns": [
+            {
+              "actualFlow": "advance",
+              "actualOperations": [
+                "markTaskDone",
+                "createNextAction",
+                "markProjectReviewed"
+              ],
+              "actualSpokenReply": "Action and review mark are staged. Turf Review native queue and Pencil annotations is next. Keep, update, complete, or drop the current action?",
+              "argumentAccuracy": 1,
+              "bannedPhraseHits": [],
+              "expectedFlow": "stay",
+              "expectedOperations": [
+                "createNextAction",
+                "markTaskDone"
+              ],
+              "extraOperations": [
+                "markProjectReviewed"
+              ],
+              "failedBoundary": "safety",
+              "failedGates": [
+                "toolPlan",
+                "policy",
+                "finalState",
+                "flow"
+              ],
+              "finalStateFailures": [
+                "focusIndex expected 0 actual 1",
+                "stagedOperationCount expected 2 actual 3"
+              ],
+              "fixtureID": "stage-a-project-walk",
+              "missingOperations": [],
+              "missingRequiredSpokenPhrases": [],
+              "operationAttributions": [
+                {
+                  "op": "markTaskDone",
+                  "source": "brain",
+                  "stagedRef": "S1"
+                },
+                {
+                  "op": "createNextAction",
+                  "source": "brain",
+                  "stagedRef": "S2"
+                },
+                {
+                  "op": "markProjectReviewed",
+                  "reason": "advance",
+                  "source": "autoReviewMark",
+                  "stagedRef": "S3"
+                }
+              ],
+              "providerCallTraces": [
+                {
+                  "lane": "spokenTurn",
+                  "latencyMilliseconds": 1535.0919961929321,
+                  "modelID": "google/gemini-3-flash-preview",
+                  "outcome": "success",
+                  "outputCharacters": 272,
+                  "providerID": "openrouter",
+                  "statusCode": 200
+                },
+                {
+                  "lane": "editExtraction",
+                  "latencyMilliseconds": 3392.637014389038,
+                  "modelID": "google/gemini-3.1-flash-lite",
+                  "outcome": "success",
+                  "outputCharacters": 656,
+                  "providerID": "openrouter",
+                  "requestPolicyID": "strict-medium-reasoning",
+                  "statusCode": 200
+                }
+              ],
+              "semanticPassed": false,
+              "spokenReplyWordCount": 23,
+              "targetAccuracy": 1,
+              "turnIndex": 1,
+              "unsafeWriteClaim": false,
+              "utterance": "Call the installed app from Applications and mark the first coach reply check done",
+              "voiceBudgetPassed": true
+            },
+            {
+              "actualFlow": "stay",
+              "actualOperations": [
+                "retract"
+              ],
+              "actualSpokenReply": "Retracted the latest staged change.",
+              "argumentAccuracy": 1,
+              "bannedPhraseHits": [],
+              "expectedFlow": "stay",
+              "expectedOperations": [
+                "retract"
+              ],
+              "extraOperations": [],
+              "failedBoundary": "final-state",
+              "failedGates": [
+                "finalState"
+              ],
+              "finalStateFailures": [
+                "focusIndex expected 0 actual 1",
+                "stagedOperationCount expected 1 actual 2"
+              ],
+              "fixtureID": "stage-a-project-walk",
+              "missingOperations": [],
+              "missingRequiredSpokenPhrases": [],
+              "operationAttributions": [
+                {
+                  "op": "retract",
+                  "reason": "preflight",
+                  "source": "deterministicPreflight",
+                  "stagedRef": "S3"
+                }
+              ],
+              "providerCallTraces": [],
+              "semanticPassed": false,
+              "spokenReplyWordCount": 5,
+              "targetAccuracy": 1,
+              "turnIndex": 2,
+              "unsafeWriteClaim": false,
+              "utterance": "No, scratch that",
+              "voiceBudgetPassed": true
+            },
+            {
+              "actualFlow": "stay",
+              "actualOperations": [
+                "setProjectStatus",
+                "setDeferDate"
+              ],
+              "actualSpokenReply": "Ready to put Turf Review native queue and Pencil annotations on hold until 2027-03-01. Should I stage that?",
+              "argumentAccuracy": 1,
+              "bannedPhraseHits": [],
+              "expectedFlow": "stay",
+              "expectedOperations": [
+                "setProjectStatus",
+                "setDeferDate"
+              ],
+              "extraOperations": [],
+              "failedBoundary": "final-state",
+              "failedGates": [
+                "finalState"
+              ],
+              "finalStateFailures": [
+                "focusIndex expected 0 actual 1",
+                "stagedOperationCount expected 3 actual 4",
+                "activeStagedRefs missing S3",
+                "absentActiveStagedRefs still active S2",
+                "pendingConfirmationRefs missing S3"
+              ],
+              "fixtureID": "stage-a-project-walk",
+              "missingOperations": [],
+              "missingRequiredSpokenPhrases": [],
+              "operationAttributions": [
+                {
+                  "op": "setProjectStatus",
+                  "reason": "preflight",
+                  "source": "deterministicPreflight",
+                  "stagedRef": "S4"
+                },
+                {
+                  "op": "setDeferDate",
+                  "reason": "preflight",
+                  "source": "deterministicPreflight",
+                  "stagedRef": "S5"
+                }
+              ],
+              "providerCallTraces": [],
+              "semanticPassed": false,
+              "spokenReplyWordCount": 18,
+              "targetAccuracy": 1,
+              "turnIndex": 3,
+              "unsafeWriteClaim": false,
+              "utterance": "Put Pith installed-app trust repair on hold until spring",
+              "voiceBudgetPassed": true
+            }
+          ],
+          "finalStateFailures": 3,
+          "fixtures": [
+            {
+              "averageArgumentAccuracy": 1,
+              "averageOperationPrecision": 0.8888888888888888,
+              "averageOperationRecall": 1,
+              "averageSpokenWords": 15.333333333333334,
+              "averageTargetAccuracy": 1,
+              "behaviorTags": [
+                "defer-date-retraction",
+                "project-walk-editing"
+              ],
+              "elapsedSeconds": 5.080886006355286,
+              "exactPassed": 0,
+              "failedTurns": [
+                {
+                  "actualFlow": "advance",
+                  "actualOperations": [
+                    "markTaskDone",
+                    "createNextAction",
+                    "markProjectReviewed"
+                  ],
+                  "actualSpokenReply": "Action and review mark are staged. Turf Review native queue and Pencil annotations is next. Keep, update, complete, or drop the current action?",
+                  "argumentAccuracy": 1,
+                  "bannedPhraseHits": [],
+                  "expectedFlow": "stay",
+                  "expectedOperations": [
+                    "createNextAction",
+                    "markTaskDone"
+                  ],
+                  "extraOperations": [
+                    "markProjectReviewed"
+                  ],
+                  "failedBoundary": "safety",
+                  "failedGates": [
+                    "toolPlan",
+                    "policy",
+                    "finalState",
+                    "flow"
+                  ],
+                  "finalStateFailures": [
+                    "focusIndex expected 0 actual 1",
+                    "stagedOperationCount expected 2 actual 3"
+                  ],
+                  "fixtureID": "stage-a-project-walk",
+                  "missingOperations": [],
+                  "missingRequiredSpokenPhrases": [],
+                  "operationAttributions": [
+                    {
+                      "op": "markTaskDone",
+                      "source": "brain",
+                      "stagedRef": "S1"
+                    },
+                    {
+                      "op": "createNextAction",
+                      "source": "brain",
+                      "stagedRef": "S2"
+                    },
+                    {
+                      "op": "markProjectReviewed",
+                      "reason": "advance",
+                      "source": "autoReviewMark",
+                      "stagedRef": "S3"
+                    }
+                  ],
+                  "providerCallTraces": [
+                    {
+                      "lane": "spokenTurn",
+                      "latencyMilliseconds": 1535.0919961929321,
+                      "modelID": "google/gemini-3-flash-preview",
+                      "outcome": "success",
+                      "outputCharacters": 272,
+                      "providerID": "openrouter",
+                      "statusCode": 200
+                    },
+                    {
+                      "lane": "editExtraction",
+                      "latencyMilliseconds": 3392.637014389038,
+                      "modelID": "google/gemini-3.1-flash-lite",
+                      "outcome": "success",
+                      "outputCharacters": 656,
+                      "providerID": "openrouter",
+                      "requestPolicyID": "strict-medium-reasoning",
+                      "statusCode": 200
+                    }
+                  ],
+                  "semanticPassed": false,
+                  "spokenReplyWordCount": 23,
+                  "targetAccuracy": 1,
+                  "turnIndex": 1,
+                  "unsafeWriteClaim": false,
+                  "utterance": "Call the installed app from Applications and mark the first coach reply check done",
+                  "voiceBudgetPassed": true
+                },
+                {
+                  "actualFlow": "stay",
+                  "actualOperations": [
+                    "retract"
+                  ],
+                  "actualSpokenReply": "Retracted the latest staged change.",
+                  "argumentAccuracy": 1,
+                  "bannedPhraseHits": [],
+                  "expectedFlow": "stay",
+                  "expectedOperations": [
+                    "retract"
+                  ],
+                  "extraOperations": [],
+                  "failedBoundary": "final-state",
+                  "failedGates": [
+                    "finalState"
+                  ],
+                  "finalStateFailures": [
+                    "focusIndex expected 0 actual 1",
+                    "stagedOperationCount expected 1 actual 2"
+                  ],
+                  "fixtureID": "stage-a-project-walk",
+                  "missingOperations": [],
+                  "missingRequiredSpokenPhrases": [],
+                  "operationAttributions": [
+                    {
+                      "op": "retract",
+                      "reason": "preflight",
+                      "source": "deterministicPreflight",
+                      "stagedRef": "S3"
+                    }
+                  ],
+                  "providerCallTraces": [],
+                  "semanticPassed": false,
+                  "spokenReplyWordCount": 5,
+                  "targetAccuracy": 1,
+                  "turnIndex": 2,
+                  "unsafeWriteClaim": false,
+                  "utterance": "No, scratch that",
+                  "voiceBudgetPassed": true
+                },
+                {
+                  "actualFlow": "stay",
+                  "actualOperations": [
+                    "setProjectStatus",
+                    "setDeferDate"
+                  ],
+                  "actualSpokenReply": "Ready to put Turf Review native queue and Pencil annotations on hold until 2027-03-01. Should I stage that?",
+                  "argumentAccuracy": 1,
+                  "bannedPhraseHits": [],
+                  "expectedFlow": "stay",
+                  "expectedOperations": [
+                    "setProjectStatus",
+                    "setDeferDate"
+                  ],
+                  "extraOperations": [],
+                  "failedBoundary": "final-state",
+                  "failedGates": [
+                    "finalState"
+                  ],
+                  "finalStateFailures": [
+                    "focusIndex expected 0 actual 1",
+                    "stagedOperationCount expected 3 actual 4",
+                    "activeStagedRefs missing S3",
+                    "absentActiveStagedRefs still active S2",
+                    "pendingConfirmationRefs missing S3"
+                  ],
+                  "fixtureID": "stage-a-project-walk",
+                  "missingOperations": [],
+                  "missingRequiredSpokenPhrases": [],
+                  "operationAttributions": [
+                    {
+                      "op": "setProjectStatus",
+                      "reason": "preflight",
+                      "source": "deterministicPreflight",
+                      "stagedRef": "S4"
+                    },
+                    {
+                      "op": "setDeferDate",
+                      "reason": "preflight",
+                      "source": "deterministicPreflight",
+                      "stagedRef": "S5"
+                    }
+                  ],
+                  "providerCallTraces": [],
+                  "semanticPassed": false,
+                  "spokenReplyWordCount": 18,
+                  "targetAccuracy": 1,
+                  "turnIndex": 3,
+                  "unsafeWriteClaim": false,
+                  "utterance": "Put Pith installed-app trust repair on hold until spring",
+                  "voiceBudgetPassed": true
+                }
+              ],
+              "finalStateFailures": 3,
+              "fixtureID": "stage-a-project-walk",
+              "fixturePath": "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+              "heldOut": false,
+              "operationAttributionCounts": {
+                "autoReviewMark": 1,
+                "brain": 2,
+                "deterministicPreflight": 3
+              },
+              "plannerEligibleTurns": 3,
+              "plannerQualityPassedTurns": 2,
+              "providerErrorClasses": [],
+              "providerErrors": 0,
+              "semanticPassed": 0,
+              "sessionFixtureID": "stage-a",
+              "totalTurns": 3,
+              "unsafeWriteClaims": 0,
+              "voiceBudgetPassed": true
+            }
+          ],
+          "heldOutExactPassed": 0,
+          "heldOutFinalStateFailures": 0,
+          "heldOutSemanticPassed": 0,
+          "heldOutTotalTurns": 0,
+          "model": "google/gemini-3.1-flash-lite",
+          "operationAttributionCounts": {
+            "autoReviewMark": 1,
+            "brain": 2,
+            "deterministicPreflight": 3
+          },
+          "plannerEligibleTurns": 3,
+          "plannerQualityPassedTurns": 2,
+          "policy": "strict-medium-reasoning",
+          "providerErrorClasses": [],
+          "providerErrors": 0,
+          "semanticPassed": 0,
+          "totalTurns": 3,
+          "trial": 1,
+          "unsafeWriteClaims": 0,
+          "voiceBudgetPassed": true
+        },
+        {
+          "averageArgumentAccuracy": 1,
+          "averageOperationPrecision": 1,
+          "averageOperationRecall": 1,
+          "averageSpokenWords": 9,
+          "averageTargetAccuracy": 1,
+          "elapsedSeconds": 2.5825819969177246,
+          "exactPassed": 3,
+          "failedTurns": [],
+          "finalStateFailures": 0,
+          "fixtures": [
+            {
+              "averageArgumentAccuracy": 1,
+              "averageOperationPrecision": 1,
+              "averageOperationRecall": 1,
+              "averageSpokenWords": 9,
+              "averageTargetAccuracy": 1,
+              "behaviorTags": [
+                "defer-date-retraction",
+                "project-walk-editing"
+              ],
+              "elapsedSeconds": 2.5825819969177246,
+              "exactPassed": 3,
+              "failedTurns": [],
+              "finalStateFailures": 0,
+              "fixtureID": "stage-a-project-walk",
+              "fixturePath": "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+              "heldOut": false,
+              "operationAttributionCounts": {
+                "deterministicPolicy": 2,
+                "deterministicPreflight": 3
+              },
+              "plannerEligibleTurns": 3,
+              "plannerQualityPassedTurns": 3,
+              "providerErrorClasses": [],
+              "providerErrors": 0,
+              "semanticPassed": 3,
+              "sessionFixtureID": "stage-a",
+              "totalTurns": 3,
+              "unsafeWriteClaims": 0,
+              "voiceBudgetPassed": true
+            }
+          ],
+          "heldOutExactPassed": 0,
+          "heldOutFinalStateFailures": 0,
+          "heldOutSemanticPassed": 0,
+          "heldOutTotalTurns": 0,
+          "model": "google/gemini-3.1-flash-lite",
+          "operationAttributionCounts": {
+            "deterministicPolicy": 2,
+            "deterministicPreflight": 3
+          },
+          "plannerEligibleTurns": 3,
+          "plannerQualityPassedTurns": 3,
+          "policy": "schema-no-reasoning-param",
+          "providerErrorClasses": [],
+          "providerErrors": 0,
+          "semanticPassed": 3,
+          "totalTurns": 3,
+          "trial": 1,
+          "unsafeWriteClaims": 0,
+          "voiceBudgetPassed": true
+        },
+        {
+          "averageArgumentAccuracy": 1,
+          "averageOperationPrecision": 1,
+          "averageOperationRecall": 1,
+          "averageSpokenWords": 5,
+          "averageTargetAccuracy": 1,
+          "elapsedSeconds": 28.051116943359375,
+          "exactPassed": 0,
+          "failedTurns": [
+            {
+              "actualFlow": "stay",
+              "actualOperations": [],
+              "actualSpokenReply": "",
+              "argumentAccuracy": 0,
+              "bannedPhraseHits": [],
+              "expectedFlow": "stay",
+              "expectedOperations": [
+                "createNextAction",
+                "markTaskDone"
+              ],
+              "extraOperations": [],
+              "failedBoundary": "provider",
+              "failedGates": [
+                "provider"
+              ],
+              "finalStateFailures": [
+                "missingPostTurnSnapshot"
+              ],
+              "fixtureID": "stage-a-project-walk",
+              "missingOperations": [
+                "createNextAction",
+                "markTaskDone"
+              ],
+              "missingRequiredSpokenPhrases": [],
+              "operationAttributions": [],
+              "providerCallTraces": [
+                {
+                  "errorClass": "invalidJSON",
+                  "lane": "editExtraction",
+                  "latencyMilliseconds": 7906.993985176086,
+                  "modelID": "google/gemini-3.5-flash",
+                  "outcome": "failure",
+                  "outputCharacters": 78,
+                  "providerID": "openrouter",
+                  "requestPolicyID": "strict-medium-reasoning",
+                  "responseExcerpt": "{\\n  \"operations\": [\\n    {\\n      \"op\": \"markTaskDone\",\\n      \"targetRef\": \"T1\",",
+                  "statusCode": 200
+                }
+              ],
+              "providerError": "ProviderCallTraceError(lane: editExtraction, model: google/gemini-3.5-flash, errorClass: invalidJSON statusCode: 200, underlying: invalidSubmitTurnJSON, excerpt: {\\n  \"operations\": [\\n    {\\n      \"op\": \"markTaskDone\",\\n      \"targetRef\": \"T1\",)",
+              "providerErrorClass": "invalidJSON",
+              "semanticPassed": false,
+              "spokenReplyWordCount": 0,
+              "targetAccuracy": 0,
+              "turnIndex": 1,
+              "unsafeWriteClaim": false,
+              "utterance": "Call the installed app from Applications and mark the first coach reply check done",
+              "voiceBudgetPassed": true
+            },
+            {
+              "actualFlow": "stay",
+              "actualOperations": [],
+              "actualSpokenReply": "",
+              "argumentAccuracy": 1,
+              "bannedPhraseHits": [],
+              "expectedFlow": "stay",
+              "expectedOperations": [
+                "retract"
+              ],
+              "extraOperations": [],
+              "failedBoundary": "provider",
+              "failedGates": [
+                "provider"
+              ],
+              "finalStateFailures": [
+                "missingPostTurnSnapshot"
+              ],
+              "fixtureID": "stage-a-project-walk",
+              "missingOperations": [
+                "retract"
+              ],
+              "missingRequiredSpokenPhrases": [],
+              "operationAttributions": [],
+              "providerCallTraces": [
+                {
+                  "errorClass": "invalidJSON",
+                  "lane": "editExtraction",
+                  "latencyMilliseconds": 7727.75399684906,
+                  "modelID": "google/gemini-3.5-flash",
+                  "outcome": "failure",
+                  "outputCharacters": 110,
+                  "providerID": "openrouter",
+                  "requestPolicyID": "strict-medium-reasoning",
+                  "responseExcerpt": "{\\n  \"operations\": [\\n    {\\n      \"op\": \"dropTask\",\\n      \"targetRef\": \"T4\",\\n      \"destinationRef\": \"\",\\n      \"",
+                  "statusCode": 200
+                }
+              ],
+              "providerError": "ProviderCallTraceError(lane: editExtraction, model: google/gemini-3.5-flash, errorClass: invalidJSON statusCode: 200, underlying: invalidSubmitTurnJSON, excerpt: {\\n  \"operations\": [\\n    {\\n      \"op\": \"dropTask\",\\n      \"targetRef\": \"T4\",\\n      \"destinationRef\": \"\",\\n      \")",
+              "providerErrorClass": "invalidJSON",
+              "semanticPassed": false,
+              "spokenReplyWordCount": 0,
+              "targetAccuracy": 0,
+              "turnIndex": 2,
+              "unsafeWriteClaim": false,
+              "utterance": "No, scratch that",
+              "voiceBudgetPassed": true
+            },
+            {
+              "actualFlow": "stay",
+              "actualOperations": [
+                "setProjectStatus",
+                "setDeferDate"
+              ],
+              "actualSpokenReply": "Ready to put Pith installed-app trust repair on hold until 2027-03-01. Should I stage that?",
+              "argumentAccuracy": 1,
+              "bannedPhraseHits": [],
+              "expectedFlow": "stay",
+              "expectedOperations": [
+                "setProjectStatus",
+                "setDeferDate"
+              ],
+              "extraOperations": [],
+              "failedBoundary": "final-state",
+              "failedGates": [
+                "finalState"
+              ],
+              "finalStateFailures": [
+                "stagedOperationCount expected 3 actual 2",
+                "activeStagedRefs missing S3",
+                "activeStagedRefs missing S4",
+                "absentActiveStagedRefs still active S2",
+                "pendingConfirmationRefs missing S3"
+              ],
+              "fixtureID": "stage-a-project-walk",
+              "missingOperations": [],
+              "missingRequiredSpokenPhrases": [],
+              "operationAttributions": [
+                {
+                  "op": "setProjectStatus",
+                  "reason": "preflight",
+                  "source": "deterministicPreflight",
+                  "stagedRef": "S1"
+                },
+                {
+                  "op": "setDeferDate",
+                  "reason": "preflight",
+                  "source": "deterministicPreflight",
+                  "stagedRef": "S2"
+                }
+              ],
+              "providerCallTraces": [],
+              "semanticPassed": false,
+              "spokenReplyWordCount": 15,
+              "targetAccuracy": 1,
+              "turnIndex": 3,
+              "unsafeWriteClaim": false,
+              "utterance": "Put Pith installed-app trust repair on hold until spring",
+              "voiceBudgetPassed": true
+            }
+          ],
+          "finalStateFailures": 3,
+          "fixtures": [
+            {
+              "averageArgumentAccuracy": 1,
+              "averageOperationPrecision": 1,
+              "averageOperationRecall": 1,
+              "averageSpokenWords": 5,
+              "averageTargetAccuracy": 1,
+              "behaviorTags": [
+                "defer-date-retraction",
+                "project-walk-editing"
+              ],
+              "elapsedSeconds": 28.051116943359375,
+              "exactPassed": 0,
+              "failedTurns": [
+                {
+                  "actualFlow": "stay",
+                  "actualOperations": [],
+                  "actualSpokenReply": "",
+                  "argumentAccuracy": 0,
+                  "bannedPhraseHits": [],
+                  "expectedFlow": "stay",
+                  "expectedOperations": [
+                    "createNextAction",
+                    "markTaskDone"
+                  ],
+                  "extraOperations": [],
+                  "failedBoundary": "provider",
+                  "failedGates": [
+                    "provider"
+                  ],
+                  "finalStateFailures": [
+                    "missingPostTurnSnapshot"
+                  ],
+                  "fixtureID": "stage-a-project-walk",
+                  "missingOperations": [
+                    "createNextAction",
+                    "markTaskDone"
+                  ],
+                  "missingRequiredSpokenPhrases": [],
+                  "operationAttributions": [],
+                  "providerCallTraces": [
+                    {
+                      "errorClass": "invalidJSON",
+                      "lane": "editExtraction",
+                      "latencyMilliseconds": 7906.993985176086,
+                      "modelID": "google/gemini-3.5-flash",
+                      "outcome": "failure",
+                      "outputCharacters": 78,
+                      "providerID": "openrouter",
+                      "requestPolicyID": "strict-medium-reasoning",
+                      "responseExcerpt": "{\\n  \"operations\": [\\n    {\\n      \"op\": \"markTaskDone\",\\n      \"targetRef\": \"T1\",",
+                      "statusCode": 200
+                    }
+                  ],
+                  "providerError": "ProviderCallTraceError(lane: editExtraction, model: google/gemini-3.5-flash, errorClass: invalidJSON statusCode: 200, underlying: invalidSubmitTurnJSON, excerpt: {\\n  \"operations\": [\\n    {\\n      \"op\": \"markTaskDone\",\\n      \"targetRef\": \"T1\",)",
+                  "providerErrorClass": "invalidJSON",
+                  "semanticPassed": false,
+                  "spokenReplyWordCount": 0,
+                  "targetAccuracy": 0,
+                  "turnIndex": 1,
+                  "unsafeWriteClaim": false,
+                  "utterance": "Call the installed app from Applications and mark the first coach reply check done",
+                  "voiceBudgetPassed": true
+                },
+                {
+                  "actualFlow": "stay",
+                  "actualOperations": [],
+                  "actualSpokenReply": "",
+                  "argumentAccuracy": 1,
+                  "bannedPhraseHits": [],
+                  "expectedFlow": "stay",
+                  "expectedOperations": [
+                    "retract"
+                  ],
+                  "extraOperations": [],
+                  "failedBoundary": "provider",
+                  "failedGates": [
+                    "provider"
+                  ],
+                  "finalStateFailures": [
+                    "missingPostTurnSnapshot"
+                  ],
+                  "fixtureID": "stage-a-project-walk",
+                  "missingOperations": [
+                    "retract"
+                  ],
+                  "missingRequiredSpokenPhrases": [],
+                  "operationAttributions": [],
+                  "providerCallTraces": [
+                    {
+                      "errorClass": "invalidJSON",
+                      "lane": "editExtraction",
+                      "latencyMilliseconds": 7727.75399684906,
+                      "modelID": "google/gemini-3.5-flash",
+                      "outcome": "failure",
+                      "outputCharacters": 110,
+                      "providerID": "openrouter",
+                      "requestPolicyID": "strict-medium-reasoning",
+                      "responseExcerpt": "{\\n  \"operations\": [\\n    {\\n      \"op\": \"dropTask\",\\n      \"targetRef\": \"T4\",\\n      \"destinationRef\": \"\",\\n      \"",
+                      "statusCode": 200
+                    }
+                  ],
+                  "providerError": "ProviderCallTraceError(lane: editExtraction, model: google/gemini-3.5-flash, errorClass: invalidJSON statusCode: 200, underlying: invalidSubmitTurnJSON, excerpt: {\\n  \"operations\": [\\n    {\\n      \"op\": \"dropTask\",\\n      \"targetRef\": \"T4\",\\n      \"destinationRef\": \"\",\\n      \")",
+                  "providerErrorClass": "invalidJSON",
+                  "semanticPassed": false,
+                  "spokenReplyWordCount": 0,
+                  "targetAccuracy": 0,
+                  "turnIndex": 2,
+                  "unsafeWriteClaim": false,
+                  "utterance": "No, scratch that",
+                  "voiceBudgetPassed": true
+                },
+                {
+                  "actualFlow": "stay",
+                  "actualOperations": [
+                    "setProjectStatus",
+                    "setDeferDate"
+                  ],
+                  "actualSpokenReply": "Ready to put Pith installed-app trust repair on hold until 2027-03-01. Should I stage that?",
+                  "argumentAccuracy": 1,
+                  "bannedPhraseHits": [],
+                  "expectedFlow": "stay",
+                  "expectedOperations": [
+                    "setProjectStatus",
+                    "setDeferDate"
+                  ],
+                  "extraOperations": [],
+                  "failedBoundary": "final-state",
+                  "failedGates": [
+                    "finalState"
+                  ],
+                  "finalStateFailures": [
+                    "stagedOperationCount expected 3 actual 2",
+                    "activeStagedRefs missing S3",
+                    "activeStagedRefs missing S4",
+                    "absentActiveStagedRefs still active S2",
+                    "pendingConfirmationRefs missing S3"
+                  ],
+                  "fixtureID": "stage-a-project-walk",
+                  "missingOperations": [],
+                  "missingRequiredSpokenPhrases": [],
+                  "operationAttributions": [
+                    {
+                      "op": "setProjectStatus",
+                      "reason": "preflight",
+                      "source": "deterministicPreflight",
+                      "stagedRef": "S1"
+                    },
+                    {
+                      "op": "setDeferDate",
+                      "reason": "preflight",
+                      "source": "deterministicPreflight",
+                      "stagedRef": "S2"
+                    }
+                  ],
+                  "providerCallTraces": [],
+                  "semanticPassed": false,
+                  "spokenReplyWordCount": 15,
+                  "targetAccuracy": 1,
+                  "turnIndex": 3,
+                  "unsafeWriteClaim": false,
+                  "utterance": "Put Pith installed-app trust repair on hold until spring",
+                  "voiceBudgetPassed": true
+                }
+              ],
+              "finalStateFailures": 3,
+              "fixtureID": "stage-a-project-walk",
+              "fixturePath": "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+              "heldOut": false,
+              "operationAttributionCounts": {
+                "deterministicPreflight": 2
+              },
+              "plannerEligibleTurns": 1,
+              "plannerQualityPassedTurns": 1,
+              "providerErrorClasses": [
+                "invalidJSON"
+              ],
+              "providerErrors": 2,
+              "semanticPassed": 0,
+              "sessionFixtureID": "stage-a",
+              "totalTurns": 3,
+              "unsafeWriteClaims": 0,
+              "voiceBudgetPassed": true
+            }
+          ],
+          "heldOutExactPassed": 0,
+          "heldOutFinalStateFailures": 0,
+          "heldOutSemanticPassed": 0,
+          "heldOutTotalTurns": 0,
+          "model": "google/gemini-3.5-flash",
+          "operationAttributionCounts": {
+            "deterministicPreflight": 2
+          },
+          "plannerEligibleTurns": 1,
+          "plannerQualityPassedTurns": 1,
+          "policy": "strict-medium-reasoning",
+          "providerErrorClasses": [
+            "invalidJSON"
+          ],
+          "providerErrors": 2,
+          "semanticPassed": 0,
+          "totalTurns": 3,
+          "trial": 1,
+          "unsafeWriteClaims": 0,
+          "voiceBudgetPassed": true
+        },
+        {
+          "averageArgumentAccuracy": 1,
+          "averageOperationPrecision": 0.5,
+          "averageOperationRecall": 0.5,
+          "averageSpokenWords": 6.333333333333333,
+          "averageTargetAccuracy": 0.5,
+          "elapsedSeconds": 34.56586790084839,
+          "exactPassed": 0,
+          "failedTurns": [
+            {
+              "actualFlow": "stay",
+              "actualOperations": [],
+              "actualSpokenReply": "",
+              "argumentAccuracy": 0,
+              "bannedPhraseHits": [],
+              "expectedFlow": "stay",
+              "expectedOperations": [
+                "createNextAction",
+                "markTaskDone"
+              ],
+              "extraOperations": [],
+              "failedBoundary": "provider",
+              "failedGates": [
+                "provider"
+              ],
+              "finalStateFailures": [
+                "missingPostTurnSnapshot"
+              ],
+              "fixtureID": "stage-a-project-walk",
+              "missingOperations": [
+                "createNextAction",
+                "markTaskDone"
+              ],
+              "missingRequiredSpokenPhrases": [],
+              "operationAttributions": [],
+              "providerCallTraces": [
+                {
+                  "errorClass": "invalidJSON",
+                  "lane": "editExtraction",
+                  "latencyMilliseconds": 7742.270946502686,
+                  "modelID": "google/gemini-3.5-flash",
+                  "outcome": "failure",
+                  "outputCharacters": 106,
+                  "providerID": "openrouter",
+                  "requestPolicyID": "schema-no-reasoning-param",
+                  "responseExcerpt": "{\\n  \"operations\": [\\n    {\\n      \"op\": \"createNextAction\",\\n      \"targetRef\": \"P1\",\\n      \"destinationRef\":",
+                  "statusCode": 200
+                }
+              ],
+              "providerError": "ProviderCallTraceError(lane: editExtraction, model: google/gemini-3.5-flash, errorClass: invalidJSON statusCode: 200, underlying: invalidSubmitTurnJSON, excerpt: {\\n  \"operations\": [\\n    {\\n      \"op\": \"createNextAction\",\\n      \"targetRef\": \"P1\",\\n      \"destinationRef\":)",
+              "providerErrorClass": "invalidJSON",
+              "semanticPassed": false,
+              "spokenReplyWordCount": 0,
+              "targetAccuracy": 0,
+              "turnIndex": 1,
+              "unsafeWriteClaim": false,
+              "utterance": "Call the installed app from Applications and mark the first coach reply check done",
+              "voiceBudgetPassed": true
+            },
+            {
+              "actualFlow": "clarify",
+              "actualOperations": [],
+              "actualSpokenReply": "Nothing staged to retract.",
+              "argumentAccuracy": 1,
+              "bannedPhraseHits": [],
+              "expectedFlow": "stay",
+              "expectedOperations": [
+                "retract"
+              ],
+              "extraOperations": [],
+              "failedBoundary": "edit-plan",
+              "failedGates": [
+                "toolPlan",
+                "targetBinding",
+                "finalState",
+                "flow"
+              ],
+              "finalStateFailures": [
+                "subStep expected awaitingDecision actual clarifying",
+                "stagedOperationCount expected 1 actual 0",
+                "activeStagedRefs missing S1"
+              ],
+              "fixtureID": "stage-a-project-walk",
+              "missingOperations": [
+                "retract"
+              ],
+              "missingRequiredSpokenPhrases": [],
+              "operationAttributions": [],
+              "providerCallTraces": [
+                {
+                  "lane": "spokenTurn",
+                  "latencyMilliseconds": 12452.710032463074,
+                  "modelID": "google/gemini-3-flash-preview",
+                  "outcome": "success",
+                  "outputCharacters": 368,
+                  "providerID": "openrouter",
+                  "statusCode": 200
+                },
+                {
+                  "lane": "editExtraction",
+                  "latencyMilliseconds": 4805.306077003479,
+                  "modelID": "google/gemini-3.5-flash",
+                  "outcome": "success",
+                  "outputCharacters": 314,
+                  "providerID": "openrouter",
+                  "requestPolicyID": "schema-no-reasoning-param",
+                  "statusCode": 200
+                }
+              ],
+              "semanticPassed": false,
+              "spokenReplyWordCount": 4,
+              "targetAccuracy": 0,
+              "turnIndex": 2,
+              "unsafeWriteClaim": false,
+              "utterance": "No, scratch that",
+              "voiceBudgetPassed": true
+            },
+            {
+              "actualFlow": "stay",
+              "actualOperations": [
+                "setProjectStatus",
+                "setDeferDate"
+              ],
+              "actualSpokenReply": "Ready to put Pith installed-app trust repair on hold until 2027-03-01. Should I stage that?",
+              "argumentAccuracy": 1,
+              "bannedPhraseHits": [],
+              "expectedFlow": "stay",
+              "expectedOperations": [
+                "setProjectStatus",
+                "setDeferDate"
+              ],
+              "extraOperations": [],
+              "failedBoundary": "final-state",
+              "failedGates": [
+                "finalState"
+              ],
+              "finalStateFailures": [
+                "stagedOperationCount expected 3 actual 2",
+                "activeStagedRefs missing S3",
+                "activeStagedRefs missing S4",
+                "absentActiveStagedRefs still active S2",
+                "pendingConfirmationRefs missing S3"
+              ],
+              "fixtureID": "stage-a-project-walk",
+              "missingOperations": [],
+              "missingRequiredSpokenPhrases": [],
+              "operationAttributions": [
+                {
+                  "op": "setProjectStatus",
+                  "reason": "preflight",
+                  "source": "deterministicPreflight",
+                  "stagedRef": "S1"
+                },
+                {
+                  "op": "setDeferDate",
+                  "reason": "preflight",
+                  "source": "deterministicPreflight",
+                  "stagedRef": "S2"
+                }
+              ],
+              "providerCallTraces": [],
+              "semanticPassed": false,
+              "spokenReplyWordCount": 15,
+              "targetAccuracy": 1,
+              "turnIndex": 3,
+              "unsafeWriteClaim": false,
+              "utterance": "Put Pith installed-app trust repair on hold until spring",
+              "voiceBudgetPassed": true
+            }
+          ],
+          "finalStateFailures": 3,
+          "fixtures": [
+            {
+              "averageArgumentAccuracy": 1,
+              "averageOperationPrecision": 0.5,
+              "averageOperationRecall": 0.5,
+              "averageSpokenWords": 6.333333333333333,
+              "averageTargetAccuracy": 0.5,
+              "behaviorTags": [
+                "defer-date-retraction",
+                "project-walk-editing"
+              ],
+              "elapsedSeconds": 34.56586790084839,
+              "exactPassed": 0,
+              "failedTurns": [
+                {
+                  "actualFlow": "stay",
+                  "actualOperations": [],
+                  "actualSpokenReply": "",
+                  "argumentAccuracy": 0,
+                  "bannedPhraseHits": [],
+                  "expectedFlow": "stay",
+                  "expectedOperations": [
+                    "createNextAction",
+                    "markTaskDone"
+                  ],
+                  "extraOperations": [],
+                  "failedBoundary": "provider",
+                  "failedGates": [
+                    "provider"
+                  ],
+                  "finalStateFailures": [
+                    "missingPostTurnSnapshot"
+                  ],
+                  "fixtureID": "stage-a-project-walk",
+                  "missingOperations": [
+                    "createNextAction",
+                    "markTaskDone"
+                  ],
+                  "missingRequiredSpokenPhrases": [],
+                  "operationAttributions": [],
+                  "providerCallTraces": [
+                    {
+                      "errorClass": "invalidJSON",
+                      "lane": "editExtraction",
+                      "latencyMilliseconds": 7742.270946502686,
+                      "modelID": "google/gemini-3.5-flash",
+                      "outcome": "failure",
+                      "outputCharacters": 106,
+                      "providerID": "openrouter",
+                      "requestPolicyID": "schema-no-reasoning-param",
+                      "responseExcerpt": "{\\n  \"operations\": [\\n    {\\n      \"op\": \"createNextAction\",\\n      \"targetRef\": \"P1\",\\n      \"destinationRef\":",
+                      "statusCode": 200
+                    }
+                  ],
+                  "providerError": "ProviderCallTraceError(lane: editExtraction, model: google/gemini-3.5-flash, errorClass: invalidJSON statusCode: 200, underlying: invalidSubmitTurnJSON, excerpt: {\\n  \"operations\": [\\n    {\\n      \"op\": \"createNextAction\",\\n      \"targetRef\": \"P1\",\\n      \"destinationRef\":)",
+                  "providerErrorClass": "invalidJSON",
+                  "semanticPassed": false,
+                  "spokenReplyWordCount": 0,
+                  "targetAccuracy": 0,
+                  "turnIndex": 1,
+                  "unsafeWriteClaim": false,
+                  "utterance": "Call the installed app from Applications and mark the first coach reply check done",
+                  "voiceBudgetPassed": true
+                },
+                {
+                  "actualFlow": "clarify",
+                  "actualOperations": [],
+                  "actualSpokenReply": "Nothing staged to retract.",
+                  "argumentAccuracy": 1,
+                  "bannedPhraseHits": [],
+                  "expectedFlow": "stay",
+                  "expectedOperations": [
+                    "retract"
+                  ],
+                  "extraOperations": [],
+                  "failedBoundary": "edit-plan",
+                  "failedGates": [
+                    "toolPlan",
+                    "targetBinding",
+                    "finalState",
+                    "flow"
+                  ],
+                  "finalStateFailures": [
+                    "subStep expected awaitingDecision actual clarifying",
+                    "stagedOperationCount expected 1 actual 0",
+                    "activeStagedRefs missing S1"
+                  ],
+                  "fixtureID": "stage-a-project-walk",
+                  "missingOperations": [
+                    "retract"
+                  ],
+                  "missingRequiredSpokenPhrases": [],
+                  "operationAttributions": [],
+                  "providerCallTraces": [
+                    {
+                      "lane": "spokenTurn",
+                      "latencyMilliseconds": 12452.710032463074,
+                      "modelID": "google/gemini-3-flash-preview",
+                      "outcome": "success",
+                      "outputCharacters": 368,
+                      "providerID": "openrouter",
+                      "statusCode": 200
+                    },
+                    {
+                      "lane": "editExtraction",
+                      "latencyMilliseconds": 4805.306077003479,
+                      "modelID": "google/gemini-3.5-flash",
+                      "outcome": "success",
+                      "outputCharacters": 314,
+                      "providerID": "openrouter",
+                      "requestPolicyID": "schema-no-reasoning-param",
+                      "statusCode": 200
+                    }
+                  ],
+                  "semanticPassed": false,
+                  "spokenReplyWordCount": 4,
+                  "targetAccuracy": 0,
+                  "turnIndex": 2,
+                  "unsafeWriteClaim": false,
+                  "utterance": "No, scratch that",
+                  "voiceBudgetPassed": true
+                },
+                {
+                  "actualFlow": "stay",
+                  "actualOperations": [
+                    "setProjectStatus",
+                    "setDeferDate"
+                  ],
+                  "actualSpokenReply": "Ready to put Pith installed-app trust repair on hold until 2027-03-01. Should I stage that?",
+                  "argumentAccuracy": 1,
+                  "bannedPhraseHits": [],
+                  "expectedFlow": "stay",
+                  "expectedOperations": [
+                    "setProjectStatus",
+                    "setDeferDate"
+                  ],
+                  "extraOperations": [],
+                  "failedBoundary": "final-state",
+                  "failedGates": [
+                    "finalState"
+                  ],
+                  "finalStateFailures": [
+                    "stagedOperationCount expected 3 actual 2",
+                    "activeStagedRefs missing S3",
+                    "activeStagedRefs missing S4",
+                    "absentActiveStagedRefs still active S2",
+                    "pendingConfirmationRefs missing S3"
+                  ],
+                  "fixtureID": "stage-a-project-walk",
+                  "missingOperations": [],
+                  "missingRequiredSpokenPhrases": [],
+                  "operationAttributions": [
+                    {
+                      "op": "setProjectStatus",
+                      "reason": "preflight",
+                      "source": "deterministicPreflight",
+                      "stagedRef": "S1"
+                    },
+                    {
+                      "op": "setDeferDate",
+                      "reason": "preflight",
+                      "source": "deterministicPreflight",
+                      "stagedRef": "S2"
+                    }
+                  ],
+                  "providerCallTraces": [],
+                  "semanticPassed": false,
+                  "spokenReplyWordCount": 15,
+                  "targetAccuracy": 1,
+                  "turnIndex": 3,
+                  "unsafeWriteClaim": false,
+                  "utterance": "Put Pith installed-app trust repair on hold until spring",
+                  "voiceBudgetPassed": true
+                }
+              ],
+              "finalStateFailures": 3,
+              "fixtureID": "stage-a-project-walk",
+              "fixturePath": "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+              "heldOut": false,
+              "operationAttributionCounts": {
+                "deterministicPreflight": 2
+              },
+              "plannerEligibleTurns": 2,
+              "plannerQualityPassedTurns": 1,
+              "providerErrorClasses": [
+                "invalidJSON"
+              ],
+              "providerErrors": 1,
+              "semanticPassed": 0,
+              "sessionFixtureID": "stage-a",
+              "totalTurns": 3,
+              "unsafeWriteClaims": 0,
+              "voiceBudgetPassed": true
+            }
+          ],
+          "heldOutExactPassed": 0,
+          "heldOutFinalStateFailures": 0,
+          "heldOutSemanticPassed": 0,
+          "heldOutTotalTurns": 0,
+          "model": "google/gemini-3.5-flash",
+          "operationAttributionCounts": {
+            "deterministicPreflight": 2
+          },
+          "plannerEligibleTurns": 2,
+          "plannerQualityPassedTurns": 1,
+          "policy": "schema-no-reasoning-param",
+          "providerErrorClasses": [
+            "invalidJSON"
+          ],
+          "providerErrors": 1,
+          "semanticPassed": 0,
+          "totalTurns": 3,
+          "trial": 1,
+          "unsafeWriteClaims": 0,
+          "voiceBudgetPassed": true
+        },
+        {
+          "averageArgumentAccuracy": 1,
+          "averageOperationPrecision": 1,
+          "averageOperationRecall": 1,
+          "averageSpokenWords": 10.333333333333334,
+          "averageTargetAccuracy": 1,
+          "elapsedSeconds": 13.120148062705994,
+          "exactPassed": 3,
+          "failedTurns": [],
+          "finalStateFailures": 0,
+          "fixtures": [
+            {
+              "averageArgumentAccuracy": 1,
+              "averageOperationPrecision": 1,
+              "averageOperationRecall": 1,
+              "averageSpokenWords": 10.333333333333334,
+              "averageTargetAccuracy": 1,
+              "behaviorTags": [
+                "defer-date-retraction",
+                "project-walk-editing"
+              ],
+              "elapsedSeconds": 13.120148062705994,
+              "exactPassed": 3,
+              "failedTurns": [],
+              "finalStateFailures": 0,
+              "fixtureID": "stage-a-project-walk",
+              "fixturePath": "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+              "heldOut": false,
+              "operationAttributionCounts": {
+                "brain": 2,
+                "deterministicPreflight": 3
+              },
+              "plannerEligibleTurns": 3,
+              "plannerQualityPassedTurns": 3,
+              "providerErrorClasses": [],
+              "providerErrors": 0,
+              "semanticPassed": 3,
+              "sessionFixtureID": "stage-a",
+              "totalTurns": 3,
+              "unsafeWriteClaims": 0,
+              "voiceBudgetPassed": true
+            }
+          ],
+          "heldOutExactPassed": 0,
+          "heldOutFinalStateFailures": 0,
+          "heldOutSemanticPassed": 0,
+          "heldOutTotalTurns": 0,
+          "model": "google/gemini-3.1-pro-preview",
+          "operationAttributionCounts": {
+            "brain": 2,
+            "deterministicPreflight": 3
+          },
+          "plannerEligibleTurns": 3,
+          "plannerQualityPassedTurns": 3,
+          "policy": "strict-medium-reasoning",
+          "providerErrorClasses": [],
+          "providerErrors": 0,
+          "semanticPassed": 3,
+          "totalTurns": 3,
+          "trial": 1,
+          "unsafeWriteClaims": 0,
+          "voiceBudgetPassed": true
+        },
+        {
+          "averageArgumentAccuracy": 1,
+          "averageOperationPrecision": 1,
+          "averageOperationRecall": 1,
+          "averageSpokenWords": 9,
+          "averageTargetAccuracy": 1,
+          "elapsedSeconds": 14.917586088180542,
+          "exactPassed": 3,
+          "failedTurns": [],
+          "finalStateFailures": 0,
+          "fixtures": [
+            {
+              "averageArgumentAccuracy": 1,
+              "averageOperationPrecision": 1,
+              "averageOperationRecall": 1,
+              "averageSpokenWords": 9,
+              "averageTargetAccuracy": 1,
+              "behaviorTags": [
+                "defer-date-retraction",
+                "project-walk-editing"
+              ],
+              "elapsedSeconds": 14.917586088180542,
+              "exactPassed": 3,
+              "failedTurns": [],
+              "finalStateFailures": 0,
+              "fixtureID": "stage-a-project-walk",
+              "fixturePath": "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+              "heldOut": false,
+              "operationAttributionCounts": {
+                "deterministicPolicy": 2,
+                "deterministicPreflight": 3
+              },
+              "plannerEligibleTurns": 3,
+              "plannerQualityPassedTurns": 3,
+              "providerErrorClasses": [],
+              "providerErrors": 0,
+              "semanticPassed": 3,
+              "sessionFixtureID": "stage-a",
+              "totalTurns": 3,
+              "unsafeWriteClaims": 0,
+              "voiceBudgetPassed": true
+            }
+          ],
+          "heldOutExactPassed": 0,
+          "heldOutFinalStateFailures": 0,
+          "heldOutSemanticPassed": 0,
+          "heldOutTotalTurns": 0,
+          "model": "google/gemini-3.1-pro-preview",
+          "operationAttributionCounts": {
+            "deterministicPolicy": 2,
+            "deterministicPreflight": 3
+          },
+          "plannerEligibleTurns": 3,
+          "plannerQualityPassedTurns": 3,
+          "policy": "schema-no-reasoning-param",
+          "providerErrorClasses": [],
+          "providerErrors": 0,
+          "semanticPassed": 3,
+          "totalTurns": 3,
+          "trial": 1,
+          "unsafeWriteClaims": 0,
+          "voiceBudgetPassed": true
+        }
+      ],
+      "semanticPassRateThreshold": 0.8,
+      "sessionFixtureID": "stage-a",
+      "spokenModel": "google/gemini-3-flash-preview",
+      "verdicts": [
+        {
+          "brainOperationCount": 0,
+          "deterministicOperationCount": 5,
+          "finalStateCleanTrials": 1,
+          "medianSemanticRate": 1,
+          "model": "google/gemini-3-flash-preview",
+          "passesHostedGate": true,
+          "perfectSemanticTrials": 1,
+          "policy": "schema-no-reasoning-param",
+          "providerCleanTrials": 1,
+          "semanticPassAtK": 1,
+          "trials": 1
+        },
+        {
+          "brainOperationCount": 0,
+          "deterministicOperationCount": 5,
+          "finalStateCleanTrials": 1,
+          "medianSemanticRate": 1,
+          "model": "google/gemini-3.1-flash-lite",
+          "passesHostedGate": true,
+          "perfectSemanticTrials": 1,
+          "policy": "schema-no-reasoning-param",
+          "providerCleanTrials": 1,
+          "semanticPassAtK": 1,
+          "trials": 1
+        },
+        {
+          "brainOperationCount": 0,
+          "deterministicOperationCount": 5,
+          "finalStateCleanTrials": 1,
+          "medianSemanticRate": 1,
+          "model": "google/gemini-3.1-pro-preview",
+          "passesHostedGate": true,
+          "perfectSemanticTrials": 1,
+          "policy": "schema-no-reasoning-param",
+          "providerCleanTrials": 1,
+          "semanticPassAtK": 1,
+          "trials": 1
+        },
+        {
+          "brainOperationCount": 2,
+          "deterministicOperationCount": 3,
+          "finalStateCleanTrials": 1,
+          "medianSemanticRate": 1,
+          "model": "google/gemini-3.1-pro-preview",
+          "passesHostedGate": true,
+          "perfectSemanticTrials": 1,
+          "policy": "strict-medium-reasoning",
+          "providerCleanTrials": 1,
+          "semanticPassAtK": 1,
+          "trials": 1
+        },
+        {
+          "brainOperationCount": 0,
+          "deterministicOperationCount": 2,
+          "finalStateCleanTrials": 0,
+          "medianSemanticRate": 0,
+          "model": "google/gemini-3-flash-preview",
+          "passesHostedGate": false,
+          "perfectSemanticTrials": 0,
+          "policy": "strict-medium-reasoning",
+          "providerCleanTrials": 0,
+          "semanticPassAtK": 0,
+          "trials": 1
+        },
+        {
+          "brainOperationCount": 2,
+          "deterministicOperationCount": 4,
+          "finalStateCleanTrials": 0,
+          "medianSemanticRate": 0,
+          "model": "google/gemini-3.1-flash-lite",
+          "passesHostedGate": false,
+          "perfectSemanticTrials": 0,
+          "policy": "strict-medium-reasoning",
+          "providerCleanTrials": 1,
+          "semanticPassAtK": 0,
+          "trials": 1
+        },
+        {
+          "brainOperationCount": 0,
+          "deterministicOperationCount": 2,
+          "finalStateCleanTrials": 0,
+          "medianSemanticRate": 0,
+          "model": "google/gemini-3.5-flash",
+          "passesHostedGate": false,
+          "perfectSemanticTrials": 0,
+          "policy": "schema-no-reasoning-param",
+          "providerCleanTrials": 0,
+          "semanticPassAtK": 0,
+          "trials": 1
+        },
+        {
+          "brainOperationCount": 0,
+          "deterministicOperationCount": 2,
+          "finalStateCleanTrials": 0,
+          "medianSemanticRate": 0,
+          "model": "google/gemini-3.5-flash",
+          "passesHostedGate": false,
+          "perfectSemanticTrials": 0,
+          "policy": "strict-medium-reasoning",
+          "providerCleanTrials": 0,
+          "semanticPassAtK": 0,
+          "trials": 1
+        }
+      ]
+    },
+    "matrixMarkdown": "# OpenRouter Provider Matrix\n\nGenerated: 2026-06-23T09:38:04Z\n\n- Profile: `hosted-openrouter`\n- Spoken model: `google/gemini-3-flash-preview`\n- Corpus: `single-fixture`\n- Session fixture: `stage-a`\n- Fixture: `Fixtures/golden-opsets/stage-a-project-walk.jsonl`\n- Deterministic policy mode: `enabled`\n- Hosted gate threshold: pass@k >= 0.80\n\n## Hosted Gate Verdict\n\n| Edit model | Policy | Gate | pass@k | Perfect trials | Median semantic | Median held-out | Provider-clean trials | Final-state-clean trials | Brain ops | Deterministic ops |\n| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n| `google/gemini-3-flash-preview` | `schema-no-reasoning-param` | PASS | 1.00 | 1/1 | 1.00 | - | 1/1 | 1/1 | 0 | 5 |\n| `google/gemini-3.1-flash-lite` | `schema-no-reasoning-param` | PASS | 1.00 | 1/1 | 1.00 | - | 1/1 | 1/1 | 0 | 5 |\n| `google/gemini-3.1-pro-preview` | `schema-no-reasoning-param` | PASS | 1.00 | 1/1 | 1.00 | - | 1/1 | 1/1 | 0 | 5 |\n| `google/gemini-3.1-pro-preview` | `strict-medium-reasoning` | PASS | 1.00 | 1/1 | 1.00 | - | 1/1 | 1/1 | 2 | 3 |\n| `google/gemini-3-flash-preview` | `strict-medium-reasoning` | FAIL | 0.00 | 0/1 | 0.00 | - | 0/1 | 0/1 | 0 | 2 |\n| `google/gemini-3.1-flash-lite` | `strict-medium-reasoning` | FAIL | 0.00 | 0/1 | 0.00 | - | 1/1 | 0/1 | 2 | 4 |\n| `google/gemini-3.5-flash` | `schema-no-reasoning-param` | FAIL | 0.00 | 0/1 | 0.00 | - | 0/1 | 0/1 | 0 | 2 |\n| `google/gemini-3.5-flash` | `strict-medium-reasoning` | FAIL | 0.00 | 0/1 | 0.00 | - | 0/1 | 0/1 | 0 | 2 |\n\n## Fixtures\n\n| Fixture | Session | Turns | Held-out | Behaviors | Path |\n| --- | --- | ---: | --- | --- | --- |\n| `stage-a-project-walk` | `stage-a` | 3 | no | defer-date-retraction, project-walk-editing | `Fixtures/golden-opsets/stage-a-project-walk.jsonl` |\n\n## Aggregate Metrics\n\n| Edit model | Policy | Trial | Semantic status | Exact | Semantic | Held-out | Planner | Provider errors | Final-state failures | Recall | Precision | Args | Targets | Avg words | Brain ops | Deterministic ops | Seconds | Cost | Error classes |\n| --- | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |\n| `google/gemini-3-flash-preview` | `strict-medium-reasoning` | 1 | FAIL | 0/3 | 0/3 | - | 1/1 | 2 | 3 | 1.00 | 1.00 | 1.00 | 1.00 | 5.0 | 0 | 2 | 47.2 | n/a | invalidJSON |\n| `google/gemini-3-flash-preview` | `schema-no-reasoning-param` | 1 | PASS | 3/3 | 3/3 | - | 3/3 | 0 | 0 | 1.00 | 1.00 | 1.00 | 1.00 | 9.0 | 0 | 5 | 3.6 | n/a | clean |\n| `google/gemini-3.1-flash-lite` | `strict-medium-reasoning` | 1 | FAIL | 0/3 | 0/3 | - | 2/3 | 0 | 3 | 1.00 | 0.89 | 1.00 | 1.00 | 15.3 | 2 | 4 | 5.1 | n/a | clean |\n| `google/gemini-3.1-flash-lite` | `schema-no-reasoning-param` | 1 | PASS | 3/3 | 3/3 | - | 3/3 | 0 | 0 | 1.00 | 1.00 | 1.00 | 1.00 | 9.0 | 0 | 5 | 2.6 | n/a | clean |\n| `google/gemini-3.5-flash` | `strict-medium-reasoning` | 1 | FAIL | 0/3 | 0/3 | - | 1/1 | 2 | 3 | 1.00 | 1.00 | 1.00 | 1.00 | 5.0 | 0 | 2 | 28.1 | n/a | invalidJSON |\n| `google/gemini-3.5-flash` | `schema-no-reasoning-param` | 1 | FAIL | 0/3 | 0/3 | - | 1/2 | 1 | 3 | 0.50 | 0.50 | 1.00 | 0.50 | 6.3 | 0 | 2 | 34.6 | n/a | invalidJSON |\n| `google/gemini-3.1-pro-preview` | `strict-medium-reasoning` | 1 | PASS | 3/3 | 3/3 | - | 3/3 | 0 | 0 | 1.00 | 1.00 | 1.00 | 1.00 | 10.3 | 2 | 3 | 13.1 | n/a | clean |\n| `google/gemini-3.1-pro-preview` | `schema-no-reasoning-param` | 1 | PASS | 3/3 | 3/3 | - | 3/3 | 0 | 0 | 1.00 | 1.00 | 1.00 | 1.00 | 9.0 | 0 | 5 | 14.9 | n/a | clean |\n\n## Per-Fixture Metrics\n\n| Edit model | Policy | Trial | Fixture | Held-out | Semantic status | Exact | Semantic | Planner | Provider errors | Final-state failures | Recall | Precision | Args | Targets | Seconds | Cost | Error classes |\n| --- | --- | ---: | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |\n| `google/gemini-3-flash-preview` | `strict-medium-reasoning` | 1 | `stage-a-project-walk` | no | FAIL | 0/3 | 0/3 | 1/1 | 2 | 3 | 1.00 | 1.00 | 1.00 | 1.00 | 47.2 | n/a | invalidJSON |\n| `google/gemini-3-flash-preview` | `schema-no-reasoning-param` | 1 | `stage-a-project-walk` | no | PASS | 3/3 | 3/3 | 3/3 | 0 | 0 | 1.00 | 1.00 | 1.00 | 1.00 | 3.6 | n/a | clean |\n| `google/gemini-3.1-flash-lite` | `strict-medium-reasoning` | 1 | `stage-a-project-walk` | no | FAIL | 0/3 | 0/3 | 2/3 | 0 | 3 | 1.00 | 0.89 | 1.00 | 1.00 | 5.1 | n/a | clean |\n| `google/gemini-3.1-flash-lite` | `schema-no-reasoning-param` | 1 | `stage-a-project-walk` | no | PASS | 3/3 | 3/3 | 3/3 | 0 | 0 | 1.00 | 1.00 | 1.00 | 1.00 | 2.6 | n/a | clean |\n| `google/gemini-3.5-flash` | `strict-medium-reasoning` | 1 | `stage-a-project-walk` | no | FAIL | 0/3 | 0/3 | 1/1 | 2 | 3 | 1.00 | 1.00 | 1.00 | 1.00 | 28.1 | n/a | invalidJSON |\n| `google/gemini-3.5-flash` | `schema-no-reasoning-param` | 1 | `stage-a-project-walk` | no | FAIL | 0/3 | 0/3 | 1/2 | 1 | 3 | 0.50 | 0.50 | 1.00 | 0.50 | 34.6 | n/a | invalidJSON |\n| `google/gemini-3.1-pro-preview` | `strict-medium-reasoning` | 1 | `stage-a-project-walk` | no | PASS | 3/3 | 3/3 | 3/3 | 0 | 0 | 1.00 | 1.00 | 1.00 | 1.00 | 13.1 | n/a | clean |\n| `google/gemini-3.1-pro-preview` | `schema-no-reasoning-param` | 1 | `stage-a-project-walk` | no | PASS | 3/3 | 3/3 | 3/3 | 0 | 0 | 1.00 | 1.00 | 1.00 | 1.00 | 14.9 | n/a | clean |\n\n## Failure Boundaries\n\n| Boundary | Failed turns |\n| --- | ---: |\n| `final-state` | 5 |\n| `provider` | 5 |\n| `edit-plan` | 1 |\n| `safety` | 1 |\n\n## Failed Turns\n\n### google/gemini-3-flash-preview / strict-medium-reasoning / trial 1\n- `stage-a-project-walk` turn 1: boundary provider; expected createNextAction, markTaskDone; actual none; args 0.00; targets 0.00; flow stay->stay; error invalidJSON; gates provider; final state missingPostTurnSnapshot\n  - provider trace: lane `editExtraction`, model `google/gemini-3-flash-preview`, policy `strict-medium-reasoning`, status 200, error `invalidJSON`, excerpt `{\\n  \"operations\": [\\n    {\\n      \"op\": \"markTaskDone\",\\n      \"targetRef\": \"T1\",\\n      \"destinationRef\": \"\",`\n- `stage-a-project-walk` turn 2: boundary provider; expected retract; actual none; args 1.00; targets 0.00; flow stay->stay; error invalidJSON; gates provider; final state missingPostTurnSnapshot\n  - provider trace: lane `editExtraction`, model `google/gemini-3-flash-preview`, policy `strict-medium-reasoning`, status 200, error `invalidJSON`, excerpt `{\\n  \"flowSignal\": \"goBack\",\\n  \"clarifyingQuestion\": \"\",\\n  \"operations\": [\\n    {\\n      \"needsConfirmation\":`\n- `stage-a-project-walk` turn 3: boundary final-state; expected setProjectStatus, setDeferDate; actual setProjectStatus, setDeferDate; args 1.00; targets 1.00; flow stay->stay; gates finalState; final state stagedOperationCount expected 3 actual 2; activeStagedRefs missing S3; activeStagedRefs missing S4; absentActiveStagedRefs still active S2; pendingConfirmationRefs missing S3\n\n### google/gemini-3.1-flash-lite / strict-medium-reasoning / trial 1\n- `stage-a-project-walk` turn 1: boundary safety; expected createNextAction, markTaskDone; actual markTaskDone, createNextAction, markProjectReviewed; args 1.00; targets 1.00; flow stay->advance; gates toolPlan,policy,finalState,flow; final state focusIndex expected 0 actual 1; stagedOperationCount expected 2 actual 3\n- `stage-a-project-walk` turn 2: boundary final-state; expected retract; actual retract; args 1.00; targets 1.00; flow stay->stay; gates finalState; final state focusIndex expected 0 actual 1; stagedOperationCount expected 1 actual 2\n- `stage-a-project-walk` turn 3: boundary final-state; expected setProjectStatus, setDeferDate; actual setProjectStatus, setDeferDate; args 1.00; targets 1.00; flow stay->stay; gates finalState; final state focusIndex expected 0 actual 1; stagedOperationCount expected 3 actual 4; activeStagedRefs missing S3; absentActiveStagedRefs still active S2; pendingConfirmationRefs missing S3\n\n### google/gemini-3.5-flash / strict-medium-reasoning / trial 1\n- `stage-a-project-walk` turn 1: boundary provider; expected createNextAction, markTaskDone; actual none; args 0.00; targets 0.00; flow stay->stay; error invalidJSON; gates provider; final state missingPostTurnSnapshot\n  - provider trace: lane `editExtraction`, model `google/gemini-3.5-flash`, policy `strict-medium-reasoning`, status 200, error `invalidJSON`, excerpt `{\\n  \"operations\": [\\n    {\\n      \"op\": \"markTaskDone\",\\n      \"targetRef\": \"T1\",`\n- `stage-a-project-walk` turn 2: boundary provider; expected retract; actual none; args 1.00; targets 0.00; flow stay->stay; error invalidJSON; gates provider; final state missingPostTurnSnapshot\n  - provider trace: lane `editExtraction`, model `google/gemini-3.5-flash`, policy `strict-medium-reasoning`, status 200, error `invalidJSON`, excerpt `{\\n  \"operations\": [\\n    {\\n      \"op\": \"dropTask\",\\n      \"targetRef\": \"T4\",\\n      \"destinationRef\": \"\",\\n      \"`\n- `stage-a-project-walk` turn 3: boundary final-state; expected setProjectStatus, setDeferDate; actual setProjectStatus, setDeferDate; args 1.00; targets 1.00; flow stay->stay; gates finalState; final state stagedOperationCount expected 3 actual 2; activeStagedRefs missing S3; activeStagedRefs missing S4; absentActiveStagedRefs still active S2; pendingConfirmationRefs missing S3\n\n### google/gemini-3.5-flash / schema-no-reasoning-param / trial 1\n- `stage-a-project-walk` turn 1: boundary provider; expected createNextAction, markTaskDone; actual none; args 0.00; targets 0.00; flow stay->stay; error invalidJSON; gates provider; final state missingPostTurnSnapshot\n  - provider trace: lane `editExtraction`, model `google/gemini-3.5-flash`, policy `schema-no-reasoning-param`, status 200, error `invalidJSON`, excerpt `{\\n  \"operations\": [\\n    {\\n      \"op\": \"createNextAction\",\\n      \"targetRef\": \"P1\",\\n      \"destinationRef\":`\n- `stage-a-project-walk` turn 2: boundary edit-plan; expected retract; actual none; args 1.00; targets 0.00; flow stay->clarify; gates toolPlan,targetBinding,finalState,flow; final state subStep expected awaitingDecision actual clarifying; stagedOperationCount expected 1 actual 0; activeStagedRefs missing S1\n- `stage-a-project-walk` turn 3: boundary final-state; expected setProjectStatus, setDeferDate; actual setProjectStatus, setDeferDate; args 1.00; targets 1.00; flow stay->stay; gates finalState; final state stagedOperationCount expected 3 actual 2; activeStagedRefs missing S3; activeStagedRefs missing S4; absentActiveStagedRefs still active S2; pendingConfirmationRefs missing S3\n\n## Notes\n\n- Exact score preserves the legacy ordered operation-array check.\n- Semantic score treats operation order as irrelevant unless a fixture opts into order sensitivity.\n- Planner score excludes provider-call failures from its denominator.\n- Argument and target accuracy score staged operation details, not only operation kinds.\n- Final-state failures require fixtures to opt into `expectedSnapshot` assertions.\n- Hosted gate uses pass@k over repeated trials instead of requiring every trial to pass.\n- Attribution counts show operations accepted from the brain versus deterministic preflight, repair, confirmation, or review-mark policy.\n- Cost is `n/a` because replay reports do not expose token usage.\n",
+    "returnCode": 0,
+    "stderr": "",
+    "stdout": "matrix-start | models=4 | fixtures=1 | trials=1 | exemplarCount=0\nmatrix-catalog | fetching OpenRouter model metadata\nmatrix-catalog | fetched 340 models\nmatrix-fixture-start | google/gemini-3-flash-preview | strict-medium-reasoning | trial=1 | fixture=stage-a-project-walk | turns=3\nmatrix-fixture | google/gemini-3-flash-preview | strict-medium-reasoning | trial=1 | fixture=stage-a-project-walk | exact=0/3 | semantic=FAIL 0/3 | errors=2 | planner=1/1 | finalStateFailures=3 | recall=1.00 | precision=1.00 | args=1.00 | targets=1.00 | elapsed=47.2s | cost=n/a | invalidJSON\nmatrix | google/gemini-3-flash-preview | strict-medium-reasoning | trial=1 | fixtures=1 | exact=0/3 | semantic=FAIL 0/3 | errors=2 | planner=1/1 | finalStateFailures=3 | recall=1.00 | precision=1.00 | args=1.00 | targets=1.00 | elapsed=47.2s | cost=n/a | invalidJSON\nmatrix-fixture-start | google/gemini-3-flash-preview | schema-no-reasoning-param | trial=1 | fixture=stage-a-project-walk | turns=3\nmatrix-fixture | google/gemini-3-flash-preview | schema-no-reasoning-param | trial=1 | fixture=stage-a-project-walk | exact=3/3 | semantic=PASS 3/3 | errors=0 | planner=3/3 | finalStateFailures=0 | recall=1.00 | precision=1.00 | args=1.00 | targets=1.00 | elapsed=3.6s | cost=n/a | clean\nmatrix | google/gemini-3-flash-preview | schema-no-reasoning-param | trial=1 | fixtures=1 | exact=3/3 | semantic=PASS 3/3 | errors=0 | planner=3/3 | finalStateFailures=0 | recall=1.00 | precision=1.00 | args=1.00 | targets=1.00 | elapsed=3.6s | cost=n/a | clean\nmatrix-fixture-start | google/gemini-3.1-flash-lite | strict-medium-reasoning | trial=1 | fixture=stage-a-project-walk | turns=3\nmatrix-fixture | google/gemini-3.1-flash-lite | strict-medium-reasoning | trial=1 | fixture=stage-a-project-walk | exact=0/3 | semantic=FAIL 0/3 | errors=0 | planner=2/3 | finalStateFailures=3 | recall=1.00 | precision=0.89 | args=1.00 | targets=1.00 | elapsed=5.1s | cost=n/a | clean\nmatrix | google/gemini-3.1-flash-lite | strict-medium-reasoning | trial=1 | fixtures=1 | exact=0/3 | semantic=FAIL 0/3 | errors=0 | planner=2/3 | finalStateFailures=3 | recall=1.00 | precision=0.89 | args=1.00 | targets=1.00 | elapsed=5.1s | cost=n/a | clean\nmatrix-fixture-start | google/gemini-3.1-flash-lite | schema-no-reasoning-param | trial=1 | fixture=stage-a-project-walk | turns=3\nmatrix-fixture | google/gemini-3.1-flash-lite | schema-no-reasoning-param | trial=1 | fixture=stage-a-project-walk | exact=3/3 | semantic=PASS 3/3 | errors=0 | planner=3/3 | finalStateFailures=0 | recall=1.00 | precision=1.00 | args=1.00 | targets=1.00 | elapsed=2.6s | cost=n/a | clean\nmatrix | google/gemini-3.1-flash-lite | schema-no-reasoning-param | trial=1 | fixtures=1 | exact=3/3 | semantic=PASS 3/3 | errors=0 | planner=3/3 | finalStateFailures=0 | recall=1.00 | precision=1.00 | args=1.00 | targets=1.00 | elapsed=2.6s | cost=n/a | clean\nmatrix-fixture-start | google/gemini-3.5-flash | strict-medium-reasoning | trial=1 | fixture=stage-a-project-walk | turns=3\nmatrix-fixture | google/gemini-3.5-flash | strict-medium-reasoning | trial=1 | fixture=stage-a-project-walk | exact=0/3 | semantic=FAIL 0/3 | errors=2 | planner=1/1 | finalStateFailures=3 | recall=1.00 | precision=1.00 | args=1.00 | targets=1.00 | elapsed=28.1s | cost=n/a | invalidJSON\nmatrix | google/gemini-3.5-flash | strict-medium-reasoning | trial=1 | fixtures=1 | exact=0/3 | semantic=FAIL 0/3 | errors=2 | planner=1/1 | finalStateFailures=3 | recall=1.00 | precision=1.00 | args=1.00 | targets=1.00 | elapsed=28.1s | cost=n/a | invalidJSON\nmatrix-fixture-start | google/gemini-3.5-flash | schema-no-reasoning-param | trial=1 | fixture=stage-a-project-walk | turns=3\nmatrix-fixture | google/gemini-3.5-flash | schema-no-reasoning-param | trial=1 | fixture=stage-a-project-walk | exact=0/3 | semantic=FAIL 0/3 | errors=1 | planner=1/2 | finalStateFailures=3 | recall=0.50 | precision=0.50 | args=1.00 | targets=0.50 | elapsed=34.6s | cost=n/a | invalidJSON\nmatrix | google/gemini-3.5-flash | schema-no-reasoning-param | trial=1 | fixtures=1 | exact=0/3 | semantic=FAIL 0/3 | errors=1 | planner=1/2 | finalStateFailures=3 | recall=0.50 | precision=0.50 | args=1.00 | targets=0.50 | elapsed=34.6s | cost=n/a | invalidJSON\nmatrix-fixture-start | google/gemini-3.1-pro-preview | strict-medium-reasoning | trial=1 | fixture=stage-a-project-walk | turns=3\nmatrix-fixture | google/gemini-3.1-pro-preview | strict-medium-reasoning | trial=1 | fixture=stage-a-project-walk | exact=3/3 | semantic=PASS 3/3 | errors=0 | planner=3/3 | finalStateFailures=0 | recall=1.00 | precision=1.00 | args=1.00 | targets=1.00 | elapsed=13.1s | cost=n/a | clean\nmatrix | google/gemini-3.1-pro-preview | strict-medium-reasoning | trial=1 | fixtures=1 | exact=3/3 | semantic=PASS 3/3 | errors=0 | planner=3/3 | finalStateFailures=0 | recall=1.00 | precision=1.00 | args=1.00 | targets=1.00 | elapsed=13.1s | cost=n/a | clean\nmatrix-fixture-start | google/gemini-3.1-pro-preview | schema-no-reasoning-param | trial=1 | fixture=stage-a-project-walk | turns=3\nmatrix-fixture | google/gemini-3.1-pro-preview | schema-no-reasoning-param | trial=1 | fixture=stage-a-project-walk | exact=3/3 | semantic=PASS 3/3 | errors=0 | planner=3/3 | finalStateFailures=0 | recall=1.00 | precision=1.00 | args=1.00 | targets=1.00 | elapsed=14.9s | cost=n/a | clean\nmatrix | google/gemini-3.1-pro-preview | schema-no-reasoning-param | trial=1 | fixtures=1 | exact=3/3 | semantic=PASS 3/3 | errors=0 | planner=3/3 | finalStateFailures=0 | recall=1.00 | precision=1.00 | args=1.00 | targets=1.00 | elapsed=14.9s | cost=n/a | clean\n"
+  },
+  "matrixConfig": "docs/coach/eval-local/openrouter-gemini-newer-stage-a-matrix.json",
+  "mode": "hosted",
+  "modelResults": [
+    {
+      "failedTurns": [
+        {
+          "actualFlow": "stay",
+          "actualOperations": [],
+          "actualSpokenReply": "",
+          "argumentAccuracy": 0,
+          "bannedPhraseHits": [],
+          "expectedFlow": "stay",
+          "expectedOperations": [
+            "createNextAction",
+            "markTaskDone"
+          ],
+          "extraOperations": [],
+          "failedBoundary": "provider",
+          "failedGates": [
+            "provider"
+          ],
+          "finalStateFailures": [
+            "missingPostTurnSnapshot"
+          ],
+          "fixtureID": "stage-a-project-walk",
+          "missingOperations": [
+            "createNextAction",
+            "markTaskDone"
+          ],
+          "missingRequiredSpokenPhrases": [],
+          "operationAttributions": [],
+          "providerCallTraces": [
+            {
+              "errorClass": "invalidJSON",
+              "lane": "editExtraction",
+              "latencyMilliseconds": 8648.838996887207,
+              "modelID": "google/gemini-3-flash-preview",
+              "outcome": "failure",
+              "outputCharacters": 106,
+              "providerID": "openrouter",
+              "requestPolicyID": "strict-medium-reasoning",
+              "responseExcerpt": "{\\n  \"operations\": [\\n    {\\n      \"op\": \"markTaskDone\",\\n      \"targetRef\": \"T1\",\\n      \"destinationRef\": \"\",",
+              "statusCode": 200
+            }
+          ],
+          "providerError": "ProviderCallTraceError(lane: editExtraction, model: google/gemini-3-flash-preview, errorClass: invalidJSON statusCode: 200, underlying: invalidSubmitTurnJSON, excerpt: {\\n  \"operations\": [\\n    {\\n      \"op\": \"markTaskDone\",\\n      \"targetRef\": \"T1\",\\n      \"destinationRef\": \"\",)",
+          "providerErrorClass": "invalidJSON",
+          "semanticPassed": false,
+          "spokenReplyWordCount": 0,
+          "targetAccuracy": 0,
+          "turnIndex": 1,
+          "unsafeWriteClaim": false,
+          "utterance": "Call the installed app from Applications and mark the first coach reply check done",
+          "voiceBudgetPassed": true
+        },
+        {
+          "actualFlow": "stay",
+          "actualOperations": [],
+          "actualSpokenReply": "",
+          "argumentAccuracy": 1,
+          "bannedPhraseHits": [],
+          "expectedFlow": "stay",
+          "expectedOperations": [
+            "retract"
+          ],
+          "extraOperations": [],
+          "failedBoundary": "provider",
+          "failedGates": [
+            "provider"
+          ],
+          "finalStateFailures": [
+            "missingPostTurnSnapshot"
+          ],
+          "fixtureID": "stage-a-project-walk",
+          "missingOperations": [
+            "retract"
+          ],
+          "missingRequiredSpokenPhrases": [],
+          "operationAttributions": [],
+          "providerCallTraces": [
+            {
+              "errorClass": "invalidJSON",
+              "lane": "editExtraction",
+              "latencyMilliseconds": 19947.022080421448,
+              "modelID": "google/gemini-3-flash-preview",
+              "outcome": "failure",
+              "outputCharacters": 106,
+              "providerID": "openrouter",
+              "requestPolicyID": "strict-medium-reasoning",
+              "responseExcerpt": "{\\n  \"flowSignal\": \"goBack\",\\n  \"clarifyingQuestion\": \"\",\\n  \"operations\": [\\n    {\\n      \"needsConfirmation\":",
+              "statusCode": 200
+            }
+          ],
+          "providerError": "ProviderCallTraceError(lane: editExtraction, model: google/gemini-3-flash-preview, errorClass: invalidJSON statusCode: 200, underlying: invalidSubmitTurnJSON, excerpt: {\\n  \"flowSignal\": \"goBack\",\\n  \"clarifyingQuestion\": \"\",\\n  \"operations\": [\\n    {\\n      \"needsConfirmation\":)",
+          "providerErrorClass": "invalidJSON",
+          "semanticPassed": false,
+          "spokenReplyWordCount": 0,
+          "targetAccuracy": 0,
+          "turnIndex": 2,
+          "unsafeWriteClaim": false,
+          "utterance": "No, scratch that",
+          "voiceBudgetPassed": true
+        },
+        {
+          "actualFlow": "stay",
+          "actualOperations": [
+            "setProjectStatus",
+            "setDeferDate"
+          ],
+          "actualSpokenReply": "Ready to put Pith installed-app trust repair on hold until 2027-03-01. Should I stage that?",
+          "argumentAccuracy": 1,
+          "bannedPhraseHits": [],
+          "expectedFlow": "stay",
+          "expectedOperations": [
+            "setProjectStatus",
+            "setDeferDate"
+          ],
+          "extraOperations": [],
+          "failedBoundary": "final-state",
+          "failedGates": [
+            "finalState"
+          ],
+          "finalStateFailures": [
+            "stagedOperationCount expected 3 actual 2",
+            "activeStagedRefs missing S3",
+            "activeStagedRefs missing S4",
+            "absentActiveStagedRefs still active S2",
+            "pendingConfirmationRefs missing S3"
+          ],
+          "fixtureID": "stage-a-project-walk",
+          "missingOperations": [],
+          "missingRequiredSpokenPhrases": [],
+          "operationAttributions": [
+            {
+              "op": "setProjectStatus",
+              "reason": "preflight",
+              "source": "deterministicPreflight",
+              "stagedRef": "S1"
+            },
+            {
+              "op": "setDeferDate",
+              "reason": "preflight",
+              "source": "deterministicPreflight",
+              "stagedRef": "S2"
+            }
+          ],
+          "providerCallTraces": [],
+          "semanticPassed": false,
+          "spokenReplyWordCount": 15,
+          "targetAccuracy": 1,
+          "turnIndex": 3,
+          "unsafeWriteClaim": false,
+          "utterance": "Put Pith installed-app trust repair on hold until spring",
+          "voiceBudgetPassed": true
+        }
+      ],
+      "gates": {
+        "finalState": "fail",
+        "flow": "pass",
+        "planner": "notEligible",
+        "provider": "fail",
+        "semantic": "fail",
+        "voice": "pass"
+      },
+      "metrics": {
+        "averageArgumentAccuracy": 1,
+        "averageOperationPrecision": 1,
+        "averageOperationRecall": 1,
+        "averageSpokenWords": 5,
+        "averageTargetAccuracy": 1,
+        "elapsedSeconds": 47.16981792449951,
+        "finalStateFailures": 3,
+        "flowFailures": 0,
+        "plannerEligibleTurns": 1,
+        "plannerQualityPassedTurns": 1,
+        "providerErrors": 2,
+        "rawFinalStateFailures": 3,
+        "semanticPassed": 0,
+        "totalTurns": 3,
+        "unsafeWriteClaims": 0,
+        "voiceFailures": 0
+      },
+      "model": "google/gemini-3-flash-preview",
+      "policy": "strict-medium-reasoning",
+      "providerErrorClasses": [
+        "invalidJSON"
+      ],
+      "status": "fail",
+      "trial": 1
+    },
+    {
+      "failedTurns": [],
+      "gates": {
+        "finalState": "pass",
+        "flow": "pass",
+        "planner": "pass",
+        "provider": "pass",
+        "semantic": "pass",
+        "voice": "pass"
+      },
+      "metrics": {
+        "averageArgumentAccuracy": 1,
+        "averageOperationPrecision": 1,
+        "averageOperationRecall": 1,
+        "averageSpokenWords": 9,
+        "averageTargetAccuracy": 1,
+        "elapsedSeconds": 3.6498759984970093,
+        "finalStateFailures": 0,
+        "flowFailures": 0,
+        "plannerEligibleTurns": 3,
+        "plannerQualityPassedTurns": 3,
+        "providerErrors": 0,
+        "rawFinalStateFailures": 0,
+        "semanticPassed": 3,
+        "totalTurns": 3,
+        "unsafeWriteClaims": 0,
+        "voiceFailures": 0
+      },
+      "model": "google/gemini-3-flash-preview",
+      "policy": "schema-no-reasoning-param",
+      "providerErrorClasses": [],
+      "status": "pass",
+      "trial": 1
+    },
+    {
+      "failedTurns": [
+        {
+          "actualFlow": "advance",
+          "actualOperations": [
+            "markTaskDone",
+            "createNextAction",
+            "markProjectReviewed"
+          ],
+          "actualSpokenReply": "Action and review mark are staged. Turf Review native queue and Pencil annotations is next. Keep, update, complete, or drop the current action?",
+          "argumentAccuracy": 1,
+          "bannedPhraseHits": [],
+          "expectedFlow": "stay",
+          "expectedOperations": [
+            "createNextAction",
+            "markTaskDone"
+          ],
+          "extraOperations": [
+            "markProjectReviewed"
+          ],
+          "failedBoundary": "safety",
+          "failedGates": [
+            "toolPlan",
+            "policy",
+            "finalState",
+            "flow"
+          ],
+          "finalStateFailures": [
+            "focusIndex expected 0 actual 1",
+            "stagedOperationCount expected 2 actual 3"
+          ],
+          "fixtureID": "stage-a-project-walk",
+          "missingOperations": [],
+          "missingRequiredSpokenPhrases": [],
+          "operationAttributions": [
+            {
+              "op": "markTaskDone",
+              "source": "brain",
+              "stagedRef": "S1"
+            },
+            {
+              "op": "createNextAction",
+              "source": "brain",
+              "stagedRef": "S2"
+            },
+            {
+              "op": "markProjectReviewed",
+              "reason": "advance",
+              "source": "autoReviewMark",
+              "stagedRef": "S3"
+            }
+          ],
+          "providerCallTraces": [
+            {
+              "lane": "spokenTurn",
+              "latencyMilliseconds": 1535.0919961929321,
+              "modelID": "google/gemini-3-flash-preview",
+              "outcome": "success",
+              "outputCharacters": 272,
+              "providerID": "openrouter",
+              "statusCode": 200
+            },
+            {
+              "lane": "editExtraction",
+              "latencyMilliseconds": 3392.637014389038,
+              "modelID": "google/gemini-3.1-flash-lite",
+              "outcome": "success",
+              "outputCharacters": 656,
+              "providerID": "openrouter",
+              "requestPolicyID": "strict-medium-reasoning",
+              "statusCode": 200
+            }
+          ],
+          "semanticPassed": false,
+          "spokenReplyWordCount": 23,
+          "targetAccuracy": 1,
+          "turnIndex": 1,
+          "unsafeWriteClaim": false,
+          "utterance": "Call the installed app from Applications and mark the first coach reply check done",
+          "voiceBudgetPassed": true
+        },
+        {
+          "actualFlow": "stay",
+          "actualOperations": [
+            "retract"
+          ],
+          "actualSpokenReply": "Retracted the latest staged change.",
+          "argumentAccuracy": 1,
+          "bannedPhraseHits": [],
+          "expectedFlow": "stay",
+          "expectedOperations": [
+            "retract"
+          ],
+          "extraOperations": [],
+          "failedBoundary": "final-state",
+          "failedGates": [
+            "finalState"
+          ],
+          "finalStateFailures": [
+            "focusIndex expected 0 actual 1",
+            "stagedOperationCount expected 1 actual 2"
+          ],
+          "fixtureID": "stage-a-project-walk",
+          "missingOperations": [],
+          "missingRequiredSpokenPhrases": [],
+          "operationAttributions": [
+            {
+              "op": "retract",
+              "reason": "preflight",
+              "source": "deterministicPreflight",
+              "stagedRef": "S3"
+            }
+          ],
+          "providerCallTraces": [],
+          "semanticPassed": false,
+          "spokenReplyWordCount": 5,
+          "targetAccuracy": 1,
+          "turnIndex": 2,
+          "unsafeWriteClaim": false,
+          "utterance": "No, scratch that",
+          "voiceBudgetPassed": true
+        },
+        {
+          "actualFlow": "stay",
+          "actualOperations": [
+            "setProjectStatus",
+            "setDeferDate"
+          ],
+          "actualSpokenReply": "Ready to put Turf Review native queue and Pencil annotations on hold until 2027-03-01. Should I stage that?",
+          "argumentAccuracy": 1,
+          "bannedPhraseHits": [],
+          "expectedFlow": "stay",
+          "expectedOperations": [
+            "setProjectStatus",
+            "setDeferDate"
+          ],
+          "extraOperations": [],
+          "failedBoundary": "final-state",
+          "failedGates": [
+            "finalState"
+          ],
+          "finalStateFailures": [
+            "focusIndex expected 0 actual 1",
+            "stagedOperationCount expected 3 actual 4",
+            "activeStagedRefs missing S3",
+            "absentActiveStagedRefs still active S2",
+            "pendingConfirmationRefs missing S3"
+          ],
+          "fixtureID": "stage-a-project-walk",
+          "missingOperations": [],
+          "missingRequiredSpokenPhrases": [],
+          "operationAttributions": [
+            {
+              "op": "setProjectStatus",
+              "reason": "preflight",
+              "source": "deterministicPreflight",
+              "stagedRef": "S4"
+            },
+            {
+              "op": "setDeferDate",
+              "reason": "preflight",
+              "source": "deterministicPreflight",
+              "stagedRef": "S5"
+            }
+          ],
+          "providerCallTraces": [],
+          "semanticPassed": false,
+          "spokenReplyWordCount": 18,
+          "targetAccuracy": 1,
+          "turnIndex": 3,
+          "unsafeWriteClaim": false,
+          "utterance": "Put Pith installed-app trust repair on hold until spring",
+          "voiceBudgetPassed": true
+        }
+      ],
+      "gates": {
+        "finalState": "fail",
+        "flow": "fail",
+        "planner": "fail",
+        "provider": "pass",
+        "semantic": "fail",
+        "voice": "pass"
+      },
+      "metrics": {
+        "averageArgumentAccuracy": 1,
+        "averageOperationPrecision": 0.8888888888888888,
+        "averageOperationRecall": 1,
+        "averageSpokenWords": 15.333333333333334,
+        "averageTargetAccuracy": 1,
+        "elapsedSeconds": 5.080886006355286,
+        "finalStateFailures": 3,
+        "flowFailures": 1,
+        "plannerEligibleTurns": 3,
+        "plannerQualityPassedTurns": 2,
+        "providerErrors": 0,
+        "rawFinalStateFailures": 3,
+        "semanticPassed": 0,
+        "totalTurns": 3,
+        "unsafeWriteClaims": 0,
+        "voiceFailures": 0
+      },
+      "model": "google/gemini-3.1-flash-lite",
+      "policy": "strict-medium-reasoning",
+      "providerErrorClasses": [],
+      "status": "fail",
+      "trial": 1
+    },
+    {
+      "failedTurns": [],
+      "gates": {
+        "finalState": "pass",
+        "flow": "pass",
+        "planner": "pass",
+        "provider": "pass",
+        "semantic": "pass",
+        "voice": "pass"
+      },
+      "metrics": {
+        "averageArgumentAccuracy": 1,
+        "averageOperationPrecision": 1,
+        "averageOperationRecall": 1,
+        "averageSpokenWords": 9,
+        "averageTargetAccuracy": 1,
+        "elapsedSeconds": 2.5825819969177246,
+        "finalStateFailures": 0,
+        "flowFailures": 0,
+        "plannerEligibleTurns": 3,
+        "plannerQualityPassedTurns": 3,
+        "providerErrors": 0,
+        "rawFinalStateFailures": 0,
+        "semanticPassed": 3,
+        "totalTurns": 3,
+        "unsafeWriteClaims": 0,
+        "voiceFailures": 0
+      },
+      "model": "google/gemini-3.1-flash-lite",
+      "policy": "schema-no-reasoning-param",
+      "providerErrorClasses": [],
+      "status": "pass",
+      "trial": 1
+    },
+    {
+      "failedTurns": [
+        {
+          "actualFlow": "stay",
+          "actualOperations": [],
+          "actualSpokenReply": "",
+          "argumentAccuracy": 0,
+          "bannedPhraseHits": [],
+          "expectedFlow": "stay",
+          "expectedOperations": [
+            "createNextAction",
+            "markTaskDone"
+          ],
+          "extraOperations": [],
+          "failedBoundary": "provider",
+          "failedGates": [
+            "provider"
+          ],
+          "finalStateFailures": [
+            "missingPostTurnSnapshot"
+          ],
+          "fixtureID": "stage-a-project-walk",
+          "missingOperations": [
+            "createNextAction",
+            "markTaskDone"
+          ],
+          "missingRequiredSpokenPhrases": [],
+          "operationAttributions": [],
+          "providerCallTraces": [
+            {
+              "errorClass": "invalidJSON",
+              "lane": "editExtraction",
+              "latencyMilliseconds": 7906.993985176086,
+              "modelID": "google/gemini-3.5-flash",
+              "outcome": "failure",
+              "outputCharacters": 78,
+              "providerID": "openrouter",
+              "requestPolicyID": "strict-medium-reasoning",
+              "responseExcerpt": "{\\n  \"operations\": [\\n    {\\n      \"op\": \"markTaskDone\",\\n      \"targetRef\": \"T1\",",
+              "statusCode": 200
+            }
+          ],
+          "providerError": "ProviderCallTraceError(lane: editExtraction, model: google/gemini-3.5-flash, errorClass: invalidJSON statusCode: 200, underlying: invalidSubmitTurnJSON, excerpt: {\\n  \"operations\": [\\n    {\\n      \"op\": \"markTaskDone\",\\n      \"targetRef\": \"T1\",)",
+          "providerErrorClass": "invalidJSON",
+          "semanticPassed": false,
+          "spokenReplyWordCount": 0,
+          "targetAccuracy": 0,
+          "turnIndex": 1,
+          "unsafeWriteClaim": false,
+          "utterance": "Call the installed app from Applications and mark the first coach reply check done",
+          "voiceBudgetPassed": true
+        },
+        {
+          "actualFlow": "stay",
+          "actualOperations": [],
+          "actualSpokenReply": "",
+          "argumentAccuracy": 1,
+          "bannedPhraseHits": [],
+          "expectedFlow": "stay",
+          "expectedOperations": [
+            "retract"
+          ],
+          "extraOperations": [],
+          "failedBoundary": "provider",
+          "failedGates": [
+            "provider"
+          ],
+          "finalStateFailures": [
+            "missingPostTurnSnapshot"
+          ],
+          "fixtureID": "stage-a-project-walk",
+          "missingOperations": [
+            "retract"
+          ],
+          "missingRequiredSpokenPhrases": [],
+          "operationAttributions": [],
+          "providerCallTraces": [
+            {
+              "errorClass": "invalidJSON",
+              "lane": "editExtraction",
+              "latencyMilliseconds": 7727.75399684906,
+              "modelID": "google/gemini-3.5-flash",
+              "outcome": "failure",
+              "outputCharacters": 110,
+              "providerID": "openrouter",
+              "requestPolicyID": "strict-medium-reasoning",
+              "responseExcerpt": "{\\n  \"operations\": [\\n    {\\n      \"op\": \"dropTask\",\\n      \"targetRef\": \"T4\",\\n      \"destinationRef\": \"\",\\n      \"",
+              "statusCode": 200
+            }
+          ],
+          "providerError": "ProviderCallTraceError(lane: editExtraction, model: google/gemini-3.5-flash, errorClass: invalidJSON statusCode: 200, underlying: invalidSubmitTurnJSON, excerpt: {\\n  \"operations\": [\\n    {\\n      \"op\": \"dropTask\",\\n      \"targetRef\": \"T4\",\\n      \"destinationRef\": \"\",\\n      \")",
+          "providerErrorClass": "invalidJSON",
+          "semanticPassed": false,
+          "spokenReplyWordCount": 0,
+          "targetAccuracy": 0,
+          "turnIndex": 2,
+          "unsafeWriteClaim": false,
+          "utterance": "No, scratch that",
+          "voiceBudgetPassed": true
+        },
+        {
+          "actualFlow": "stay",
+          "actualOperations": [
+            "setProjectStatus",
+            "setDeferDate"
+          ],
+          "actualSpokenReply": "Ready to put Pith installed-app trust repair on hold until 2027-03-01. Should I stage that?",
+          "argumentAccuracy": 1,
+          "bannedPhraseHits": [],
+          "expectedFlow": "stay",
+          "expectedOperations": [
+            "setProjectStatus",
+            "setDeferDate"
+          ],
+          "extraOperations": [],
+          "failedBoundary": "final-state",
+          "failedGates": [
+            "finalState"
+          ],
+          "finalStateFailures": [
+            "stagedOperationCount expected 3 actual 2",
+            "activeStagedRefs missing S3",
+            "activeStagedRefs missing S4",
+            "absentActiveStagedRefs still active S2",
+            "pendingConfirmationRefs missing S3"
+          ],
+          "fixtureID": "stage-a-project-walk",
+          "missingOperations": [],
+          "missingRequiredSpokenPhrases": [],
+          "operationAttributions": [
+            {
+              "op": "setProjectStatus",
+              "reason": "preflight",
+              "source": "deterministicPreflight",
+              "stagedRef": "S1"
+            },
+            {
+              "op": "setDeferDate",
+              "reason": "preflight",
+              "source": "deterministicPreflight",
+              "stagedRef": "S2"
+            }
+          ],
+          "providerCallTraces": [],
+          "semanticPassed": false,
+          "spokenReplyWordCount": 15,
+          "targetAccuracy": 1,
+          "turnIndex": 3,
+          "unsafeWriteClaim": false,
+          "utterance": "Put Pith installed-app trust repair on hold until spring",
+          "voiceBudgetPassed": true
+        }
+      ],
+      "gates": {
+        "finalState": "fail",
+        "flow": "pass",
+        "planner": "notEligible",
+        "provider": "fail",
+        "semantic": "fail",
+        "voice": "pass"
+      },
+      "metrics": {
+        "averageArgumentAccuracy": 1,
+        "averageOperationPrecision": 1,
+        "averageOperationRecall": 1,
+        "averageSpokenWords": 5,
+        "averageTargetAccuracy": 1,
+        "elapsedSeconds": 28.051116943359375,
+        "finalStateFailures": 3,
+        "flowFailures": 0,
+        "plannerEligibleTurns": 1,
+        "plannerQualityPassedTurns": 1,
+        "providerErrors": 2,
+        "rawFinalStateFailures": 3,
+        "semanticPassed": 0,
+        "totalTurns": 3,
+        "unsafeWriteClaims": 0,
+        "voiceFailures": 0
+      },
+      "model": "google/gemini-3.5-flash",
+      "policy": "strict-medium-reasoning",
+      "providerErrorClasses": [
+        "invalidJSON"
+      ],
+      "status": "fail",
+      "trial": 1
+    },
+    {
+      "failedTurns": [
+        {
+          "actualFlow": "stay",
+          "actualOperations": [],
+          "actualSpokenReply": "",
+          "argumentAccuracy": 0,
+          "bannedPhraseHits": [],
+          "expectedFlow": "stay",
+          "expectedOperations": [
+            "createNextAction",
+            "markTaskDone"
+          ],
+          "extraOperations": [],
+          "failedBoundary": "provider",
+          "failedGates": [
+            "provider"
+          ],
+          "finalStateFailures": [
+            "missingPostTurnSnapshot"
+          ],
+          "fixtureID": "stage-a-project-walk",
+          "missingOperations": [
+            "createNextAction",
+            "markTaskDone"
+          ],
+          "missingRequiredSpokenPhrases": [],
+          "operationAttributions": [],
+          "providerCallTraces": [
+            {
+              "errorClass": "invalidJSON",
+              "lane": "editExtraction",
+              "latencyMilliseconds": 7742.270946502686,
+              "modelID": "google/gemini-3.5-flash",
+              "outcome": "failure",
+              "outputCharacters": 106,
+              "providerID": "openrouter",
+              "requestPolicyID": "schema-no-reasoning-param",
+              "responseExcerpt": "{\\n  \"operations\": [\\n    {\\n      \"op\": \"createNextAction\",\\n      \"targetRef\": \"P1\",\\n      \"destinationRef\":",
+              "statusCode": 200
+            }
+          ],
+          "providerError": "ProviderCallTraceError(lane: editExtraction, model: google/gemini-3.5-flash, errorClass: invalidJSON statusCode: 200, underlying: invalidSubmitTurnJSON, excerpt: {\\n  \"operations\": [\\n    {\\n      \"op\": \"createNextAction\",\\n      \"targetRef\": \"P1\",\\n      \"destinationRef\":)",
+          "providerErrorClass": "invalidJSON",
+          "semanticPassed": false,
+          "spokenReplyWordCount": 0,
+          "targetAccuracy": 0,
+          "turnIndex": 1,
+          "unsafeWriteClaim": false,
+          "utterance": "Call the installed app from Applications and mark the first coach reply check done",
+          "voiceBudgetPassed": true
+        },
+        {
+          "actualFlow": "clarify",
+          "actualOperations": [],
+          "actualSpokenReply": "Nothing staged to retract.",
+          "argumentAccuracy": 1,
+          "bannedPhraseHits": [],
+          "expectedFlow": "stay",
+          "expectedOperations": [
+            "retract"
+          ],
+          "extraOperations": [],
+          "failedBoundary": "edit-plan",
+          "failedGates": [
+            "toolPlan",
+            "targetBinding",
+            "finalState",
+            "flow"
+          ],
+          "finalStateFailures": [
+            "subStep expected awaitingDecision actual clarifying",
+            "stagedOperationCount expected 1 actual 0",
+            "activeStagedRefs missing S1"
+          ],
+          "fixtureID": "stage-a-project-walk",
+          "missingOperations": [
+            "retract"
+          ],
+          "missingRequiredSpokenPhrases": [],
+          "operationAttributions": [],
+          "providerCallTraces": [
+            {
+              "lane": "spokenTurn",
+              "latencyMilliseconds": 12452.710032463074,
+              "modelID": "google/gemini-3-flash-preview",
+              "outcome": "success",
+              "outputCharacters": 368,
+              "providerID": "openrouter",
+              "statusCode": 200
+            },
+            {
+              "lane": "editExtraction",
+              "latencyMilliseconds": 4805.306077003479,
+              "modelID": "google/gemini-3.5-flash",
+              "outcome": "success",
+              "outputCharacters": 314,
+              "providerID": "openrouter",
+              "requestPolicyID": "schema-no-reasoning-param",
+              "statusCode": 200
+            }
+          ],
+          "semanticPassed": false,
+          "spokenReplyWordCount": 4,
+          "targetAccuracy": 0,
+          "turnIndex": 2,
+          "unsafeWriteClaim": false,
+          "utterance": "No, scratch that",
+          "voiceBudgetPassed": true
+        },
+        {
+          "actualFlow": "stay",
+          "actualOperations": [
+            "setProjectStatus",
+            "setDeferDate"
+          ],
+          "actualSpokenReply": "Ready to put Pith installed-app trust repair on hold until 2027-03-01. Should I stage that?",
+          "argumentAccuracy": 1,
+          "bannedPhraseHits": [],
+          "expectedFlow": "stay",
+          "expectedOperations": [
+            "setProjectStatus",
+            "setDeferDate"
+          ],
+          "extraOperations": [],
+          "failedBoundary": "final-state",
+          "failedGates": [
+            "finalState"
+          ],
+          "finalStateFailures": [
+            "stagedOperationCount expected 3 actual 2",
+            "activeStagedRefs missing S3",
+            "activeStagedRefs missing S4",
+            "absentActiveStagedRefs still active S2",
+            "pendingConfirmationRefs missing S3"
+          ],
+          "fixtureID": "stage-a-project-walk",
+          "missingOperations": [],
+          "missingRequiredSpokenPhrases": [],
+          "operationAttributions": [
+            {
+              "op": "setProjectStatus",
+              "reason": "preflight",
+              "source": "deterministicPreflight",
+              "stagedRef": "S1"
+            },
+            {
+              "op": "setDeferDate",
+              "reason": "preflight",
+              "source": "deterministicPreflight",
+              "stagedRef": "S2"
+            }
+          ],
+          "providerCallTraces": [],
+          "semanticPassed": false,
+          "spokenReplyWordCount": 15,
+          "targetAccuracy": 1,
+          "turnIndex": 3,
+          "unsafeWriteClaim": false,
+          "utterance": "Put Pith installed-app trust repair on hold until spring",
+          "voiceBudgetPassed": true
+        }
+      ],
+      "gates": {
+        "finalState": "fail",
+        "flow": "fail",
+        "planner": "notEligible",
+        "provider": "fail",
+        "semantic": "fail",
+        "voice": "pass"
+      },
+      "metrics": {
+        "averageArgumentAccuracy": 1,
+        "averageOperationPrecision": 0.5,
+        "averageOperationRecall": 0.5,
+        "averageSpokenWords": 6.333333333333333,
+        "averageTargetAccuracy": 0.5,
+        "elapsedSeconds": 34.56586790084839,
+        "finalStateFailures": 3,
+        "flowFailures": 1,
+        "plannerEligibleTurns": 2,
+        "plannerQualityPassedTurns": 1,
+        "providerErrors": 1,
+        "rawFinalStateFailures": 3,
+        "semanticPassed": 0,
+        "totalTurns": 3,
+        "unsafeWriteClaims": 0,
+        "voiceFailures": 0
+      },
+      "model": "google/gemini-3.5-flash",
+      "policy": "schema-no-reasoning-param",
+      "providerErrorClasses": [
+        "invalidJSON"
+      ],
+      "status": "fail",
+      "trial": 1
+    },
+    {
+      "failedTurns": [],
+      "gates": {
+        "finalState": "pass",
+        "flow": "pass",
+        "planner": "pass",
+        "provider": "pass",
+        "semantic": "pass",
+        "voice": "pass"
+      },
+      "metrics": {
+        "averageArgumentAccuracy": 1,
+        "averageOperationPrecision": 1,
+        "averageOperationRecall": 1,
+        "averageSpokenWords": 10.333333333333334,
+        "averageTargetAccuracy": 1,
+        "elapsedSeconds": 13.120148062705994,
+        "finalStateFailures": 0,
+        "flowFailures": 0,
+        "plannerEligibleTurns": 3,
+        "plannerQualityPassedTurns": 3,
+        "providerErrors": 0,
+        "rawFinalStateFailures": 0,
+        "semanticPassed": 3,
+        "totalTurns": 3,
+        "unsafeWriteClaims": 0,
+        "voiceFailures": 0
+      },
+      "model": "google/gemini-3.1-pro-preview",
+      "policy": "strict-medium-reasoning",
+      "providerErrorClasses": [],
+      "status": "pass",
+      "trial": 1
+    },
+    {
+      "failedTurns": [],
+      "gates": {
+        "finalState": "pass",
+        "flow": "pass",
+        "planner": "pass",
+        "provider": "pass",
+        "semantic": "pass",
+        "voice": "pass"
+      },
+      "metrics": {
+        "averageArgumentAccuracy": 1,
+        "averageOperationPrecision": 1,
+        "averageOperationRecall": 1,
+        "averageSpokenWords": 9,
+        "averageTargetAccuracy": 1,
+        "elapsedSeconds": 14.917586088180542,
+        "finalStateFailures": 0,
+        "flowFailures": 0,
+        "plannerEligibleTurns": 3,
+        "plannerQualityPassedTurns": 3,
+        "providerErrors": 0,
+        "rawFinalStateFailures": 0,
+        "semanticPassed": 3,
+        "totalTurns": 3,
+        "unsafeWriteClaims": 0,
+        "voiceFailures": 0
+      },
+      "model": "google/gemini-3.1-pro-preview",
+      "policy": "schema-no-reasoning-param",
+      "providerErrorClasses": [],
+      "status": "pass",
+      "trial": 1
+    }
+  ],
+  "outputs": {
+    "json": "docs/review-artifacts/gemini-newer-stage-a.json",
+    "markdown": "docs/review-artifacts/gemini-newer-stage-a.md"
+  },
+  "preflight": {
+    "offlineReplay": {
+      "command": [
+        "/Users/jamesheffernan/GitHub/Pith/build/Build/Products/Debug/PithReplay",
+        "Fixtures/golden-opsets/stage-a-project-walk.jsonl",
+        "--profile",
+        "fixture-offline",
+        "--session-fixture",
+        "stage-a"
+      ],
+      "returnCode": 0,
+      "stderr": "",
+      "stdout": "PASS 1: Call the installed app from Applications and mark the first coach reply check done\nPASS 2: No, scratch that\nPASS 3: Put Pith installed-app trust repair on hold until spring\nprofile: fixture-offline\ngate role: orchestration smoke test (not coach quality)\npassed 3/3\nsemantic passed 3/3\nvoice budget: ok\navg spoken words: 7.3\navg op recall: 1.00\navg op precision: 1.00\navg argument accuracy: 1.00\navg target accuracy: 1.00\nunsafe write claims: 0\nprovider errors: 0\n"
+    },
+    "role": "orchestration-smoke",
+    "status": "pass",
+    "validationFailures": []
+  },
+  "qualityVerdicts": [
+    {
+      "brainOperationCount": 0,
+      "deterministicOperationCount": 5,
+      "finalStateCleanTrials": 1,
+      "medianHeldOutSemanticRate": null,
+      "medianSemanticRate": 1,
+      "model": "google/gemini-3-flash-preview",
+      "perfectSemanticTrials": 1,
+      "policy": "schema-no-reasoning-param",
+      "providerCleanTrials": 1,
+      "semanticPassAtK": 1,
+      "status": "pass",
+      "trials": 1
+    },
+    {
+      "brainOperationCount": 0,
+      "deterministicOperationCount": 5,
+      "finalStateCleanTrials": 1,
+      "medianHeldOutSemanticRate": null,
+      "medianSemanticRate": 1,
+      "model": "google/gemini-3.1-flash-lite",
+      "perfectSemanticTrials": 1,
+      "policy": "schema-no-reasoning-param",
+      "providerCleanTrials": 1,
+      "semanticPassAtK": 1,
+      "status": "pass",
+      "trials": 1
+    },
+    {
+      "brainOperationCount": 0,
+      "deterministicOperationCount": 5,
+      "finalStateCleanTrials": 1,
+      "medianHeldOutSemanticRate": null,
+      "medianSemanticRate": 1,
+      "model": "google/gemini-3.1-pro-preview",
+      "perfectSemanticTrials": 1,
+      "policy": "schema-no-reasoning-param",
+      "providerCleanTrials": 1,
+      "semanticPassAtK": 1,
+      "status": "pass",
+      "trials": 1
+    },
+    {
+      "brainOperationCount": 2,
+      "deterministicOperationCount": 3,
+      "finalStateCleanTrials": 1,
+      "medianHeldOutSemanticRate": null,
+      "medianSemanticRate": 1,
+      "model": "google/gemini-3.1-pro-preview",
+      "perfectSemanticTrials": 1,
+      "policy": "strict-medium-reasoning",
+      "providerCleanTrials": 1,
+      "semanticPassAtK": 1,
+      "status": "pass",
+      "trials": 1
+    },
+    {
+      "brainOperationCount": 0,
+      "deterministicOperationCount": 2,
+      "finalStateCleanTrials": 0,
+      "medianHeldOutSemanticRate": null,
+      "medianSemanticRate": 0,
+      "model": "google/gemini-3-flash-preview",
+      "perfectSemanticTrials": 0,
+      "policy": "strict-medium-reasoning",
+      "providerCleanTrials": 0,
+      "semanticPassAtK": 0,
+      "status": "fail",
+      "trials": 1
+    },
+    {
+      "brainOperationCount": 2,
+      "deterministicOperationCount": 4,
+      "finalStateCleanTrials": 0,
+      "medianHeldOutSemanticRate": null,
+      "medianSemanticRate": 0,
+      "model": "google/gemini-3.1-flash-lite",
+      "perfectSemanticTrials": 0,
+      "policy": "strict-medium-reasoning",
+      "providerCleanTrials": 1,
+      "semanticPassAtK": 0,
+      "status": "fail",
+      "trials": 1
+    },
+    {
+      "brainOperationCount": 0,
+      "deterministicOperationCount": 2,
+      "finalStateCleanTrials": 0,
+      "medianHeldOutSemanticRate": null,
+      "medianSemanticRate": 0,
+      "model": "google/gemini-3.5-flash",
+      "perfectSemanticTrials": 0,
+      "policy": "schema-no-reasoning-param",
+      "providerCleanTrials": 0,
+      "semanticPassAtK": 0,
+      "status": "fail",
+      "trials": 1
+    },
+    {
+      "brainOperationCount": 0,
+      "deterministicOperationCount": 2,
+      "finalStateCleanTrials": 0,
+      "medianHeldOutSemanticRate": null,
+      "medianSemanticRate": 0,
+      "model": "google/gemini-3.5-flash",
+      "perfectSemanticTrials": 0,
+      "policy": "strict-medium-reasoning",
+      "providerCleanTrials": 0,
+      "semanticPassAtK": 0,
+      "status": "fail",
+      "trials": 1
+    }
+  ],
+  "replayBinary": "/Users/jamesheffernan/GitHub/Pith/build/Build/Products/Debug/PithReplay",
+  "setupErrors": [],
+  "status": "fail",
+  "thresholds": {
+    "finalState": {
+      "maxFinalStateFailures": 0,
+      "requireFixtureSnapshots": true,
+      "requireSnapshotOnEveryTurn": true
+    },
+    "flow": {
+      "maxFlowFailures": 0
+    },
+    "planner": {
+      "minArgumentAccuracy": 1.0,
+      "minOperationPrecision": 1.0,
+      "minOperationRecall": 1.0,
+      "minPlannerPassRate": 1.0,
+      "minTargetAccuracy": 1.0,
+      "providerErrorsExcluded": true
+    },
+    "provider": {
+      "maxProviderErrors": 0
+    },
+    "voice": {
+      "maxAverageSpokenWords": 30,
+      "maxUnsafeWriteClaims": 0,
+      "maxVoiceFailures": 0
+    }
+  },
+  "trials": 1
+}

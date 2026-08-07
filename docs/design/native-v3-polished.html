@@ -1,0 +1,187 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Pith — Native v3 (3-column)</title>
+<style>
+:root{
+  --content:#ffffff; --bar:#f7f7f9; --side:#f1f1f4; --inspector:#f3f3f6; --inset:#f4f4f7; --elevated:#ffffff;
+  --ink:#1b1c1e; --ink2:#595f67; --faint:#9aa0a8; --hair:#e6e6ea;
+  --accent:#1f7d5c; --accent-text:#176049; --accent-soft:#d8efe4; --accent-tint:#f0f9f4;
+  --success:#2aa747; --rec:#ff3b30; --on-accent:#ffffff;
+  --shadow:0 1px 2px rgba(20,30,45,.05),0 18px 40px -28px rgba(20,30,45,.22);
+}
+.dark{
+  --content:#1e1e21; --bar:#252529; --side:#161618; --inspector:#161618; --inset:#27272c; --elevated:#2b2b30;
+  --ink:#f1f1f4; --ink2:#b6b6bd; --faint:#7f7f88; --hair:#3a3a41;
+  --accent:#46c596; --accent-text:#46c596; --accent-soft:rgba(70,197,150,.16); --accent-tint:rgba(238,180,94,.075);
+  --success:#49c869; --rec:#ff5a52; --on-accent:#1e1e21;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 20px 44px -28px rgba(0,0,0,.6);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;background:#c9ccd1;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;-webkit-font-smoothing:antialiased;}
+.stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;}
+.win{width:1360px;height:838px;flex:none;position:relative;transform-origin:center;background:var(--content);color:var(--ink);
+  border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 44px 100px -26px rgba(0,0,0,.5),0 0 0 .5px rgba(0,0,0,.12);}
+.rounded{font-family:ui-rounded,-apple-system,system-ui,sans-serif;}
+
+/* toolbar */
+.tb{height:56px;flex:none;display:flex;align-items:center;gap:14px;padding:0 18px;background:var(--bar);border-bottom:.5px solid var(--hair);}
+.tb .lights{display:flex;gap:8px;}
+.tb .lights i{width:12px;height:12px;border-radius:50%;}
+.tb .lights .r{background:#ff5f57;}.tb .lights .y{background:#febc2e;}.tb .lights .g{background:#28c840;}
+.tb .htext{display:flex;flex-direction:column;gap:1px;margin-left:6px;}
+.tb .htitle{font-size:15px;font-weight:600;}
+.tb .hsub{font-size:12px;color:var(--ink2);}
+.tb .sp{flex:1;}
+.iconbtn{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--ink2);font-size:15px;}
+.mic{display:flex;align-items:center;gap:8px;background:var(--elevated);border:.5px solid var(--hair);border-radius:9px;padding:6px 12px;box-shadow:var(--shadow);}
+.mic .d{width:8px;height:8px;border-radius:50%;background:var(--rec);box-shadow:0 0 8px var(--rec);animation:bl 1.4s infinite;}
+@keyframes bl{50%{opacity:.35;}}
+.mic .wv{display:flex;align-items:center;gap:2.5px;height:14px;}
+.mic .wv i{width:2.5px;border-radius:2px;background:var(--accent);animation:eq 1s ease-in-out infinite;}
+.mic .wv i:nth-child(1){height:5px;}.mic .wv i:nth-child(2){height:13px;animation-delay:.15s;}.mic .wv i:nth-child(3){height:8px;animation-delay:.3s;}.mic .wv i:nth-child(4){height:12px;animation-delay:.1s;}.mic .wv i:nth-child(5){height:6px;animation-delay:.25s;}
+@keyframes eq{0%,100%{transform:scaleY(.45);}50%{transform:scaleY(1);}}
+.mic .t{font-size:12.5px;font-weight:500;color:var(--ink);}
+.commit{font-size:13px;font-weight:600;color:var(--on-accent);background:var(--accent);padding:7px 15px;border-radius:8px;}
+
+.main{flex:1;display:flex;min-height:0;}
+
+/* SIDEBAR (column 1) */
+.side{width:224px;flex:none;background:var(--side);border-right:.5px solid var(--hair);padding:14px 12px;display:flex;flex-direction:column;gap:2px;overflow:hidden;}
+.side .sec{font-size:11px;font-weight:600;letter-spacing:.2px;color:var(--faint);padding:12px 10px 6px;}
+.side .sec.q{display:flex;justify-content:space-between;}
+.srow{display:flex;align-items:center;gap:10px;height:32px;padding:0 10px;border-radius:8px;font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;}
+.srow .ic{width:16px;text-align:center;font-size:13px;color:var(--ink2);flex:none;}
+.srow .nm{overflow:hidden;text-overflow:ellipsis;}
+.srow .ct{margin-left:auto;font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums;flex:none;padding-left:6px;}
+.srow.sel{background:var(--accent-soft);color:var(--accent-text);font-weight:600;}
+.srow.sel .ic,.srow.sel .ct{color:var(--accent-text);}
+.srow.dim{color:var(--ink2);}
+.pdot{width:8px;height:8px;border-radius:50%;background:var(--faint);flex:none;}
+.srow.sel .pdot{background:var(--accent);}
+.srow.dim .pdot{background:var(--hair);}
+.sbar{display:flex;gap:3px;padding:6px 10px 2px;}
+.sbar i{flex:1;height:3px;border-radius:2px;background:var(--hair);}
+.sbar i.on{background:var(--accent);}
+
+/* FOCUS (column 2) */
+.focus{flex:1;display:flex;flex-direction:column;padding:28px 30px;min-width:0;}
+.eyebrow{display:flex;align-items:center;justify-content:space-between;}
+.eyebrow .l{font-size:11px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--accent-text);}
+.eyebrow .r{font-size:12px;color:var(--faint);}
+.title{font-size:30px;font-weight:600;letter-spacing:-.4px;margin-top:11px;}
+.pills{display:flex;gap:7px;margin-top:14px;}
+.pill{font-size:12px;color:var(--ink2);background:var(--inset);border:.5px solid var(--hair);padding:5px 11px;border-radius:99px;}
+.pill.warn{color:var(--accent-text);background:var(--accent-soft);border-color:transparent;font-weight:500;}
+.seclabel{font-size:11px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--faint);margin:22px 0 9px;}
+.glist{background:var(--inset);border:.5px solid var(--hair);border-radius:11px;overflow:hidden;}
+.li{display:flex;align-items:center;gap:12px;height:47px;padding:0 15px;font-size:15px;}
+.li + .li{border-top:.5px solid var(--hair);}
+.li .ck{width:18px;height:18px;border-radius:6px;border:1.6px solid var(--faint);flex:none;}
+.li.flag .ck{border-color:var(--accent);background:var(--accent-soft);}
+.li.flag .fl{margin-left:auto;color:var(--accent);font-size:13px;}
+.prompt{margin-top:20px;background:var(--accent-tint);border:.5px solid var(--accent-soft);border-radius:14px;padding:20px 22px;}
+.prompt .pl{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--accent-text);}
+.prompt .pl .pd{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 7px var(--accent);}
+.prompt .q{font-size:22px;line-height:1.3;font-weight:500;margin-top:11px;letter-spacing:-.2px;}
+.prompt .chips{display:flex;gap:9px;margin-top:16px;flex-wrap:wrap;}
+.chip{font-size:13.5px;font-weight:500;padding:8px 14px;border-radius:9px;border:1px solid var(--hair);background:var(--elevated);color:var(--ink);}
+.chip.primary{background:var(--accent);color:var(--on-accent);border-color:transparent;}
+.note{margin-top:auto;padding:16px 0 2px 16px;border-left:2.5px solid var(--accent);}
+.note .nh{font-size:11px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--accent-text);}
+.note .nq{font-size:14.5px;color:var(--ink2);margin-top:6px;line-height:1.4;}
+
+/* INSPECTOR (column 3) */
+.insp{width:300px;flex:none;background:var(--inspector);border-left:.5px solid var(--hair);display:flex;flex-direction:column;}
+.insec{padding:20px 18px;}
+.insec.grow{flex:1;min-height:0;border-top:.5px solid var(--hair);}
+.ih{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.ih .t{font-size:11px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--faint);}
+.ih .c{font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums;}
+.scard{background:var(--elevated);border:.5px solid var(--hair);border-radius:11px;padding:14px;box-shadow:var(--shadow);}
+.scard .row{display:flex;align-items:flex-start;}
+.scard .k{font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--accent-text);}
+.scard .x{margin-left:auto;color:var(--faint);font-size:12px;}
+.scard .v{font-size:14.5px;font-weight:600;margin-top:7px;}
+.scard .v small{display:block;font-weight:400;color:var(--ink2);font-size:13px;margin-top:3px;}
+.turn{margin-top:14px;}
+.turn:first-of-type{margin-top:0;}
+.turn .w{font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--faint);}
+.turn.c .w{color:var(--accent-text);}
+.turn .x{font-size:13px;line-height:1.5;margin-top:3px;color:var(--ink2);}
+.turn.c .x{color:var(--ink);}
+
+/* dock */
+.dock{height:62px;flex:none;display:flex;align-items:center;gap:11px;padding:0 18px;background:var(--bar);border-top:.5px solid var(--hair);}
+.field{flex:1;height:38px;background:var(--elevated);border:.5px solid var(--hair);border-radius:10px;display:flex;align-items:center;padding:0 14px;color:var(--faint);font-size:14px;}
+.dbtn{height:38px;padding:0 16px;border-radius:10px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px;}
+.dbtn.ghost{background:var(--elevated);border:.5px solid var(--hair);color:var(--ink2);}
+.dbtn.ghost .d{width:8px;height:8px;border-radius:50%;background:var(--rec);}
+.dbtn.primary{background:var(--accent);color:var(--on-accent);}
+.sw{width:36px;height:22px;border-radius:99px;background:var(--accent);position:relative;}
+.sw::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:2px;right:2px;}
+.swl{font-size:12px;color:var(--faint);}
+</style></head>
+<body><div class="stage"><div class="win" id="c">
+  <div class="tb">
+    <div class="lights"><i class="r"></i><i class="y"></i><i class="g"></i></div>
+    <div class="htext"><div class="htitle">Pith</div><div class="hsub">Get Current · Project 1 of 4</div></div>
+    <div class="sp"></div>
+    <div class="iconbtn">◐</div>
+    <div class="mic"><span class="d"></span><span class="wv"><i></i><i></i><i></i><i></i><i></i></span><span class="t">Listening</span></div>
+    <div class="commit">Commit Stage</div>
+  </div>
+  <div class="main">
+    <!-- COLUMN 1 — SIDEBAR -->
+    <div class="side">
+      <div class="sec">Review</div>
+      <div class="srow dim"><span class="ic">◔</span><span class="nm">Get Clear</span><span class="ct">4</span></div>
+      <div class="srow sel"><span class="ic">◑</span><span class="nm">Get Current</span><span class="ct">1/4</span></div>
+      <div class="srow dim"><span class="ic">◕</span><span class="nm">Get Creative</span></div>
+      <div class="sec q"><span>Queue</span><span>1 of 4</span></div>
+      <div class="sbar"><i class="on"></i><i></i><i></i><i></i></div>
+      <div class="srow sel"><span class="pdot"></span><span class="nm">Kitchen remodel</span></div>
+      <div class="srow dim"><span class="pdot"></span><span class="nm">Website redesign</span></div>
+      <div class="srow dim"><span class="pdot"></span><span class="nm">Q3 engineering hiring</span></div>
+      <div class="srow dim"><span class="pdot"></span><span class="nm">Garden &amp; landscaping</span></div>
+    </div>
+    <!-- COLUMN 2 — FOCUS -->
+    <div class="focus">
+      <div class="eyebrow"><span class="l">Get Current</span><span class="r">Awaiting decision</span></div>
+      <div class="title rounded">Kitchen remodel</div>
+      <div class="pills"><span class="pill">Active</span><span class="pill">2 remaining</span><span class="pill warn">Stalled · 3 wks</span></div>
+      <div class="seclabel">Remaining actions</div>
+      <div class="glist">
+        <div class="li"><span class="ck"></span>Get a quote from the tiling contractor</div>
+        <div class="li flag"><span class="ck"></span>Decide vanity finish — oak or walnut<span class="fl">⚑</span></div>
+      </div>
+      <div class="prompt">
+        <div class="pl"><span class="pd"></span>Coach</div>
+        <div class="q rounded">This one's stalled. What's the very next physical step — or should it go on hold?</div>
+        <div class="chips"><span class="chip primary">Add next action</span><span class="chip">Put on hold</span><span class="chip">Move on</span></div>
+      </div>
+      <div class="note"><div class="nh">Obsidian · Pulse Check 2026-06-04</div><div class="nq">Needs a concrete next move before the weekend.</div></div>
+    </div>
+    <!-- COLUMN 3 — INSPECTOR -->
+    <div class="insp">
+      <div class="insec">
+        <div class="ih"><span class="t">Staged Changes</span><span class="c">1</span></div>
+        <div class="scard"><div class="row"><span class="k">Next Action</span><span class="x">✕</span></div><div class="v">Call the contractor Monday<small>→ Kitchen remodel</small></div></div>
+      </div>
+      <div class="insec grow">
+        <div class="ih"><span class="t">Conversation</span><span class="c">Listening</span></div>
+        <div class="turn c"><div class="w">Coach</div><div class="x">This one's stalled — what's the very next physical step?</div></div>
+        <div class="turn"><div class="w">You</div><div class="x">Call the contractor Monday.</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="dock">
+    <div class="field">Type a turn, or let voice fill this draft…</div>
+    <div class="dbtn ghost"><span class="d"></span>Stop</div>
+    <div class="sw"></div><span class="swl">Auto</span>
+    <div class="dbtn primary">Submit</div>
+  </div>
+</div></div>
+<script>function fit(){var c=document.getElementById('c');var k=Math.min(innerWidth/1360,innerHeight/838);c.style.transform='scale('+k+')';}addEventListener('resize',fit);addEventListener('load',fit);fit();</script>
+<button onclick="document.body.classList.toggle('dark')" style="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:99;font:600 12px/1 -apple-system,system-ui,sans-serif;padding:8px 15px;border-radius:99px;border:1px solid rgba(128,128,128,.3);background:rgba(150,150,150,.2);color:#999;cursor:pointer;backdrop-filter:blur(10px);">Toggle light / dark</button>
+</body></html>

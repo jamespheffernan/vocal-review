@@ -1,0 +1,11 @@
+{
+  "spokenModel": "google/gemini-2.5-flash",
+  "models": [
+    "openai/gpt-5.5",
+    "deepseek/deepseek-v3.2",
+    "deepseek/deepseek-v4-pro"
+  ],
+  "policies": [
+    "strict-medium-reasoning"
+  ]
+}

@@ -1,0 +1,233 @@
+{
+  "corpus" : "single-fixture",
+  "deterministicPolicyMode" : "enabled",
+  "fixturePath" : "Fixtures\/golden-opsets\/june-09-project-shape-before-action.jsonl",
+  "fixtures" : [
+    {
+      "behaviorTags" : [
+        "project-shape-disambiguation",
+        "next-action-quality"
+      ],
+      "heldOut" : false,
+      "id" : "june-09-project-shape-before-action",
+      "path" : "Fixtures\/golden-opsets\/june-09-project-shape-before-action.jsonl",
+      "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-09-redacted-project-shape-inbox.json",
+      "turns" : 4
+    }
+  ],
+  "generatedAt" : "2026-06-19T13:41:03Z",
+  "profileID" : "hosted-openrouter",
+  "rows" : [
+    {
+      "averageArgumentAccuracy" : 1,
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 13.5,
+      "averageTargetAccuracy" : 1,
+      "elapsedSeconds" : 44.46550095081329,
+      "exactPassed" : 3,
+      "failedTurns" : [
+        {
+          "actualFlow" : "clarify",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "What's the first physical step to get to that decision?",
+          "argumentAccuracy" : 1,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "clarify",
+          "expectedOperations" : [
+
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "spoken-content",
+          "failedGates" : [
+            "voice"
+          ],
+          "finalStateFailures" : [
+
+          ],
+          "fixtureID" : "june-09-project-shape-before-action",
+          "missingOperations" : [
+
+          ],
+          "missingRequiredSpokenPhrases" : [
+            "where will you draft"
+          ],
+          "operationAttributions" : [
+
+          ],
+          "providerCallTraces" : [
+            {
+              "lane" : "spokenTurn",
+              "latencyMilliseconds" : 1205.3380012512207,
+              "modelID" : "google\/gemini-2.5-flash",
+              "outcome" : "success",
+              "outputCharacters" : 97,
+              "providerID" : "openrouter",
+              "statusCode" : 200
+            },
+            {
+              "lane" : "editExtraction",
+              "latencyMilliseconds" : 8098.774075508118,
+              "modelID" : "openai\/gpt-5.5",
+              "outcome" : "success",
+              "outputCharacters" : 96,
+              "providerID" : "openrouter",
+              "requestPolicyID" : "strict-medium-reasoning",
+              "statusCode" : 200
+            }
+          ],
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 10,
+          "targetAccuracy" : 1,
+          "turnIndex" : 3,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Decide what the categories should be.",
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "finalStateFailures" : 0,
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 1,
+          "averageOperationPrecision" : 1,
+          "averageOperationRecall" : 1,
+          "averageSpokenWords" : 13.5,
+          "averageTargetAccuracy" : 1,
+          "behaviorTags" : [
+            "project-shape-disambiguation",
+            "next-action-quality"
+          ],
+          "elapsedSeconds" : 44.46550095081329,
+          "exactPassed" : 3,
+          "failedTurns" : [
+            {
+              "actualFlow" : "clarify",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "What's the first physical step to get to that decision?",
+              "argumentAccuracy" : 1,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "clarify",
+              "expectedOperations" : [
+
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "spoken-content",
+              "failedGates" : [
+                "voice"
+              ],
+              "finalStateFailures" : [
+
+              ],
+              "fixtureID" : "june-09-project-shape-before-action",
+              "missingOperations" : [
+
+              ],
+              "missingRequiredSpokenPhrases" : [
+                "where will you draft"
+              ],
+              "operationAttributions" : [
+
+              ],
+              "providerCallTraces" : [
+                {
+                  "lane" : "spokenTurn",
+                  "latencyMilliseconds" : 1205.3380012512207,
+                  "modelID" : "google\/gemini-2.5-flash",
+                  "outcome" : "success",
+                  "outputCharacters" : 97,
+                  "providerID" : "openrouter",
+                  "statusCode" : 200
+                },
+                {
+                  "lane" : "editExtraction",
+                  "latencyMilliseconds" : 8098.774075508118,
+                  "modelID" : "openai\/gpt-5.5",
+                  "outcome" : "success",
+                  "outputCharacters" : 96,
+                  "providerID" : "openrouter",
+                  "requestPolicyID" : "strict-medium-reasoning",
+                  "statusCode" : 200
+                }
+              ],
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 10,
+              "targetAccuracy" : 1,
+              "turnIndex" : 3,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Decide what the categories should be.",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "finalStateFailures" : 0,
+          "fixtureID" : "june-09-project-shape-before-action",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-09-project-shape-before-action.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "deterministicPolicy" : 2
+          },
+          "plannerEligibleTurns" : 4,
+          "plannerQualityPassedTurns" : 4,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 3,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-09-redacted-project-shape-inbox.json",
+          "totalTurns" : 4,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "heldOutExactPassed" : 0,
+      "heldOutFinalStateFailures" : 0,
+      "heldOutSemanticPassed" : 0,
+      "heldOutTotalTurns" : 0,
+      "model" : "openai\/gpt-5.5",
+      "operationAttributionCounts" : {
+        "deterministicPolicy" : 2
+      },
+      "plannerEligibleTurns" : 4,
+      "plannerQualityPassedTurns" : 4,
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 4,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    }
+  ],
+  "semanticPassRateThreshold" : 0.8,
+  "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-09-redacted-project-shape-inbox.json",
+  "spokenModel" : "google\/gemini-2.5-flash",
+  "verdicts" : [
+    {
+      "brainOperationCount" : 0,
+      "deterministicOperationCount" : 2,
+      "finalStateCleanTrials" : 1,
+      "medianSemanticRate" : 0.75,
+      "model" : "openai\/gpt-5.5",
+      "passesHostedGate" : false,
+      "perfectSemanticTrials" : 0,
+      "policy" : "strict-medium-reasoning",
+      "providerCleanTrials" : 1,
+      "semanticPassAtK" : 0,
+      "trials" : 1
+    }
+  ]
+}

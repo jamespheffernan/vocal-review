@@ -1,0 +1,12 @@
+{
+  "spokenModel": "google/gemma-4-31b-it",
+  "models": [
+    "google/gemini-2.5-flash",
+    "x-ai/grok-4.3",
+    "x-ai/grok-build-0.1"
+  ],
+  "policies": [
+    "strict-medium-reasoning",
+    "json-mode-fallback"
+  ]
+}

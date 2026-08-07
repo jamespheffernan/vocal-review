@@ -1,0 +1,18 @@
+{
+  "name": "Manon daily sourcer fit calibration",
+  "status": "active",
+  "goal": "Review roles by day-to-day work first, not title prestige",
+  "created": "2026-06-08",
+  "last_activity": "2026-06-14",
+  "deferred_count": 0,
+  "actions": [
+    {"text": "Run Manon daily sourcer broad-first", "tag": "@Computer", "completed": true, "completed_date": "2026-06-14"},
+    {"text": "Review flagged backlog for day-to-day fit", "tag": "@Computer", "due": null, "defer": null, "flag": true, "completed": false},
+    {"text": "Write granular preference notes after shortlist review", "tag": "@Computer", "due": null, "defer": null, "flag": false, "completed": false}
+  ],
+  "obsidian": {
+    "purpose": "Build a better preference model by starting broad and getting concrete about daily work.",
+    "vision": null,
+    "freeform": "Jun 14 - keep the run read-only; do not drift into CV edits or applications."
+  }
+}

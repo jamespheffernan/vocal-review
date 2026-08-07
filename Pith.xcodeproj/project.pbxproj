@@ -1,0 +1,1794 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0059BD364144E0A9E6A7FC63 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E4C07A5BDD75A0B6AF8F768 /* AppSettings.swift */; };
+		027F0E0DECACE9C3042A4F7B /* PithCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1DB0E296682D8F573470228F /* PithCore.framework */; };
+		028C83B658DA78820EC06BBB /* BackendReplayRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F97124D9E1C95E11BC86CB0 /* BackendReplayRunner.swift */; };
+		04D665410A5AD09D63CB98EA /* AppleSpeechTranscriber.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6484CA9974C5D1A411ED62F5 /* AppleSpeechTranscriber.swift */; };
+		055B07D9A3AC4933C09558D7 /* ReviewBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C5E33E392A772D68BB98066 /* ReviewBackend.swift */; };
+		080B12F9AA3EE05F627B6989 /* OperationNormalizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E4C417BEF30EB0206393556 /* OperationNormalizer.swift */; };
+		0A07A867396B85050571BE31 /* RelativeDateResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49AC536610AF66454930BD18 /* RelativeDateResolver.swift */; };
+		0BDD39A90D5C05F2BC68B292 /* ObsidianVaultClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59E5DD7B27E1415F3A7369B6 /* ObsidianVaultClient.swift */; };
+		0C7BFA86432FA9C40769DAB6 /* ReviewSignalComputer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29EDAA9D4EF89CB065AFF9F2 /* ReviewSignalComputer.swift */; };
+		0CB5A6C235B20F24A083FA13 /* OpenAIRealtimeClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 237899EB148EBFFE07416B09 /* OpenAIRealtimeClientTests.swift */; };
+		0EBB7C5F1A2E4EF70639D0EF /* StagedRailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 528B130A4CD754DB965B5E34 /* StagedRailView.swift */; };
+		1125F48C7FFD0E0915D0A4F3 /* SubmitTurnResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B9FDA6C0D3B7A6EFD64854F /* SubmitTurnResult.swift */; };
+		129A166099BA69F7D09FB835 /* LiveOmniFocusOperationSuiteTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BD677334A547DAD7388C3C3 /* LiveOmniFocusOperationSuiteTests.swift */; };
+		14FFC26FBB3715D2C18A2441 /* GoldenReplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE4277A30E9D620B28FA504E /* GoldenReplay.swift */; };
+		16E7A4333C8AE2F098E526E2 /* AppSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50F4DF81217D3132FE105513 /* AppSettingsTests.swift */; };
+		16F026AB7B1B602DF448315F /* CredentialStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9849AC456FC6865F54D7CE51 /* CredentialStore.swift */; };
+		1709A158DF25F2929619A745 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B160B68D075525E9D7BD9F4 /* Theme.swift */; };
+		172AD5A178C85477969494C1 /* GoldenReplayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 125A54D28F2701EA81A6A7A9 /* GoldenReplayTests.swift */; };
+		188F248C2AB9C5BAA95A7C17 /* OmniFocusAutomationClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 294CCFAE7E362D6248A599BB /* OmniFocusAutomationClient.swift */; };
+		18E359A28E03BEAA560D2EB6 /* PermissionCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84C8D74875D5FA5F3AC82ADE /* PermissionCoordinator.swift */; };
+		1D4BA4A9BF16472291724841 /* PithCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1DB0E296682D8F573470228F /* PithCore.framework */; };
+		2453F5AC78F58152BFA97D0F /* ProjectSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = D158C2FCA696492B1FE8BCC4 /* ProjectSnapshot.swift */; };
+		26AA8B5DDF0FE35FC8D3A216 /* PithCore.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 1DB0E296682D8F573470228F /* PithCore.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		26B6AA68433F95599C6102DA /* ReviewSignal.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36D38FFBF785D54A0471E7EC /* ReviewSignal.swift */; };
+		276F5F656E22B0154CF0AF32 /* SessionStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDE68D9BA4302DF7496ADFDD /* SessionStoreTests.swift */; };
+		27F6C7C9D1ABF91C00E019A0 /* ReviewStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BC8EB5A98298CA95FC7411F /* ReviewStage.swift */; };
+		28466DCCF87BF93BCAC3565E /* ProjectStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67C74D6268CAB6044D1ABFF2 /* ProjectStatus.swift */; };
+		295F4F03ADC9ACA4A2D2F44A /* PithBackend.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 649DE81FC6C1D434ADE2948F /* PithBackend.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		2A8D8006BBDE8BD7054DF5BB /* ReviewSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5D3ECBE54E8D6C5300BCE6D /* ReviewSession.swift */; };
+		3008B5DB04BC4AD9CE199961 /* PushToTalkTurnController.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB7612E4962D5927B1D6243A /* PushToTalkTurnController.swift */; };
+		312B5201D5DB49341933AC19 /* RealDataDryRun.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32802B24BE4E2CDA747A49E /* RealDataDryRun.swift */; };
+		3677A7C05FDD78448AAB2558 /* SubmitTurnJSONSchema.swift in Sources */ = {isa = PBXBuildFile; fileRef = D541E76BF0FBEDC5D10B6C76 /* SubmitTurnJSONSchema.swift */; };
+		37A27FB7586CEA7B73BEEA54 /* OpenRouterCoachBrainTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 027ECF72619E01985F1945D3 /* OpenRouterCoachBrainTests.swift */; };
+		38F3827433C482B014564C04 /* TranscriptRibbonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEB24072835696A4C7335AA6 /* TranscriptRibbonView.swift */; };
+		3950CDEB6D5177D67D72003B /* ReviewEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28028907037200AF588E14CF /* ReviewEngine.swift */; };
+		3B535643F6E29A23576810F0 /* OperationProposal.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8EC5FAD009089912C7B94B3 /* OperationProposal.swift */; };
+		3BBBD3E5F594992F69FDF2B7 /* ProviderTrace.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90220759B2948A0333A1689B /* ProviderTrace.swift */; };
+		3BDFC999EC195522965B059A /* PithIntegrations.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 9B2A4CCB37BD828381E1F4B5 /* PithIntegrations.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		3D53A3A6B6BBC460337BEB4F /* ObsidianRouterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31D3C9D505068F1DFFD9232E /* ObsidianRouterTests.swift */; };
+		3D6A132166CFCA69D4305268 /* FocusPaneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DFED245E1971622014D4AF6 /* FocusPaneView.swift */; };
+		4274B7299756B1E17B8F8136 /* RuntimeProfileTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7769DD13E10F9351D326F3C1 /* RuntimeProfileTests.swift */; };
+		46D3C707D2DDB694852C24B6 /* PithBackend.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 649DE81FC6C1D434ADE2948F /* PithBackend.framework */; };
+		477B2C5EF342734AE780E0C7 /* BrainProviderFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65723BD534DE769A3A5C5FA7 /* BrainProviderFactory.swift */; };
+		4C5340F74639C10AD444B6B1 /* PithCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1DB0E296682D8F573470228F /* PithCore.framework */; };
+		4F1A42AA1F35F2009D4BA328 /* PithBackend.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 649DE81FC6C1D434ADE2948F /* PithBackend.framework */; };
+		4F8290D6F48046C9B9BE6DB8 /* ReferenceResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE95609953FA46B3B2641E5 /* ReferenceResolver.swift */; };
+		4F8E9C0DAE93EB8CC9582354 /* OperationPolicyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C0FEB55439EE6C74ED217D4 /* OperationPolicyTests.swift */; };
+		5155BC5FB5F08D4B5F53F40F /* SubmitTurnSchemaTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41661FFC5D9B471BB62C112C /* SubmitTurnSchemaTests.swift */; };
+		544F20B793B070C6359DA4D8 /* PithIntegrations.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9B2A4CCB37BD828381E1F4B5 /* PithIntegrations.framework */; };
+		560716C901F7AF474FE19915 /* MicStateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EFB39439204EF74E9F8CECB /* MicStateView.swift */; };
+		58FA8AA971706DD58A81934A /* PithCore.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 1DB0E296682D8F573470228F /* PithCore.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		596227D4E63697A2D3E14000 /* ProviderRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3A815954B8E7F56F8A59476 /* ProviderRegistry.swift */; };
+		5983CE2CF4A548E20D42F2DF /* SessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42303C9F4946A186BB328663 /* SessionStore.swift */; };
+		59ABA89EEAD503E7A21748CF /* OmniFocusAutomationContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3684030EC787E82E5ACB1418 /* OmniFocusAutomationContractTests.swift */; };
+		5CBCBE6EA4433C105B727616 /* PithCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1DB0E296682D8F573470228F /* PithCore.framework */; };
+		632268327F9D045E95CDFDBA /* PithIntegrations.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9B2A4CCB37BD828381E1F4B5 /* PithIntegrations.framework */; };
+		65F8639EE7F71A7E9946FA6F /* CodexAppServerBrain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75FE12450633D1DBFB2D9E64 /* CodexAppServerBrain.swift */; };
+		70BE1B73D867632BD177A514 /* PithBackend.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 649DE81FC6C1D434ADE2948F /* PithBackend.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		7293CE366DD52FD6E3B11499 /* OpenAIRealtimeClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DBF8564933AD51FB6D20524 /* OpenAIRealtimeClient.swift */; };
+		7713E90B590DE695C8B276E5 /* ProviderEvaluationReport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CD0893B8B70EB599E6A8003 /* ProviderEvaluationReport.swift */; };
+		772D96F5F06938B1D6D115F7 /* PithCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1DB0E296682D8F573470228F /* PithCore.framework */; };
+		7AB9B2CF8AF5497ECF30D5A4 /* OpenAIRealtimeClientEvents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 855A8D0341894DFF6F44C7EF /* OpenAIRealtimeClientEvents.swift */; };
+		7C15205C53B93439E1DA0B70 /* AppBackendFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BC81D5FE09C7CD303F8BDEE /* AppBackendFactory.swift */; };
+		7C30A5DB511E82DBDF43FB76 /* PithIntegrations.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 9B2A4CCB37BD828381E1F4B5 /* PithIntegrations.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		7C6C58AD713247F3D2940563 /* PithCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1DB0E296682D8F573470228F /* PithCore.framework */; };
+		7DFBCD237FD12A04B7368092 /* ReviewSessionPracticeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F00F93C8D1412E0FA356327 /* ReviewSessionPracticeTests.swift */; };
+		85F3A9F054578111ABBF27CB /* PithIntegrations.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9B2A4CCB37BD828381E1F4B5 /* PithIntegrations.framework */; };
+		89A5629E4BB9A6E2C8A8B84A /* PithReplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C5806A7E1C633FAA3F074D3 /* PithReplay.swift */; };
+		9025AE46F4362F1B7C98BC3B /* PithBackend.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 649DE81FC6C1D434ADE2948F /* PithBackend.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		92EAB5FB91F97BDA6338A790 /* VoiceProviderFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38DA72AF81799C0619BD3738 /* VoiceProviderFactory.swift */; };
+		95D7189CC5B337AC33546EF9 /* PithIntegrations.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9B2A4CCB37BD828381E1F4B5 /* PithIntegrations.framework */; };
+		97F57BBA641152607D206C82 /* PithIntegrations.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9B2A4CCB37BD828381E1F4B5 /* PithIntegrations.framework */; };
+		9BA47AFF7C600CA5E44D0709 /* PithApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 232BFD7536304634EF5F0EE0 /* PithApp.swift */; };
+		A00B9DD015BCBE686A01F56D /* OpenRouterCoachBrain.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3330CA4EF42E485E6D21E92 /* OpenRouterCoachBrain.swift */; };
+		A12F4EFFF2F1B3E8FCB1A7EB /* StagedOperationDetailTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 544D12893E8220FD0431DF0A /* StagedOperationDetailTests.swift */; };
+		A18C5E6B4E62FE853D0659BE /* AppleSpeechSynthesizerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D23201E9708072B32E631B4 /* AppleSpeechSynthesizerTests.swift */; };
+		A665D77EC7AA8546E8630524 /* OperationKind.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2BEB2A749E9836C15ECC098 /* OperationKind.swift */; };
+		A8704812DF345C3B5B33A2F7 /* OmniFocusOperationSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA5F694075517D67896F3297 /* OmniFocusOperationSupport.swift */; };
+		ABBA9E5E749DFE8E49039835 /* OpenRouterRequestPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37C2DDDCC872FE113BEA356C /* OpenRouterRequestPolicy.swift */; };
+		AEB6E0B0ECD357C16133C98F /* LocalParakeetCppTranscriber.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7170500CFAC6A31845B9218B /* LocalParakeetCppTranscriber.swift */; };
+		B1A18A2800ABA8239A68F180 /* StagedOperation.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAAB186B079D0ABD21246EE1 /* StagedOperation.swift */; };
+		B34534931576EA63E9474B41 /* TurnContextEnvelope.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1E9A224D0CA4F900E29CB03 /* TurnContextEnvelope.swift */; };
+		B3C81C5D6B133D27BFD280B3 /* OperationPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3636C7FAEF4570689F65CA1D /* OperationPolicy.swift */; };
+		B41B193E2C250AEE58D19903 /* FullSessionDryRunTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A33E0F0CBDFE39C18770619C /* FullSessionDryRunTests.swift */; };
+		B6AD037C4DBF54E7F6DAB7E6 /* VoiceProtocols.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6086C069776ED36E34F38CB1 /* VoiceProtocols.swift */; };
+		B74052B373ED759302E24B29 /* RealtimeAudioEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36E72C0A2FBA4CDF21AC4C03 /* RealtimeAudioEngine.swift */; };
+		B75C260CE3CD76626C55691D /* OpenAIResponsesBrainTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C6405DFC7BAE9BC4718ECEB /* OpenAIResponsesBrainTests.swift */; };
+		B796C329C3CFFD50FC515126 /* ReviewEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFFBE2E89B5263C18330DAB5 /* ReviewEngineTests.swift */; };
+		B7F318311C949BC7E3C0FCC5 /* OperationNormalizerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46AB841A9EB4A6AED27E46B8 /* OperationNormalizerTests.swift */; };
+		B83965B225577A158245650C /* ReviewCanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13C049CB9E389F1975A8B463 /* ReviewCanvasView.swift */; };
+		BBF4A663B0BB775368EAA232 /* OpenAIRealtimeReviewSessionController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B34C352B45DA29B80834153D /* OpenAIRealtimeReviewSessionController.swift */; };
+		BD2EE6B9B0FCD2DE7C994BF2 /* InProcessReviewBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C16F3C071B823FF357EA4CA /* InProcessReviewBackend.swift */; };
+		BDA3CE7DDF701B7A7FC94D1A /* GoldenEditExemplarSelector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8193DB5DA68E6477CF519B0D /* GoldenEditExemplarSelector.swift */; };
+		C69E5367A9188CE58206E165 /* PithCore.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 1DB0E296682D8F573470228F /* PithCore.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		C792066F03743C185EFFA29D /* ReviewFixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F3D2121D65C7998EBB4542 /* ReviewFixtures.swift */; };
+		C852E83BECED6677AE5CAE46 /* TranscriptTurn.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB2E6EC754C579C72680BF59 /* TranscriptTurn.swift */; };
+		C953923C09C4C7B7FCC2DB38 /* CalendarEventSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3803ABAA362B1B742619C68 /* CalendarEventSnapshot.swift */; };
+		CCA4D0DEA5DDB98B338F259F /* PithCore.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 1DB0E296682D8F573470228F /* PithCore.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		D1D684F4FA0D670A205A6597 /* AppleSpeechSynthesizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAEA014420ACE87FBB45AFB2 /* AppleSpeechSynthesizer.swift */; };
+		D2C60CCA07EFE2B2CAE4705A /* TaskSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 674686DD7F622D12D1BABA13 /* TaskSnapshot.swift */; };
+		D2E8264C78F172E18030953A /* LocalParakeetCppTranscriberTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76E5D28CEC41735F5967D92D /* LocalParakeetCppTranscriberTests.swift */; };
+		D40040942A746158C4594939 /* PithBackend.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 649DE81FC6C1D434ADE2948F /* PithBackend.framework */; };
+		D8926626BE74C3B9EE66F3CC /* ReviewCanvasModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A717EC3EC7E92F0E62240B4 /* ReviewCanvasModel.swift */; };
+		DBDD6D0E5AFFA1983FD3C064 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 28FEC871774A879080E00786 /* Assets.xcassets */; };
+		DC9B7FDFFB2CC21FAB5B5DB8 /* PithCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1DB0E296682D8F573470228F /* PithCore.framework */; };
+		DFFB3C41FA827D1F3C0DA9FA /* CommitCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67211793675B553A2BBD1656 /* CommitCoordinator.swift */; };
+		E0229E34FAA0E83CE2F49ABD /* FocusObject.swift in Sources */ = {isa = PBXBuildFile; fileRef = A16353B5C924CB873FDB68F3 /* FocusObject.swift */; };
+		E220CD7B7B82E824864BDE72 /* PithBackend.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 649DE81FC6C1D434ADE2948F /* PithBackend.framework */; };
+		E2CD6549E79AF593CAA490A6 /* PithIntegrations.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 9B2A4CCB37BD828381E1F4B5 /* PithIntegrations.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		E3535BD91B84495BEB2658C0 /* OpenRouterModelCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEE2B7394ACCC4ED4500752C /* OpenRouterModelCatalog.swift */; };
+		E4315A1A73A8C2A7D41BA20F /* OpenAIResponsesBrain.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7D08E5E127F6A9451E9928C /* OpenAIResponsesBrain.swift */; };
+		E84D8D4FBE196C4DA28EC0BB /* ReviewSignalComputerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 386576592F3C70EFE76164E0 /* ReviewSignalComputerTests.swift */; };
+		F08DD2E4A76020883A614D00 /* ObsidianRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 104EE6E8E241FE10B1987DD2 /* ObsidianRouter.swift */; };
+		F20F6C8DCCC61A9E160D6465 /* FullSessionDryRun.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5EC325220E1978F96970554 /* FullSessionDryRun.swift */; };
+		F570B325132DDB7D7B3017E8 /* ObsidianVaultClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC6F60F1FB0BA5B22F9975FE /* ObsidianVaultClientTests.swift */; };
+		F8AC783F47C17077D2556C5D /* EventKitCalendarReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4AB0DA9B586180190B979EC /* EventKitCalendarReader.swift */; };
+		FC0D18942E58CC1CA10F48A8 /* AppleEventOmniRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = B58D23C58040D167BF4C3CB3 /* AppleEventOmniRunner.swift */; };
+		FEE2829877F1E01E46B52510 /* RuntimeProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60824681F4FD16EC8413657E /* RuntimeProfile.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		07EA630458FDF8A896D678A3 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 08517973503ECD3F30872AD8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 06774422A2F01929146691C8;
+			remoteInfo = PithIntegrations;
+		};
+		12A0270D4C1D997D06A5547B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 08517973503ECD3F30872AD8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6F634D3D1F685A5826ED2243;
+			remoteInfo = PithBackend;
+		};
+		1B6B250532D30C71116756FA /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 08517973503ECD3F30872AD8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EAD1B6F2EF8CF06406BF2740;
+			remoteInfo = PithCore;
+		};
+		2FA8503F60758AE4BDE56339 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 08517973503ECD3F30872AD8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 06774422A2F01929146691C8;
+			remoteInfo = PithIntegrations;
+		};
+		3A12E402E51D26D96975BB71 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 08517973503ECD3F30872AD8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6F634D3D1F685A5826ED2243;
+			remoteInfo = PithBackend;
+		};
+		455902C3F6D60099985EA0A7 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 08517973503ECD3F30872AD8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EAD1B6F2EF8CF06406BF2740;
+			remoteInfo = PithCore;
+		};
+		5207D0AD819E1CC88A43486E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 08517973503ECD3F30872AD8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EAD1B6F2EF8CF06406BF2740;
+			remoteInfo = PithCore;
+		};
+		88154A0F76C668E848D3E168 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 08517973503ECD3F30872AD8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 06774422A2F01929146691C8;
+			remoteInfo = PithIntegrations;
+		};
+		9C028264740864BF22722893 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 08517973503ECD3F30872AD8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EAD1B6F2EF8CF06406BF2740;
+			remoteInfo = PithCore;
+		};
+		C1E0B8A6FFB16B3056163498 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 08517973503ECD3F30872AD8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6F634D3D1F685A5826ED2243;
+			remoteInfo = PithBackend;
+		};
+		C9030A87F2A44E6990EE27CF /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 08517973503ECD3F30872AD8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 593CD57C6E3EE54321226563;
+			remoteInfo = Pith;
+		};
+		CB39DB89AC680817871C9DF6 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 08517973503ECD3F30872AD8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 06774422A2F01929146691C8;
+			remoteInfo = PithIntegrations;
+		};
+		D29E4C268D455CB84C682E3E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 08517973503ECD3F30872AD8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 06774422A2F01929146691C8;
+			remoteInfo = PithIntegrations;
+		};
+		E0A33B03E5828325A79ACB7C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 08517973503ECD3F30872AD8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EAD1B6F2EF8CF06406BF2740;
+			remoteInfo = PithCore;
+		};
+		EAB5AF8473AE2B61860C567F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 08517973503ECD3F30872AD8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EAD1B6F2EF8CF06406BF2740;
+			remoteInfo = PithCore;
+		};
+		F37123BC094DBFCDCC5A52A0 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 08517973503ECD3F30872AD8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6F634D3D1F685A5826ED2243;
+			remoteInfo = PithBackend;
+		};
+		F9CF4FED1C307A450B6DC878 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 08517973503ECD3F30872AD8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EAD1B6F2EF8CF06406BF2740;
+			remoteInfo = PithCore;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		97FA8282A251ED4CBA7C2D83 /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				58FA8AA971706DD58A81934A /* PithCore.framework in Embed Frameworks */,
+				E2CD6549E79AF593CAA490A6 /* PithIntegrations.framework in Embed Frameworks */,
+				9025AE46F4362F1B7C98BC3B /* PithBackend.framework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9DBD0CF25543C7DBA047E913 /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				CCA4D0DEA5DDB98B338F259F /* PithCore.framework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B9D0ADD61C0AFED020AC5B73 /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				70BE1B73D867632BD177A514 /* PithBackend.framework in Embed Frameworks */,
+				C69E5367A9188CE58206E165 /* PithCore.framework in Embed Frameworks */,
+				7C30A5DB511E82DBDF43FB76 /* PithIntegrations.framework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DB42236C5F6C184A4D65CA85 /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				26AA8B5DDF0FE35FC8D3A216 /* PithCore.framework in Embed Frameworks */,
+				3BDFC999EC195522965B059A /* PithIntegrations.framework in Embed Frameworks */,
+				295F4F03ADC9ACA4A2D2F44A /* PithBackend.framework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		027ECF72619E01985F1945D3 /* OpenRouterCoachBrainTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenRouterCoachBrainTests.swift; sourceTree = "<group>"; };
+		028A6880DC83463B35E58665 /* PithReplay */ = {isa = PBXFileReference; includeInIndex = 0; path = PithReplay; sourceTree = BUILT_PRODUCTS_DIR; };
+		104EE6E8E241FE10B1987DD2 /* ObsidianRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ObsidianRouter.swift; sourceTree = "<group>"; };
+		125A54D28F2701EA81A6A7A9 /* GoldenReplayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoldenReplayTests.swift; sourceTree = "<group>"; };
+		13C049CB9E389F1975A8B463 /* ReviewCanvasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewCanvasView.swift; sourceTree = "<group>"; };
+		1B160B68D075525E9D7BD9F4 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		1BD677334A547DAD7388C3C3 /* LiveOmniFocusOperationSuiteTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveOmniFocusOperationSuiteTests.swift; sourceTree = "<group>"; };
+		1D23201E9708072B32E631B4 /* AppleSpeechSynthesizerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleSpeechSynthesizerTests.swift; sourceTree = "<group>"; };
+		1DB0E296682D8F573470228F /* PithCore.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = PithCore.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		232BFD7536304634EF5F0EE0 /* PithApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PithApp.swift; sourceTree = "<group>"; };
+		237899EB148EBFFE07416B09 /* OpenAIRealtimeClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenAIRealtimeClientTests.swift; sourceTree = "<group>"; };
+		28028907037200AF588E14CF /* ReviewEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewEngine.swift; sourceTree = "<group>"; };
+		28FEC871774A879080E00786 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		294CCFAE7E362D6248A599BB /* OmniFocusAutomationClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OmniFocusAutomationClient.swift; sourceTree = "<group>"; };
+		29EDAA9D4EF89CB065AFF9F2 /* ReviewSignalComputer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewSignalComputer.swift; sourceTree = "<group>"; };
+		300667A84BEB018F524D40D9 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		31D3C9D505068F1DFFD9232E /* ObsidianRouterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ObsidianRouterTests.swift; sourceTree = "<group>"; };
+		3636C7FAEF4570689F65CA1D /* OperationPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OperationPolicy.swift; sourceTree = "<group>"; };
+		3684030EC787E82E5ACB1418 /* OmniFocusAutomationContractTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OmniFocusAutomationContractTests.swift; sourceTree = "<group>"; };
+		36D38FFBF785D54A0471E7EC /* ReviewSignal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewSignal.swift; sourceTree = "<group>"; };
+		36E72C0A2FBA4CDF21AC4C03 /* RealtimeAudioEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealtimeAudioEngine.swift; sourceTree = "<group>"; };
+		37C2DDDCC872FE113BEA356C /* OpenRouterRequestPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenRouterRequestPolicy.swift; sourceTree = "<group>"; };
+		386576592F3C70EFE76164E0 /* ReviewSignalComputerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewSignalComputerTests.swift; sourceTree = "<group>"; };
+		38DA72AF81799C0619BD3738 /* VoiceProviderFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceProviderFactory.swift; sourceTree = "<group>"; };
+		3C5E33E392A772D68BB98066 /* ReviewBackend.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewBackend.swift; sourceTree = "<group>"; };
+		41661FFC5D9B471BB62C112C /* SubmitTurnSchemaTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubmitTurnSchemaTests.swift; sourceTree = "<group>"; };
+		42303C9F4946A186BB328663 /* SessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionStore.swift; sourceTree = "<group>"; };
+		46AB841A9EB4A6AED27E46B8 /* OperationNormalizerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OperationNormalizerTests.swift; sourceTree = "<group>"; };
+		49AC536610AF66454930BD18 /* RelativeDateResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelativeDateResolver.swift; sourceTree = "<group>"; };
+		4D3C1435194CF548024CF91D /* PithCoreTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PithCoreTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		50F4DF81217D3132FE105513 /* AppSettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettingsTests.swift; sourceTree = "<group>"; };
+		528B130A4CD754DB965B5E34 /* StagedRailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StagedRailView.swift; sourceTree = "<group>"; };
+		544D12893E8220FD0431DF0A /* StagedOperationDetailTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StagedOperationDetailTests.swift; sourceTree = "<group>"; };
+		59E5DD7B27E1415F3A7369B6 /* ObsidianVaultClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ObsidianVaultClient.swift; sourceTree = "<group>"; };
+		5CD0893B8B70EB599E6A8003 /* ProviderEvaluationReport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProviderEvaluationReport.swift; sourceTree = "<group>"; };
+		5DBF8564933AD51FB6D20524 /* OpenAIRealtimeClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenAIRealtimeClient.swift; sourceTree = "<group>"; };
+		60824681F4FD16EC8413657E /* RuntimeProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuntimeProfile.swift; sourceTree = "<group>"; };
+		6086C069776ED36E34F38CB1 /* VoiceProtocols.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceProtocols.swift; sourceTree = "<group>"; };
+		6484CA9974C5D1A411ED62F5 /* AppleSpeechTranscriber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleSpeechTranscriber.swift; sourceTree = "<group>"; };
+		649DE81FC6C1D434ADE2948F /* PithBackend.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = PithBackend.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		65723BD534DE769A3A5C5FA7 /* BrainProviderFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrainProviderFactory.swift; sourceTree = "<group>"; };
+		67211793675B553A2BBD1656 /* CommitCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommitCoordinator.swift; sourceTree = "<group>"; };
+		674686DD7F622D12D1BABA13 /* TaskSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskSnapshot.swift; sourceTree = "<group>"; };
+		67C74D6268CAB6044D1ABFF2 /* ProjectStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectStatus.swift; sourceTree = "<group>"; };
+		6BC81D5FE09C7CD303F8BDEE /* AppBackendFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppBackendFactory.swift; sourceTree = "<group>"; };
+		6D047C928B180849D16DF944 /* PithBackendTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PithBackendTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		6DFED245E1971622014D4AF6 /* FocusPaneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusPaneView.swift; sourceTree = "<group>"; };
+		6F00F93C8D1412E0FA356327 /* ReviewSessionPracticeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewSessionPracticeTests.swift; sourceTree = "<group>"; };
+		7170500CFAC6A31845B9218B /* LocalParakeetCppTranscriber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalParakeetCppTranscriber.swift; sourceTree = "<group>"; };
+		75FE12450633D1DBFB2D9E64 /* CodexAppServerBrain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexAppServerBrain.swift; sourceTree = "<group>"; };
+		76E5D28CEC41735F5967D92D /* LocalParakeetCppTranscriberTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalParakeetCppTranscriberTests.swift; sourceTree = "<group>"; };
+		7769DD13E10F9351D326F3C1 /* RuntimeProfileTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuntimeProfileTests.swift; sourceTree = "<group>"; };
+		7C0FEB55439EE6C74ED217D4 /* OperationPolicyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OperationPolicyTests.swift; sourceTree = "<group>"; };
+		7C16F3C071B823FF357EA4CA /* InProcessReviewBackend.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InProcessReviewBackend.swift; sourceTree = "<group>"; };
+		7C6405DFC7BAE9BC4718ECEB /* OpenAIResponsesBrainTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenAIResponsesBrainTests.swift; sourceTree = "<group>"; };
+		7E4C417BEF30EB0206393556 /* OperationNormalizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OperationNormalizer.swift; sourceTree = "<group>"; };
+		7F97124D9E1C95E11BC86CB0 /* BackendReplayRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackendReplayRunner.swift; sourceTree = "<group>"; };
+		8193DB5DA68E6477CF519B0D /* GoldenEditExemplarSelector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoldenEditExemplarSelector.swift; sourceTree = "<group>"; };
+		84C8D74875D5FA5F3AC82ADE /* PermissionCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionCoordinator.swift; sourceTree = "<group>"; };
+		855A8D0341894DFF6F44C7EF /* OpenAIRealtimeClientEvents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenAIRealtimeClientEvents.swift; sourceTree = "<group>"; };
+		8B9FDA6C0D3B7A6EFD64854F /* SubmitTurnResult.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubmitTurnResult.swift; sourceTree = "<group>"; };
+		8E4C07A5BDD75A0B6AF8F768 /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
+		8EFB39439204EF74E9F8CECB /* MicStateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicStateView.swift; sourceTree = "<group>"; };
+		90220759B2948A0333A1689B /* ProviderTrace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProviderTrace.swift; sourceTree = "<group>"; };
+		9849AC456FC6865F54D7CE51 /* CredentialStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CredentialStore.swift; sourceTree = "<group>"; };
+		9A717EC3EC7E92F0E62240B4 /* ReviewCanvasModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewCanvasModel.swift; sourceTree = "<group>"; };
+		9B2A4CCB37BD828381E1F4B5 /* PithIntegrations.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = PithIntegrations.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		9BC8EB5A98298CA95FC7411F /* ReviewStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewStage.swift; sourceTree = "<group>"; };
+		9C5806A7E1C633FAA3F074D3 /* PithReplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PithReplay.swift; sourceTree = "<group>"; };
+		9F627C506014015111817CC2 /* Pith.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Pith.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A16353B5C924CB873FDB68F3 /* FocusObject.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusObject.swift; sourceTree = "<group>"; };
+		A1E9A224D0CA4F900E29CB03 /* TurnContextEnvelope.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TurnContextEnvelope.swift; sourceTree = "<group>"; };
+		A33E0F0CBDFE39C18770619C /* FullSessionDryRunTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FullSessionDryRunTests.swift; sourceTree = "<group>"; };
+		A3803ABAA362B1B742619C68 /* CalendarEventSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarEventSnapshot.swift; sourceTree = "<group>"; };
+		A3A815954B8E7F56F8A59476 /* ProviderRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProviderRegistry.swift; sourceTree = "<group>"; };
+		A4AB0DA9B586180190B979EC /* EventKitCalendarReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventKitCalendarReader.swift; sourceTree = "<group>"; };
+		A5F3D2121D65C7998EBB4542 /* ReviewFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewFixtures.swift; sourceTree = "<group>"; };
+		ACE95609953FA46B3B2641E5 /* ReferenceResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReferenceResolver.swift; sourceTree = "<group>"; };
+		AEB24072835696A4C7335AA6 /* TranscriptRibbonView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptRibbonView.swift; sourceTree = "<group>"; };
+		B32802B24BE4E2CDA747A49E /* RealDataDryRun.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealDataDryRun.swift; sourceTree = "<group>"; };
+		B34C352B45DA29B80834153D /* OpenAIRealtimeReviewSessionController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenAIRealtimeReviewSessionController.swift; sourceTree = "<group>"; };
+		B58D23C58040D167BF4C3CB3 /* AppleEventOmniRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleEventOmniRunner.swift; sourceTree = "<group>"; };
+		BAEA014420ACE87FBB45AFB2 /* AppleSpeechSynthesizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleSpeechSynthesizer.swift; sourceTree = "<group>"; };
+		BDE68D9BA4302DF7496ADFDD /* SessionStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionStoreTests.swift; sourceTree = "<group>"; };
+		BFFBE2E89B5263C18330DAB5 /* ReviewEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewEngineTests.swift; sourceTree = "<group>"; };
+		C3330CA4EF42E485E6D21E92 /* OpenRouterCoachBrain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenRouterCoachBrain.swift; sourceTree = "<group>"; };
+		C6EEA0ACC6321B75D213E5C2 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		C9B2B1FD7F41668BCEDFF998 /* Pith.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Pith.entitlements; sourceTree = "<group>"; };
+		CAAB186B079D0ABD21246EE1 /* StagedOperation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StagedOperation.swift; sourceTree = "<group>"; };
+		CB7612E4962D5927B1D6243A /* PushToTalkTurnController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushToTalkTurnController.swift; sourceTree = "<group>"; };
+		CE4277A30E9D620B28FA504E /* GoldenReplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoldenReplay.swift; sourceTree = "<group>"; };
+		CEE2B7394ACCC4ED4500752C /* OpenRouterModelCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenRouterModelCatalog.swift; sourceTree = "<group>"; };
+		D158C2FCA696492B1FE8BCC4 /* ProjectSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectSnapshot.swift; sourceTree = "<group>"; };
+		D541E76BF0FBEDC5D10B6C76 /* SubmitTurnJSONSchema.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubmitTurnJSONSchema.swift; sourceTree = "<group>"; };
+		D5D3ECBE54E8D6C5300BCE6D /* ReviewSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewSession.swift; sourceTree = "<group>"; };
+		D7D08E5E127F6A9451E9928C /* OpenAIResponsesBrain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenAIResponsesBrain.swift; sourceTree = "<group>"; };
+		DE40312D4C382F1218BDBC4B /* PithTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PithTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		E60E6383F01C27A3D0BFC103 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		E8EC5FAD009089912C7B94B3 /* OperationProposal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OperationProposal.swift; sourceTree = "<group>"; };
+		EA5F694075517D67896F3297 /* OmniFocusOperationSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OmniFocusOperationSupport.swift; sourceTree = "<group>"; };
+		EB2E6EC754C579C72680BF59 /* TranscriptTurn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptTurn.swift; sourceTree = "<group>"; };
+		F2BEB2A749E9836C15ECC098 /* OperationKind.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OperationKind.swift; sourceTree = "<group>"; };
+		F5EC325220E1978F96970554 /* FullSessionDryRun.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FullSessionDryRun.swift; sourceTree = "<group>"; };
+		FC6F60F1FB0BA5B22F9975FE /* ObsidianVaultClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ObsidianVaultClientTests.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		4199D7E8BDFDBE0F4101D786 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1D4BA4A9BF16472291724841 /* PithCore.framework in Frameworks */,
+				95D7189CC5B337AC33546EF9 /* PithIntegrations.framework in Frameworks */,
+				E220CD7B7B82E824864BDE72 /* PithBackend.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6E3FBEB49E7DF64F3B4A89C4 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4C5340F74639C10AD444B6B1 /* PithCore.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		72A635E6D2746516DAF8716C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				027F0E0DECACE9C3042A4F7B /* PithCore.framework in Frameworks */,
+				97F57BBA641152607D206C82 /* PithIntegrations.framework in Frameworks */,
+				D40040942A746158C4594939 /* PithBackend.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7CF039388192D3AA8F92EEF1 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				772D96F5F06938B1D6D115F7 /* PithCore.framework in Frameworks */,
+				544F20B793B070C6359DA4D8 /* PithIntegrations.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		83E24C8EEC0277119A09BC11 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				46D3C707D2DDB694852C24B6 /* PithBackend.framework in Frameworks */,
+				5CBCBE6EA4433C105B727616 /* PithCore.framework in Frameworks */,
+				85F3A9F054578111ABBF27CB /* PithIntegrations.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		954DFCDE192EBAEA474B431A /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7C6C58AD713247F3D2940563 /* PithCore.framework in Frameworks */,
+				632268327F9D045E95CDFDBA /* PithIntegrations.framework in Frameworks */,
+				4F1A42AA1F35F2009D4BA328 /* PithBackend.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B548D389A589103CAFDF416A /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DC9B7FDFFB2CC21FAB5B5DB8 /* PithCore.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		1787810926653A808FECBE9D /* Domain */ = {
+			isa = PBXGroup;
+			children = (
+				A3803ABAA362B1B742619C68 /* CalendarEventSnapshot.swift */,
+				A16353B5C924CB873FDB68F3 /* FocusObject.swift */,
+				D158C2FCA696492B1FE8BCC4 /* ProjectSnapshot.swift */,
+				67C74D6268CAB6044D1ABFF2 /* ProjectStatus.swift */,
+				36D38FFBF785D54A0471E7EC /* ReviewSignal.swift */,
+				9BC8EB5A98298CA95FC7411F /* ReviewStage.swift */,
+				674686DD7F622D12D1BABA13 /* TaskSnapshot.swift */,
+			);
+			path = Domain;
+			sourceTree = "<group>";
+		};
+		1C16EEE1342C6C982F0A4108 /* Brain */ = {
+			isa = PBXGroup;
+			children = (
+				8B9FDA6C0D3B7A6EFD64854F /* SubmitTurnResult.swift */,
+				A1E9A224D0CA4F900E29CB03 /* TurnContextEnvelope.swift */,
+			);
+			path = Brain;
+			sourceTree = "<group>";
+		};
+		2A32A05E40B3E8D3B4950EA4 /* Operations */ = {
+			isa = PBXGroup;
+			children = (
+				F2BEB2A749E9836C15ECC098 /* OperationKind.swift */,
+				7E4C417BEF30EB0206393556 /* OperationNormalizer.swift */,
+				3636C7FAEF4570689F65CA1D /* OperationPolicy.swift */,
+				E8EC5FAD009089912C7B94B3 /* OperationProposal.swift */,
+				49AC536610AF66454930BD18 /* RelativeDateResolver.swift */,
+				CAAB186B079D0ABD21246EE1 /* StagedOperation.swift */,
+			);
+			path = Operations;
+			sourceTree = "<group>";
+		};
+		333E3BEC9A1B94FCC67EB84E /* OmniFocus */ = {
+			isa = PBXGroup;
+			children = (
+				B58D23C58040D167BF4C3CB3 /* AppleEventOmniRunner.swift */,
+				294CCFAE7E362D6248A599BB /* OmniFocusAutomationClient.swift */,
+				EA5F694075517D67896F3297 /* OmniFocusOperationSupport.swift */,
+			);
+			path = OmniFocus;
+			sourceTree = "<group>";
+		};
+		345257B8DCCB2E25A26CDB2B /* Onboarding */ = {
+			isa = PBXGroup;
+			children = (
+				84C8D74875D5FA5F3AC82ADE /* PermissionCoordinator.swift */,
+			);
+			path = Onboarding;
+			sourceTree = "<group>";
+		};
+		3A5D2D157F7F43AA19851EEB /* Evaluation */ = {
+			isa = PBXGroup;
+			children = (
+				7F97124D9E1C95E11BC86CB0 /* BackendReplayRunner.swift */,
+				F5EC325220E1978F96970554 /* FullSessionDryRun.swift */,
+				5CD0893B8B70EB599E6A8003 /* ProviderEvaluationReport.swift */,
+				B32802B24BE4E2CDA747A49E /* RealDataDryRun.swift */,
+			);
+			path = Evaluation;
+			sourceTree = "<group>";
+		};
+		3C21E262EE0AD3752688BBE5 /* PithIntegrations */ = {
+			isa = PBXGroup;
+			children = (
+				300667A84BEB018F524D40D9 /* Info.plist */,
+				B81BF35CCCCDB03D1C9103BD /* Calendar */,
+				9D40863E4644F7F19AC0FCF9 /* LLM */,
+				4091351282AC972915B0C989 /* Obsidian */,
+				333E3BEC9A1B94FCC67EB84E /* OmniFocus */,
+				C47D233AB2A77F7C130AC8BF /* Voice */,
+			);
+			path = PithIntegrations;
+			sourceTree = "<group>";
+		};
+		4091351282AC972915B0C989 /* Obsidian */ = {
+			isa = PBXGroup;
+			children = (
+				104EE6E8E241FE10B1987DD2 /* ObsidianRouter.swift */,
+				59E5DD7B27E1415F3A7369B6 /* ObsidianVaultClient.swift */,
+			);
+			path = Obsidian;
+			sourceTree = "<group>";
+		};
+		465F815A9B968A2DAB64DB7F /* Providers */ = {
+			isa = PBXGroup;
+			children = (
+				65723BD534DE769A3A5C5FA7 /* BrainProviderFactory.swift */,
+				9849AC456FC6865F54D7CE51 /* CredentialStore.swift */,
+				A3A815954B8E7F56F8A59476 /* ProviderRegistry.swift */,
+				38DA72AF81799C0619BD3738 /* VoiceProviderFactory.swift */,
+			);
+			path = Providers;
+			sourceTree = "<group>";
+		};
+		495E6C66631E382282F69B2C /* PithBackendTests */ = {
+			isa = PBXGroup;
+			children = (
+				A33E0F0CBDFE39C18770619C /* FullSessionDryRunTests.swift */,
+				237899EB148EBFFE07416B09 /* OpenAIRealtimeClientTests.swift */,
+				7769DD13E10F9351D326F3C1 /* RuntimeProfileTests.swift */,
+			);
+			path = PithBackendTests;
+			sourceTree = "<group>";
+		};
+		4D10F80F47D45179ED83ABBC /* PithBackend */ = {
+			isa = PBXGroup;
+			children = (
+				3A5D2D157F7F43AA19851EEB /* Evaluation */,
+				465F815A9B968A2DAB64DB7F /* Providers */,
+				88F66593125218F503704F40 /* Runtime */,
+			);
+			path = PithBackend;
+			sourceTree = "<group>";
+		};
+		534E7C9F1E22F17AE5EBCA99 /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				8E4C07A5BDD75A0B6AF8F768 /* AppSettings.swift */,
+			);
+			path = Settings;
+			sourceTree = "<group>";
+		};
+		5C2D7BA3B06584C28331CE89 /* Persistence */ = {
+			isa = PBXGroup;
+			children = (
+				42303C9F4946A186BB328663 /* SessionStore.swift */,
+				EB2E6EC754C579C72680BF59 /* TranscriptTurn.swift */,
+			);
+			path = Persistence;
+			sourceTree = "<group>";
+		};
+		724BAE8655F5E9B466E06DAB = {
+			isa = PBXGroup;
+			children = (
+				ED123DF103907BE98C41AB79 /* Pith */,
+				4D10F80F47D45179ED83ABBC /* PithBackend */,
+				495E6C66631E382282F69B2C /* PithBackendTests */,
+				F9BB85079C355E1885562E16 /* PithCore */,
+				945D696A2DFA8DF5DB1A13BC /* PithCoreTests */,
+				3C21E262EE0AD3752688BBE5 /* PithIntegrations */,
+				B28B403F3E51C347E71FEDA9 /* PithReplay */,
+				9A365B51DDDC8B060EA730F6 /* PithTests */,
+				C15EDD5C9D22AC10699C1C26 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		835B23568DD6EC100AE7CB70 /* Eval */ = {
+			isa = PBXGroup;
+			children = (
+				CE4277A30E9D620B28FA504E /* GoldenReplay.swift */,
+			);
+			path = Eval;
+			sourceTree = "<group>";
+		};
+		88F66593125218F503704F40 /* Runtime */ = {
+			isa = PBXGroup;
+			children = (
+				6BC81D5FE09C7CD303F8BDEE /* AppBackendFactory.swift */,
+				7C16F3C071B823FF357EA4CA /* InProcessReviewBackend.swift */,
+				B34C352B45DA29B80834153D /* OpenAIRealtimeReviewSessionController.swift */,
+				90220759B2948A0333A1689B /* ProviderTrace.swift */,
+				3C5E33E392A772D68BB98066 /* ReviewBackend.swift */,
+				60824681F4FD16EC8413657E /* RuntimeProfile.swift */,
+			);
+			path = Runtime;
+			sourceTree = "<group>";
+		};
+		945D696A2DFA8DF5DB1A13BC /* PithCoreTests */ = {
+			isa = PBXGroup;
+			children = (
+				125A54D28F2701EA81A6A7A9 /* GoldenReplayTests.swift */,
+				46AB841A9EB4A6AED27E46B8 /* OperationNormalizerTests.swift */,
+				7C0FEB55439EE6C74ED217D4 /* OperationPolicyTests.swift */,
+				BFFBE2E89B5263C18330DAB5 /* ReviewEngineTests.swift */,
+				6F00F93C8D1412E0FA356327 /* ReviewSessionPracticeTests.swift */,
+				386576592F3C70EFE76164E0 /* ReviewSignalComputerTests.swift */,
+				BDE68D9BA4302DF7496ADFDD /* SessionStoreTests.swift */,
+				544D12893E8220FD0431DF0A /* StagedOperationDetailTests.swift */,
+				41661FFC5D9B471BB62C112C /* SubmitTurnSchemaTests.swift */,
+			);
+			path = PithCoreTests;
+			sourceTree = "<group>";
+		};
+		9A365B51DDDC8B060EA730F6 /* PithTests */ = {
+			isa = PBXGroup;
+			children = (
+				1D23201E9708072B32E631B4 /* AppleSpeechSynthesizerTests.swift */,
+				50F4DF81217D3132FE105513 /* AppSettingsTests.swift */,
+				1BD677334A547DAD7388C3C3 /* LiveOmniFocusOperationSuiteTests.swift */,
+				76E5D28CEC41735F5967D92D /* LocalParakeetCppTranscriberTests.swift */,
+				31D3C9D505068F1DFFD9232E /* ObsidianRouterTests.swift */,
+				FC6F60F1FB0BA5B22F9975FE /* ObsidianVaultClientTests.swift */,
+				3684030EC787E82E5ACB1418 /* OmniFocusAutomationContractTests.swift */,
+				7C6405DFC7BAE9BC4718ECEB /* OpenAIResponsesBrainTests.swift */,
+				027ECF72619E01985F1945D3 /* OpenRouterCoachBrainTests.swift */,
+			);
+			path = PithTests;
+			sourceTree = "<group>";
+		};
+		9D40863E4644F7F19AC0FCF9 /* LLM */ = {
+			isa = PBXGroup;
+			children = (
+				75FE12450633D1DBFB2D9E64 /* CodexAppServerBrain.swift */,
+				8193DB5DA68E6477CF519B0D /* GoldenEditExemplarSelector.swift */,
+				5DBF8564933AD51FB6D20524 /* OpenAIRealtimeClient.swift */,
+				855A8D0341894DFF6F44C7EF /* OpenAIRealtimeClientEvents.swift */,
+				D7D08E5E127F6A9451E9928C /* OpenAIResponsesBrain.swift */,
+				C3330CA4EF42E485E6D21E92 /* OpenRouterCoachBrain.swift */,
+				CEE2B7394ACCC4ED4500752C /* OpenRouterModelCatalog.swift */,
+				37C2DDDCC872FE113BEA356C /* OpenRouterRequestPolicy.swift */,
+				D541E76BF0FBEDC5D10B6C76 /* SubmitTurnJSONSchema.swift */,
+			);
+			path = LLM;
+			sourceTree = "<group>";
+		};
+		A2C899DCBBB02A7CC31DC3DA /* Engine */ = {
+			isa = PBXGroup;
+			children = (
+				ACE95609953FA46B3B2641E5 /* ReferenceResolver.swift */,
+				28028907037200AF588E14CF /* ReviewEngine.swift */,
+				D5D3ECBE54E8D6C5300BCE6D /* ReviewSession.swift */,
+				29EDAA9D4EF89CB065AFF9F2 /* ReviewSignalComputer.swift */,
+			);
+			path = Engine;
+			sourceTree = "<group>";
+		};
+		AD0825739A61264C43EFD35A /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				6DFED245E1971622014D4AF6 /* FocusPaneView.swift */,
+				8EFB39439204EF74E9F8CECB /* MicStateView.swift */,
+				9A717EC3EC7E92F0E62240B4 /* ReviewCanvasModel.swift */,
+				13C049CB9E389F1975A8B463 /* ReviewCanvasView.swift */,
+				528B130A4CD754DB965B5E34 /* StagedRailView.swift */,
+				1B160B68D075525E9D7BD9F4 /* Theme.swift */,
+				AEB24072835696A4C7335AA6 /* TranscriptRibbonView.swift */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
+		B28B403F3E51C347E71FEDA9 /* PithReplay */ = {
+			isa = PBXGroup;
+			children = (
+				9C5806A7E1C633FAA3F074D3 /* PithReplay.swift */,
+			);
+			path = PithReplay;
+			sourceTree = "<group>";
+		};
+		B81BF35CCCCDB03D1C9103BD /* Calendar */ = {
+			isa = PBXGroup;
+			children = (
+				A4AB0DA9B586180190B979EC /* EventKitCalendarReader.swift */,
+			);
+			path = Calendar;
+			sourceTree = "<group>";
+		};
+		C15EDD5C9D22AC10699C1C26 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				9F627C506014015111817CC2 /* Pith.app */,
+				649DE81FC6C1D434ADE2948F /* PithBackend.framework */,
+				6D047C928B180849D16DF944 /* PithBackendTests.xctest */,
+				1DB0E296682D8F573470228F /* PithCore.framework */,
+				4D3C1435194CF548024CF91D /* PithCoreTests.xctest */,
+				9B2A4CCB37BD828381E1F4B5 /* PithIntegrations.framework */,
+				028A6880DC83463B35E58665 /* PithReplay */,
+				DE40312D4C382F1218BDBC4B /* PithTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		C47D233AB2A77F7C130AC8BF /* Voice */ = {
+			isa = PBXGroup;
+			children = (
+				BAEA014420ACE87FBB45AFB2 /* AppleSpeechSynthesizer.swift */,
+				6484CA9974C5D1A411ED62F5 /* AppleSpeechTranscriber.swift */,
+				7170500CFAC6A31845B9218B /* LocalParakeetCppTranscriber.swift */,
+				CB7612E4962D5927B1D6243A /* PushToTalkTurnController.swift */,
+				36E72C0A2FBA4CDF21AC4C03 /* RealtimeAudioEngine.swift */,
+				6086C069776ED36E34F38CB1 /* VoiceProtocols.swift */,
+			);
+			path = Voice;
+			sourceTree = "<group>";
+		};
+		C8340BC3BA699CC37418E825 /* Commit */ = {
+			isa = PBXGroup;
+			children = (
+				67211793675B553A2BBD1656 /* CommitCoordinator.swift */,
+			);
+			path = Commit;
+			sourceTree = "<group>";
+		};
+		ED123DF103907BE98C41AB79 /* Pith */ = {
+			isa = PBXGroup;
+			children = (
+				28FEC871774A879080E00786 /* Assets.xcassets */,
+				E60E6383F01C27A3D0BFC103 /* Info.plist */,
+				C9B2B1FD7F41668BCEDFF998 /* Pith.entitlements */,
+				232BFD7536304634EF5F0EE0 /* PithApp.swift */,
+				345257B8DCCB2E25A26CDB2B /* Onboarding */,
+				534E7C9F1E22F17AE5EBCA99 /* Settings */,
+				AD0825739A61264C43EFD35A /* UI */,
+			);
+			path = Pith;
+			sourceTree = "<group>";
+		};
+		F9BB85079C355E1885562E16 /* PithCore */ = {
+			isa = PBXGroup;
+			children = (
+				C6EEA0ACC6321B75D213E5C2 /* Info.plist */,
+				1C16EEE1342C6C982F0A4108 /* Brain */,
+				C8340BC3BA699CC37418E825 /* Commit */,
+				1787810926653A808FECBE9D /* Domain */,
+				A2C899DCBBB02A7CC31DC3DA /* Engine */,
+				835B23568DD6EC100AE7CB70 /* Eval */,
+				FE458923220E61D130049096 /* Fixtures */,
+				2A32A05E40B3E8D3B4950EA4 /* Operations */,
+				5C2D7BA3B06584C28331CE89 /* Persistence */,
+			);
+			path = PithCore;
+			sourceTree = "<group>";
+		};
+		FE458923220E61D130049096 /* Fixtures */ = {
+			isa = PBXGroup;
+			children = (
+				A5F3D2121D65C7998EBB4542 /* ReviewFixtures.swift */,
+			);
+			path = Fixtures;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		012D62F136CFA6AA5692C9C1 /* PithCoreTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 10A6445DC15D27E40A1D8D57 /* Build configuration list for PBXNativeTarget "PithCoreTests" */;
+			buildPhases = (
+				0BC76836C38F70480645A343 /* Sources */,
+				6E3FBEB49E7DF64F3B4A89C4 /* Frameworks */,
+				9DBD0CF25543C7DBA047E913 /* Embed Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				2B35D5C6A5EAF5634025A38E /* PBXTargetDependency */,
+			);
+			name = PithCoreTests;
+			packageProductDependencies = (
+			);
+			productName = PithCoreTests;
+			productReference = 4D3C1435194CF548024CF91D /* PithCoreTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		06774422A2F01929146691C8 /* PithIntegrations */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 339108239F98F9F81C5EA30C /* Build configuration list for PBXNativeTarget "PithIntegrations" */;
+			buildPhases = (
+				42296F563EEBE19384F01513 /* Sources */,
+				B548D389A589103CAFDF416A /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				3CE2FC6477926A7D031691BA /* PBXTargetDependency */,
+			);
+			name = PithIntegrations;
+			packageProductDependencies = (
+			);
+			productName = PithIntegrations;
+			productReference = 9B2A4CCB37BD828381E1F4B5 /* PithIntegrations.framework */;
+			productType = "com.apple.product-type.framework";
+		};
+		593CD57C6E3EE54321226563 /* Pith */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C3F8B4F19D03F129AE98E087 /* Build configuration list for PBXNativeTarget "Pith" */;
+			buildPhases = (
+				30A3A6F19DCBEFEFD318132F /* Sources */,
+				421793F95155DB299DDCAA2F /* Resources */,
+				72A635E6D2746516DAF8716C /* Frameworks */,
+				DB42236C5F6C184A4D65CA85 /* Embed Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				29F7D9EE9556515F3AB1F40B /* PBXTargetDependency */,
+				2AE2E51AE3E1499AC14A70E5 /* PBXTargetDependency */,
+				EC68C8B916CACFC65C7E13C3 /* PBXTargetDependency */,
+			);
+			name = Pith;
+			packageProductDependencies = (
+			);
+			productName = Pith;
+			productReference = 9F627C506014015111817CC2 /* Pith.app */;
+			productType = "com.apple.product-type.application";
+		};
+		59A6B48279281A73EBA7F21F /* PithReplay */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F6CB06DB3FDA605A5286EA38 /* Build configuration list for PBXNativeTarget "PithReplay" */;
+			buildPhases = (
+				9AF156F5C358DFC349847C45 /* Sources */,
+				954DFCDE192EBAEA474B431A /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B0A69904055EEA7F262FAD63 /* PBXTargetDependency */,
+				E27C61908F5494D04906E643 /* PBXTargetDependency */,
+				113A460D2783D6A1857AE0CC /* PBXTargetDependency */,
+			);
+			name = PithReplay;
+			packageProductDependencies = (
+			);
+			productName = PithReplay;
+			productReference = 028A6880DC83463B35E58665 /* PithReplay */;
+			productType = "com.apple.product-type.tool";
+		};
+		6F634D3D1F685A5826ED2243 /* PithBackend */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 079A764852DAC4B91378022F /* Build configuration list for PBXNativeTarget "PithBackend" */;
+			buildPhases = (
+				6A637521A1FB60395953705C /* Sources */,
+				7CF039388192D3AA8F92EEF1 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				125F05EF46E24BAF7404BC59 /* PBXTargetDependency */,
+				BC3F38B8C555CCE9F636D318 /* PBXTargetDependency */,
+			);
+			name = PithBackend;
+			packageProductDependencies = (
+			);
+			productName = PithBackend;
+			productReference = 649DE81FC6C1D434ADE2948F /* PithBackend.framework */;
+			productType = "com.apple.product-type.framework";
+		};
+		76C4C27AA35F7D72C1576A68 /* PithTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 440145D4BDB4733A43771CFF /* Build configuration list for PBXNativeTarget "PithTests" */;
+			buildPhases = (
+				24D6814C81B4C2E84DBD09BB /* Sources */,
+				4199D7E8BDFDBE0F4101D786 /* Frameworks */,
+				97FA8282A251ED4CBA7C2D83 /* Embed Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				DDEA8960BFFD8E028C9DF908 /* PBXTargetDependency */,
+				26126A75776F83E1D83014D8 /* PBXTargetDependency */,
+				5860172909D21C530D0C19B2 /* PBXTargetDependency */,
+				69C7328053C609176A1B613A /* PBXTargetDependency */,
+			);
+			name = PithTests;
+			packageProductDependencies = (
+			);
+			productName = PithTests;
+			productReference = DE40312D4C382F1218BDBC4B /* PithTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		DC06119AF8C554161374D043 /* PithBackendTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A8E98D8B897F52A798E267E6 /* Build configuration list for PBXNativeTarget "PithBackendTests" */;
+			buildPhases = (
+				9BC8DBBDD9CDAE7BAF30A29F /* Sources */,
+				83E24C8EEC0277119A09BC11 /* Frameworks */,
+				B9D0ADD61C0AFED020AC5B73 /* Embed Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				238324A98FAE4C4228DC3B47 /* PBXTargetDependency */,
+				C3339FCEC306C5E12E2E7AB2 /* PBXTargetDependency */,
+				FE83BED649B7213052D18DBE /* PBXTargetDependency */,
+			);
+			name = PithBackendTests;
+			packageProductDependencies = (
+			);
+			productName = PithBackendTests;
+			productReference = 6D047C928B180849D16DF944 /* PithBackendTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		EAD1B6F2EF8CF06406BF2740 /* PithCore */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A0DC121647DE02CFBC53E504 /* Build configuration list for PBXNativeTarget "PithCore" */;
+			buildPhases = (
+				CB0B24A2CDC1A67CB4F524EB /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PithCore;
+			packageProductDependencies = (
+			);
+			productName = PithCore;
+			productReference = 1DB0E296682D8F573470228F /* PithCore.framework */;
+			productType = "com.apple.product-type.framework";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		08517973503ECD3F30872AD8 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					012D62F136CFA6AA5692C9C1 = {
+						ProvisioningStyle = Automatic;
+					};
+					06774422A2F01929146691C8 = {
+						ProvisioningStyle = Automatic;
+					};
+					593CD57C6E3EE54321226563 = {
+						ProvisioningStyle = Automatic;
+					};
+					59A6B48279281A73EBA7F21F = {
+						ProvisioningStyle = Automatic;
+					};
+					6F634D3D1F685A5826ED2243 = {
+						ProvisioningStyle = Automatic;
+					};
+					76C4C27AA35F7D72C1576A68 = {
+						ProvisioningStyle = Automatic;
+					};
+					DC06119AF8C554161374D043 = {
+						ProvisioningStyle = Automatic;
+					};
+					EAD1B6F2EF8CF06406BF2740 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = BF661983603CA10C905B4164 /* Build configuration list for PBXProject "Pith" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 724BAE8655F5E9B466E06DAB;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = C15EDD5C9D22AC10699C1C26 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				593CD57C6E3EE54321226563 /* Pith */,
+				6F634D3D1F685A5826ED2243 /* PithBackend */,
+				DC06119AF8C554161374D043 /* PithBackendTests */,
+				EAD1B6F2EF8CF06406BF2740 /* PithCore */,
+				012D62F136CFA6AA5692C9C1 /* PithCoreTests */,
+				06774422A2F01929146691C8 /* PithIntegrations */,
+				59A6B48279281A73EBA7F21F /* PithReplay */,
+				76C4C27AA35F7D72C1576A68 /* PithTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		421793F95155DB299DDCAA2F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DBDD6D0E5AFFA1983FD3C064 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		0BC76836C38F70480645A343 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				172AD5A178C85477969494C1 /* GoldenReplayTests.swift in Sources */,
+				B7F318311C949BC7E3C0FCC5 /* OperationNormalizerTests.swift in Sources */,
+				4F8E9C0DAE93EB8CC9582354 /* OperationPolicyTests.swift in Sources */,
+				B796C329C3CFFD50FC515126 /* ReviewEngineTests.swift in Sources */,
+				7DFBCD237FD12A04B7368092 /* ReviewSessionPracticeTests.swift in Sources */,
+				E84D8D4FBE196C4DA28EC0BB /* ReviewSignalComputerTests.swift in Sources */,
+				276F5F656E22B0154CF0AF32 /* SessionStoreTests.swift in Sources */,
+				A12F4EFFF2F1B3E8FCB1A7EB /* StagedOperationDetailTests.swift in Sources */,
+				5155BC5FB5F08D4B5F53F40F /* SubmitTurnSchemaTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		24D6814C81B4C2E84DBD09BB /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				16E7A4333C8AE2F098E526E2 /* AppSettingsTests.swift in Sources */,
+				A18C5E6B4E62FE853D0659BE /* AppleSpeechSynthesizerTests.swift in Sources */,
+				129A166099BA69F7D09FB835 /* LiveOmniFocusOperationSuiteTests.swift in Sources */,
+				D2E8264C78F172E18030953A /* LocalParakeetCppTranscriberTests.swift in Sources */,
+				3D53A3A6B6BBC460337BEB4F /* ObsidianRouterTests.swift in Sources */,
+				F570B325132DDB7D7B3017E8 /* ObsidianVaultClientTests.swift in Sources */,
+				59ABA89EEAD503E7A21748CF /* OmniFocusAutomationContractTests.swift in Sources */,
+				B75C260CE3CD76626C55691D /* OpenAIResponsesBrainTests.swift in Sources */,
+				37A27FB7586CEA7B73BEEA54 /* OpenRouterCoachBrainTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		30A3A6F19DCBEFEFD318132F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0059BD364144E0A9E6A7FC63 /* AppSettings.swift in Sources */,
+				3D6A132166CFCA69D4305268 /* FocusPaneView.swift in Sources */,
+				560716C901F7AF474FE19915 /* MicStateView.swift in Sources */,
+				18E359A28E03BEAA560D2EB6 /* PermissionCoordinator.swift in Sources */,
+				9BA47AFF7C600CA5E44D0709 /* PithApp.swift in Sources */,
+				D8926626BE74C3B9EE66F3CC /* ReviewCanvasModel.swift in Sources */,
+				B83965B225577A158245650C /* ReviewCanvasView.swift in Sources */,
+				0EBB7C5F1A2E4EF70639D0EF /* StagedRailView.swift in Sources */,
+				1709A158DF25F2929619A745 /* Theme.swift in Sources */,
+				38F3827433C482B014564C04 /* TranscriptRibbonView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		42296F563EEBE19384F01513 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FC0D18942E58CC1CA10F48A8 /* AppleEventOmniRunner.swift in Sources */,
+				D1D684F4FA0D670A205A6597 /* AppleSpeechSynthesizer.swift in Sources */,
+				04D665410A5AD09D63CB98EA /* AppleSpeechTranscriber.swift in Sources */,
+				65F8639EE7F71A7E9946FA6F /* CodexAppServerBrain.swift in Sources */,
+				F8AC783F47C17077D2556C5D /* EventKitCalendarReader.swift in Sources */,
+				BDA3CE7DDF701B7A7FC94D1A /* GoldenEditExemplarSelector.swift in Sources */,
+				AEB6E0B0ECD357C16133C98F /* LocalParakeetCppTranscriber.swift in Sources */,
+				F08DD2E4A76020883A614D00 /* ObsidianRouter.swift in Sources */,
+				0BDD39A90D5C05F2BC68B292 /* ObsidianVaultClient.swift in Sources */,
+				188F248C2AB9C5BAA95A7C17 /* OmniFocusAutomationClient.swift in Sources */,
+				A8704812DF345C3B5B33A2F7 /* OmniFocusOperationSupport.swift in Sources */,
+				7293CE366DD52FD6E3B11499 /* OpenAIRealtimeClient.swift in Sources */,
+				7AB9B2CF8AF5497ECF30D5A4 /* OpenAIRealtimeClientEvents.swift in Sources */,
+				E4315A1A73A8C2A7D41BA20F /* OpenAIResponsesBrain.swift in Sources */,
+				A00B9DD015BCBE686A01F56D /* OpenRouterCoachBrain.swift in Sources */,
+				E3535BD91B84495BEB2658C0 /* OpenRouterModelCatalog.swift in Sources */,
+				ABBA9E5E749DFE8E49039835 /* OpenRouterRequestPolicy.swift in Sources */,
+				3008B5DB04BC4AD9CE199961 /* PushToTalkTurnController.swift in Sources */,
+				B74052B373ED759302E24B29 /* RealtimeAudioEngine.swift in Sources */,
+				3677A7C05FDD78448AAB2558 /* SubmitTurnJSONSchema.swift in Sources */,
+				B6AD037C4DBF54E7F6DAB7E6 /* VoiceProtocols.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6A637521A1FB60395953705C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7C15205C53B93439E1DA0B70 /* AppBackendFactory.swift in Sources */,
+				028C83B658DA78820EC06BBB /* BackendReplayRunner.swift in Sources */,
+				477B2C5EF342734AE780E0C7 /* BrainProviderFactory.swift in Sources */,
+				16F026AB7B1B602DF448315F /* CredentialStore.swift in Sources */,
+				F20F6C8DCCC61A9E160D6465 /* FullSessionDryRun.swift in Sources */,
+				BD2EE6B9B0FCD2DE7C994BF2 /* InProcessReviewBackend.swift in Sources */,
+				BBF4A663B0BB775368EAA232 /* OpenAIRealtimeReviewSessionController.swift in Sources */,
+				7713E90B590DE695C8B276E5 /* ProviderEvaluationReport.swift in Sources */,
+				596227D4E63697A2D3E14000 /* ProviderRegistry.swift in Sources */,
+				3BBBD3E5F594992F69FDF2B7 /* ProviderTrace.swift in Sources */,
+				312B5201D5DB49341933AC19 /* RealDataDryRun.swift in Sources */,
+				055B07D9A3AC4933C09558D7 /* ReviewBackend.swift in Sources */,
+				FEE2829877F1E01E46B52510 /* RuntimeProfile.swift in Sources */,
+				92EAB5FB91F97BDA6338A790 /* VoiceProviderFactory.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9AF156F5C358DFC349847C45 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				89A5629E4BB9A6E2C8A8B84A /* PithReplay.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9BC8DBBDD9CDAE7BAF30A29F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B41B193E2C250AEE58D19903 /* FullSessionDryRunTests.swift in Sources */,
+				0CB5A6C235B20F24A083FA13 /* OpenAIRealtimeClientTests.swift in Sources */,
+				4274B7299756B1E17B8F8136 /* RuntimeProfileTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CB0B24A2CDC1A67CB4F524EB /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C953923C09C4C7B7FCC2DB38 /* CalendarEventSnapshot.swift in Sources */,
+				DFFB3C41FA827D1F3C0DA9FA /* CommitCoordinator.swift in Sources */,
+				E0229E34FAA0E83CE2F49ABD /* FocusObject.swift in Sources */,
+				14FFC26FBB3715D2C18A2441 /* GoldenReplay.swift in Sources */,
+				A665D77EC7AA8546E8630524 /* OperationKind.swift in Sources */,
+				080B12F9AA3EE05F627B6989 /* OperationNormalizer.swift in Sources */,
+				B3C81C5D6B133D27BFD280B3 /* OperationPolicy.swift in Sources */,
+				3B535643F6E29A23576810F0 /* OperationProposal.swift in Sources */,
+				2453F5AC78F58152BFA97D0F /* ProjectSnapshot.swift in Sources */,
+				28466DCCF87BF93BCAC3565E /* ProjectStatus.swift in Sources */,
+				4F8290D6F48046C9B9BE6DB8 /* ReferenceResolver.swift in Sources */,
+				0A07A867396B85050571BE31 /* RelativeDateResolver.swift in Sources */,
+				3950CDEB6D5177D67D72003B /* ReviewEngine.swift in Sources */,
+				C792066F03743C185EFFA29D /* ReviewFixtures.swift in Sources */,
+				2A8D8006BBDE8BD7054DF5BB /* ReviewSession.swift in Sources */,
+				26B6AA68433F95599C6102DA /* ReviewSignal.swift in Sources */,
+				0C7BFA86432FA9C40769DAB6 /* ReviewSignalComputer.swift in Sources */,
+				27F6C7C9D1ABF91C00E019A0 /* ReviewStage.swift in Sources */,
+				5983CE2CF4A548E20D42F2DF /* SessionStore.swift in Sources */,
+				B1A18A2800ABA8239A68F180 /* StagedOperation.swift in Sources */,
+				1125F48C7FFD0E0915D0A4F3 /* SubmitTurnResult.swift in Sources */,
+				D2C60CCA07EFE2B2CAE4705A /* TaskSnapshot.swift in Sources */,
+				C852E83BECED6677AE5CAE46 /* TranscriptTurn.swift in Sources */,
+				B34534931576EA63E9474B41 /* TurnContextEnvelope.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		113A460D2783D6A1857AE0CC /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 6F634D3D1F685A5826ED2243 /* PithBackend */;
+			targetProxy = 12A0270D4C1D997D06A5547B /* PBXContainerItemProxy */;
+		};
+		125F05EF46E24BAF7404BC59 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = EAD1B6F2EF8CF06406BF2740 /* PithCore */;
+			targetProxy = 5207D0AD819E1CC88A43486E /* PBXContainerItemProxy */;
+		};
+		238324A98FAE4C4228DC3B47 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 6F634D3D1F685A5826ED2243 /* PithBackend */;
+			targetProxy = F37123BC094DBFCDCC5A52A0 /* PBXContainerItemProxy */;
+		};
+		26126A75776F83E1D83014D8 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = EAD1B6F2EF8CF06406BF2740 /* PithCore */;
+			targetProxy = 455902C3F6D60099985EA0A7 /* PBXContainerItemProxy */;
+		};
+		29F7D9EE9556515F3AB1F40B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = EAD1B6F2EF8CF06406BF2740 /* PithCore */;
+			targetProxy = 1B6B250532D30C71116756FA /* PBXContainerItemProxy */;
+		};
+		2AE2E51AE3E1499AC14A70E5 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 06774422A2F01929146691C8 /* PithIntegrations */;
+			targetProxy = CB39DB89AC680817871C9DF6 /* PBXContainerItemProxy */;
+		};
+		2B35D5C6A5EAF5634025A38E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = EAD1B6F2EF8CF06406BF2740 /* PithCore */;
+			targetProxy = EAB5AF8473AE2B61860C567F /* PBXContainerItemProxy */;
+		};
+		3CE2FC6477926A7D031691BA /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = EAD1B6F2EF8CF06406BF2740 /* PithCore */;
+			targetProxy = E0A33B03E5828325A79ACB7C /* PBXContainerItemProxy */;
+		};
+		5860172909D21C530D0C19B2 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 06774422A2F01929146691C8 /* PithIntegrations */;
+			targetProxy = 07EA630458FDF8A896D678A3 /* PBXContainerItemProxy */;
+		};
+		69C7328053C609176A1B613A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 6F634D3D1F685A5826ED2243 /* PithBackend */;
+			targetProxy = C1E0B8A6FFB16B3056163498 /* PBXContainerItemProxy */;
+		};
+		B0A69904055EEA7F262FAD63 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = EAD1B6F2EF8CF06406BF2740 /* PithCore */;
+			targetProxy = F9CF4FED1C307A450B6DC878 /* PBXContainerItemProxy */;
+		};
+		BC3F38B8C555CCE9F636D318 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 06774422A2F01929146691C8 /* PithIntegrations */;
+			targetProxy = 88154A0F76C668E848D3E168 /* PBXContainerItemProxy */;
+		};
+		C3339FCEC306C5E12E2E7AB2 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = EAD1B6F2EF8CF06406BF2740 /* PithCore */;
+			targetProxy = 9C028264740864BF22722893 /* PBXContainerItemProxy */;
+		};
+		DDEA8960BFFD8E028C9DF908 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 593CD57C6E3EE54321226563 /* Pith */;
+			targetProxy = C9030A87F2A44E6990EE27CF /* PBXContainerItemProxy */;
+		};
+		E27C61908F5494D04906E643 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 06774422A2F01929146691C8 /* PithIntegrations */;
+			targetProxy = D29E4C268D455CB84C682E3E /* PBXContainerItemProxy */;
+		};
+		EC68C8B916CACFC65C7E13C3 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 6F634D3D1F685A5826ED2243 /* PithBackend */;
+			targetProxy = 3A12E402E51D26D96975BB71 /* PBXContainerItemProxy */;
+		};
+		FE83BED649B7213052D18DBE /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 06774422A2F01929146691C8 /* PithIntegrations */;
+			targetProxy = 2FA8503F60758AE4BDE56339 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		16C617BCABF256FF6394D1B1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Pith/Pith.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = Pith/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.jamesheffernan.Pith;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		30DD3B44CD233D062685CF34 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.jamesheffernan.PithCoreTests;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		44B2092D948CFEA96C9300AB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "";
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEFINES_MODULE = YES;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				GENERATE_INFOPLIST_FILE = YES;
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.jamesheffernan.PithBackend;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Release;
+		};
+		4BABF9AE010601F1EFD74F0F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.jamesheffernan.PithTests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Pith.app/Contents/MacOS/Pith";
+			};
+			name = Debug;
+		};
+		573631AAC90B37FDBCAA9979 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.9;
+			};
+			name = Release;
+		};
+		5F794A54499729035195E2D2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.jamesheffernan.PithBackendTests;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		770B00DA717EEA49D168AFBF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Pith/Pith.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = Pith/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.jamesheffernan.Pith;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		7D8D91A239F33417C8B7122B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.jamesheffernan.PithBackendTests;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		85AD1B81D649ECEC5ACE5C33 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Pith/Pith.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path";
+				PRODUCT_BUNDLE_IDENTIFIER = com.jamesheffernan.PithReplay;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		94A43BC7556D016DACE7738E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "";
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEFINES_MODULE = YES;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				INFOPLIST_FILE = PithCore/Info.plist;
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.jamesheffernan.PithCore;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Release;
+		};
+		9AF0E878D43579E81265935E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "";
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEFINES_MODULE = YES;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				GENERATE_INFOPLIST_FILE = YES;
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.jamesheffernan.PithBackend;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Debug;
+		};
+		A34BC020A308D73680EDEA37 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "";
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEFINES_MODULE = YES;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				INFOPLIST_FILE = PithCore/Info.plist;
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.jamesheffernan.PithCore;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Debug;
+		};
+		C0A97E02F85DD3986B5546F0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "";
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEFINES_MODULE = YES;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				INFOPLIST_FILE = PithIntegrations/Info.plist;
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.jamesheffernan.PithIntegrations;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Debug;
+		};
+		D0EC5D7300F2EC155EED7E18 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.9;
+			};
+			name = Debug;
+		};
+		D3E4AA4F77872E859CF87851 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "";
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEFINES_MODULE = YES;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				INFOPLIST_FILE = PithIntegrations/Info.plist;
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.jamesheffernan.PithIntegrations;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Release;
+		};
+		DA4A86FB01D3EB9817C8F388 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.jamesheffernan.PithTests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Pith.app/Contents/MacOS/Pith";
+			};
+			name = Release;
+		};
+		DF65BC98A7B00420694DE79A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Pith/Pith.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path";
+				PRODUCT_BUNDLE_IDENTIFIER = com.jamesheffernan.PithReplay;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		E99C93A7BE0D8242EA1C798B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.jamesheffernan.PithCoreTests;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		079A764852DAC4B91378022F /* Build configuration list for PBXNativeTarget "PithBackend" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9AF0E878D43579E81265935E /* Debug */,
+				44B2092D948CFEA96C9300AB /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		10A6445DC15D27E40A1D8D57 /* Build configuration list for PBXNativeTarget "PithCoreTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E99C93A7BE0D8242EA1C798B /* Debug */,
+				30DD3B44CD233D062685CF34 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		339108239F98F9F81C5EA30C /* Build configuration list for PBXNativeTarget "PithIntegrations" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C0A97E02F85DD3986B5546F0 /* Debug */,
+				D3E4AA4F77872E859CF87851 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		440145D4BDB4733A43771CFF /* Build configuration list for PBXNativeTarget "PithTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4BABF9AE010601F1EFD74F0F /* Debug */,
+				DA4A86FB01D3EB9817C8F388 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A0DC121647DE02CFBC53E504 /* Build configuration list for PBXNativeTarget "PithCore" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A34BC020A308D73680EDEA37 /* Debug */,
+				94A43BC7556D016DACE7738E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A8E98D8B897F52A798E267E6 /* Build configuration list for PBXNativeTarget "PithBackendTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7D8D91A239F33417C8B7122B /* Debug */,
+				5F794A54499729035195E2D2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		BF661983603CA10C905B4164 /* Build configuration list for PBXProject "Pith" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D0EC5D7300F2EC155EED7E18 /* Debug */,
+				573631AAC90B37FDBCAA9979 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		C3F8B4F19D03F129AE98E087 /* Build configuration list for PBXNativeTarget "Pith" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				770B00DA717EEA49D168AFBF /* Debug */,
+				16C617BCABF256FF6394D1B1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F6CB06DB3FDA605A5286EA38 /* Build configuration list for PBXNativeTarget "PithReplay" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				85AD1B81D649ECEC5ACE5C33 /* Debug */,
+				DF65BC98A7B00420694DE79A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 08517973503ECD3F30872AD8 /* Project object */;
+}

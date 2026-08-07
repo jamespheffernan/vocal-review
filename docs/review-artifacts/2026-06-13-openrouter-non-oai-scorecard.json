@@ -1,0 +1,766 @@
+{
+  "fixturePath" : "Fixtures\/golden-opsets\/stage-a-project-walk.jsonl",
+  "generatedAt" : "2026-06-13T19:37:21Z",
+  "profileID" : "hosted-openrouter",
+  "rows" : [
+    {
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 0.8333333333333334,
+      "averageSpokenWords" : 13.666666666666666,
+      "elapsedSeconds" : 21.59597098827362,
+      "exactPassed" : 2,
+      "model" : "anthropic\/claude-sonnet-4.6",
+      "policy" : "strict-exclude-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 2,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 0.8333333333333334,
+      "averageSpokenWords" : 14.333333333333334,
+      "elapsedSeconds" : 26.39927303791046,
+      "exactPassed" : 1,
+      "model" : "anthropic\/claude-sonnet-4.6",
+      "policy" : "schema-no-reasoning-param",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 2,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 0.6666666666666666,
+      "averageSpokenWords" : 15.666666666666666,
+      "elapsedSeconds" : 24.595785975456238,
+      "exactPassed" : 1,
+      "model" : "anthropic\/claude-haiku-4.5",
+      "policy" : "strict-exclude-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 1,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 0.6666666666666666,
+      "averageOperationRecall" : 0.5,
+      "averageSpokenWords" : 14.666666666666666,
+      "elapsedSeconds" : 24.787914991378784,
+      "exactPassed" : 0,
+      "model" : "anthropic\/claude-haiku-4.5",
+      "policy" : "schema-no-reasoning-param",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 1,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 0.6666666666666666,
+      "averageOperationRecall" : 0.6666666666666666,
+      "averageSpokenWords" : 10.666666666666666,
+      "elapsedSeconds" : 60.53571403026581,
+      "exactPassed" : 1,
+      "model" : "z-ai\/glm-5.1",
+      "policy" : "strict-exclude-reasoning",
+      "providerErrorClasses" : [
+        "invalidJSON"
+      ],
+      "providerErrors" : 1,
+      "semanticPassed" : 2,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 0.3333333333333333,
+      "averageOperationRecall" : 0.3333333333333333,
+      "averageSpokenWords" : 8.666666666666666,
+      "elapsedSeconds" : 87.81422805786133,
+      "exactPassed" : 1,
+      "model" : "z-ai\/glm-5.1",
+      "policy" : "schema-no-reasoning-param",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 1,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 0.6666666666666666,
+      "averageSpokenWords" : 14,
+      "elapsedSeconds" : 45.2391619682312,
+      "exactPassed" : 1,
+      "model" : "google\/gemini-3.1-flash-lite",
+      "policy" : "strict-exclude-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 1,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 0.8333333333333334,
+      "averageSpokenWords" : 16.666666666666668,
+      "elapsedSeconds" : 5.997766971588135,
+      "exactPassed" : 1,
+      "model" : "google\/gemini-3.1-flash-lite",
+      "policy" : "schema-no-reasoning-param",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 2,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 0,
+      "averageOperationRecall" : 0,
+      "averageSpokenWords" : 1.3333333333333333,
+      "elapsedSeconds" : 15.716813921928406,
+      "exactPassed" : 0,
+      "model" : "google\/gemini-3.5-flash",
+      "policy" : "strict-exclude-reasoning",
+      "providerErrorClasses" : [
+        "invalidJSON"
+      ],
+      "providerErrors" : 2,
+      "semanticPassed" : 0,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 0,
+      "averageOperationRecall" : 0,
+      "averageSpokenWords" : 1.3333333333333333,
+      "elapsedSeconds" : 15.615450024604797,
+      "exactPassed" : 0,
+      "model" : "google\/gemini-3.5-flash",
+      "policy" : "schema-no-reasoning-param",
+      "providerErrorClasses" : [
+        "invalidJSON"
+      ],
+      "providerErrors" : 2,
+      "semanticPassed" : 0,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 16.666666666666668,
+      "elapsedSeconds" : 13.193315982818604,
+      "exactPassed" : 2,
+      "model" : "google\/gemini-2.5-flash",
+      "policy" : "strict-exclude-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 16.666666666666668,
+      "elapsedSeconds" : 7.667587041854858,
+      "exactPassed" : 2,
+      "model" : "google\/gemini-2.5-flash",
+      "policy" : "schema-no-reasoning-param",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 0.3333333333333333,
+      "averageOperationRecall" : 0.3333333333333333,
+      "averageSpokenWords" : 10,
+      "elapsedSeconds" : 72.34901702404022,
+      "exactPassed" : 0,
+      "model" : "google\/gemma-4-31b-it",
+      "policy" : "strict-exclude-reasoning",
+      "providerErrorClasses" : [
+        "providerError"
+      ],
+      "providerErrors" : 1,
+      "semanticPassed" : 1,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 0.6666666666666666,
+      "averageOperationRecall" : 0.5,
+      "averageSpokenWords" : 10.333333333333334,
+      "elapsedSeconds" : 74.12089693546295,
+      "exactPassed" : 0,
+      "model" : "google\/gemma-4-31b-it",
+      "policy" : "schema-no-reasoning-param",
+      "providerErrorClasses" : [
+        "providerError"
+      ],
+      "providerErrors" : 1,
+      "semanticPassed" : 1,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 14.666666666666666,
+      "elapsedSeconds" : 40.43904197216034,
+      "exactPassed" : 2,
+      "model" : "x-ai\/grok-4.3",
+      "policy" : "strict-exclude-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 0.8333333333333334,
+      "averageSpokenWords" : 13.666666666666666,
+      "elapsedSeconds" : 18.39509403705597,
+      "exactPassed" : 1,
+      "model" : "x-ai\/grok-4.3",
+      "policy" : "schema-no-reasoning-param",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 2,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 0.8333333333333334,
+      "averageSpokenWords" : 16.666666666666668,
+      "elapsedSeconds" : 80.10799503326416,
+      "exactPassed" : 2,
+      "model" : "x-ai\/grok-build-0.1",
+      "policy" : "strict-exclude-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 2,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 1,
+      "averageSpokenWords" : 16.666666666666668,
+      "elapsedSeconds" : 80.23779594898224,
+      "exactPassed" : 2,
+      "model" : "x-ai\/grok-build-0.1",
+      "policy" : "schema-no-reasoning-param",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 3,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 0.6666666666666666,
+      "averageSpokenWords" : 14.666666666666666,
+      "elapsedSeconds" : 34.93042695522308,
+      "exactPassed" : 1,
+      "model" : "qwen\/qwen3-235b-a22b-2507",
+      "policy" : "strict-exclude-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 1,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 0.6666666666666666,
+      "averageOperationRecall" : 0.5,
+      "averageSpokenWords" : 16.333333333333332,
+      "elapsedSeconds" : 6.535027980804443,
+      "exactPassed" : 0,
+      "model" : "qwen\/qwen3-235b-a22b-2507",
+      "policy" : "schema-no-reasoning-param",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 1,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 0,
+      "averageOperationRecall" : 0,
+      "averageSpokenWords" : 0,
+      "elapsedSeconds" : 53.700186014175415,
+      "exactPassed" : 0,
+      "model" : "qwen\/qwen3.7-plus",
+      "policy" : "strict-exclude-reasoning",
+      "providerErrorClasses" : [
+        "invalidJSON"
+      ],
+      "providerErrors" : 3,
+      "semanticPassed" : 0,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 0,
+      "averageOperationRecall" : 0,
+      "averageSpokenWords" : 0,
+      "elapsedSeconds" : 57.87084102630615,
+      "exactPassed" : 0,
+      "model" : "qwen\/qwen3.7-plus",
+      "policy" : "schema-no-reasoning-param",
+      "providerErrorClasses" : [
+        "invalidJSON"
+      ],
+      "providerErrors" : 3,
+      "semanticPassed" : 0,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 0.8333333333333334,
+      "averageSpokenWords" : 15.666666666666666,
+      "elapsedSeconds" : 21.305017948150635,
+      "exactPassed" : 2,
+      "model" : "deepseek\/deepseek-v3.2",
+      "policy" : "strict-exclude-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 2,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 0.6666666666666666,
+      "averageOperationRecall" : 0.6666666666666666,
+      "averageSpokenWords" : 11.333333333333334,
+      "elapsedSeconds" : 60.341395020484924,
+      "exactPassed" : 1,
+      "model" : "deepseek\/deepseek-v3.2",
+      "policy" : "schema-no-reasoning-param",
+      "providerErrorClasses" : [
+        "providerError"
+      ],
+      "providerErrors" : 1,
+      "semanticPassed" : 2,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 0.6666666666666666,
+      "averageOperationRecall" : 0.3333333333333333,
+      "averageSpokenWords" : 14,
+      "elapsedSeconds" : 30.58002197742462,
+      "exactPassed" : 0,
+      "model" : "deepseek\/deepseek-v4-flash",
+      "policy" : "strict-exclude-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 0,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 0.6666666666666666,
+      "averageOperationRecall" : 0.5,
+      "averageSpokenWords" : 13,
+      "elapsedSeconds" : 60.88351094722748,
+      "exactPassed" : 0,
+      "model" : "deepseek\/deepseek-v4-flash",
+      "policy" : "schema-no-reasoning-param",
+      "providerErrorClasses" : [
+        "missingContent"
+      ],
+      "providerErrors" : 1,
+      "semanticPassed" : 1,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 0,
+      "averageOperationRecall" : 0,
+      "averageSpokenWords" : 8,
+      "elapsedSeconds" : 33.50217795372009,
+      "exactPassed" : 0,
+      "model" : "moonshotai\/kimi-k2.7-code",
+      "policy" : "strict-exclude-reasoning",
+      "providerErrorClasses" : [
+        "missingContent"
+      ],
+      "providerErrors" : 2,
+      "semanticPassed" : 0,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 0,
+      "averageOperationRecall" : 0,
+      "averageSpokenWords" : 9,
+      "elapsedSeconds" : 37.512508034706116,
+      "exactPassed" : 0,
+      "model" : "moonshotai\/kimi-k2.7-code",
+      "policy" : "schema-no-reasoning-param",
+      "providerErrorClasses" : [
+        "invalidJSON",
+        "missingContent"
+      ],
+      "providerErrors" : 2,
+      "semanticPassed" : 0,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 0.8333333333333334,
+      "averageSpokenWords" : 17,
+      "elapsedSeconds" : 8.90609896183014,
+      "exactPassed" : 1,
+      "model" : "mistralai\/mistral-large-2512",
+      "policy" : "strict-exclude-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 2,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 0.8333333333333334,
+      "averageSpokenWords" : 17.666666666666668,
+      "elapsedSeconds" : 8.124050974845886,
+      "exactPassed" : 1,
+      "model" : "mistralai\/mistral-large-2512",
+      "policy" : "schema-no-reasoning-param",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 2,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 0.8333333333333334,
+      "averageSpokenWords" : 18,
+      "elapsedSeconds" : 15.534013032913208,
+      "exactPassed" : 2,
+      "model" : "mistralai\/devstral-2512",
+      "policy" : "strict-exclude-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 2,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 0.6666666666666666,
+      "averageSpokenWords" : 15,
+      "elapsedSeconds" : 9.219516038894653,
+      "exactPassed" : 1,
+      "model" : "mistralai\/devstral-2512",
+      "policy" : "schema-no-reasoning-param",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 1,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 0.8333333333333334,
+      "averageSpokenWords" : 14,
+      "elapsedSeconds" : 16.2168790102005,
+      "exactPassed" : 2,
+      "model" : "mistralai\/mistral-small-3.2-24b-instruct",
+      "policy" : "strict-exclude-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 2,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 0.6666666666666666,
+      "averageOperationRecall" : 0.3333333333333333,
+      "averageSpokenWords" : 14.666666666666666,
+      "elapsedSeconds" : 9.845520973205566,
+      "exactPassed" : 0,
+      "model" : "mistralai\/mistral-small-3.2-24b-instruct",
+      "policy" : "schema-no-reasoning-param",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 0,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 0.6666666666666666,
+      "averageOperationRecall" : 0.5,
+      "averageSpokenWords" : 15,
+      "elapsedSeconds" : 8.284315943717957,
+      "exactPassed" : 0,
+      "model" : "meta-llama\/llama-4-maverick",
+      "policy" : "strict-exclude-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 1,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 0.6666666666666666,
+      "averageOperationRecall" : 0.3333333333333333,
+      "averageSpokenWords" : 15.333333333333334,
+      "elapsedSeconds" : 6.695827007293701,
+      "exactPassed" : 0,
+      "model" : "meta-llama\/llama-4-maverick",
+      "policy" : "schema-no-reasoning-param",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 0,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 0.6666666666666666,
+      "averageOperationRecall" : 0.5,
+      "averageSpokenWords" : 16.666666666666668,
+      "elapsedSeconds" : 50.04177403450012,
+      "exactPassed" : 0,
+      "model" : "meta-llama\/llama-3.3-70b-instruct",
+      "policy" : "strict-exclude-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 1,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 0.6666666666666666,
+      "averageOperationRecall" : 0.5,
+      "averageSpokenWords" : 14.333333333333334,
+      "elapsedSeconds" : 11.056641936302185,
+      "exactPassed" : 0,
+      "model" : "meta-llama\/llama-3.3-70b-instruct",
+      "policy" : "schema-no-reasoning-param",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 1,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 0.3333333333333333,
+      "averageOperationRecall" : 0.16666666666666666,
+      "averageSpokenWords" : 8,
+      "elapsedSeconds" : 29.593355894088745,
+      "exactPassed" : 0,
+      "model" : "minimax\/minimax-m2.1",
+      "policy" : "strict-exclude-reasoning",
+      "providerErrorClasses" : [
+        "invalidJSON"
+      ],
+      "providerErrors" : 1,
+      "semanticPassed" : 0,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 0,
+      "averageOperationRecall" : 0,
+      "averageSpokenWords" : 1,
+      "elapsedSeconds" : 19.83228898048401,
+      "exactPassed" : 0,
+      "model" : "minimax\/minimax-m2.1",
+      "policy" : "schema-no-reasoning-param",
+      "providerErrorClasses" : [
+        "invalidJSON",
+        "providerError"
+      ],
+      "providerErrors" : 2,
+      "semanticPassed" : 0,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 0.6666666666666666,
+      "averageOperationRecall" : 0.3333333333333333,
+      "averageSpokenWords" : 14,
+      "elapsedSeconds" : 45.60236096382141,
+      "exactPassed" : 0,
+      "model" : "cohere\/command-r-08-2024",
+      "policy" : "strict-exclude-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 0,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    },
+    {
+      "averageOperationPrecision" : 1,
+      "averageOperationRecall" : 0.6666666666666666,
+      "averageSpokenWords" : 15,
+      "elapsedSeconds" : 14.118859052658081,
+      "exactPassed" : 1,
+      "model" : "cohere\/command-r-08-2024",
+      "policy" : "schema-no-reasoning-param",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 1,
+      "totalTurns" : 3,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    }
+  ],
+  "spokenModel" : "google\/gemma-4-31b-it"
+}

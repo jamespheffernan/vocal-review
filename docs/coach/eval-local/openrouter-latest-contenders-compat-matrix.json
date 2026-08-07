@@ -1,0 +1,13 @@
+{
+  "spokenModel": "google/gemini-2.5-flash",
+  "models": [
+    "qwen/qwen3.7-plus",
+    "qwen/qwen3.7-max",
+    "moonshotai/kimi-k2.7-code",
+    "z-ai/glm-5.2"
+  ],
+  "policies": [
+    "schema-no-reasoning-param",
+    "json-mode-fallback"
+  ]
+}

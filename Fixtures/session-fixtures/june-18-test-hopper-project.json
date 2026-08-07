@@ -1,0 +1,67 @@
+{
+  "id": "530F7527-B045-4D34-9804-70913096F393",
+  "stage": "projectWalk",
+  "subStep": "awaitingDecision",
+  "focusIndex": 0,
+  "focusObjects": [
+    {
+      "kind": "project",
+      "project": {
+        "id": "test_hopper",
+        "name": "Test Hopper",
+        "folder": "Apps Business",
+        "status": "active",
+        "remainingTaskCount": 1,
+        "recentlyCompletedTaskCount": 2,
+        "stalled": false,
+        "tasks": [
+          {
+            "id": "hopper_apps_list",
+            "name": "Spend 5 mins listing apps to use Hopper to understand better",
+            "flagged": false,
+            "completed": false,
+            "tags": ["Tools : Scratch Paper"]
+          }
+        ],
+        "recentlyCompletedTasks": [],
+        "obsidianExcerpt": "Purpose: decide whether Hopper is useful for FM26 decoding or should stop taking attention."
+      },
+      "title": "Test Hopper",
+      "obsidianExcerpt": "Purpose: decide whether Hopper is useful for FM26 decoding or should stop taking attention."
+    },
+    {
+      "kind": "project",
+      "project": {
+        "id": "turf_email",
+        "name": "Set up a real email address for Turf Terrace",
+        "folder": "Turf Terrace",
+        "status": "active",
+        "remainingTaskCount": 1,
+        "recentlyCompletedTaskCount": 0,
+        "stalled": false,
+        "tasks": [
+          {
+            "id": "browser_agent_next_steps",
+            "name": "Ask Codex for next steps for Browser agent to execute on this",
+            "flagged": false,
+            "completed": false,
+            "tags": ["Tools : Computer"]
+          }
+        ],
+        "recentlyCompletedTasks": []
+      },
+      "title": "Set up a real email address for Turf Terrace"
+    }
+  ],
+  "availableTags": [
+    {"id": "tag_scratch", "name": "Scratch Paper", "path": "Tools : Scratch Paper"},
+    {"id": "tag_computer", "name": "Computer", "path": "Tools : Computer"}
+  ],
+  "routingDestinations": [],
+  "githubRepositories": [],
+  "stagedOperations": [],
+  "transcript": [],
+  "events": [],
+  "createdAt": "2026-06-18T10:32:40Z",
+  "updatedAt": "2026-06-18T10:32:40Z"
+}

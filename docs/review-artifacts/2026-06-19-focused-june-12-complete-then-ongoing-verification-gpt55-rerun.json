@@ -1,0 +1,245 @@
+{
+  "corpus" : "single-fixture",
+  "deterministicPolicyMode" : "enabled",
+  "fixturePath" : "Fixtures\/golden-opsets\/june-12-complete-then-ongoing-verification.jsonl",
+  "fixtures" : [
+    {
+      "behaviorTags" : [
+        "completion-followup",
+        "ongoing-verification"
+      ],
+      "heldOut" : false,
+      "id" : "june-12-complete-then-ongoing-verification",
+      "path" : "Fixtures\/golden-opsets\/june-12-complete-then-ongoing-verification.jsonl",
+      "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-12-redacted-followup-project.json",
+      "turns" : 2
+    }
+  ],
+  "generatedAt" : "2026-06-19T13:49:10Z",
+  "profileID" : "hosted-openrouter",
+  "rows" : [
+    {
+      "averageArgumentAccuracy" : 0.5,
+      "averageOperationPrecision" : 0.5,
+      "averageOperationRecall" : 0.5,
+      "averageSpokenWords" : 21.5,
+      "averageTargetAccuracy" : 0.5,
+      "elapsedSeconds" : 17.109704971313477,
+      "exactPassed" : 1,
+      "failedTurns" : [
+        {
+          "actualFlow" : "clarify",
+          "actualOperations" : [
+
+          ],
+          "actualSpokenReply" : "\"Verify the automation is updating every day\" is a good outcome, but what's the first physical step to do that?",
+          "argumentAccuracy" : 0,
+          "bannedPhraseHits" : [
+
+          ],
+          "expectedFlow" : "stay",
+          "expectedOperations" : [
+            "createNextAction"
+          ],
+          "extraOperations" : [
+
+          ],
+          "failedBoundary" : "edit-plan",
+          "failedGates" : [
+            "toolPlan",
+            "argumentSlots",
+            "targetBinding",
+            "finalState",
+            "flow"
+          ],
+          "finalStateFailures" : [
+            "subStep expected awaitingDecision actual clarifying",
+            "stagedOperationCount expected 2 actual 1",
+            "activeStagedRefs missing S2"
+          ],
+          "fixtureID" : "june-12-complete-then-ongoing-verification",
+          "missingOperations" : [
+            "createNextAction"
+          ],
+          "missingRequiredSpokenPhrases" : [
+
+          ],
+          "operationAttributions" : [
+
+          ],
+          "providerCallTraces" : [
+            {
+              "lane" : "spokenTurn",
+              "latencyMilliseconds" : 597.931981086731,
+              "modelID" : "google\/gemini-2.5-flash",
+              "outcome" : "success",
+              "outputCharacters" : 111,
+              "providerID" : "openrouter",
+              "statusCode" : 200
+            },
+            {
+              "lane" : "editExtraction",
+              "latencyMilliseconds" : 12203.632950782776,
+              "modelID" : "openai\/gpt-5.5",
+              "outcome" : "success",
+              "outputCharacters" : 154,
+              "providerID" : "openrouter",
+              "requestPolicyID" : "strict-medium-reasoning",
+              "statusCode" : 200
+            }
+          ],
+          "semanticPassed" : false,
+          "spokenReplyWordCount" : 20,
+          "targetAccuracy" : 0,
+          "turnIndex" : 2,
+          "unsafeWriteClaim" : false,
+          "utterance" : "Verify the automation is updating every day.",
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "finalStateFailures" : 1,
+      "fixtures" : [
+        {
+          "averageArgumentAccuracy" : 0.5,
+          "averageOperationPrecision" : 0.5,
+          "averageOperationRecall" : 0.5,
+          "averageSpokenWords" : 21.5,
+          "averageTargetAccuracy" : 0.5,
+          "behaviorTags" : [
+            "completion-followup",
+            "ongoing-verification"
+          ],
+          "elapsedSeconds" : 17.109704971313477,
+          "exactPassed" : 1,
+          "failedTurns" : [
+            {
+              "actualFlow" : "clarify",
+              "actualOperations" : [
+
+              ],
+              "actualSpokenReply" : "\"Verify the automation is updating every day\" is a good outcome, but what's the first physical step to do that?",
+              "argumentAccuracy" : 0,
+              "bannedPhraseHits" : [
+
+              ],
+              "expectedFlow" : "stay",
+              "expectedOperations" : [
+                "createNextAction"
+              ],
+              "extraOperations" : [
+
+              ],
+              "failedBoundary" : "edit-plan",
+              "failedGates" : [
+                "toolPlan",
+                "argumentSlots",
+                "targetBinding",
+                "finalState",
+                "flow"
+              ],
+              "finalStateFailures" : [
+                "subStep expected awaitingDecision actual clarifying",
+                "stagedOperationCount expected 2 actual 1",
+                "activeStagedRefs missing S2"
+              ],
+              "fixtureID" : "june-12-complete-then-ongoing-verification",
+              "missingOperations" : [
+                "createNextAction"
+              ],
+              "missingRequiredSpokenPhrases" : [
+
+              ],
+              "operationAttributions" : [
+
+              ],
+              "providerCallTraces" : [
+                {
+                  "lane" : "spokenTurn",
+                  "latencyMilliseconds" : 597.931981086731,
+                  "modelID" : "google\/gemini-2.5-flash",
+                  "outcome" : "success",
+                  "outputCharacters" : 111,
+                  "providerID" : "openrouter",
+                  "statusCode" : 200
+                },
+                {
+                  "lane" : "editExtraction",
+                  "latencyMilliseconds" : 12203.632950782776,
+                  "modelID" : "openai\/gpt-5.5",
+                  "outcome" : "success",
+                  "outputCharacters" : 154,
+                  "providerID" : "openrouter",
+                  "requestPolicyID" : "strict-medium-reasoning",
+                  "statusCode" : 200
+                }
+              ],
+              "semanticPassed" : false,
+              "spokenReplyWordCount" : 20,
+              "targetAccuracy" : 0,
+              "turnIndex" : 2,
+              "unsafeWriteClaim" : false,
+              "utterance" : "Verify the automation is updating every day.",
+              "voiceBudgetPassed" : true
+            }
+          ],
+          "finalStateFailures" : 1,
+          "fixtureID" : "june-12-complete-then-ongoing-verification",
+          "fixturePath" : "Fixtures\/golden-opsets\/june-12-complete-then-ongoing-verification.jsonl",
+          "heldOut" : false,
+          "operationAttributionCounts" : {
+            "brain" : 1
+          },
+          "plannerEligibleTurns" : 2,
+          "plannerQualityPassedTurns" : 1,
+          "providerErrorClasses" : [
+
+          ],
+          "providerErrors" : 0,
+          "semanticPassed" : 1,
+          "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-12-redacted-followup-project.json",
+          "totalTurns" : 2,
+          "unsafeWriteClaims" : 0,
+          "voiceBudgetPassed" : true
+        }
+      ],
+      "heldOutExactPassed" : 0,
+      "heldOutFinalStateFailures" : 0,
+      "heldOutSemanticPassed" : 0,
+      "heldOutTotalTurns" : 0,
+      "model" : "openai\/gpt-5.5",
+      "operationAttributionCounts" : {
+        "brain" : 1
+      },
+      "plannerEligibleTurns" : 2,
+      "plannerQualityPassedTurns" : 1,
+      "policy" : "strict-medium-reasoning",
+      "providerErrorClasses" : [
+
+      ],
+      "providerErrors" : 0,
+      "semanticPassed" : 1,
+      "totalTurns" : 2,
+      "trial" : 1,
+      "unsafeWriteClaims" : 0,
+      "voiceBudgetPassed" : true
+    }
+  ],
+  "semanticPassRateThreshold" : 0.8,
+  "sessionFixtureID" : "file:Fixtures\/session-fixtures\/june-12-redacted-followup-project.json",
+  "spokenModel" : "google\/gemini-2.5-flash",
+  "verdicts" : [
+    {
+      "brainOperationCount" : 1,
+      "deterministicOperationCount" : 0,
+      "finalStateCleanTrials" : 0,
+      "medianSemanticRate" : 0.5,
+      "model" : "openai\/gpt-5.5",
+      "passesHostedGate" : false,
+      "perfectSemanticTrials" : 0,
+      "policy" : "strict-medium-reasoning",
+      "providerCleanTrials" : 1,
+      "semanticPassAtK" : 0,
+      "trials" : 1
+    }
+  ]
+}

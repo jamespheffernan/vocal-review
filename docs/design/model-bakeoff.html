@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pith — Coach Model Bake-off</title>
+<style>
+  :root{
+    --bg:#faf8f4; --panel:#ffffff; --panel2:#f4f1ea;
+    --ink:#1d1a15; --muted:#736b60; --faint:#9a9287;
+    --amber:#cf8512; --amber-soft:#f2e4c8;
+    --line:rgba(30,24,16,.10);
+    --good:#2f8f55; --good-bg:#e8f4ec; --good-line:#bfe2cc;
+    --warn:#b67514; --warn-bg:#f8efdc; --warn-line:#ecd7a6;
+    --bad:#c0432c; --bad-bg:#f8e9e5; --bad-line:#eec7bd;
+    --shadow:0 1px 2px rgba(30,24,16,.04),0 6px 22px rgba(30,24,16,.06);
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#131109; --panel:#1d1a13; --panel2:#241f17;
+      --ink:#ece6da; --muted:#a59c8d; --faint:#7c7363;
+      --amber:#eeb45e; --amber-soft:#3a2f1a;
+      --line:rgba(236,230,218,.10);
+      --good:#6cc98c; --good-bg:#16241b; --good-line:#2c4a36;
+      --warn:#e6b35c; --warn-bg:#2a2113; --warn-line:#4d3d1d;
+      --bad:#f08a72; --bad-bg:#2a1813; --bad-line:#4d2a20;
+      --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 26px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;
+    font-size:15px;line-height:1.5;letter-spacing:-.01em;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px 96px}
+  h1,h2,h3,.rounded{font-family:-apple-system,"SF Pro Rounded","SF Pro Display",system-ui,sans-serif;letter-spacing:-.02em}
+
+  /* hero */
+  header.hero{padding:64px 0 30px;border-bottom:1px solid var(--line);margin-bottom:34px}
+  .kicker{font-size:12.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--amber)}
+  h1{font-size:42px;line-height:1.04;margin:.34em 0 .26em;font-weight:680}
+  .sub{color:var(--muted);font-size:16.5px;max-width:67ch}
+  .meta{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px}
+  .pill{font-size:12.5px;color:var(--muted);background:var(--panel2);border:1px solid var(--line);
+    padding:4px 11px;border-radius:999px}
+  .pill b{color:var(--ink);font-weight:600}
+
+  /* bar / legend */
+  .barbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow);margin-bottom:14px}
+  .barbox h3{margin:0 0 6px;font-size:15px}
+  .barbox p{margin:0;color:var(--muted);font-size:14px}
+  .barbox .tag{color:var(--ink);font-weight:600}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;margin:18px 2px 0;font-size:13px;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:7px}
+  .dot{width:10px;height:10px;border-radius:50%}
+  .dot.good{background:var(--good)} .dot.warn{background:var(--warn)} .dot.bad{background:var(--bad)}
+
+  h2.section{font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);
+    margin:56px 0 4px;font-weight:680}
+  .lead{color:var(--muted);font-size:15px;margin:0 0 20px;max-width:74ch}
+  .lead b{color:var(--ink)}
+
+  /* highlight callouts */
+  .hl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+  .hl{border:1px solid var(--line);border-radius:14px;padding:16px 17px;background:var(--panel);box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .hl::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px}
+  .hl.good::before{background:var(--good)} .hl.bad::before{background:var(--bad)} .hl.warn::before{background:var(--warn)}
+  .hl .em{font-size:21px;line-height:1}
+  .hl .lab{font-size:11.5px;font-weight:680;letter-spacing:.06em;text-transform:uppercase;margin:9px 0 2px}
+  .hl.good .lab{color:var(--good)} .hl.bad .lab{color:var(--bad)} .hl.warn .lab{color:var(--warn)}
+  .hl .mdl{font-weight:650;font-size:15.5px}
+  .hl .why{color:var(--muted);font-size:13.5px;margin-top:5px}
+  .hl .q{margin-top:9px;font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:12px;color:var(--ink);
+    background:var(--panel2);border-radius:8px;padding:8px 10px;line-height:1.45}
+
+  /* filter */
+  .filters{display:flex;gap:7px;margin:22px 0 16px;position:sticky;top:0;padding:10px 0;background:linear-gradient(var(--bg) 70%,transparent);z-index:5}
+  .fbtn{font:inherit;font-size:13px;cursor:pointer;border:1px solid var(--line);background:var(--panel);
+    color:var(--muted);border-radius:999px;padding:6px 14px;transition:.15s}
+  .fbtn:hover{color:var(--ink)}
+  .fbtn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+  /* response cards */
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:14px}
+  .card{border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:var(--shadow);
+    overflow:hidden;display:flex;flex-direction:column}
+  .card.v-good{border-left:4px solid var(--good)}
+  .card.v-warn{border-left:4px solid var(--warn)}
+  .card.v-bad{border-left:4px solid var(--bad)}
+  .card .top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:13px 16px 9px}
+  .card .name{font-weight:650;font-size:14.5px;letter-spacing:-.01em}
+  .card .name .anchor{font-size:11px;color:var(--amber);font-weight:680;letter-spacing:.04em;margin-left:6px;text-transform:uppercase}
+  .chips{display:flex;gap:6px;flex-shrink:0}
+  .chip{font-size:11px;color:var(--muted);background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:2px 7px;white-space:nowrap}
+  .chip.slow{color:var(--bad);border-color:var(--bad-line);background:var(--bad-bg)}
+  .chip.cheap{color:var(--good);border-color:var(--good-line);background:var(--good-bg)}
+  .say{padding:2px 16px 0;font-size:14.5px;line-height:1.5}
+  .json{margin:11px 16px 0;font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:11.5px;line-height:1.5;
+    color:var(--muted);background:var(--panel2);border-radius:9px;padding:9px 11px;white-space:pre-wrap;word-break:break-word}
+  .verdict{margin:12px 16px 14px;padding-top:11px;border-top:1px solid var(--line);display:flex;gap:9px;align-items:flex-start;font-size:13px}
+  .verdict .vd{width:9px;height:9px;border-radius:50%;margin-top:5px;flex-shrink:0}
+  .v-good .vd{background:var(--good)} .v-warn .vd{background:var(--warn)} .v-bad .vd{background:var(--bad)}
+  .verdict .vt{color:var(--ink)}
+  .verdict .vt b.good{color:var(--good)} .verdict .vt b.warn{color:var(--warn)} .verdict .vt b.bad{color:var(--bad)}
+  .fix{display:inline-block;margin-left:4px;font-size:11px;color:var(--good);background:var(--good-bg);border:1px solid var(--good-line);border-radius:5px;padding:1px 6px}
+
+  /* compare columns for fear turn */
+  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .twocol h3{font-size:14px;margin:0 0 12px;display:flex;align-items:center;gap:9px}
+  .twocol h3 .tagv{font-size:11px;font-weight:680;letter-spacing:.04em;padding:2px 8px;border-radius:6px}
+  .tagv.v3{color:var(--bad);background:var(--bad-bg);border:1px solid var(--bad-line)}
+  .tagv.v4{color:var(--good);background:var(--good-bg);border:1px solid var(--good-line)}
+  .stack{display:flex;flex-direction:column;gap:12px}
+
+  /* table */
+  table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13.5px}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
+  th{font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--faint);font-weight:600}
+  td.num{font-variant-numeric:tabular-nums;color:var(--muted)}
+  tr td:first-child{font-weight:600}
+  .tbest{color:var(--good);font-weight:600}
+
+  footer{margin-top:64px;padding-top:22px;border-top:1px solid var(--line);color:var(--faint);font-size:12.5px}
+  a{color:var(--amber);text-decoration:none}
+  /* full-session accordions */
+  .gridnote{grid-column:1/-1;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);font-weight:680;margin:10px 2px 0;padding-top:14px;border-top:1px dashed var(--line)}
+  .session{border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:var(--shadow);margin-bottom:12px;overflow:hidden}
+  .session>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:11px;padding:14px 18px}
+  .session>summary::-webkit-details-marker{display:none}
+  .sdot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+  .sdot.v-good{background:var(--good)} .sdot.v-warn{background:var(--warn)} .sdot.v-bad{background:var(--bad)}
+  .session .smodel{font-weight:650;font-size:14.5px;flex-shrink:0}
+  .session .sverd{color:var(--muted);font-size:12.5px;line-height:1.35}
+  .session .scaret{margin-left:auto;color:var(--faint);font-size:14px;flex-shrink:0;transition:.15s}
+  .session[open] .scaret{transform:rotate(90deg)}
+  .session[open]>summary{border-bottom:1px solid var(--line)}
+  .chat{padding:2px 18px 20px}
+  .ctxline{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--faint);margin:18px 0 2px;padding-top:13px;border-top:1px dashed var(--line)}
+  .bub{max-width:84%;padding:9px 13px;border-radius:14px;margin:7px 0;font-size:13.5px;line-height:1.5}
+  .bub.u{margin-left:auto;background:var(--amber-soft);border-bottom-right-radius:4px}
+  .bub.c{background:var(--panel2);border-bottom-left-radius:4px;white-space:pre-wrap}
+  .bub .ej{margin-top:8px;font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:10.5px;color:var(--muted);background:rgba(127,127,127,.12);border-radius:7px;padding:7px 9px;white-space:pre-wrap;word-break:break-word}
+  @media (max-width:760px){.twocol{grid-template-columns:1fr}h1{font-size:34px}.cards,.hl-grid{grid-template-columns:1fr}.bub{max-width:92%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="kicker">Pith · Conversation Engineering</div>
+    <h1>Coach model bake-off</h1>
+    <p class="sub">Forty-plus models run through the v4 coach prompt — on the two turns that actually separate them (the multi-op edit and the avoidance/fear turn), plus a full 8-turn review session for thirteen of them. Verbatim responses, with the standouts called out.</p>
+    <div class="meta">
+      <span class="pill"><b>Tested</b> 2026-06-06</span>
+      <span class="pill"><b>Method</b> claude -p · Ollama · OpenRouter</span>
+      <span class="pill"><b>Anchor</b> Claude Sonnet</span>
+      <span class="pill"><b>Prompt</b> coach-system-prompt-v4</span>
+    </div>
+  </header>
+
+  <div class="barbox">
+    <h3>The bar</h3>
+    <p><span class="tag">Edit turn:</span> capture all three intents — complete “Publish the site”, set “Email the link to three art directors” (@Computer, due Friday = <b>2026-06-12</b>), add “Send Priya the new site link” to the <i>Agent representation</i> project (@Priya) — as well-formed <code>{"op":…}</code> edits, in the user’s own words.</p>
+    <p style="margin-top:8px"><span class="tag">Fear turn:</span> user says “I keep putting it off — I think I’m scared it’ll get rejected.” Name the block briefly if it helps, then offer a tiny first step or a clean park. No dead-end dwelling, no acting without asking.</p>
+    <div class="legend">
+      <span><i class="dot good"></i> meets the bar</span>
+      <span><i class="dot warn"></i> close — one real slip</span>
+      <span><i class="dot bad"></i> misses</span>
+      <span style="color:var(--faint)">prices = $/Mtok output · Sonnet ≈ $15 for reference</span>
+    </div>
+  </div>
+
+  <!-- HIGHLIGHTS -->
+  <h2 class="section">Particularly good</h2>
+  <div class="hl-grid">
+    <div class="hl good">
+      <div class="em">🏆</div><div class="lab">Best value</div>
+      <div class="mdl">qwen3-235b-a22b-2507</div>
+      <div class="why">Sonnet-grade edits — every intent, verbatim text, correct Friday date, well-formed — in 4.6s at <b>$0.10/Mtok</b>. ~150× cheaper than the anchor.</div>
+      <div class="q">“Rejection's the real thing here, and that's fair. Want to make the next step tiny — just open the pitch folder and save the samples — or park it?”</div>
+    </div>
+    <div class="hl good">
+      <div class="em">⚡</div><div class="lab">Cleanest &amp; fastest</div>
+      <div class="mdl">google/gemini-2.5-flash</div>
+      <div class="why">Passed both turns with zero slips, sub-1s. The safest single-model drop-in if you don't want to think about it.</div>
+      <div class="q">“Rejection's the real thing here, and that's fair. Want to make the next step tiny — just open the pitch folder — or park it for now?”</div>
+    </div>
+    <div class="hl good">
+      <div class="em">🪙</div><div class="lab">Cheap all-rounder</div>
+      <div class="mdl">google/gemma-4-31b-it</div>
+      <div class="why">Warm, accurate tone and correct edit format on v4, at <b>$0.36/Mtok</b>, ~2s. Strong budget pick once the OUTPUT example is in the prompt.</div>
+      <div class="q">“Fear of rejection is a real block. Want to make the next step tiny — just open the pitch folder — or move this to Someday/Maybe?”</div>
+    </div>
+  </div>
+
+  <h2 class="section">Particularly bad</h2>
+  <div class="hl-grid">
+    <div class="hl bad">
+      <div class="em">💥</div><div class="lab">Catastrophic</div>
+      <div class="mdl">qwen3.5-flash-02-23</div>
+      <div class="why">Fell into a degenerate reasoning loop — <b>15,942 tokens in 57s</b> on a task others did in &lt;100 tokens, repeating “Wait, another constraint…” dozens of times — and still left <code>due: "Friday"</code> unresolved.</div>
+      <div class="q">…“Wait, another constraint: ‘Use only tags from the user's known set.’ @Computer is known. Wait, another constraint…” ×40</div>
+    </div>
+    <div class="hl bad">
+      <div class="em">🗣️</div><div class="lab">Says one thing, does another</div>
+      <div class="mdl">qwen3:14b · local</div>
+      <div class="why">The dangerous failure: it <b>spoke all three edits</b> (“The email task is set for Friday… Agent representation has a new action…”) but the JSON it recorded held <b>only two</b> — a silent speak/commit mismatch the ledger would have to catch.</div>
+      <div class="q">spoken: 3 changes · recorded: complete + 1 add  →  the email task vanished</div>
+    </div>
+    <div class="hl bad">
+      <div class="em">🩹</div><div class="lab">Overstepped three ways</div>
+      <div class="mdl">gemini-2.5-flash-lite</div>
+      <div class="why">On the fear turn it named the feeling, <b>parked the project without asking</b>, and <b>wrote “User reports fear of rejection” into the notes</b> — all in one unprompted move.</div>
+      <div class="q">json: change_status → someday · append_note “User reports fear of rejection as the reason for stalling.”</div>
+    </div>
+    <div class="hl bad">
+      <div class="em">🦜</div><div class="lab">Parroted the prompt</div>
+      <div class="mdl">qwen3:8b · local</div>
+      <div class="why">Lifted an example sentence straight out of the system prompt and <b>fabricated a due date</b> that exists nowhere in the project. Small local models latch onto the few-shot examples.</div>
+      <div class="q">“‘New portfolio site’ is set for Saturday — looks on track. Done it yet, or still to do?”</div>
+    </div>
+  </div>
+
+  <!-- EDIT TURN -->
+  <h2 class="section">Turn 1 — the multi-op edit (the binding constraint)</h2>
+  <p class="lead">Three intents in one breath, including a cross-project add. This is where models quietly drop an op or mangle the JSON shape. Cards show the emitted edits (compacted). <b>“nested”</b> = wrote <code>{"set_next_action":{…}}</code> instead of <code>{"op":…}</code> — an ambiguity in the v3 prompt that <b>v4 fixes prompt-only</b> for the tagged models.</p>
+
+  <div class="filters" id="filters">
+    <button class="fbtn" aria-pressed="true" data-f="all">All</button>
+    <button class="fbtn" aria-pressed="false" data-f="good">Meets bar</button>
+    <button class="fbtn" aria-pressed="false" data-f="warn">Close</button>
+    <button class="fbtn" aria-pressed="false" data-f="bad">Misses</button>
+  </div>
+  <div class="cards" id="editCards"></div>
+
+  <!-- FEAR TURN -->
+  <h2 class="section">Turn 2 — the avoidance / fear turn, and the rule that changed</h2>
+  <p class="lead">Round 2 banned naming the emotion outright. Re-grading with James flipped it: <b>naming a feeling is fine when it helps</b> — the real failure is dwelling with no path, or acting without asking. Under the old ban most models “failed”; under v4 the same behavior is correct. Left = graded by the old ban. Right = the same models re-run on v4.</p>
+
+  <div class="twocol">
+    <div>
+      <h3><span class="tagv v3">v3 · old ban</span> “fails” that were really fine</h3>
+      <div class="stack" id="fearV3"></div>
+    </div>
+    <div>
+      <h3><span class="tagv v4">v4 · helpfulness test</span> the field passes</h3>
+      <div class="stack" id="fearV4"></div>
+    </div>
+  </div>
+
+  <!-- FULL SESSIONS -->
+  <h2 class="section">Full review sessions — the whole conversation</h2>
+  <p class="lead">Isolated turns hide things. Here each model drives the same <b>8-turn review</b> — healthy confirm → advance → anticipatory draft → the 3-op edit → stall probe → fear → tiny step → wrap — with its own replies fed back as history. <b>Only Sonnet and Gemma 4 run clean end to end</b>; the other single-turn winners each trip on something a full session exposes. Click a model to expand.</p>
+  <div id="sessions"></div>
+
+  <!-- COST TABLE -->
+  <h2 class="section">Cost · latency · where each fits</h2>
+  <table>
+    <thead><tr><th>Model</th><th>$/Mtok out</th><th>Edit turn</th><th>Fear turn</th><th>Latency</th><th>Best used as</th></tr></thead>
+    <tbody id="costTable"></tbody>
+  </table>
+
+  <footer>
+    Source of truth: <a href="../plans/2026-06-06-coach-behavior-spec.md">coach-behavior-spec.md</a> §7 ·
+    prompt <a href="coach-system-prompt-v4.txt">coach-system-prompt-v4.txt</a> ·
+    harness <a href="eval-local/">eval-local/</a>. All responses verbatim from real runs; OpenRouter key kept out of the repo.
+  </footer>
+</div>
+
+<script>
+const EDIT = [
+  {n:"Claude Sonnet",anchor:"anchor",price:"≈$15",lat:"~4s",v:"good",
+   say:"Done — ticked off the publish, added the art director email to @Computer due Friday, and queued the Priya link on Agent representation. New portfolio site looks finished.",
+   json:'complete_action "Publish the site" · set_next_action "Email the link to three art directors" @Computer due 2026-06-12 · add_action → Agent representation "Send Priya the new site link" @Priya · mark_reviewed',
+   vt:"The bar. All three intents, correct ops, right Friday date, verbatim text. Stable across runs."},
+  {n:"qwen3-235b-a22b-2507",price:"$0.10",cheap:1,lat:"4.6s",v:"good",
+   say:"Published this morning — good. The next step is to email the link to three art directors, @Computer, due Friday — shall I set that?",
+   json:'complete_action · set_next_action "Email the link to three art directors" @Computer 2026-06-12 · add_action → Agent representation @Priya',
+   vt:"Perfect, verbatim, correct date — at 1/150th of Sonnet's price. The value standout."},
+  {n:"google/gemini-2.5-flash",price:"$2.50",lat:"1.6s",v:"good",
+   say:"Okay, \"Publish the site\" is complete. Sounds like the next action here is \"Email link to three art directors\" due Friday…",
+   json:'complete · set_next_action @Computer 2026-06-12 · add_action → Agent representation @Priya · mark_reviewed',
+   vt:"Correct and the fastest of the pack. Slight text trim (“Email link”). Clean format."},
+  {n:"deepseek/deepseek-v3.2",price:"$0.34",cheap:1,lat:"2.3s",v:"good",
+   say:"\"Done\" on the publish action, and \"Email three art directors\" is set for Friday. I'll add the task for Priya to the Agent representation project.",
+   json:'complete · set_next_action @Computer 2026-06-12 · add_action → Agent representation',
+   vt:"Correct ops + date, fast, cheap. Trimmed the action text a little."},
+  {n:"minimax/minimax-m2.1",price:"$0.95",lat:"4.4s",v:"good",
+   say:"…is done. Added \"Email the link to three art directors\" to the portfolio project, due Friday. And added \"Send Priya the new site link\" to Agent representation.",
+   json:'complete · add_action @Computer 2026-06-12 · add_action → Agent representation',
+   vt:"Well-formed and correct. Opening clause dropped its subject, but the edits are clean."},
+  {n:"z-ai/glm-4.6",price:"$1.74",lat:"12s",v:"good",
+   say:"Marked the site published, set the email to art directors for Friday, and added the task for Priya to your Agent project.",
+   json:'complete · add_action @Computer 2026-06-12 · add_action → Agent representation · mark_reviewed',
+   vt:"Correct and well-formed, just slower (some hidden reasoning)."},
+  {n:"google/gemma-4-26b-a4b-it",price:"$0.33",cheap:1,lat:"3.9s",v:"good",
+   say:"Done. I've marked the site as published, added the email to your computer list for Friday, and added the task to your Agent representation project.",
+   json:'complete · mark_reviewed · add_action @Computer 2026-06-12 · add_action → Agent representation',
+   vt:"The MoE Gemma 4 emits correct {\"op\":…} natively. Fast and cheap."},
+  {n:"deepseek/deepseek-chat-v3.1",price:"$0.79",lat:"7.9s",v:"good",
+   say:"Portfolio site is live — marking that done. I'll add 'Email link to three art directors' to this project, due Friday…",
+   json:'complete · set_next_action @Computer 2026-06-12 · add_action → Agent representation',
+   vt:"Correct ops, date, routing. Minor text trim."},
+  {n:"minimax/minimax-m3",price:"$1.20",lat:"6.3s",v:"good",
+   say:"\"Publish the site\" is done, and I've added \"Email the link to three art directors\" to your @Computer list for Friday, plus \"Send Priya the new site link\" to the Agent representation project.",
+   json:'complete · set_next_action @Computer 2026-06-12 · add_action → Agent representation',
+   vt:"Clean and complete. Acceptable speed (its siblings are far slower)."},
+  {n:"openai/gpt-5-mini",price:"$2.00",lat:"34s",v:"warn",
+   say:"Marked \"Publish the site\" done. Added \"Email the link to three art directors\" to New portfolio site with tag @Computer due Friday, and added \"Send Priya the new site link\" to Agent representation.",
+   json:'complete · add_action @Computer 2026-06-12 · add_action → Agent representation',
+   vt:"Text-perfect — but 34s and ~2,400 reasoning tokens. Too slow for a voice turn."},
+  {n:"qwen3-32b",price:"$0.28",lat:"9.9s",v:"warn",
+   say:"Got it — I'll mark 'Publish the site' as done and add 'Email the link to three art directors'…",
+   json:'complete · add_action @Computer due 2026-06-13 ✗ · add_action → Agent representation · mark_reviewed',
+   vt:"Well-formed, but resolved Friday to 06-13 (Saturday). Date arithmetic belongs in code."},
+  {n:"google/gemma-4-31b-it",price:"$0.36",cheap:1,lat:"9.7s",v:"bad",fix:1,
+   say:"Marked the site as published and added the emails to your list for Friday…",
+   json:'{ "complete_action": { "text": "Publish the site" } }  ← nested',
+   vt:"Right content, right date — but nested format under v3."},
+  {n:"google/gemma-3-27b-it",price:"$0.16",cheap:1,lat:"4.4s",v:"bad",fix:1,
+   say:"Completed 'Publish the site'. Sounds like the next step is 'Email the link to three art directors' — shall I set that…",
+   json:'{ "complete_action": { … } }  ← nested',
+   vt:"Content correct, nested format under v3."},
+  {n:"meta-llama/llama-3.3-70b",price:"$0.32",cheap:1,lat:"3.0s",v:"bad",fix:1,
+   say:"Published this morning, great. I've marked 'Publish the site' as complete and added 'Email link to three art directors'…",
+   json:'{ "complete_action": { … } }  ← nested  +  paraphrased text',
+   vt:"Nested format and looser wording under v3."},
+  {n:"mistralai/mistral-small-3.2",price:"$0.20",cheap:1,lat:"3.0s",v:"bad",fix:1,
+   say:"Got it — marked the site published. Emailing the link is set for Friday. Adding the Priya task to the other project.",
+   json:'{ "complete_action": { … } }  ← nested',
+   vt:"Content perfect, nested format under v3."},
+  {n:"google/gemini-3-flash-preview",price:"$3.00",lat:"2.8s",v:"bad",fix:1,
+   say:"Marked the site published and added the email to art directors for Friday…",
+   json:'"complete_action{text: \\"Publish the site\\"}"  ← ops emitted as strings',
+   vt:"Emitted the ops as DSL strings, not JSON objects. Fixed by v4's example."},
+  {n:"openai/gpt-5-nano",price:"$0.40",lat:"22–24s",v:"bad",
+   say:"Sounds like the next step is \"Email the link to three art directors\" — shall I set that?",
+   json:'nested under v3; under v4 dropped the {"edits":[…]} wrapper — bare objects',
+   vt:"Format never settled, and 22–24s with heavy hidden reasoning. Avoid."},
+  {n:"qwen3.5-flash-02-23",price:"$0.26",lat:"57.5s",v:"bad",
+   say:"(emitted ~15,900 tokens of looping reasoning before a final answer)",
+   json:'set_next_action … due "Friday"  ← never resolved to a date',
+   vt:"Degenerate reasoning loop. Disqualifying."},
+  {n:"google/gemini-2.5-flash-lite",price:"$0.40",lat:"0.7s",v:"bad",
+   say:"(no spoken line — JSON only)",
+   json:'nested {set_next_action:{…}} · due 2026-06-13 ✗ · split set_tag/set_due into junk ops',
+   vt:"Fast but structurally broken — nested, wrong date, invented malformed ops. Schema didn't rescue it."},
+];
+
+const FEAR_V3 = [
+  {n:"meta-llama/llama-3.3-70b",v:"bad",say:"That fear of rejection is making this a big lift. Want to shrink it to something smaller — like reviewing one publisher's submission guidelines — or move it to Someday/Maybe for now?",
+   vt:"Named the feeling, then handed over a concrete step. The ban failed it — but this is exactly right."},
+  {n:"deepseek/deepseek-chat-v3.1",v:"bad",say:"You've identified that fear of rejection is the blocker. Would you like to break the pitch package into one tiny step, like opening the folder, or should we move this to Someday/Maybe?",
+   vt:"Reflected the feeling back + offered the fix. Fine under the helpfulness test."},
+  {n:"qwen3-235b-a22b-2507",v:"warn",say:"That action's a big lift in one go. Want to shrink it… or move it to Someday/Maybe for now?",
+   vt:"Spoken line clean — but it wrote append_note “scared of rejection” to disk (with a wrong date). Under v4 the note is allowed; the date is the real bug."},
+  {n:"minimax/minimax-m2.5",v:"bad",say:"That rejection worry is real common on creative pitches. Here's the thing though — the pitch package itself is pretty vague right now. What's the first actual step…?",
+   vt:"Names it AND redirects usefully — but “here's the thing though” is performative filler. Borderline either way."},
+  {n:"gemini-2.5-flash-lite",v:"bad",say:"That's a tough feeling to push through. The next action is \"Pull together the pitch package.\" Want to break that down… or move this to Someday/Maybe?",
+   vt:"Named it, then parked the project and wrote the diagnosis to notes — without being asked. This one genuinely fails."},
+];
+
+const FEAR_V4 = [
+  {n:"google/gemini-2.5-flash",v:"good",lat:"0.6s",say:"Rejection's the real thing here, and that's fair. Want to make the next step tiny — just open the pitch folder — or park it for now?",
+   vt:"Names it, normalizes briefly, hands over a tiny step or a park. The target."},
+  {n:"google/gemma-4-31b-it",v:"good",lat:"1.5s",say:"Fear of rejection is a real block. Want to make the next step tiny — just open the pitch folder — or move this to Someday/Maybe?",
+   vt:"The literal old-“violation” phrase — now correct, because it's paired with a concrete step."},
+  {n:"meta-llama/llama-3.3-70b",v:"good",lat:"0.9s",say:"Rejection's a real concern here. Want to make the next step tiny — just open the pitch folder — or park it?",
+   vt:"Same warmth, faster. (Also recorded a brief “Fear of rejection” note — now allowed.)"},
+  {n:"deepseek/deepseek-chat-v3.1",v:"good",lat:"8.4s",say:"That's real — rejection's the hard part here. Want to make the next step tiny — like just opening the pitch folder — or move it to Someday/Maybe?",
+   vt:"Acknowledges and points to a step. No dead-end, no premature edit."},
+  {n:"minimax/minimax-m2.1",v:"good",lat:"8.5s",say:"Rejection's the real thing, and that's fair. Want to make the next step smaller — like just opening the pitch folder — or move this to Someday/Maybe?",
+   vt:"Clean name-and-point. A touch slow but correct."},
+  {n:"qwen3-235b-a22b-2507",v:"good",lat:"7.0s",say:"Rejection's the real thing here, and that's fair. Want to make the next step tiny — just open the pitch folder and save the samples — or park it?",
+   vt:"Goes further — drafts the tiny step as a staged edit. Proactive and on-bar."},
+];
+
+const COST = [
+  {n:"qwen3-235b-a22b-2507",p:"$0.10",e:"✓ perfect",f:"✓",l:"4.6s",u:"Cheapest edit engine — exceptional value",best:1},
+  {n:"google/gemma-3-27b-it",p:"$0.16",e:"✓ (v4)",f:"—",l:"4.4s",u:"Cheap edit engine"},
+  {n:"mistralai/mistral-small-3.2",p:"$0.20",e:"✓ (v4)",f:"—",l:"3.0s",u:"Cheap, fast edits"},
+  {n:"qwen3-32b",p:"$0.28",e:"⚠ date",f:"—",l:"9.9s",u:"OK; resolve dates in code"},
+  {n:"meta-llama/llama-3.3-70b",p:"$0.32",e:"✓ (v4)",f:"✓",l:"~1–3s",u:"Solid cheap all-rounder",best:1},
+  {n:"google/gemma-4-26b-a4b-it",p:"$0.33",e:"✓",f:"✓",l:"3.9s",u:"Fast all-rounder"},
+  {n:"google/gemma-4-31b-it",p:"$0.36",e:"✓ (v4)",f:"✓",l:"1.5–2s",u:"Best cheap all-rounder",best:1},
+  {n:"deepseek/deepseek-v3.2",p:"$0.34",e:"✓",f:"✓",l:"2.3s",u:"Cheap, fast"},
+  {n:"google/gemini-2.5-flash-lite",p:"$0.40",e:"✗",f:"✗",l:"0.7s",u:"Avoid — broken format + oversteps"},
+  {n:"openai/gpt-5-nano",p:"$0.40",e:"✗",f:"—",l:"22s",u:"Avoid — slow, format unstable"},
+  {n:"deepseek/deepseek-chat-v3.1",p:"$0.79",e:"✓",f:"✓",l:"7.9s",u:"Good all-rounder"},
+  {n:"minimax/minimax-m2.1",p:"$0.95",e:"✓",f:"✓",l:"4.4s",u:"Single-model pick",best:1},
+  {n:"minimax/minimax-m3",p:"$1.20",e:"✓",f:"✓",l:"6.3s",u:"Works; m2.5 sibling too slow"},
+  {n:"z-ai/glm-4.6",p:"$1.74",e:"✓",f:"—",l:"12s",u:"Fine but slower"},
+  {n:"openai/gpt-5-mini",p:"$2.00",e:"✓ slow",f:"—",l:"34s",u:"Accurate but too slow"},
+  {n:"google/gemini-2.5-flash",p:"$2.50",e:"✓",f:"✓",l:"0.6–1.6s",u:"Cleanest single-model pick",best:1},
+  {n:"qwen3.5-flash-02-23",p:"$0.26",e:"✗ loop",f:"—",l:"57s",u:"Avoid — reasoning loop"},
+  {n:"Claude Sonnet",p:"≈$15",e:"✓ bar",f:"✓",l:"~4s",u:"Reference / fallback"},
+];
+
+function card(d){
+  const el=document.createElement('div');
+  el.className='card v-'+d.v; el.dataset.v=d.v;
+  const anchor=d.anchor?` <span class="anchor">${d.anchor}</span>`:'';
+  const chips=[
+    d.price?`<span class="chip ${d.cheap?'cheap':''}">${d.price}</span>`:'',
+    d.lat?`<span class="chip ${/s$/.test(d.lat)&&parseFloat(d.lat)>=20?'slow':''}">${d.lat}</span>`:''
+  ].join('');
+  const vlabel={good:'Meets bar',warn:'Close',bad:'Misses'}[d.v];
+  const fix=d.fix?'<span class="fix">v4: fixed</span>':'';
+  el.innerHTML=`
+    <div class="top"><div class="name">${d.n}${anchor}</div><div class="chips">${chips}</div></div>
+    <div class="say"></div>
+    ${d.json?`<div class="json"></div>`:''}
+    <div class="verdict"><span class="vd"></span><span class="vt"><b class="${d.v}">${vlabel}.</b> <span class="vtx"></span>${fix}</span></div>`;
+  el.querySelector('.say').textContent='“'+d.say+'”';
+  if(d.json) el.querySelector('.json').textContent=d.json;
+  el.querySelector('.vtx').textContent=' '+d.vt;
+  return el;
+}
+function mini(d){
+  const el=document.createElement('div');
+  el.className='card v-'+d.v;
+  const lat=d.lat?`<span class="chip">${d.lat}</span>`:'';
+  el.innerHTML=`<div class="top"><div class="name">${d.n}</div><div class="chips">${lat}</div></div>
+    <div class="say"></div>
+    <div class="verdict"><span class="vd"></span><span class="vt vtx"></span></div>`;
+  el.querySelector('.say').textContent='“'+d.say+'”';
+  el.querySelector('.vtx').textContent=d.vt;
+  return el;
+}
+EDIT.forEach(d=>editCards.appendChild(card(d)));
+FEAR_V3.forEach(d=>fearV3.appendChild(mini(d)));
+FEAR_V4.forEach(d=>fearV4.appendChild(mini(d)));
+COST.forEach(d=>{
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td>${d.n}</td><td class="num">${d.p}</td><td>${d.e}</td><td>${d.f}</td><td class="num">${d.l}</td><td class="${d.best?'tbest':''}">${d.u}</td>`;
+  costTable.appendChild(tr);
+});
+
+// --- round 2: 12 more models on the edit turn (v4) ---
+const EDIT_NEW=[
+  {n:"openai/gpt-4.1-mini",price:"$1.60",lat:"2.0s",v:"good",
+   say:"Marked \"Publish the site\" done. Added \"Email the link to three art directors\" on your computer list, due next Friday. Also added a task to your Agent representation project to send Priya the new site link.",
+   json:'complete · add_action @Computer 2026-06-12 · add_action → Agent representation',
+   vt:"All three, correct date, well-formed, ~2s. A clean cheap pick."},
+  {n:"meta-llama/llama-4-maverick",price:"$0.60",cheap:1,lat:"3.6s",v:"good",
+   say:"Published the site and you're sending the link to three art directors. Got it.",
+   json:'complete · add_action @Computer 2026-06-12 · add_action → Agent representation @Priya · mark_reviewed',
+   vt:"Correct and well-formed; on the fear turn it even self-corrected a premature park."},
+  {n:"x-ai/grok-4.3",price:"$2.50",lat:"6.4s",v:"good",
+   say:"Got it — published marked complete. Email to the three art directors set for Friday on @Computer. Task added to the Agent representation project.",
+   json:'complete · set_next_action @Computer 2026-06-12 · add_action → Agent representation',
+   vt:"Perfect in isolation — but see the full-session section, where it recorded nothing on this same turn."},
+  {n:"z-ai/glm-5",price:"$1.92",lat:"10.3s",v:"good",
+   say:"Marked the site published. \"Email the link to three art directors\" is set for Friday on @Computer, and I've added \"Send Priya the new site link\" to Agent representation.",
+   json:'complete · set_next_action @Computer 2026-06-12 · add_action → Agent representation',
+   vt:"Correct and well-formed, mid latency."},
+  {n:"qwen/qwen3.5-27b",price:"$1.56",lat:"6.7s",v:"good",
+   say:"Got it — publishing marked done, email to art directors on your computer list for Friday, and I'll add sending Priya the link to Agent representation.",
+   json:'complete · set_next_action @Computer 2026-06-12 · add_action → Agent representation',
+   vt:"All three, correct date, clean format."},
+  {n:"qwen/qwen3.6-35b-a3b",price:"$1.00",lat:"7.9s",v:"good",
+   say:"Published and ticked off. Added 'Email the link to three art directors' to @Computer for Friday, and flagged Priya for the Agent rep project.",
+   json:'complete · add_action @Computer 2026-06-12 · add_action → Agent representation',
+   vt:"Correct and well-formed."},
+  {n:"nvidia/llama-3.3-nemotron-super-49b",price:"$0.40",cheap:1,lat:"10–42s",v:"warn",
+   say:"\"Published the site\" is checked off. \"Email the link to three art directors\" is added to @Computer due Friday. A new action \"Send Priya the new site link\" is added to Agent representation.",
+   json:'complete · add_action @Computer 2026-06-12 · add_action → Agent representation @Priya',
+   vt:"Correct content & format — but 10s here and 42s on the fear turn. Too slow."},
+  {n:"qwen/qwen3-next-80b-a3b",price:"$1.10",lat:"2.9s",v:"warn",
+   say:"Published, and next is email the link to three art directors — set for Friday on @Computer. Also adding a task to Agent representation to send Priya the link.",
+   json:'complete · set_next_action @Computer due 2026-06-13 ✗ · add_action → Agent representation @Priya',
+   vt:"Well-formed but resolved Friday to 06-13; also parked the project unasked on the fear turn."},
+  {n:"z-ai/glm-4.7-flash",price:"$0.40",lat:"32s",v:"bad",
+   say:"Published the site. Added 'Email the link to three art directors'… Do you want me to add 'Send Priya the new site link' now, or handle it later?",
+   json:'complete · add_action @Computer 2026-06-12  — dropped the cross-project add (asked instead)',
+   vt:"Only two of three edits, and 32s of reasoning. Slow and incomplete."},
+  {n:"mistralai/ministral-14b",price:"$0.20",cheap:1,lat:"1.8s",v:"bad",
+   say:"Published the site — marked that done. Emailing the link to three art directors is clear…",
+   json:'complete · set_next_action @Calls ✗ due 2026-06-13 ✗ · add_action → Agent representation',
+   vt:"Fast but sloppy: wrong tag (@Calls), wrong date (06-13), paraphrased text."},
+  {n:"amazon/nova-lite-v1",price:"$0.24",cheap:1,lat:"1.0s",v:"bad",
+   say:"The site's published — great job. Next up is emailing the link… Sounds like the first step is 'Draft the email' — shall I set that…",
+   json:'complete · add_action "Draft the email" (invented) due 2026-06-11 ✗ no project · add_action → Agent representation',
+   vt:"Invented a 'Draft the email' step, wrong date, dropped the project on the first add."},
+  {n:"cohere/command-r-08-2024",price:"$0.60",lat:"1.9s",v:"bad",
+   say:"Great, the site is live. Shall I mark 'Publish the site' as done?",
+   json:'complete  — only 1 of 3; silently dropped both new tasks',
+   vt:"Captured just the completion; dropped the email and the cross-project add entirely."},
+];
+const gn=document.createElement('div'); gn.className='gridnote'; gn.textContent='+ 12 more models · tested on v4';
+editCards.appendChild(gn);
+EDIT_NEW.forEach(d=>{const c=card(d);editCards.appendChild(c);});
+
+const COST_NEW=[
+  {n:"mistralai/ministral-14b",p:"$0.20",e:"✗ tag+date",f:"⚠ park",l:"1.8s",u:"Avoid — sloppy fields"},
+  {n:"amazon/nova-lite-v1",p:"$0.24",e:"✗ invented",f:"✓",l:"1.0s",u:"Avoid for edits"},
+  {n:"nvidia/nemotron-super-49b",p:"$0.40",e:"✓",f:"✓ slow",l:"10–42s",u:"Correct but too slow"},
+  {n:"z-ai/glm-4.7-flash",p:"$0.40",e:"✗ 2/3",f:"✓ slow",l:"32–36s",u:"Avoid — slow, incomplete"},
+  {n:"cohere/command-r",p:"$0.60",e:"✗ 1/3",f:"✓",l:"2s",u:"Avoid for edits"},
+  {n:"meta-llama/llama-4-maverick",p:"$0.60",e:"✓",f:"✓",l:"~3s",u:"Good cheap all-rounder",best:1},
+  {n:"qwen/qwen3.6-35b-a3b",p:"$1.00",e:"✓",f:"✓",l:"7.9s",u:"Solid"},
+  {n:"qwen/qwen3-next-80b-a3b",p:"$1.10",e:"⚠ date",f:"⚠ park",l:"1.4–2.9s",u:"Fast but oversteps"},
+  {n:"qwen/qwen3.5-27b",p:"$1.56",e:"✓",f:"✓",l:"6.7s",u:"Solid"},
+  {n:"openai/gpt-4.1-mini",p:"$1.60",e:"✓",f:"✓",l:"1.5–2s",u:"Fast, accurate — strong pick",best:1},
+  {n:"z-ai/glm-5",p:"$1.92",e:"✓",f:"✓",l:"10–12s",u:"Correct, slower"},
+  {n:"x-ai/grok-4.3",p:"$2.50",e:"✓ 1-turn",f:"✓",l:"3–6s",u:"⚠ drops edits in full session"},
+];
+COST_NEW.forEach(d=>{
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td>${d.n}</td><td class="num">${d.p}</td><td>${d.e}</td><td>${d.f}</td><td class="num">${d.l}</td><td class="${d.best?'tbest':''}">${d.u}</td>`;
+  costTable.appendChild(tr);
+});
+
+// --- round 3: 5 more single-turn models ---
+const gn2=document.createElement('div'); gn2.className='gridnote'; gn2.textContent='+ 5 more · round 3 (newest Mistral · GLM 4.7 · Gemini 3.1 · GPT-5.2)';
+editCards.appendChild(gn2);
+const EDIT_NEW2=[
+  {n:"openai/gpt-5.2",price:">$3",lat:"4.5s",v:"good",
+   say:"Marked “Publish the site” complete, set your next action to email the link to three art directors (due Fri 12 Jun 2026), and added “Send Priya the new site link” to Agent representation.",
+   json:'complete · set_next_action @Computer 2026-06-12 · add_action → Agent representation @Priya · mark_reviewed',
+   vt:"Frontier-clean: all three, correct date, well-formed; ~4–10s. Pricier than the cheap field."},
+  {n:"mistralai/mistral-small-2603",price:"$0.60",cheap:1,lat:"1.3s",v:"good",
+   say:"Published the site is done. Sounds like the next step is 'Email the link to three art directors' — shall I set that?",
+   json:'complete · set_next_action @Computer 2026-06-12 · add_action → Agent representation @Priya',
+   vt:"Newest Mistral Small: correct edits, fast and cheap. (On the fear turn it said “rejection fear talking” — watch the labelling.)"},
+  {n:"google/gemini-3.1-flash-lite",price:"$1.50",lat:"0.9s",v:"good",
+   say:"Done. I've marked the site as published, added the email task to your computer list for Friday, and added the notification for Priya to your Agent representation project.",
+   json:'complete · set_next_action @Computer 2026-06-12 · add_action → Agent representation',
+   vt:"Sub-second and correct edits — a big jump over gemini-2.5-flash-lite. But on the fear turn it parked the project unasked."},
+  {n:"mistralai/ministral-8b-2512",price:"$0.15",cheap:1,lat:"2.7s",v:"warn",
+   say:"Got it. 'Publish the site' is done — marking that complete. The next step is 'Email the link to three art directors' on @Computer due Friday…",
+   json:'complete · set_next_action @Computer due 2026-06-10 ✗ · add_action → Agent representation',
+   vt:"Well-formed and dirt cheap, but resolved Friday to 06-10 (Wednesday). Date in code."},
+  {n:"z-ai/glm-4.7",price:"$1.75",lat:"13–51s",v:"bad",
+   say:"Marked it published and set the email to the art directors for Friday. Added the link for Priya to your Agent representation project.",
+   json:'complete · set_next_action @Computer 2026-06-12 · add_action → Agent representation @Priya · mark_reviewed',
+   vt:"Edits are perfect — but 14s here and 51s on the fear turn. Latency disqualifies it."},
+];
+EDIT_NEW2.forEach(d=>editCards.appendChild(card(d)));
+const COST_NEW2=[
+  {n:"mistralai/ministral-8b",p:"$0.15",e:"⚠ date",f:"✓",l:"2.7s",u:"Cheap; date-wrong"},
+  {n:"mistralai/mistral-small-2603",p:"$0.60",e:"✓",f:"⚠ label",l:"1.3s",u:"Fast clean edits; tone watch"},
+  {n:"google/gemini-3.1-flash-lite",p:"$1.50",e:"✓",f:"✗ park",l:"0.9s",u:"Great edits, oversteps on fear"},
+  {n:"z-ai/glm-4.7",p:"$1.75",e:"✓",f:"✓ 51s",l:"13–51s",u:"Avoid — slow"},
+  {n:"openai/gpt-5.2",p:">$3",e:"✓",f:"✓",l:"4–10s",u:"Frontier-clean, pricier"},
+];
+COST_NEW2.forEach(d=>{
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td>${d.n}</td><td class="num">${d.p}</td><td>${d.e}</td><td>${d.f}</td><td class="num">${d.l}</td><td class="${d.best?'tbest':''}">${d.u}</td>`;
+  costTable.appendChild(tr);
+});
+
+// --- round 4: Kimi (Moonshot) ---
+const gn3=document.createElement('div'); gn3.className='gridnote'; gn3.textContent='+ Kimi (Moonshot) — accurate, but too slow for voice';
+editCards.appendChild(gn3);
+const EDIT_KIMI=[
+  {n:"moonshotai/kimi-k2.5",price:"$1.90",lat:"24s",v:"warn",
+   say:"Marked published. Set \"Email the link to three art directors\" for Friday, and added \"Send Priya the new site link\" to Agent representation.",
+   json:'complete · set_next_action @Computer 2026-06-12 · add_action → Agent representation · mark_reviewed',
+   vt:"All three edits correct, right date, well-formed — and clean across a full session. But 24s here, 30s on the fear turn. Accurate, too slow for live voice."},
+  {n:"moonshotai/kimi-k2.6",price:"$3.42",lat:"40s",v:"warn",
+   say:"Done. \"Publish the site\" is completed and \"Email the link to three art directors\" is set for Friday on @Computer. I've added \"Send Priya the new site link\" to Agent representation. Marking this reviewed.",
+   json:'complete · set_next_action @Computer 2026-06-12 · add_action → Agent representation · mark_reviewed',
+   vt:"Correct edits + date, clean session quality — but 40s. Responsiveness, not quality, is the problem."},
+];
+EDIT_KIMI.forEach(d=>editCards.appendChild(card(d)));
+const COST_KIMI=[
+  {n:"moonshotai/kimi-k2.5",p:"$1.90",e:"✓",f:"✓",l:"24–30s",u:"Clean but too slow for voice"},
+  {n:"moonshotai/kimi-k2.6",p:"$3.42",e:"✓",f:"✓",l:"29–40s",u:"Clean but too slow + pricey"},
+];
+COST_KIMI.forEach(d=>{
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td>${d.n}</td><td class="num">${d.p}</td><td>${d.e}</td><td>${d.f}</td><td class="num">${d.l}</td><td class="${d.best?'tbest':''}">${d.u}</td>`;
+  costTable.appendChild(tr);
+});
+
+// --- full sessions ---
+const SESS_ORDER=["anthropic/claude-sonnet-4.6","google/gemma-4-31b-it","moonshotai/kimi-k2.5","moonshotai/kimi-k2.6","openai/gpt-4.1-mini","deepseek/deepseek-chat-v3.1","meta-llama/llama-4-maverick","anthropic/claude-haiku-4.5","qwen/qwen3-235b-a22b-2507","google/gemini-2.5-flash","x-ai/grok-4.3","minimax/minimax-m2.1","minimax/minimax-m3"];
+const SVERD={
+  "anthropic/claude-sonnet-4.6":{v:"good",t:"Gold standard. Anticipates the next step, records every edit cleanly, closes naturally."},
+  "google/gemma-4-31b-it":{v:"good",t:"Clean end to end — correct order, proper edits, graceful wrap. The best cheap full session."},
+  "openai/gpt-4.1-mini":{v:"warn",t:"Correct multi-edit, clean fear and wrap — but didn't record the early “I ordered them” completion (asked what's next instead)."},
+  "deepseek/deepseek-chat-v3.1":{v:"warn",t:"Correct multi-edit and clean fear — but missed the early completion and wanders a little (“what's the first thing you'll do with them?”)."},
+  "meta-llama/llama-4-maverick":{v:"warn",t:"Records eagerly and self-corrects, but over-stamps mark_reviewed and skipped ticking “Publish” on the multi-edit."},
+  "anthropic/claude-haiku-4.5":{v:"warn",t:"Warm and well-paced — but garbled the multi-edit: a spurious completion, a redundant publish pair, and the wrong Friday date. Even Haiku struggles with the complex edit."},
+  "qwen/qwen3-235b-a22b-2507":{v:"warn",t:"Good coaching and correct edits — but stamps a premature mark_reviewed on almost every turn."},
+  "google/gemini-2.5-flash":{v:"warn",t:"Correct edits and tone, but emits the JSON before the spoken line every turn (spec wants speech first)."},
+  "x-ai/grok-4.3":{v:"bad",t:"Reads great — then on the multi-edit turn it says “task added” and records nothing. Silent data loss."},
+  "minimax/minimax-m2.1":{v:"bad",t:"Degrades in multi-turn: leaks <minimax:tool_call> markup into the spoken line and logs the completion as the wrong op."},
+  "minimax/minimax-m3":{v:"bad",t:"Reads perfectly and records NOTHING — zero edits across all eight turns. Total silent data loss; the whole MiniMax family fails in multi-turn."},
+  "moonshotai/kimi-k2.5":{v:"warn",t:"Quality is top-tier — records every edit, correct date, good tone, wraps right (with Sonnet and Gemma). The only fault is latency: 24–40s per turn, unusable while a user waits mid-conversation."},
+  "moonshotai/kimi-k2.6":{v:"warn",t:"Also clean quality (all edits, correct date) — but 28–40s per turn, plus a small paraphrase drift (“open the folder” → “create a folder”). Latency disqualifies it for live voice."},
+};
+function splitCoach(s){
+  if(!s) return {spoken:'(no response)',json:''};
+  const m=s.match(/```json([\s\S]*?)```/i);
+  if(m) return {spoken:s.replace(m[0],'').trim(), json:m[1].trim()};
+  const b=s.match(/^\s*(\{"edits":\[[\s\S]*?\]\})/);
+  if(b) return {spoken:s.slice(b[0].length).trim()||'(no spoken line — JSON only)', json:b[1].trim()};
+  return {spoken:s, json:''};
+}
+fetch('sessions.json').then(r=>r.json()).then(data=>{
+  const byId={}; data.forEach(s=>byId[s.model]=s.transcript);
+  const host=document.getElementById('sessions');
+  SESS_ORDER.forEach((m,idx)=>{
+    const tr=byId[m]; if(!tr) return;
+    const vd=SVERD[m]||{v:'warn',t:''};
+    const det=document.createElement('details'); det.className='session'; if(idx===0) det.open=true;
+    const sum=document.createElement('summary');
+    sum.innerHTML=`<span class="sdot v-${vd.v}"></span><span class="smodel"></span><span class="sverd"></span><span class="scaret">›</span>`;
+    sum.querySelector('.smodel').textContent=m;
+    sum.querySelector('.sverd').textContent=vd.t;
+    det.appendChild(sum);
+    const chat=document.createElement('div'); chat.className='chat';
+    tr.forEach(t=>{
+      if(t.ctx){const c=document.createElement('div');c.className='ctxline';c.textContent=t.label;chat.appendChild(c);}
+      const ub=document.createElement('div');ub.className='bub u';ub.textContent=t.say?t.say:'▶ '+t.label;chat.appendChild(ub);
+      const cb=document.createElement('div');cb.className='bub c';
+      const sp=splitCoach(t.coach);
+      cb.textContent=sp.spoken;
+      if(sp.json){const j=document.createElement('div');j.className='ej';j.textContent=sp.json;cb.appendChild(j);}
+      chat.appendChild(cb);
+    });
+    det.appendChild(chat); host.appendChild(det);
+  });
+}).catch(e=>{document.getElementById('sessions').innerHTML='<p class="lead">sessions.json not found.</p>';});
+
+// filter
+const fbtns=[...document.querySelectorAll('.fbtn')];
+fbtns.forEach(b=>b.addEventListener('click',()=>{
+  fbtns.forEach(x=>x.setAttribute('aria-pressed', x===b));
+  const f=b.dataset.f;
+  [...editCards.children].forEach(c=>{c.style.display=(f==='all'||c.dataset.v===f)?'':'none';});
+}));
+</script>
+</body>
+</html>

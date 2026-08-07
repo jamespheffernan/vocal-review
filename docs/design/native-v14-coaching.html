@@ -1,0 +1,360 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Pith — Native v14 (coaching range)</title>
+<style>
+:root{
+  --board:#e7e5e1; --content:#ffffff; --bar:#f7f7f9; --ledger:#f6f6f8; --inset:#f4f4f7; --elevated:#ffffff;
+  --ink:#1b1c1e; --ink2:#5a616a; --faint:#9aa0a8; --hair:#e6e6ea; --hair2:#eeeef1;
+  --accent:#1f7d5c; --accent-text:#176049; --accent-soft:#d8efe4; --accent-tint:#f0f9f4;
+  --done:#9aa0a8; --rec:#ff3b30; --on-accent:#ffffff; --script:#fbfaf8;
+  --hud:#ffffff; --hudshadow:0 2px 6px rgba(20,30,45,.08),0 30px 64px -26px rgba(20,30,45,.42);
+}
+.dark{
+  --board:#121214; --content:#1d1d20; --bar:#252529; --ledger:#161618; --inset:#27272c; --elevated:#2b2b30;
+  --ink:#f1f1f4; --ink2:#b2b2ba; --faint:#7f7f88; --hair:#34343a; --hair2:#2a2a2f;
+  --accent:#46c596; --accent-text:#46c596; --accent-soft:rgba(70,197,150,.16); --accent-tint:rgba(70,197,150,.08);
+  --done:#7f7f88; --rec:#ff5a52; --on-accent:#1e1e21; --script:#19191c;
+  --hud:#2c2c31; --hudshadow:0 2px 8px rgba(0,0,0,.5),0 36px 72px -22px rgba(0,0,0,.8);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;background:#c9ccd1;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;-webkit-font-smoothing:antialiased;}
+.stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;}
+.win{width:1360px;height:838px;flex:none;position:relative;transform-origin:center;background:var(--board);border-radius:14px;overflow:hidden;display:flex;box-shadow:0 44px 100px -26px rgba(0,0,0,.5);}
+.rounded{font-family:ui-rounded,-apple-system,system-ui,sans-serif;}
+
+.script{width:392px;flex:none;background:var(--script);border-right:.5px solid var(--hair);display:flex;flex-direction:column;padding:22px 24px 16px;}
+.tabs{display:flex;gap:5px;margin-bottom:15px;flex-wrap:wrap;}
+.tab{font-size:11px;font-weight:600;padding:6px 10px;border-radius:8px;color:var(--ink2);background:var(--inset);border:.5px solid var(--hair);cursor:pointer;}
+.tab.on{background:var(--accent);color:var(--on-accent);border-color:transparent;}
+.shdr .k{font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--accent-text);}
+.shdr .t{font-size:17px;font-weight:600;letter-spacing:-.3px;margin-top:5px;}
+.shdr .s{font-size:11.5px;color:var(--faint);margin-top:4px;}
+.beats{flex:1;margin-top:15px;overflow:hidden;display:flex;flex-direction:column;gap:12px;}
+.beat{opacity:.32;transition:opacity .35s ease;}
+.beat.active{opacity:1;}.beat.past{opacity:.5;}
+.turn{display:flex;gap:9px;font-size:13px;line-height:1.42;}
+.turn + .turn{margin-top:6px;}
+.turn .w{flex:none;width:40px;font-size:9px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--faint);padding-top:3px;}
+.turn.coach .w{color:var(--accent-text);}
+.turn .x{color:var(--ink);}.turn.you .x{color:var(--ink2);}
+.ann{display:flex;gap:7px;margin-top:7px;margin-left:49px;font-size:11px;color:var(--accent-text);}
+.ann::before{content:"→";opacity:.7;}
+.ctrls{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:12px;border-top:.5px solid var(--hair);}
+.cbtn{width:32px;height:32px;border-radius:9px;border:.5px solid var(--hair);background:var(--content);color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer;}
+.cbtn.play{background:var(--accent);color:var(--on-accent);border-color:transparent;width:auto;padding:0 14px;font-size:12.5px;font-weight:600;gap:6px;}
+.counter{margin-left:auto;font-size:12px;color:var(--faint);}
+
+.screen{flex:1;padding:18px;display:flex;}
+.appwin{flex:1;background:var(--content);color:var(--ink);border-radius:11px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 30px 60px -24px rgba(0,0,0,.45),0 0 0 .5px rgba(0,0,0,.14);position:relative;}
+.tb{height:44px;flex:none;display:flex;align-items:center;gap:10px;padding:0 14px;background:var(--bar);border-bottom:.5px solid var(--hair);}
+.lights{display:flex;gap:7px;}.lights i{width:11px;height:11px;border-radius:50%;}
+.lights .r{background:#ff5f57;}.lights .y{background:#febc2e;}.lights .g{background:#28c840;}
+.htext{display:flex;align-items:baseline;gap:8px;margin-left:5px;}
+.htitle{font-size:13px;font-weight:600;}.hsub{font-size:11px;color:var(--ink2);}
+.pbar{display:flex;gap:3px;margin-left:5px;}.pbar i{width:11px;height:3px;border-radius:2px;background:var(--hair);}.pbar i.on{background:var(--accent);}
+.sp{flex:1;}
+.tbtn{font-size:11.5px;color:var(--ink2);border:.5px solid var(--hair);background:var(--inset);padding:5px 10px;border-radius:7px;}
+.tbtn.fin{color:var(--on-accent);background:var(--accent);border-color:transparent;font-weight:600;}
+
+.abody{flex:1;display:flex;min-height:0;}
+.page{flex:1;min-width:0;padding:18px 22px;overflow:hidden;}
+.eyebrow{font-size:10px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--accent-text);}
+.titlerow{margin-top:5px;display:flex;align-items:center;gap:10px;}
+.dtitle{font-size:20px;font-weight:600;letter-spacing:-.35px;}
+.statusBadge{font-size:9.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--on-accent);background:var(--ink2);padding:3px 8px;border-radius:6px;display:none;}
+.statusBadge.show{display:inline-block;}
+.tmeta{font-size:11.5px;color:var(--faint);margin-top:3px;}
+.reason{margin-top:8px;font-size:12.5px;color:var(--ink2);line-height:1.4;}
+.reason b{color:var(--accent-text);font-weight:600;}
+
+.outcome{margin-top:13px;padding:10px 14px;border-left:2.5px solid var(--accent);background:var(--accent-tint);border-radius:0 9px 9px 0;display:none;}
+.outcome.show{display:block;}
+.outcome .ol{font-size:9.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--accent-text);display:flex;align-items:center;gap:7px;}
+.outcome .ol .mk{font-size:8px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:var(--on-accent);background:var(--accent);padding:2px 6px;border-radius:4px;}
+.outcome .ov{font-size:14px;font-weight:600;margin-top:5px;color:var(--ink);line-height:1.3;}
+
+.lab{font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--faint);}
+.next{position:relative;margin-top:9px;padding:13px 16px 14px 17px;border-radius:12px;background:var(--inset);border:.5px solid var(--hair);overflow:hidden;transition:.35s;}
+.next::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--hair);transition:.35s;}
+.next.touched{background:var(--accent-tint);border-color:var(--accent-soft);}
+.next.touched::before{background:var(--accent);}
+.next.vague{border-style:dashed;}
+.next.paused{opacity:.5;filter:grayscale(.5);}
+.next .k{display:flex;align-items:center;gap:8px;}
+.next .k .l{font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--faint);}
+.next.touched .k .l{color:var(--accent-text);}
+.next .k .badge{font-size:8.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--on-accent);padding:3px 7px;border-radius:5px;display:none;}
+.next .k .badge.warn{background:var(--ink2);}
+.next .k .badge.upd{background:var(--accent);}
+.next.touched .k .badge.upd{display:inline-block;}
+.next.vague .k .badge.warn{display:inline-block;}
+#naText{font-size:18px;font-weight:600;letter-spacing:-.25px;line-height:1.22;margin-top:8px;}
+.next.vague #naText{color:var(--ink2);}
+.next .m{display:flex;align-items:center;gap:9px;margin-top:10px;}
+.tag{font-size:11.5px;font-weight:600;color:var(--accent-text);background:var(--accent-soft);padding:4px 9px;border-radius:7px;}
+#naDue{font-size:11.5px;color:var(--ink2);}#naDue.over{color:var(--accent-text);font-weight:600;}
+.flash{animation:flash .7s ease;}@keyframes flash{0%{box-shadow:0 0 0 6px var(--accent-soft);}100%{box-shadow:0 0 0 0 transparent;}}
+
+.noteH{margin-top:16px;display:flex;align-items:center;gap:8px;}
+.noteH .src{margin-left:auto;font-size:9px;font-weight:600;letter-spacing:.3px;text-transform:uppercase;color:var(--faint);}
+.note{margin-top:7px;border:.5px solid var(--hair);border-radius:10px;background:var(--content);padding:11px 13px;min-height:50px;transition:.3s;}
+.note.focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-tint);}
+.note .empty{font-size:12px;color:var(--faint);font-style:italic;}
+.note .ln{font-size:12.5px;line-height:1.55;color:var(--ink2);}
+.note .ln.added{color:var(--accent-text);}
+.note .ln.added .mk{font-size:8.5px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:var(--on-accent);background:var(--accent);padding:2px 6px;border-radius:4px;margin-left:7px;vertical-align:1px;}
+
+.edits{width:288px;flex:none;background:var(--ledger);border-left:.5px solid var(--hair);padding:16px 15px;display:flex;flex-direction:column;overflow:hidden;}
+.eh{display:flex;align-items:baseline;justify-content:space-between;}
+.eh .t{font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--faint);}
+.eh .a{font-size:11px;color:var(--accent-text);font-weight:600;}
+.esub{font-size:10.5px;color:var(--faint);margin:5px 0 11px;line-height:1.4;}
+.empty2{font-size:12px;color:var(--faint);font-style:italic;margin-top:6px;}
+.erow{display:flex;gap:9px;padding:10px 0;border-bottom:.5px solid var(--hair2);}
+.erow .i{width:20px;height:20px;border-radius:6px;background:var(--accent-soft);color:var(--accent-text);display:flex;align-items:center;justify-content:center;font-size:10px;flex:none;}
+.erow .bd{flex:1;min-width:0;}
+.erow .op{font-size:9.5px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:var(--accent-text);}
+.erow .val{font-size:12.5px;color:var(--ink);font-weight:500;margin-top:3px;line-height:1.3;}
+.erow .sub{font-size:10.5px;color:var(--faint);margin-top:3px;line-height:1.4;}
+.erow .sub .strike{text-decoration:line-through;}
+.erow .u{font-size:11px;color:var(--ink2);flex:none;}
+.erow.fresh{background:var(--accent-tint);margin:0 -8px;padding:10px 8px;border-radius:8px;border-bottom:none;animation:slidein .5s ease;}
+@keyframes slidein{from{opacity:0;transform:translateY(-7px);}to{opacity:1;transform:none;}}
+.erow.heavy{border:1px solid var(--accent-soft);border-radius:9px;margin:6px -8px;padding:10px 8px;background:var(--content);}
+.erow.heavy .i{background:var(--ink2);color:var(--on-accent);}
+.erow.heavy .u{font-size:10.5px;font-weight:700;color:var(--accent-text);border:.5px solid var(--accent-soft);background:var(--accent-tint);padding:4px 9px;border-radius:6px;}
+.efoot{margin-top:auto;font-size:10px;color:var(--faint);line-height:1.5;border-top:.5px solid var(--hair2);padding-top:10px;}
+
+/* voice presence — voice-led: the coach SPEAKS (waveform + spoken caption). No tap-chips. */
+.voice{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:16px;width:620px;max-width:84%;
+  background:var(--hud);border:.5px solid var(--hair);border-radius:17px;box-shadow:var(--hudshadow);padding:14px 20px 14px 18px;}
+.voice .wave{display:flex;align-items:center;gap:2.5px;height:30px;flex:none;filter:drop-shadow(0 0 10px color-mix(in srgb,var(--accent) 50%,transparent));}
+.voice .wave i{width:3px;border-radius:3px;background:var(--accent);animation:eq 1s ease-in-out infinite;}
+@keyframes eq{0%,100%{transform:scaleY(.16);}50%{transform:scaleY(1);}}
+.voice .bd{flex:1;min-width:0;}
+.voice .who{display:flex;align-items:center;gap:7px;font-size:9px;font-weight:700;letter-spacing:.55px;text-transform:uppercase;color:var(--accent-text);}
+.voice .who .d{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 7px var(--accent);animation:bl 1.4s infinite;}
+@keyframes bl{50%{opacity:.3;}}
+.voice .cap{font-size:15px;line-height:1.36;color:var(--ink);margin-top:4px;font-weight:500;letter-spacing:-.1px;}
+.voice .cap b{color:var(--accent-text);}
+.voice .reply{margin-left:6px;flex:none;display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--faint);border-left:.5px solid var(--hair);padding-left:13px;}
+.voice .reply .m{width:24px;height:24px;border-radius:50%;background:var(--accent-soft);color:var(--accent-text);display:flex;align-items:center;justify-content:center;font-size:11px;}
+.voice.listening .wave i{background:var(--rec);}
+.voice.listening .wave{filter:drop-shadow(0 0 10px color-mix(in srgb,var(--rec) 50%,transparent));}
+.voice.listening .who{color:var(--rec);}.voice.listening .who .d{background:var(--rec);box-shadow:0 0 7px var(--rec);}
+.voice.listening .cap{font-style:italic;color:var(--ink2);font-weight:400;}
+</style></head>
+<body><div class="stage"><div class="win" id="c">
+
+  <div class="script">
+    <div class="tabs" id="tabs"></div>
+    <div class="shdr"><div class="k">Coaching moment</div><div class="t rounded" id="shTitle"></div><div class="s" id="shSub"></div></div>
+    <div class="beats" id="beats"></div>
+    <div class="ctrls">
+      <div class="cbtn" onclick="step(-1)">◀</div>
+      <div class="cbtn play" id="playbtn" onclick="togglePlay()">▶ Play</div>
+      <div class="cbtn" onclick="step(1)">▶</div>
+      <span class="counter"><span id="cur">1</span> / <span id="tot">4</span></span>
+    </div>
+  </div>
+
+  <div class="screen">
+    <div class="appwin" id="appwin">
+      <div class="tb">
+        <div class="lights"><i class="r"></i><i class="y"></i><i class="g"></i></div>
+        <div class="htext"><span class="htitle">Pith</span><span class="hsub" id="hsub">Get Current</span></div>
+        <div class="pbar" id="pbar"></div>
+        <div class="sp"></div>
+        <div class="tbtn">↶ Undo</div>
+        <div class="tbtn fin">Finish review</div>
+      </div>
+      <div class="abody">
+        <div class="page">
+          <div class="eyebrow" id="eyebrow"></div>
+          <div class="titlerow"><div class="dtitle rounded" id="dtitle"></div><span class="statusBadge" id="statusBadge"></span></div>
+          <div class="tmeta" id="tmeta"></div>
+          <div class="reason" id="reason"></div>
+          <div class="outcome" id="outcome"><div class="ol">Outcome · Obsidian<span class="mk">defined</span></div><div class="ov" id="outcomeText"></div></div>
+          <div class="lab" style="margin-top:14px;">Next action</div>
+          <div class="next" id="na">
+            <div class="k"><span class="l">Next action</span><span class="badge warn" id="naWarn">Not a physical action</span><span class="badge upd" id="naUpd">Updated</span></div>
+            <div id="naText" class="rounded"></div>
+            <div class="m"><span class="tag" id="naTag"></span><span id="naDue"></span></div>
+          </div>
+          <div class="noteH"><span class="lab">Notes</span><span class="src">Obsidian</span></div>
+          <div class="note" id="note"></div>
+        </div>
+        <div class="edits">
+          <div class="eh"><span class="t">Edits this review</span><span class="a" id="undoAll" style="display:none;">Undo all</span></div>
+          <div class="esub">Confirm each — this is exactly what gets written.</div>
+          <div id="ledger"></div>
+          <div class="efoot">Edits apply live and sync when you finish. Undo anything until then.</div>
+        </div>
+      </div>
+      <div class="voice" id="voice">
+        <div class="wave" id="vwave"></div>
+        <div class="bd"><div class="who" id="vwho"><span class="d"></span><span id="vwhoT">Coach</span></div><div class="cap rounded" id="vcap"></div></div>
+        <div class="reply"><span class="m">🎙</span>speak to reply</div>
+      </div>
+    </div>
+  </div>
+
+</div></div>
+<script>
+function L(op,val,sub,i,opt){opt=opt||{};return{op:op,val:val,sub:sub,i:i,fresh:!!opt.fresh,heavy:!!opt.heavy,undo:opt.undo};}
+
+var SCENARIOS=[
+{ tab:'Pressure-test', title:'Get health insurance sorted', sub:'vague next action → physical step',
+  eyebrow:'Get Current · Project 1 of 5', hsub:'Get Current · 1 of 5', prog:0, meta:'Admin · last reviewed May 20',
+  reason:'<b>Up for review</b> — same next action for a month, no movement.',
+  beats:[
+    { script:[{w:'Coach',x:'“Your next action is ‘Look into health insurance options.’ That’s not a physical action though — ‘look into’ is where projects stall. What’s the first thing you’d actually do?”'}], ann:'pressure-tests the action — “look into” isn’t doable',
+      na:{text:'Look into health insurance options',tag:'⌗ Computer',due:'stalled 1 mo',over:true,vague:true},
+      card:'Your next action is “Look into health insurance options.” That’s not a physical action — “look into” is where projects stall. What’s the first thing you’d actually <i>do</i>?',
+      chips:['Help me phrase it','It’s a @Computer task'], ledger:[], note:null },
+    { script:[{w:'You',x:'“Fair. Maybe… compare the two plans from my employer?”'},{w:'Coach',x:'“Closer — but where do those plans live? ‘Open the HR benefits PDF and compare the two plans’ is something you could sit down and finish.”'}], ann:'coach proposes a concrete, located version',
+      na:{text:'Look into health insurance options',tag:'⌗ Computer',due:'stalled 1 mo',over:true,vague:true},
+      card:'Closer — but where do those plans live? Something like “Open the HR benefits PDF and compare the two plans” is something you could sit down and finish.',
+      chips:['Use that','Let me reword it'], ledger:[], note:null },
+    { script:[{w:'You',x:'“Yeah, use that.”'},{w:'Coach',x:'“Set — ‘Open the HR benefits PDF and compare the two plans,’ @Computer. Now it’s a five-minute action.”'}], ann:'next action set · physical & specific',
+      na:{text:'Open the HR benefits PDF and compare the two plans',tag:'⌗ Computer',due:'today',over:false,touched:true,flash:true},
+      pill:'<b>Coach:</b> Set — a five-minute action now.',
+      ledger:[L('Next action rewritten','Open the HR benefits PDF and compare the two plans','<span class="strike">was: Look into health insurance options</span> · ⌗ Computer','✎',{fresh:true})], note:null },
+    { script:[{w:'You',x:'“Next.”'},{w:'Coach',x:'“Done.”'}], ann:'“next” → acts',
+      na:{text:'Open the HR benefits PDF and compare the two plans',tag:'⌗ Computer',due:'today',over:false,touched:true},
+      pill:'<b>Coach:</b> Done. Next: “Write a sci-fi short story.”',
+      ledger:[L('Next action rewritten','Open the HR benefits PDF and compare the two plans','⌗ Computer · due today','✎',{})], note:null }
+  ]},
+
+{ tab:'Zombie → let go', title:'Write a sci-fi short story', sub:'deferred 4× → permission to drop',
+  eyebrow:'Get Current · Project 2 of 5', hsub:'Get Current · 2 of 5', prog:1, meta:'Creative · last reviewed Feb 12',
+  reason:'<b>Up for review</b> — deferred four reviews running; nothing since February.',
+  beats:[
+    { script:[{w:'Coach',x:'“I’ll ask the uncomfortable one: you’ve deferred this four reviews in a row, and it hasn’t moved since February. Is this still a real commitment — or is it on the list out of guilt?”'}], ann:'names the pattern (4× deferred) · asks the honest question',
+      na:{text:'Outline the first chapter',tag:'⌗ Computer',due:'deferred ×4',over:true},
+      card:'The honest one: you’ve deferred this <b>four reviews running</b>, and nothing’s moved since February. Is this still a real commitment — or is it here out of guilt?',
+      chips:['It’s still real','Move to Someday/Maybe','Drop it'], ledger:[], note:null },
+    { script:[{w:'You',x:'“…honestly, I keep thinking I should want to, but I never sit down to do it.”'},{w:'Coach',x:'“Worth being honest about. Two clean ways to let it rest — drop it, or move it to Someday/Maybe: off your weekly review, not gone. No wrong answer.”'}], ann:'offers the GTD off-ramps, without judgment',
+      na:{text:'Outline the first chapter',tag:'⌗ Computer',due:'deferred ×4',over:true},
+      card:'Worth being honest about. Two clean ways to let it rest — <b>drop it</b>, or move it to <b>Someday/Maybe</b>: off your weekly review, not gone. No wrong answer.',
+      chips:['Someday/Maybe','Drop it entirely'], ledger:[], note:null },
+    { script:[{w:'You',x:'“Someday/Maybe — I might come back to it.”'},{w:'Coach',x:'“Moved to Someday/Maybe. It’s off your active review; it’ll resurface in your monthly someday scan.”'}], ann:'project → Someday/Maybe · reversible',
+      na:{text:'Outline the first chapter',tag:'⌗ Computer',due:'dormant',over:false}, status:'someday', paused:true,
+      pill:'<b>Coach:</b> Off your weekly review — back any time you say so.',
+      ledger:[L('Moved to Someday/Maybe','Write a sci-fi short story','→ OmniFocus · off active list','☾',{fresh:true,heavy:true,undo:'Undo'})], note:null },
+    { script:[{w:'You',x:'“Note: not feeling it in 2026.”'},{w:'Coach',x:'“Noted. Moving on.”'}], ann:'note appended · acts on move-on',
+      na:{text:'Outline the first chapter',tag:'⌗ Computer',due:'dormant',over:false}, status:'someday', paused:true,
+      pill:'<b>Coach:</b> Noted. Next: “Get the garden in shape.”',
+      ledger:[L('Moved to Someday/Maybe','Write a sci-fi short story','→ OmniFocus · off active list','☾',{heavy:true,undo:'Undo'}),
+              L('Note appended','“Not feeling it in 2026.”','→ Obsidian','✦',{fresh:true})], note:'Not feeling it in 2026.' }
+  ]},
+
+{ tab:'Define outcome', title:'Get the garden in shape', sub:'no outcome defined → define it, action falls out',
+  eyebrow:'Get Current · Project 3 of 5', hsub:'Get Current · 3 of 5', prog:2, meta:'Home · last reviewed May 8',
+  reason:'<b>Up for review</b> — stalled twice; no outcome ever defined.',
+  beats:[
+    { script:[{w:'Coach',x:'“This has stalled twice — and here’s what I notice: you’ve never said what ‘in shape’ means. That’s usually the real blocker. What does the garden look like when you’re happy with it?”'}], ann:'diagnoses the missing outcome',
+      na:{text:'Do some gardening',tag:'⌗ Home',due:'stalled',over:true,vague:true},
+      card:'Stalled twice — and you’ve never said what “in shape” means. That’s usually the real blocker. <b>What does the garden look like when you’re happy with it?</b>',
+      chips:['Help me define it','Just tidy & usable'], ledger:[], note:null },
+    { script:[{w:'You',x:'“Honestly just not embarrassing — mowed, the dead planters cleared, somewhere to sit.”'},{w:'Coach',x:'“That’s a finish line. Capturing the outcome on the page.”'}], ann:'outcome written to Obsidian (the project’s purpose)',
+      na:{text:'Do some gardening',tag:'⌗ Home',due:'stalled',over:true,vague:true},
+      outcome:'Tidy, low-maintenance garden with a usable seating corner.',
+      pill:'<b>Coach:</b> That’s a finish line — captured as the outcome.',
+      ledger:[L('Outcome defined','Tidy, low-maintenance garden with a usable seating corner','→ Obsidian · Purpose','◎',{fresh:true})], note:null },
+    { script:[{w:'Coach',x:'“Now the next step’s obvious — ‘Clear the three dead planters’ is the easy first win, @Home. Set it?”'},{w:'You',x:'“Yeah, do it.”'}], ann:'outcome unblocks a concrete next action',
+      na:{text:'Clear the three dead planters',tag:'⌗ Home',due:'this weekend',over:false,touched:true,flash:true},
+      outcome:'Tidy, low-maintenance garden with a usable seating corner.',
+      card:'Now the next step’s obvious — <b>“Clear the three dead planters”</b> is the easy first win, @Home. Set it as the next action?',
+      chips:['Yes','Start with the mowing'],
+      ledger:[L('Outcome defined','Tidy, low-maintenance garden with a usable seating corner','→ Obsidian · Purpose','◎',{}),
+              L('Next action set','Clear the three dead planters','⌗ Home · this weekend · → Get the garden in shape','✎',{fresh:true})], note:null },
+    { script:[{w:'You',x:'“Next.”'},{w:'Coach',x:'“Reviewed.”'}], ann:'“next” → acts',
+      na:{text:'Clear the three dead planters',tag:'⌗ Home',due:'this weekend',over:false,touched:true},
+      outcome:'Tidy, low-maintenance garden with a usable seating corner.',
+      pill:'<b>Coach:</b> Reviewed. Next: “Plan Mum’s birthday dinner.”',
+      ledger:[L('Outcome defined','Tidy, low-maintenance garden with a usable seating corner','→ Obsidian · Purpose','◎',{}),
+              L('Next action set','Clear the three dead planters','⌗ Home · this weekend','✎',{})], note:null }
+  ]},
+
+{ tab:'Healthy (restraint)', title:'Plan Mum’s birthday dinner', sub:'on track → coach gets out of the way',
+  eyebrow:'Get Current · Project 4 of 5', hsub:'Get Current · 4 of 5', prog:3, meta:'Personal · last reviewed Jun 4',
+  reason:'<b>Up for review</b> — on track; next action set for Saturday.',
+  beats:[
+    { script:[{w:'Coach',x:'“Mum’s birthday dinner — ‘Book the table at Lucca’s’ is set for Saturday, looks on track. Anything changed, or good to move on?”'}], ann:'healthy — coach stays out of the way',
+      na:{text:'Book the table at Lucca’s',tag:'⌗ Calls',due:'Sat',over:false},
+      pill:'<b>Coach:</b> On track. Anything changed, or good to move on?', ledger:[], note:null },
+    { script:[{w:'You',x:'“All good.”'},{w:'Coach',x:'“Reviewed. Next.”'}], ann:'~3 seconds · zero edits — the restraint',
+      na:{text:'Book the table at Lucca’s',tag:'⌗ Calls',due:'Sat',over:false},
+      pill:'<b>Coach:</b> Reviewed — nothing to change. Next: “Get health insurance sorted.”',
+      ledger:[L('Marked reviewed','Plan Mum’s birthday dinner','→ OmniFocus · no changes','✓',{fresh:true})], note:null }
+  ]}
+];
+
+var cur=0, beat=0, playing=false, timer=null;
+function renderTabs(){ document.getElementById('tabs').innerHTML=SCENARIOS.map(function(s,i){return '<div class="tab'+(i===cur?' on':'')+'" onclick="pick('+i+')">'+s.tab+'</div>';}).join(''); }
+function renderScript(){
+  var s=SCENARIOS[cur];
+  document.getElementById('shTitle').textContent=s.title;
+  document.getElementById('shSub').textContent=s.sub;
+  document.getElementById('beats').innerHTML=s.beats.map(function(b,i){
+    var turns=b.script.map(function(t){return '<div class="turn '+(t.w==='Coach'?'coach':'you')+'"><span class="w">'+t.w+'</span><span class="x">'+t.x+'</span></div>';}).join('');
+    return '<div class="beat" data-b="'+i+'">'+turns+(b.ann?'<div class="ann">'+b.ann+'</div>':'')+'</div>';
+  }).join('');
+  document.getElementById('tot').textContent=s.beats.length;
+}
+function render(){
+  var s=SCENARIOS[cur], d=s.beats[beat];
+  document.getElementById('eyebrow').textContent=s.eyebrow;
+  document.getElementById('hsub').textContent=s.hsub;
+  document.getElementById('dtitle').textContent=s.title;
+  document.getElementById('tmeta').textContent=s.meta;
+  document.getElementById('reason').innerHTML=s.reason;
+  document.getElementById('pbar').innerHTML=[0,1,2,3,4].map(function(i){return '<i class="'+(i<s.prog?'on':'')+'"></i>';}).join('');
+  var sb=document.getElementById('statusBadge');
+  if(d.status==='someday'){sb.textContent='Someday / Maybe';sb.className='statusBadge show';}
+  else if(d.status==='hold'){sb.textContent='On hold';sb.className='statusBadge show';}
+  else {sb.className='statusBadge';}
+  // outcome
+  var oc=document.getElementById('outcome');
+  if(d.outcome){oc.className='outcome show';document.getElementById('outcomeText').textContent=d.outcome;} else {oc.className='outcome';}
+  // next action
+  var na=document.getElementById('na');
+  na.className='next'+(d.na.touched?' touched':'')+(d.na.flash?' flash':'')+(d.na.vague?' vague':'')+(d.paused?' paused':'');
+  document.getElementById('naText').textContent=d.na.text;
+  document.getElementById('naTag').textContent=d.na.tag;
+  var due=document.getElementById('naDue'); due.textContent=d.na.due; due.className=d.na.over?'over':'';
+  // note
+  var note=document.getElementById('note');
+  if(d.note){ note.className='note focus'; note.innerHTML='<div class="ln added">'+d.note+'<span class="mk">added</span></div>'; }
+  else { note.className='note'; note.innerHTML='<div class="empty">No notes yet — say a note and it’s written to the page.</div>'; }
+  // ledger
+  var L2=document.getElementById('ledger');
+  if(!d.ledger.length){ L2.innerHTML='<div class="empty2">Nothing yet for this project.</div>'; document.getElementById('undoAll').style.display='none'; }
+  else { document.getElementById('undoAll').style.display='inline';
+    L2.innerHTML=d.ledger.map(function(r){
+      var cls='erow'+(r.fresh?' fresh':'')+(r.heavy?' heavy':'');
+      var u=r.undo?'<span class="u">'+r.undo+'</span>':'<span class="u">↶</span>';
+      return '<div class="'+cls+'"><span class="i">'+r.i+'</span><div class="bd"><div class="op">'+r.op+'</div><div class="val">'+r.val+'</div><div class="sub">'+r.sub+'</div></div>'+u+'</div>';
+    }).join('');
+  }
+  // voice presence — the coach speaks (waveform + spoken caption); you answer by voice
+  var say=d.card||(d.pill||'').replace('<b>Coach:</b> ','')||d.coach||'';
+  document.getElementById('vcap').innerHTML=say;
+  document.getElementById('voice').className='voice';
+  // script highlight
+  var bs=document.querySelectorAll('.beat');
+  for(var i=0;i<bs.length;i++){ bs[i].className='beat'+(i===beat?' active':(i<beat?' past':'')); }
+  document.getElementById('cur').textContent=(beat+1);
+}
+function pick(i){ if(playing)togglePlay(); cur=i; beat=0; renderTabs(); renderScript(); render(); }
+function step(n){ beat=Math.max(0,Math.min(SCENARIOS[cur].beats.length-1,beat+n)); render(); }
+function togglePlay(){ playing=!playing; document.getElementById('playbtn').innerHTML=playing?'❚❚ Pause':'▶ Play';
+  if(playing){ timer=setInterval(function(){ var n=SCENARIOS[cur].beats.length; if(beat>=n-1){clearInterval(timer);playing=false;document.getElementById('playbtn').innerHTML='▶ Replay';beat=-1;} beat++; render(); },3100); } else { clearInterval(timer); } }
+var vw=document.getElementById('vwave');for(var vi=0;vi<22;vi++){var vb=document.createElement('i');vb.style.animationDelay=(-(vi*0.06)).toFixed(2)+'s';vb.style.animationDuration=(0.7+((vi*53)%11)/10).toFixed(2)+'s';vb.style.height=(7+((vi*37)%20))+'px';vw.appendChild(vb);}
+renderTabs(); renderScript(); render();
+function fit(){var c=document.getElementById('c');var k=Math.min(innerWidth/1360,innerHeight/838);c.style.transform='scale('+k+')';}addEventListener('resize',fit);addEventListener('load',fit);fit();
+</script>
+<button onclick="document.body.classList.toggle('dark')" style="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:99;font:600 12px/1 -apple-system,system-ui,sans-serif;padding:8px 15px;border-radius:99px;border:1px solid rgba(128,128,128,.3);background:rgba(150,150,150,.2);color:#999;cursor:pointer;backdrop-filter:blur(10px);">light / dark</button>
+</body></html>

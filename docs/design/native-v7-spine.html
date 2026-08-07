@@ -1,0 +1,170 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Pith — Native v7 (conversation spine)</title>
+<style>
+:root{
+  --content:#ffffff; --bar:#f7f7f9; --side:#f1f1f4; --inspector:#f3f3f6; --inset:#f4f4f7; --elevated:#ffffff;
+  --thread:#fbfaf8; --ink:#1b1c1e; --ink2:#595f67; --faint:#9aa0a8; --hair:#e6e6ea;
+  --accent:#1f7d5c; --accent-text:#176049; --accent-soft:#d8efe4; --accent-tint:#f0f9f4;
+  --success:#2aa747; --rec:#ff3b30; --on-accent:#ffffff;
+  --shadow:0 1px 2px rgba(20,30,45,.05),0 18px 40px -28px rgba(20,30,45,.22);
+}
+.dark{
+  --content:#1e1e21; --bar:#252529; --side:#161618; --inspector:#161618; --inset:#27272c; --elevated:#2b2b30;
+  --thread:#202022; --ink:#f1f1f4; --ink2:#b6b6bd; --faint:#7f7f88; --hair:#3a3a41;
+  --accent:#46c596; --accent-text:#46c596; --accent-soft:rgba(70,197,150,.16); --accent-tint:rgba(238,180,94,.085);
+  --success:#49c869; --rec:#ff5a52; --on-accent:#1e1e21;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 20px 44px -28px rgba(0,0,0,.6);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;background:#c9ccd1;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;-webkit-font-smoothing:antialiased;}
+.stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;}
+.win{width:1360px;height:838px;flex:none;position:relative;transform-origin:center;background:var(--content);color:var(--ink);
+  border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 44px 100px -26px rgba(0,0,0,.5),0 0 0 .5px rgba(0,0,0,.12);}
+.rounded{font-family:ui-rounded,-apple-system,system-ui,sans-serif;}
+
+.tb{height:54px;flex:none;display:flex;align-items:center;gap:14px;padding:0 18px;background:var(--bar);border-bottom:.5px solid var(--hair);}
+.lights{display:flex;gap:8px;}.lights i{width:12px;height:12px;border-radius:50%;}
+.lights .r{background:#ff5f57;}.lights .y{background:#febc2e;}.lights .g{background:#28c840;}
+.htext{display:flex;flex-direction:column;gap:1px;margin-left:6px;}
+.htitle{font-size:15px;font-weight:600;}.hsub{font-size:12px;color:var(--ink2);}
+.sp{flex:1;}
+.iconbtn{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--ink2);font-size:15px;border:.5px solid var(--hair);background:var(--inset);}
+.commit{font-size:13px;font-weight:600;color:var(--on-accent);background:var(--accent);padding:7px 15px;border-radius:8px;}
+
+.body{flex:1;display:flex;min-height:0;}
+.side{width:212px;flex:none;background:var(--side);border-right:.5px solid var(--hair);padding:14px 12px;display:flex;flex-direction:column;gap:2px;overflow:hidden;}
+.side .sec{font-size:11px;font-weight:600;color:var(--faint);padding:12px 10px 6px;}
+.side .sec.q{display:flex;justify-content:space-between;}
+.srow{display:flex;align-items:center;gap:10px;height:32px;padding:0 10px;border-radius:8px;font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;}
+.srow .ic{width:16px;text-align:center;font-size:13px;color:var(--ink2);flex:none;}
+.srow .nm{overflow:hidden;text-overflow:ellipsis;}
+.srow .ct{margin-left:auto;font-size:12px;color:var(--faint);flex:none;padding-left:6px;}
+.srow.sel{background:var(--accent-soft);color:var(--accent-text);font-weight:600;}
+.srow.sel .ic,.srow.sel .ct{color:var(--accent-text);}
+.srow.dim{color:var(--ink2);}
+.pdot{width:8px;height:8px;border-radius:50%;background:var(--faint);flex:none;}
+.srow.sel .pdot{background:var(--accent);}.srow.dim .pdot{background:var(--hair);}
+.sbar{display:flex;gap:3px;padding:6px 10px 2px;}.sbar i{flex:1;height:3px;border-radius:2px;background:var(--hair);}.sbar i.on{background:var(--accent);}
+
+/* v7 — conversation spine (center column) */
+.thread{flex:1;display:flex;flex-direction:column;background:var(--thread);min-width:0;}
+.thhead{height:50px;flex:none;display:flex;align-items:center;gap:10px;padding:0 28px;border-bottom:.5px solid var(--hair);}
+.thhead .t{font-size:13px;font-weight:600;}
+.thhead .sub{font-size:12px;color:var(--faint);}
+.thhead .live{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--accent-text);}
+.thhead .live .d{width:8px;height:8px;border-radius:50%;background:var(--rec);box-shadow:0 0 8px var(--rec);animation:bl 1.3s infinite;}
+@keyframes bl{50%{opacity:.35;}}
+.turns{flex:1;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:22px;padding:28px 46px 8px;}
+.turn{display:flex;flex-direction:column;gap:5px;max-width:560px;}
+.turn .w{font-size:10.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--faint);display:flex;align-items:center;gap:7px;}
+.turn.coach .w{color:var(--accent-text);}
+.turn.coach .w::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--accent);}
+.turn .x{font-size:15.5px;line-height:1.5;color:var(--ink);}
+.turn.you{align-self:flex-end;align-items:flex-end;}
+.turn.you .x{color:var(--ink2);}
+.turn.old{opacity:.45;}
+.turn.ask .x{font-size:23px;line-height:1.34;font-weight:500;letter-spacing:-.3px;}
+.partial{align-self:flex-start;display:flex;align-items:center;gap:12px;margin-top:2px;padding:11px 16px;background:var(--accent-tint);border:.5px solid var(--accent-soft);border-radius:13px;max-width:560px;}
+.partial .wave{display:flex;align-items:center;gap:2.5px;height:24px;flex:none;filter:drop-shadow(0 0 7px color-mix(in srgb,var(--accent) 40%,transparent));}
+.partial .wave i{width:3px;border-radius:3px;background:var(--accent);animation:eq 1s ease-in-out infinite;}
+@keyframes eq{0%,100%{transform:scaleY(.2);}50%{transform:scaleY(1);}}
+.partial .pt{font-size:14.5px;font-style:italic;color:var(--ink2);}
+.compose{flex:none;padding:14px 28px 20px;border-top:.5px solid var(--hair);display:flex;flex-direction:column;gap:12px;}
+.chips{display:flex;gap:8px;}
+.chip{font-size:13px;font-weight:500;padding:8px 14px;border-radius:9px;border:.5px solid var(--hair);background:var(--elevated);color:var(--ink);}
+.chip.primary{background:var(--accent);color:var(--on-accent);border-color:transparent;}
+.inrow{display:flex;align-items:center;gap:11px;}
+.bigmic{width:44px;height:44px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 0 0 5px var(--accent-soft);flex:none;}
+.field{flex:1;height:44px;background:var(--elevated);border:.5px solid var(--hair);border-radius:11px;display:flex;align-items:center;padding:0 15px;color:var(--faint);font-size:14.5px;}
+.sw{width:38px;height:23px;border-radius:99px;background:var(--accent);position:relative;flex:none;}
+.sw::after{content:"";position:absolute;width:19px;height:19px;border-radius:50%;background:#fff;top:2px;right:2px;}
+.swl{font-size:12px;color:var(--faint);}
+.dbtn{height:44px;padding:0 19px;border-radius:11px;font-size:14.5px;font-weight:600;display:flex;align-items:center;background:var(--accent);color:var(--on-accent);}
+
+/* right context */
+.ctx{width:344px;flex:none;background:var(--inspector);border-left:.5px solid var(--hair);padding:24px 20px;display:flex;flex-direction:column;overflow:hidden;}
+.ctxhead{font-size:11px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--faint);}
+.ptitle{font-size:24px;font-weight:600;letter-spacing:-.4px;margin-top:10px;}
+.pills{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px;}
+.pill{font-size:12px;color:var(--ink2);background:var(--inset);border:.5px solid var(--hair);padding:5px 11px;border-radius:99px;}
+.pill.warn{color:var(--accent-text);background:var(--accent-soft);border-color:transparent;font-weight:500;}
+.lab{font-size:11px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--faint);margin:24px 0 9px;}
+.glist{background:var(--inset);border:.5px solid var(--hair);border-radius:11px;overflow:hidden;}
+.li{display:flex;align-items:center;gap:11px;height:44px;padding:0 14px;font-size:14px;}
+.li + .li{border-top:.5px solid var(--hair);}
+.li .ck{width:17px;height:17px;border-radius:6px;border:1.6px solid var(--faint);flex:none;}
+.li.flag .ck{border-color:var(--accent);background:var(--accent-soft);}
+.li.flag .fl{margin-left:auto;color:var(--accent);font-size:12px;}
+.scard{background:var(--elevated);border:.5px solid var(--hair);border-radius:11px;padding:13px;box-shadow:var(--shadow);margin-top:2px;}
+.scard .row{display:flex;}.scard .k{font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--accent-text);}
+.scard .x{margin-left:auto;color:var(--faint);font-size:12px;}
+.scard .v{font-size:14px;font-weight:600;margin-top:6px;}.scard .v small{display:block;font-weight:400;color:var(--ink2);font-size:12.5px;margin-top:3px;}
+.note{margin-top:22px;padding:2px 0 0 14px;border-left:2.5px solid var(--accent);}
+.note .nh{font-size:11px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--accent-text);}
+.note .nq{font-size:13.5px;color:var(--ink2);margin-top:6px;line-height:1.45;}
+</style></head>
+<body><div class="stage"><div class="win" id="c">
+  <div class="tb">
+    <div class="lights"><i class="r"></i><i class="y"></i><i class="g"></i></div>
+    <div class="htext"><div class="htitle">Pith</div><div class="hsub">Get Current · Project 1 of 4</div></div>
+    <div class="sp"></div><div class="iconbtn">◐</div><div class="commit">Commit Stage</div>
+  </div>
+
+  <div class="body">
+    <div class="side">
+      <div class="sec">Review</div>
+      <div class="srow dim"><span class="ic">◔</span><span class="nm">Get Clear</span><span class="ct">4</span></div>
+      <div class="srow sel"><span class="ic">◑</span><span class="nm">Get Current</span><span class="ct">1/4</span></div>
+      <div class="srow dim"><span class="ic">◕</span><span class="nm">Get Creative</span></div>
+      <div class="sec q"><span>Queue</span><span>1 of 4</span></div>
+      <div class="sbar"><i class="on"></i><i></i><i></i><i></i></div>
+      <div class="srow sel"><span class="pdot"></span><span class="nm">Kitchen remodel</span></div>
+      <div class="srow dim"><span class="pdot"></span><span class="nm">Website redesign</span></div>
+      <div class="srow dim"><span class="pdot"></span><span class="nm">Q3 engineering hiring</span></div>
+      <div class="srow dim"><span class="pdot"></span><span class="nm">Garden &amp; landscaping</span></div>
+    </div>
+
+    <div class="thread">
+      <div class="thhead">
+        <span class="t">Coach</span><span class="sub">· walking your weekly review</span>
+        <span class="live"><span class="d"></span>Listening</span>
+      </div>
+      <div class="turns">
+        <div class="turn coach old"><span class="w">Coach</span><span class="x">Let's look at Kitchen remodel — it hasn't moved in three weeks.</span></div>
+        <div class="turn you old"><span class="w">You</span><span class="x">It's been on the back burner — I keep meaning to call the tiler.</span></div>
+        <div class="turn coach ask"><span class="w">Coach</span><span class="x rounded">What's the very next physical step here — or should it go on hold?</span></div>
+        <div class="partial"><span class="wave" id="wave"></span><span class="pt">“call the contractor monday…”</span></div>
+      </div>
+      <div class="compose">
+        <div class="chips"><span class="chip primary">Add next action</span><span class="chip">Put on hold</span><span class="chip">Move on</span></div>
+        <div class="inrow">
+          <div class="bigmic">●</div>
+          <div class="field">Listening… or type your reply</div>
+          <div class="sw"></div><span class="swl">Auto</span>
+          <div class="dbtn">Submit</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ctx">
+      <div class="ctxhead">We're looking at</div>
+      <div class="ptitle rounded">Kitchen remodel</div>
+      <div class="pills"><span class="pill">Active</span><span class="pill">2 actions</span><span class="pill warn">Stalled · 3 wks</span></div>
+      <div class="lab">Remaining actions</div>
+      <div class="glist">
+        <div class="li"><span class="ck"></span>Get a quote from the tiling contractor</div>
+        <div class="li flag"><span class="ck"></span>Decide vanity finish — oak or walnut<span class="fl">⚑</span></div>
+      </div>
+      <div class="lab">Staged · 1</div>
+      <div class="scard"><div class="row"><span class="k">Next Action</span><span class="x">✕</span></div><div class="v">Call the contractor Monday<small>→ Kitchen remodel</small></div></div>
+      <div class="note"><div class="nh">Obsidian · Pulse 2026-06-04</div><div class="nq">Needs a concrete next move before the weekend.</div></div>
+    </div>
+  </div>
+</div></div>
+<script>
+var w=document.getElementById('wave');for(var i=0;i<22;i++){var b=document.createElement('i');b.style.animationDelay=(-(i*0.06)).toFixed(2)+'s';b.style.animationDuration=(0.7+((i*53)%11)/10).toFixed(2)+'s';b.style.height=(7+((i*37)%16))+'px';w.appendChild(b);}
+function fit(){var c=document.getElementById('c');var k=Math.min(innerWidth/1360,innerHeight/838);c.style.transform='scale('+k+')';}addEventListener('resize',fit);addEventListener('load',fit);fit();</script>
+<button onclick="document.body.classList.toggle('dark')" style="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:99;font:600 12px/1 -apple-system,system-ui,sans-serif;padding:8px 15px;border-radius:99px;border:1px solid rgba(128,128,128,.3);background:rgba(150,150,150,.2);color:#999;cursor:pointer;backdrop-filter:blur(10px);">Toggle light / dark</button>
+</body></html>
